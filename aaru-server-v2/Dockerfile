@@ -1,6 +1,6 @@
 # Build context: this directory (`docker build -t aaru-server aaru-server-v2`).
 # Base images are pinned by multi-arch index digest (tag kept for reading); Dependabot bumps them.
-FROM golang:1.27-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea AS build
+FROM golang:1.27-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34 AS build
 WORKDIR /src
 COPY --link go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod \
