@@ -26,6 +26,7 @@ func quietLog() *slog.Logger { return slog.New(slog.NewTextHandler(io.Discard, n
 
 func TestRealtimeHubDeliversOnlyToRecipientsAndDropsAFailingSocket(t *testing.T) {
 	hub := realtime.NewHub(RealtimeFrame, quietLog())
+	t.Cleanup(func() { hub.CloseAll(context.Background()) })
 	ana, kai := uuid.New(), uuid.New()
 	phone, laptop, other := &frames{hub: hub}, &frames{hub: hub}, &frames{hub: hub}
 	hub.Connect(ana, phone.sink)

@@ -27,6 +27,14 @@ func plainFrame(e groups.Event, _ uuid.UUID) ([]byte, bool) {
 	return []byte(`{"type":"` + string(e.Type) + `"}`), true
 }
 
+// newHub is a hub whose socket writers stop when the test ends.
+func newHub(t *testing.T) *Hub {
+	t.Helper()
+	h := NewHub(plainFrame, quiet())
+	t.Cleanup(func() { h.CloseAll(context.Background()) })
+	return h
+}
+
 func flush(t *testing.T, h *Hub) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -40,7 +48,7 @@ type counter struct{ n atomic.Int32 }
 func (c *counter) sink(context.Context, []byte) error { c.n.Add(1); return nil }
 
 func TestPublishDoesNotWaitOnASlowSocketAndDropsItWhenItFallsBehind(t *testing.T) {
-	hub := NewHub(plainFrame, quiet())
+	hub := newHub(t)
 	user := uuid.New()
 	release := make(chan struct{})
 	t.Cleanup(func() { close(release) })
@@ -80,7 +88,7 @@ func TestPublishDoesNotWaitOnASlowSocketAndDropsItWhenItFallsBehind(t *testing.T
 }
 
 func TestAPanickingSinkDropsOnlyItsSocket(t *testing.T) {
-	hub := NewHub(plainFrame, quiet())
+	hub := newHub(t)
 	user := uuid.New()
 	hub.Connect(user, func(context.Context, []byte) error { panic("boom") })
 	ok := &counter{}
@@ -92,7 +100,7 @@ func TestAPanickingSinkDropsOnlyItsSocket(t *testing.T) {
 }
 
 func TestSocketsPerUserAreCappedAndTicketsRateLimited(t *testing.T) {
-	hub := NewHub(plainFrame, quiet())
+	hub := newHub(t)
 	user := uuid.New()
 	for range MaxSocketsPerUser {
 		_, ok := hub.Attach(user, (&counter{}).sink, nil)
@@ -112,7 +120,7 @@ func TestSocketsPerUserAreCappedAndTicketsRateLimited(t *testing.T) {
 }
 
 func TestCloseAllDropsEverySocketForShutdownAndRefusesNewOnes(t *testing.T) {
-	hub := NewHub(plainFrame, quiet())
+	hub := newHub(t)
 	var reasons sync.Map
 	for range 3 {
 		user := uuid.New()
@@ -195,7 +203,7 @@ func typing(channel uuid.UUID) []byte {
 
 func TestInboundFramesAreBucketedPerConnection(t *testing.T) {
 	commands := &countingCommands{typing: map[uuid.UUID]int{}, fail: map[uuid.UUID]error{}}
-	url, _ := serveGateway(t, NewHub(plainFrame, quiet()), commands)
+	url, _ := serveGateway(t, newHub(t), commands)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	conn := dial(ctx, t, url)
@@ -223,7 +231,7 @@ func TestTypingIsThrottledOnlyAfterItSucceeds(t *testing.T) {
 		typing: map[uuid.UUID]int{},
 		fail:   map[uuid.UUID]error{denied: apperr.NotFound(), allowed: nil},
 	}
-	hub := NewHub(plainFrame, quiet())
+	hub := newHub(t)
 	url, user := serveGateway(t, hub, commands)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -239,7 +247,7 @@ func TestTypingIsThrottledOnlyAfterItSucceeds(t *testing.T) {
 }
 
 func TestShutdownClosesLiveSocketsWithGoingAway(t *testing.T) {
-	hub := NewHub(plainFrame, quiet())
+	hub := newHub(t)
 	url, user := serveGateway(t, hub, &countingCommands{typing: map[uuid.UUID]int{}})
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -271,7 +279,7 @@ func TestFrameBucketRefills(t *testing.T) {
 // CON-004: closing a socket that fell behind can take seconds. The poster and the other sockets
 // do not wait for it.
 func TestPublishDoesNotWaitForASlowSocketToClose(t *testing.T) {
-	hub := NewHub(plainFrame, quiet())
+	hub := newHub(t)
 	user := uuid.New()
 	writing := make(chan struct{}, 1)
 	release := make(chan struct{})
