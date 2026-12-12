@@ -85,3 +85,15 @@ jobs:
         with:
           version: v2.15.0
           working-directory: aaru-server-v2
+
+  # Findings are printed, not enforced; see the nilaway target.
+  nilaway:
+    name: NilAway (report only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: aaru-server-v2/go.mod
+          cache-dependency-path: aaru-server-v2/go.sum
+      - run: make nilaway
