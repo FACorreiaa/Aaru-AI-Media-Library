@@ -33,6 +33,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -214,7 +215,11 @@ func serve(ctx context.Context, reader *config.Reader, log *slog.Logger) error {
 	api.RegisterOnShutdown(server.StopChats)
 	group, ctx := safe.WithContext(ctx)
 	group.Go(func() error {
-		log.Info("Server started and listening", "address", api.Addr)
+		// gomaxprocs is what the runtime took from the container's CPU limit. The two variables
+		// are logged because either can override it.
+		procs := runtime.GOMAXPROCS(0) //nolint:forbidigo // 0 reads the value, it sets nothing
+		log.Info("Server started and listening", "address", api.Addr,
+			"gomaxprocs", procs, "gomaxprocs_env", os.Getenv("GOMAXPROCS"), "godebug_env", os.Getenv("GODEBUG"))
 		if err := api.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			return fmt.Errorf("api server: %w", err)
 		}
