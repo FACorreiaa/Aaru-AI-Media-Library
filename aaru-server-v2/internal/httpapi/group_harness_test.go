@@ -40,6 +40,8 @@ func newGroupEnv(t *testing.T, tweak ...func(*Deps)) *groupEnv {
 		env.server = New(deps)
 		env.echo = env.server.Router(nil)
 	}
+	hub := env.server.Realtime
+	t.Cleanup(func() { hub.CloseAll(context.Background()) }) // each socket has a writer goroutine
 	return &groupEnv{libEnv: env}
 }
 
