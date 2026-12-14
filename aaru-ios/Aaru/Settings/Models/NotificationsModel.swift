@@ -4,7 +4,7 @@ import Observation
 
 typealias NotificationSettings = Components.Schemas.NotificationSettings
 
-/// Settings → Notifications: the three alerts, per account (GET/PATCH /v1/me/notifications). The
+/// Settings → Notifications: the four alerts, per account (GET/PATCH /v1/me/notifications). The
 /// same switches on every platform; on iPhone, turning one on also asks the system and registers
 /// this device (`PushRegistrar`). The Mac shows them too: alerts go to the iPhone and browsers.
 @MainActor
@@ -58,6 +58,7 @@ final class NotificationsModel {
         switch setting {
         case \.airing: update.airing = enabled
         case \.groupMentions: update.groupMentions = enabled
+        case \.sports: update.sports = enabled
         default: update.groupInvites = enabled
         }
         do {

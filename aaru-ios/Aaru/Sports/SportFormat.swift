@@ -192,6 +192,11 @@ struct SportsRefresh {
             }
         }
 
+        init(_ standings: SportStandingsList) {
+            pending = standings.pending || standings.items.contains(where: \.pending)
+            live = false
+        }
+
         init(_ schedule: SportSchedule, now: Date = .now) {
             pending = schedule.pending
             live = schedule.groups.contains { $0.events.contains { $0.isLiveOrDue(now: now) } }

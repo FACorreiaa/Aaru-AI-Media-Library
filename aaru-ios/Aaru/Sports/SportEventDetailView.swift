@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// One event (SPT-002, SPT-005), as a sheet: the teams and their badges (or a card's poster),
-/// the score or kick-off, the status, venue and round, then "Where to watch": the channels in
-/// the chosen country first, a way to choose one when none is set, and every other country
-/// folded away. Refreshes every 90 seconds while it is live and the app is active.
+/// the score or kick-off, the status, venue and round, a card's results fight by fight
+/// (SPT-009) or a match's league table (SPT-006), then "Where to watch": the channels in the
+/// chosen country first, a way to choose one when none is set, and every other country folded
+/// away. Refreshes every 90 seconds while it is live and the app is active.
 struct SportEventDetailView: View {
     let model: SportsModel
     let id: String
@@ -13,6 +14,7 @@ struct SportEventDetailView: View {
     @State private var settings: SportSettingsModel?
     @State private var choosesCountry = false
     @State private var shares = false
+    @State private var tableLeague: SportEventLink?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -24,6 +26,14 @@ struct SportEventDetailView: View {
                         VStack(alignment: .leading, spacing: 24) {
                             EventHeader(event: detail.event)
                             EventFacts(event: detail.event)
+                            if detail.event.isCard {
+                                CardResults(bouts: detail.bouts ?? [], status: detail.event.status)
+                            } else if let leagueId = detail.event.leagueId {
+                                Button("Table", systemImage: "list.number") {
+                                    tableLeague = SportEventLink(id: leagueId)
+                                }
+                                .buttonStyle(.bordered)
+                            }
                             WhereToWatch(detail: detail) { choosesCountry = true }
                             SportsCredit()
                         }
@@ -73,6 +83,9 @@ struct SportEventDetailView: View {
                 .task(id: scenePhase == .active) {
                     guard scenePhase == .active else { return }
                     await keepFresh()
+                }
+                .sheet(item: $tableLeague) { league in
+                    LeagueTableSheet(model: model, leagueId: league.id)
                 }
                 .sheet(isPresented: $choosesCountry) {
                     if let settings {

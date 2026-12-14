@@ -37,8 +37,9 @@
         }
 
         /// Fetches what is missing, all at once; art already saved is only marked as used, so the
-        /// trim keeps it. Best effort: a failed fetch leaves the glyph.
-        static func store(_ urls: [String]) async {
+        /// trim keeps it. Best effort: a failed fetch leaves the glyph. Badges (SPT-008) keep their
+        /// transparency as PNG; the lookup reads either by content, whatever the file's name.
+        static func store(_ urls: [String], format: UTType = .jpeg) async {
             guard let directory, !urls.isEmpty else { return }
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             await withTaskGroup(of: Void.self) { group in
@@ -55,7 +56,7 @@
                         var request = URLRequest(url: source)
                         request.timeoutInterval = 6
                         guard let (data, _) = try? await URLSession.shared.data(for: request),
-                              let small = downsample(data, maxPixel: maxPixel)
+                              let small = downsample(data, maxPixel: maxPixel, format: format)
                         else { return }
                         try? small.write(to: fileURL, options: .atomic)
                     }
@@ -84,7 +85,7 @@
             }
         }
 
-        static func downsample(_ data: Data, maxPixel: Int) -> Data? {
+        static func downsample(_ data: Data, maxPixel: Int, format: UTType = .jpeg) -> Data? {
             guard let source = CGImageSourceCreateWithData(data as CFData, nil),
                   let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                       kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -94,7 +95,7 @@
             else { return nil }
             let output = NSMutableData()
             guard let destination = CGImageDestinationCreateWithData(
-                output, UTType.jpeg.identifier as CFString, 1, nil
+                output, format.identifier as CFString, 1, nil
             ) else { return nil }
             CGImageDestinationAddImage(
                 destination,

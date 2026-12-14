@@ -13,8 +13,9 @@ struct SportsScreen: View {
     }
 }
 
-/// Sports: Favorites (each follow with what is live, next and last) and Schedule (one local day
-/// of the followed leagues, from a date strip). Near-live while the app is active: fetched again
+/// Sports: Favorites (each follow with what is live, next and last), Schedule (one local day
+/// of the followed leagues, from a date strip) and Tables (their standings, SPT-006). Near-live while the app is
+/// active: fetched again
 /// every 90 seconds while something shown is live, and after a few seconds while the server is
 /// still fetching. Lives only here: no Home rows, no library, no widgets.
 struct SportsView: View {
@@ -56,6 +57,8 @@ struct SportsView: View {
                     SportFavoritesView(model: model, onFind: { showsSearch = true }, onOpen: open)
                 case .schedule:
                     SportScheduleView(model: model, onFind: { showsSearch = true }, onOpen: open)
+                case .tables:
+                    SportTablesView(model: model, onFind: { showsSearch = true })
                 }
             }
         }

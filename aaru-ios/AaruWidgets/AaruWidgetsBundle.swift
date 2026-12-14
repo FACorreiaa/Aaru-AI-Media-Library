@@ -12,6 +12,7 @@ struct AaruWidgetsBundle: WidgetBundle {
         #if os(iOS)
             NowPlayingLiveActivity()
             NowWatchingLiveActivity()
+            MatchLiveActivity()
         #endif
     }
 }

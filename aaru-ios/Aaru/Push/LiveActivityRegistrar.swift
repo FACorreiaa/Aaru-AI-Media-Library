@@ -4,13 +4,15 @@
     import ActivityKit
     import Foundation
     import UIKit
+    import UniformTypeIdentifiers
 
     /// Hands ActivityKit's push tokens to the API (SCR-008, SCR-009) so the server can start the
     /// combined "Now playing" activity when the first thing starts playing, and update and end it
     /// as rows come, pause, tick and go: the device's push-to-start token, and the running
     /// activity's own token. Runs from launch, so a background launch for a pushed-in activity
     /// still sends its token; best effort, so a failed upload (signed out, offline) waits for the
-    /// next token. The by-hand "Now watching" activity has no push and is not followed.
+    /// next token. The by-hand "Now watching" activity has no push and is not followed. The match
+    /// activity (SPT-008) is followed the same way under its own type, and never ends the others.
     final class LiveActivityRegistrar: Sendable {
         /// Set once at launch, like `PushRegistrar.current`.
         @MainActor static var current: LiveActivityRegistrar?
@@ -36,6 +38,8 @@
             await withTaskGroup(of: Void.self) { group in
                 group.addTask { await self.followPushToStart() }
                 group.addTask { await self.followActivities() }
+                group.addTask { await self.followMatchPushToStart() }
+                group.addTask { await self.followMatches() }
             }
         }
 
@@ -97,13 +101,57 @@
             }
         }
 
+        // MARK: Matches (SPT-008)
+
+        private func followMatchPushToStart() async {
+            for await token in Activity<MatchActivityAttributes>.pushToStartTokenUpdates {
+                await upload(token, kind: .start, activity: .match)
+            }
+        }
+
+        /// Every match activity, running or new, each in its own task by id. Several may run at
+        /// once (the server starts at most two); none ends another or Now playing.
+        private func followMatches() async {
+            await withTaskGroup(of: Void.self) { group in
+                for id in Activity<MatchActivityAttributes>.activities.map(\.id) {
+                    group.addTask { await self.followMatch(activityID: id) }
+                }
+                for await activity in Activity<MatchActivityAttributes>.activityUpdates {
+                    let id = activity.id
+                    group.addTask { await self.followMatch(activityID: id) }
+                }
+            }
+        }
+
+        /// One match: its token goes up first, naming the match, then its badges are saved; then
+        /// each new token goes up.
+        private func followMatch(activityID: String) async {
+            guard let activity = Self.match(activityID) else { return }
+            let eventId = activity.attributes.eventId
+            let sent = activity.pushToken
+            if let sent {
+                await upload(sent, kind: .update, activity: .match, eventId: eventId)
+            }
+            await NowPlayingArtwork.store(activity.attributes.badgeURLs, format: .png)
+            guard let activity = Self.match(activityID) else { return }
+            for await token in activity.pushTokenUpdates where token != sent {
+                await upload(token, kind: .update, activity: .match, eventId: eventId)
+            }
+        }
+
+        private static func match(_ id: String) -> Activity<MatchActivityAttributes>? {
+            Activity<MatchActivityAttributes>.activities.first { $0.id == id }
+        }
+
         private static func activity(_ id: String) -> Activity<NowPlayingActivityAttributes>? {
             Activity<NowPlayingActivityAttributes>.activities.first { $0.id == id }
         }
 
         private func upload(
             _ token: Data,
-            kind: Components.Schemas.LiveActivityRegistration.KindPayload
+            kind: Components.Schemas.LiveActivityRegistration.KindPayload,
+            activity: Components.Schemas.LiveActivityRegistration.ActivityPayload = .nowPlaying,
+            eventId: String? = nil
         ) async {
             guard let api else { return }
             let hex = token.map { String(format: "%02x", $0) }.joined()
@@ -113,7 +161,8 @@
                 let environment = Components.Schemas.LiveActivityRegistration.EnvironmentPayload.production
             #endif
             let registration = Components.Schemas.LiveActivityRegistration(
-                token: hex, kind: kind, environment: environment, bundleId: Bundle.main.bundleIdentifier ?? ""
+                token: hex, kind: kind, activity: activity, eventId: eventId, environment: environment,
+                bundleId: Bundle.main.bundleIdentifier ?? ""
             )
             // A background wake can end mid-request: ask for the time to finish this one.
             let time = await BackgroundTime(named: "Live Activity token")
