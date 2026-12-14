@@ -13,6 +13,9 @@ import {
 import { cn } from '~/lib/utils'
 import { countryName } from '../../lib/sports/countries'
 import {
+  boutDetail,
+  boutLine,
+  boutSegments,
   clockLabel,
   eventTitle,
   groupBroadcasts,
@@ -23,14 +26,17 @@ import {
   whenLine,
 } from '../../lib/sports/model'
 import type {
+  SportBout,
   SportBroadcast,
   SportEvent,
   SportEventDetail,
   SportSide,
+  SportStandings,
 } from '../../lib/sports/model'
-import { getSportEvent } from '../../lib/sports/server'
+import { getSportEvent, getSportStandings } from '../../lib/sports/server'
 import { ShareDialog } from '../ShareDialog'
 import { SportBadge } from './SportBadge'
+import { StandingsTable } from './StandingsTable'
 
 /**
  * SPT-003's event sheet: the sides with badges, the score or the kick-off, status, venue and
@@ -230,6 +236,22 @@ export function EventSheet(props: {
             </Show>
           </div>
 
+          <Show when={isCard(event()) && detail()}>
+            {(found) => (
+              <CardResults
+                bouts={found().bouts ?? []}
+                started={event().status !== 'scheduled'}
+              />
+            )}
+          </Show>
+
+          {/* Keyed: another match's league starts its own folded table. */}
+          <Show keyed when={!isCard(event()) ? event().leagueId : undefined}>
+            {(leagueId) => (
+              <LeagueTable leagueId={leagueId} league={event().league} />
+            )}
+          </Show>
+
           <section
             aria-labelledby="where-to-watch"
             class="mt-6 border-t border-line px-5 pt-4 pb-6"
@@ -385,5 +407,129 @@ function Channels(props: { channels: SportBroadcast[] }) {
         )}
       </For>
     </ul>
+  )
+}
+
+/**
+ * SPT-009: a card's results, fight by fight, under its segments, as the provider has posted
+ * them so far. The provider posts results as the card goes or after it, never live.
+ */
+function CardResults(props: { bouts: SportBout[]; started: boolean }) {
+  return (
+    <section
+      aria-labelledby="card-results"
+      class="mt-6 border-t border-line px-5 pt-4"
+    >
+      <h3 id="card-results" class="font-display text-lg font-medium">
+        Results
+      </h3>
+      <Show
+        when={props.bouts.length > 0}
+        fallback={
+          <p class="mt-2 text-sm text-muted">
+            {props.started
+              ? 'Results show here as they are posted, fight by fight.'
+              : 'Results show here once the card starts.'}
+          </p>
+        }
+      >
+        <For each={boutSegments(props.bouts)}>
+          {(segment) => (
+            <div class="mt-3">
+              <Show when={segment.name}>
+                {(name) => <p class="eyebrow">{name()}</p>}
+              </Show>
+              <ul class="mt-1.5 flex flex-col divide-y divide-line">
+                <For each={segment.bouts}>
+                  {(bout) => (
+                    <li class="py-2 text-sm">
+                      <p class="font-medium">{boutLine(bout)}</p>
+                      <p class="text-xs text-muted">
+                        {[bout.weightClass, boutDetail(bout)]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </div>
+          )}
+        </For>
+      </Show>
+    </section>
+  )
+}
+
+/** SPT-006: the match's league table, folded, fetched on the first open. */
+function LeagueTable(props: { leagueId: string; league?: string }) {
+  const [table, setTable] = createSignal<SportStandings | null>(null)
+  const [problem, setProblem] = createSignal<string | null>(null)
+  let asked = false
+
+  async function load() {
+    if (asked) return
+    asked = true
+    try {
+      setTable(await getSportStandings({ data: { id: props.leagueId } }))
+    } catch (error) {
+      asked = false
+      setProblem(
+        error instanceof Error
+          ? error.message
+          : 'That table could not be loaded.',
+      )
+    }
+  }
+
+  return (
+    <div class="mt-6 border-t border-line px-5 pt-4">
+      <Collapsible
+        class="group rounded-panel border border-line"
+        onOpenChange={(open) => {
+          if (open) void load()
+        }}
+      >
+        <CollapsibleTrigger class="flex w-full cursor-pointer items-center justify-between gap-4 rounded-panel px-4 py-3 text-left text-sm font-semibold">
+          {props.league ? `${props.league} table` : 'League table'}
+          <span
+            aria-hidden="true"
+            class="text-lg leading-none text-muted transition-transform group-data-[expanded]:rotate-45"
+          >
+            +
+          </span>
+        </CollapsibleTrigger>
+        <CollapsibleContent class="px-2 pb-3">
+          <Show
+            when={table()}
+            fallback={
+              <Show
+                when={problem()}
+                fallback={<Skeleton class="mx-2 h-32 rounded-row" />}
+              >
+                {(message) => (
+                  <p role="alert" class="px-2 text-sm text-danger">
+                    {message()}
+                  </p>
+                )}
+              </Show>
+            }
+          >
+            {(found) => (
+              <Show
+                when={found().rows.length > 0}
+                fallback={
+                  <p class="px-2 text-sm text-muted">
+                    No table is listed for this league.
+                  </p>
+                }
+              >
+                <StandingsTable rows={found().rows} />
+              </Show>
+            )}
+          </Show>
+        </CollapsibleContent>
+      </Collapsible>
+    </div>
   )
 }

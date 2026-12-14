@@ -663,7 +663,7 @@ side; a phone switches Recent | Top. An album row is a link only where it leads 
 
 A tab of its own, and the only place sports appear: nothing on the Field, in the library, the
 calendar, Insights or a friend's profile. SofaScore is the reference for density, not for
-colour. A segmented control switches **Favorites** and **Schedule**.
+colour. A segmented control switches **Favorites**, **Schedule** and **Tables** (SPT-006).
 
 - **Favorites.** One card per follow, in follow order: badge, name, sport. Under it, a live
   game first (both sides, the score large in the display face, the clock beside a live dot),
@@ -674,15 +674,28 @@ colour. A segmented control switches **Favorites** and **Schedule**.
 - **Schedule.** A date strip, three days back to a week ahead, Today marked. The day's events
   grouped by league under the league badge; leagues with a followed team first. A row is time or
   clock, the two sides with badges, the score; a followed team's row carries the amber accent.
+- **Tables** (SPT-006, owner 2026-12-14). One card per league the user follows, then their
+  followed teams' leagues, at most ten: badge, name, season, then the table: rank, team with
+  badge, P, W, D, L, GD, Pts and form. A followed team's row carries the amber edge; the
+  provider's note (promotion, relegation) sits muted under the team. A heading per conference
+  or group when the league has them. On a phone W, D, L and GD leave; form shows from tablet
+  width. A league with no table says so; fight cards have none.
 - **Event.** A sheet: the sides, score or kick-off, status, venue and round, then "Where to
   watch": channels in the chosen country first; with no country chosen, one line that points to
-  Sports settings; "Other countries" folded, grouped by country.
+  Sports settings; "Other countries" folded, grouped by country. A match also folds its
+  league's table, fetched on first open. A card (UFC, MMA, boxing) lists its **Results** fight
+  by fight under Main card, Preliminary card…: "Winner def. Loser", then weight class, method,
+  round and time; a draw or no contest worded as such (SPT-009). Results come as the provider
+  posts them, so before any are posted it says they will show here.
 - **Follow.** Search across leagues, teams and players with a Follow toggle. First run, before
   anything is followed, shows the owner's picks (Premier League, La Liga, NBA, NFL, UFC, WWE…)
   as tappable badges.
 - **Refresh.** Every 90 s while the tab is visible and a live game is on screen; never a spinner
   over content that is already there. "Data: TheSportsDB" closes the tab, small and muted.
-- **Settings.** A Sports section holds the "Where to watch" country.
+- **Settings.** A Sports section holds the "Where to watch" country. Notifications has a
+  **Sports** switch (SPT-007…009): kick-off, goals and full time for followed teams, fight results
+  for followed promotions and fighters, and on iPhone the match Live Activity. A sports alert opens
+  the event's sheet (web `?event=`).
 - **Where.** In More (§18) on every client: the More tab on iPhone, the More section of the
   sidebar on iPad, Mac and the web. Hidden everywhere while the server has no sports provider.
 
@@ -1202,7 +1215,7 @@ new import source or connected app joins its page; it never gets a page of its o
 | --- | --- | --- | --- |
 | 1 | Account | `account` | Name and handle (one editor) · Favorites (a top 10 per kind, FAV-001) · Signed in with, Link Google · Aaru Plus (state; buy and manage on Apple only) · On this device: Appearance (System / Light / Dark) · Sign out |
 | 2 | Friends & privacy | `friends` | Add a friend · Asking you · Waiting on · Friends · Blocked · Show my badges and level to friends · Join the weekly friends board (2026-10-22) · Location: Concerts near, Remove (only while concerts are on). Footer: "Friends find you by your exact handle. Nobody can search or browse for you, and your library stays private." |
-| 3 | Notifications | `notifications` | New episodes · Mentions in groups · Group invites · this browser's alerts (web). Footer: "Requests from your connected agents always alert you." The switches are per account, so the Mac shows them too: "Alerts go to your iPhone and your browsers." |
+| 3 | Notifications | `notifications` | New episodes · Mentions in groups · Group invites · Sports · this browser's alerts (web). Footer: "Requests from your connected agents always alert you." The switches are per account, so the Mac shows them too: "Alerts go to your iPhone and your browsers." |
 | 4 | Import | `import` | Trakt · Bring your history, in `CLAUDE.md`'s import order: Stremio history, IMDb, Letterboxd, Goodreads, Pogdesign CAT, Netflix, MyAnimeList, AniList, Any other CSV · Music history (MUS-004): Last.fm, ListenBrainz (usernames), Spotify, YouTube (files), into the Music log · Imports (the jobs; "No imports yet." when none). A listening import's page shows new, already in the log and left out, then Add N listens, then Undo this import |
 | 5 | Connections | `connections` | Agents: the picker (Claude, Claude Code, Codex, Hermes, Gemini CLI, other MCP client, Browser extension) and live connections · Stremio: the addon, with "Import your Stremio history" linking to Import · MyAnimeList: connect, what goes over (status, episodes and score per season; only changes from now on, both ways, forward only; removals stay on the other side), "Connected as … · since …" and "Last read …", the entries removed on MyAnimeList that Aaru keeps, Reconnect when MAL stopped accepting Aaru (SCR-005, SCR-010, owner 2026-10-23) · Music: scrobblers, the last listen → Listens. One verb: Disconnect |
 | 6 | Your data | `data` | AI data sharing: the disclosure and its switch (PRV-002) · Recaps: this year, last month, last year · History: every journaled action, newest first, by whom (you, an import, a connection), with Undo · Export: Everything (JSON), Library spreadsheet (CSV) |

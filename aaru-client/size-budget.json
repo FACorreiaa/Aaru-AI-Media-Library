@@ -1,5 +1,5 @@
 {
-  "totalJs": 786607,
+  "totalJs": 788847,
   "css": 27814,
   "shared": 99017,
   "routes": {
@@ -42,7 +42,7 @@
     "/_shell/app_/settings/friends": 107063,
     "/_shell/app_/settings/import": 116172,
     "/_shell/app_/settings/notifications": 106652,
-    "/_shell/app_/sports": 124181,
+    "/_shell/app_/sports": 128489,
     "/_shell/app_/title/$id": 169500,
     "/_shell/app_/world/$titleId": 109321,
     "/_shell/app_/worlds": 107708,

@@ -4,6 +4,9 @@ import {
   PENDING_MAX_TRIES,
   PENDING_RETRY_MS,
   addDays,
+  boutDetail,
+  boutLine,
+  boutSegments,
   clockLabel,
   dayName,
   dayStrip,
@@ -17,11 +20,19 @@ import {
   placeLine,
   refreshDelay,
   scheduleState,
+  signed,
   sportQuery,
+  standingGroups,
+  standingsState,
   statusLabel,
   whenLine,
 } from './model'
-import type { SportEvent, SportFavorite } from './model'
+import type {
+  SportBout,
+  SportEvent,
+  SportFavorite,
+  SportStandingRow,
+} from './model'
 import { countries, countryName, isCountryCode, regionOf } from './countries'
 
 const event = (over: Partial<SportEvent> = {}): SportEvent => ({
@@ -320,5 +331,84 @@ describe('countries', () => {
     expect(list.map((c) => c.name)).toEqual(
       list.map((c) => c.name).sort((a, b) => a.localeCompare(b)),
     )
+  })
+})
+
+describe('tables', () => {
+  const row = (rank: number, group?: string): SportStandingRow => ({
+    rank,
+    team: { name: `Team ${rank}` },
+    group,
+    isFavorite: false,
+  })
+
+  it('keeps one group for a league without groups', () => {
+    const groups = standingGroups([row(1), row(2)])
+    expect(groups).toHaveLength(1)
+    expect(groups[0].name).toBeNull()
+    expect(groups[0].rows.map((r) => r.rank)).toEqual([1, 2])
+  })
+
+  it('splits conferences in first-seen order', () => {
+    const groups = standingGroups([
+      row(1, 'East'),
+      row(1, 'West'),
+      row(2, 'East'),
+    ])
+    expect(groups.map((g) => [g.name, g.rows.length])).toEqual([
+      ['East', 2],
+      ['West', 1],
+    ])
+  })
+
+  it('prints goal difference signed', () => {
+    expect(signed(12)).toBe('+12')
+    expect(signed(0)).toBe('0')
+    expect(signed(-3)).toBe('−3')
+    expect(signed(undefined)).toBe('–')
+  })
+
+  it('asks again only while a table is pending', () => {
+    expect(
+      standingsState({ items: [], pending: true, unavailable: false }),
+    ).toEqual({ live: false, pending: true })
+  })
+})
+
+describe('card results', () => {
+  const bout = (over: Partial<SportBout> = {}): SportBout => ({
+    winner: 'Diego Lopes',
+    loser: 'Charles Oliveira',
+    outcome: 'win',
+    ...over,
+  })
+
+  it('words each outcome', () => {
+    expect(boutLine(bout())).toBe('Diego Lopes def. Charles Oliveira')
+    expect(boutLine(bout({ outcome: 'draw' }))).toBe(
+      'Diego Lopes and Charles Oliveira drew',
+    )
+    expect(boutLine(bout({ outcome: 'no_contest' }))).toBe(
+      'Diego Lopes vs. Charles Oliveira: no contest',
+    )
+  })
+
+  it('joins what was posted of method, round and time', () => {
+    expect(
+      boutDetail(bout({ method: 'KO (punches)', round: 1, time: '0:58' })),
+    ).toBe('KO (punches) · R1 · 0:58')
+    expect(boutDetail(bout())).toBe('')
+  })
+
+  it('groups fights under their segments in card order', () => {
+    const segments = boutSegments([
+      bout({ segment: 'Main card' }),
+      bout({ segment: 'Main card' }),
+      bout({ segment: 'Preliminary card' }),
+    ])
+    expect(segments.map((s) => [s.name, s.bouts.length])).toEqual([
+      ['Main card', 2],
+      ['Preliminary card', 1],
+    ])
   })
 })

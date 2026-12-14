@@ -7,6 +7,7 @@ import { EventSheet } from '../components/sports/EventSheet'
 import { FavoritesView } from '../components/sports/FavoritesView'
 import { FollowDialog } from '../components/sports/FollowDialog'
 import { ScheduleView } from '../components/sports/ScheduleView'
+import { TablesView } from '../components/sports/TablesView'
 import { localDayKey } from '../lib/calendar/model'
 import { lastShown } from '../lib/presence'
 import { optionalEnum, optionalString } from '../lib/search-params'
@@ -17,22 +18,27 @@ import type {
   SportSettings,
 } from '../lib/sports/model'
 import { sportSettingsQuery } from '../lib/sports/query'
-import { followSport, unfollowSport } from '../lib/sports/server'
+import { followSport, getSportEvent, unfollowSport } from '../lib/sports/server'
 import { viewerTimeZone } from '../lib/timezone'
 
 const SPORTS_DB = 'https://www.thesportsdb.com'
 
 // SPT-003: Sports on the web, a destination of its own and the only place sports appear
-// (DESIGN.md §13a). Favorites and Schedule (`?view=schedule&date=`), an event sheet with
-// "Where to watch", search to follow and the first-run picks. Scores and times depend on the
+// (DESIGN.md §13a). Favorites, Schedule (`?view=schedule&date=`) and Tables (`?view=tables`,
+// SPT-006), an event sheet with "Where to watch", search to follow and the first-run picks. A
+// sports alert opens `?event=<id>`: that event's sheet over the view (SPT-007). Scores and times depend on the
 // viewer's clock and zone, so everything below the heading loads in the browser.
 export const Route = createFileRoute('/_shell/app_/sports')({
   head: () => ({ meta: [{ title: 'Sports · Aaru' }] }),
-  validateSearch: (search): { view?: 'schedule'; date?: string } => {
+  validateSearch: (
+    search,
+  ): { view?: 'schedule' | 'tables'; date?: string; event?: string } => {
     const date = optionalString(search.date)
+    const event = optionalString(search.event)
     return {
-      view: optionalEnum(search.view, ['schedule']),
+      view: optionalEnum(search.view, ['schedule', 'tables']),
       date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,
+      event: event && /^\d{1,20}$/.test(event) ? event : undefined,
     }
   },
   loader: async ({ context: { queryClient } }) => ({
@@ -44,7 +50,7 @@ export const Route = createFileRoute('/_shell/app_/sports')({
   component: SportsPage,
 })
 
-type View = 'favorites' | 'schedule'
+type View = 'favorites' | 'schedule' | 'tables'
 
 function SportsPage() {
   const loaded = Route.useLoaderData()
@@ -64,7 +70,28 @@ function SportsPage() {
   onMount(() => {
     setTimeZone(viewerTimeZone())
     setToday(localDayKey(new Date()))
+    const opened = search().event
+    if (opened) void openFromAlert(opened)
   })
+
+  // A tapped alert names only the event: its sheet opens once the event is known, and the
+  // address drops it so a reload does not open it again.
+  async function openFromAlert(id: string) {
+    void navigate({
+      search: (prev) => ({ ...prev, event: undefined }),
+      replace: true,
+    })
+    try {
+      const found = await getSportEvent({ data: { id } })
+      setEvent(found.event)
+    } catch (error) {
+      setProblem(
+        error instanceof Error
+          ? error.message
+          : 'That event could not be loaded.',
+      )
+    }
+  }
 
   const available = () => loaded().settings?.available === true
   const view = (): View => search().view ?? 'favorites'
@@ -143,11 +170,12 @@ function SportsPage() {
             options={[
               { value: 'favorites', label: 'Favorites' },
               { value: 'schedule', label: 'Schedule' },
+              { value: 'tables', label: 'Tables' },
             ]}
             value={view()}
             onChange={(next) =>
               void navigate({
-                search: next === 'schedule' ? { view: 'schedule' } : {},
+                search: next === 'favorites' ? {} : { view: next },
                 replace: true,
               })
             }
@@ -202,6 +230,12 @@ function SportsPage() {
                       })
                     }
                     onOpenEvent={setEvent}
+                    onSearch={() => setSearching(true)}
+                  />
+                </Match>
+                <Match when={view() === 'tables'}>
+                  <TablesView
+                    version={version()}
                     onSearch={() => setSearching(true)}
                   />
                 </Match>
