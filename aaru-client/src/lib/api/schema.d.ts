@@ -2068,6 +2068,43 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/sports/standings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * The tables of the leagues the user follows and of followed teams' leagues (SPT-006).
+     * @description At most 10 leagues, in follow order. Entries still being fetched come back `pending`.
+     */
+    get: operations['getSportStandingsList']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/sports/leagues/{id}/standings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** One league's current table (SPT-006). Empty rows when the provider has none. */
+    get: operations['getSportStandings']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/sports/events/{id}': {
     parameters: {
       query?: never
@@ -3578,6 +3615,13 @@ export interface components {
        */
       kind: 'start' | 'update'
       /**
+       * @description Which Live Activity the token belongs to: "Now playing" (`NowPlayingActivityAttributes`, the default) or a sports match (`MatchActivityAttributes`, SPT-008).
+       * @enum {string}
+       */
+      activity?: 'now_playing' | 'match'
+      /** @description A match activity's sport event id, with `kind` `update`. */
+      eventId?: string
+      /**
        * Format: uuid
        * @deprecated
        * @description Ignored since SCR-009, when one activity shows everything playing.
@@ -3686,11 +3730,14 @@ export interface components {
       groupMentions: boolean
       /** @description Push when a friend invites you into a group. */
       groupInvites: boolean
+      /** @description Push kick-off, scores and full time for followed teams' and players' matches, and each fight result on a followed promotion's or fighter's card (SPT-007, SPT-009); on iPhone, also the match Live Activity (SPT-008). */
+      sports: boolean
     }
     NotificationSettingsUpdate: {
       airing?: boolean
       groupMentions?: boolean
       groupInvites?: boolean
+      sports?: boolean
     }
     GoogleSignInRequest: {
       idToken: string
@@ -4843,6 +4890,60 @@ export interface components {
       /** @description Every other channel the provider lists, by country. */
       elsewhere: components['schemas']['SportBroadcast'][]
       watchCountryCode?: string
+      /** @description A fight card's results, fight by fight, as the provider has posted them so far (SPT-009). Empty for a match, and for a card nothing is posted for yet. */
+      bouts?: components['schemas']['SportBout'][]
+    }
+    /** @description One fight's result on a card, read from the provider's text. */
+    SportBout: {
+      /** @description The part of the card: "Main card", "Preliminary card". */
+      segment?: string
+      weightClass?: string
+      /** @description The winner; with a draw or no contest, the first named. */
+      winner: string
+      loser: string
+      /** @enum {string} */
+      outcome: 'win' | 'draw' | 'no_contest'
+      /** @description "KO (punches)", "Decision (unanimous) (29–28, 29–28, 29–28)". */
+      method?: string
+      round?: number
+      /** @description "0:58". */
+      time?: string
+    }
+    SportStandingRow: {
+      rank: number
+      team: components['schemas']['SportSide']
+      /** @description A conference or group, when the league has them. */
+      group?: string
+      played?: number
+      won?: number
+      drawn?: number
+      lost?: number
+      goalsFor?: number
+      goalsAgainst?: number
+      goalDifference?: number
+      points?: number
+      /** @description The last results, newest last: "WWDLW". */
+      form?: string
+      /** @description The provider's note: "Promotion - Champions League". */
+      note?: string
+      /** @description A followed team. */
+      isFavorite: boolean
+    }
+    SportStandings: {
+      leagueId: string
+      league?: string
+      sport?: string
+      badgeUrl?: string
+      season?: string
+      rows: components['schemas']['SportStandingRow'][]
+      /** @description Still being fetched; ask again in a few seconds. */
+      pending: boolean
+      unavailable: boolean
+    }
+    SportStandingsList: {
+      items: components['schemas']['SportStandings'][]
+      pending: boolean
+      unavailable: boolean
     }
     SportSettings: {
       /** @description ISO 3166-1 alpha-2. */
@@ -9370,6 +9471,50 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['SportSchedule']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  getSportStandingsList: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The tables. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SportStandingsList']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  getSportStandings: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The table. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SportStandings']
         }
       }
       default: components['responses']['Error']

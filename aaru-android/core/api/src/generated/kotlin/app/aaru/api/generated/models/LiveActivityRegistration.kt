@@ -27,6 +27,8 @@ import kotlinx.serialization.Contextual
  * @param kind `start` is the device's push-to-start token; `update` one activity's own.
  * @param environment 
  * @param bundleId 
+ * @param activity Which Live Activity the token belongs to: \"Now playing\" (`NowPlayingActivityAttributes`, the default) or a sports match (`MatchActivityAttributes`, SPT-008).
+ * @param eventId A match activity's sport event id, with `kind` `update`.
  * @param watchEventId Ignored since SCR-009, when one activity shows everything playing.
  */
 @Serializable
@@ -46,6 +48,14 @@ public data class LiveActivityRegistration (
 
     @SerialName(value = "bundleId")
     val bundleId: kotlin.String,
+
+    /* Which Live Activity the token belongs to: \"Now playing\" (`NowPlayingActivityAttributes`, the default) or a sports match (`MatchActivityAttributes`, SPT-008). */
+    @SerialName(value = "activity")
+    val activity: LiveActivityRegistration.Activity? = null,
+
+    /* A match activity's sport event id, with `kind` `update`. */
+    @SerialName(value = "eventId")
+    val eventId: kotlin.String? = null,
 
     /* Ignored since SCR-009, when one activity shows everything playing. */
     @Contextual @SerialName(value = "watchEventId")
@@ -73,6 +83,16 @@ public data class LiveActivityRegistration (
     public enum class Environment(public val value: kotlin.String) {
         @SerialName(value = "sandbox") sandbox("sandbox"),
         @SerialName(value = "production") production("production");
+    }
+    /**
+     * Which Live Activity the token belongs to: \"Now playing\" (`NowPlayingActivityAttributes`, the default) or a sports match (`MatchActivityAttributes`, SPT-008).
+     *
+     * Values: nowPlaying,match
+     */
+    @Serializable
+    public enum class Activity(public val value: kotlin.String) {
+        @SerialName(value = "now_playing") nowPlaying("now_playing"),
+        @SerialName(value = "match") match("match");
     }
 
 }

@@ -174,6 +174,8 @@ import app.aaru.api.generated.models.SportFollowList
 import app.aaru.api.generated.models.SportSchedule
 import app.aaru.api.generated.models.SportSettings
 import app.aaru.api.generated.models.SportSettingsInput
+import app.aaru.api.generated.models.SportStandings
+import app.aaru.api.generated.models.SportStandingsList
 import app.aaru.api.generated.models.Stats
 import app.aaru.api.generated.models.StremioLink
 import app.aaru.api.generated.models.TitleDetail
@@ -1719,6 +1721,33 @@ public interface DefaultApi {
      */
     @GET("v1/me/sport-settings")
     public suspend fun getSportSettings(): Response<SportSettings>
+
+    /**
+     * GET v1/sports/leagues/{id}/standings
+     * One league&#39;s current table (SPT-006). Empty rows when the provider has none.
+     * 
+     * Responses:
+     *  - 200: The table.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @return [SportStandings]
+     */
+    @GET("v1/sports/leagues/{id}/standings")
+    public suspend fun getSportStandings(@Path("id") id: kotlin.String): Response<SportStandings>
+
+    /**
+     * GET v1/sports/standings
+     * The tables of the leagues the user follows and of followed teams&#39; leagues (SPT-006).
+     * At most 10 leagues, in follow order. Entries still being fetched come back `pending`.
+     * Responses:
+     *  - 200: The tables.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @return [SportStandingsList]
+     */
+    @GET("v1/sports/standings")
+    public suspend fun getSportStandingsList(): Response<SportStandingsList>
 
     /**
      * GET v1/sports/suggested
