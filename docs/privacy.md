@@ -80,6 +80,17 @@ start, pause and stop playing something, and Aaru keeps that playback session (t
 episode, position and length) so it can tick off what you finished. Your changes from Stremio
 appear in your history like any other. Revoking the link in Settings stops all of it.
 
+**Browser extension.** If you install Aaru's extension for Chrome or Firefox and connect it, it
+holds a token that can only report playback, stored in the extension and listed in Settings,
+Connections, where you can revoke it. On Netflix, Disney+ and Prime Video it reads the player
+page you are on: the title, season and episode shown in the player, the page address, and the
+video's position and length. It sends that to Aaru when you start, pause and stop, and Aaru keeps
+the playback session (the title, episode, position and length) so it can tick off what you
+finished. On YouTube it reads the video's id, name and channel for Now playing (below). Apart
+from Aaru's own page that hands it the token, it reads no other site, and nothing else on these
+ones: no account, profile, history or other titles. It changes nothing on the page. It keeps your last few plays in the browser to show them in its
+window; removing the extension deletes them. Revoking the token stops all of it.
+
 **Now playing.** While something plays, Aaru keeps what your players report so it can show it on
 Home and on your iPhone's Lock Screen: the episode or film, or the track a music scrobbler says
 is playing, or the YouTube video the browser extension sees (its id, name and channel). A track
