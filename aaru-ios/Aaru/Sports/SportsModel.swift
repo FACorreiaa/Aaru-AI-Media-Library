@@ -14,6 +14,10 @@ typealias SportScheduleGroup = Components.Schemas.SportScheduleGroup
 typealias SportBroadcast = Components.Schemas.SportBroadcast
 typealias SportEventDetail = Components.Schemas.SportEventDetail
 typealias SportSettings = Components.Schemas.SportSettings
+typealias SportStandings = Components.Schemas.SportStandings
+typealias SportStandingsList = Components.Schemas.SportStandingsList
+typealias SportStandingRow = Components.Schemas.SportStandingRow
+typealias SportBout = Components.Schemas.SportBout
 
 extension SportEntity {
     /// One follow's identity: kind and provider id ("team/133604").
@@ -40,7 +44,7 @@ extension SportEntity {
 @Observable
 final class SportsModel {
     enum Section: String, CaseIterable, Identifiable {
-        case favorites, schedule
+        case favorites, schedule, tables
 
         var id: String {
             rawValue
@@ -50,6 +54,7 @@ final class SportsModel {
             switch self {
             case .favorites: String(localized: "Favorites")
             case .schedule: String(localized: "Schedule")
+            case .tables: String(localized: "Tables")
             }
         }
     }
@@ -64,6 +69,9 @@ final class SportsModel {
     private(set) var schedules: [String: SportSchedule] = [:]
     private(set) var failedDays: Set<String> = []
     private(set) var suggestions: [SportEntity] = []
+    /// Tables (SPT-006): the followed leagues' standings and followed teams' leagues'.
+    private(set) var standings: SportStandingsList?
+    private(set) var standingsFailed = false
     /// True once a response said Sports are off on this server.
     private(set) var unavailable = false
     /// Follows being written, by `followKey`.
@@ -127,6 +135,7 @@ final class SportsModel {
         switch section {
         case .favorites: await loadFavorites()
         case .schedule: await loadSchedule(day)
+        case .tables: await loadStandings()
         }
     }
 
@@ -182,6 +191,41 @@ final class SportsModel {
             }
         }
         return nil
+    }
+
+    /// The tables of the user's leagues (SPT-006). Tables do not move while a match is on, so only
+    /// a `pending` answer is asked again.
+    @discardableResult
+    func loadStandings() async -> SportsRefresh.Snapshot? {
+        guard let api else { return nil }
+        do {
+            switch try await api.getSportStandingsList() {
+            case let .ok(response):
+                let list = try response.body.json
+                standings = list
+                unavailable = list.unavailable
+                standingsFailed = false
+                return SportsRefresh.Snapshot(list)
+            case .default:
+                standingsFailed = standings == nil
+                if standings != nil {
+                    problem = String(localized: "Tables could not be refreshed.")
+                }
+            }
+        } catch {
+            if !Self.isCancellation(error) {
+                standingsFailed = standings == nil
+            }
+        }
+        return nil
+    }
+
+    /// One league's table, for an event's "Table"; nil when it could not be loaded.
+    func standings(leagueId: String) async -> SportStandings? {
+        guard let api,
+              case let .ok(response) = try? await api.getSportStandings(path: .init(id: leagueId))
+        else { return nil }
+        return try? response.body.json
     }
 
     /// The fixed picks for a first visit (the same for everyone; never a recommendation).

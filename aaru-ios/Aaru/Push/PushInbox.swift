@@ -16,4 +16,6 @@ final class PushInbox {
     var importID: String?
     /// The group channel or invites to open, from the alert's `url` (GRP-012).
     var groupLink: URL?
+    /// The sport event to open in Sports, from a sports alert's `sportEventId` (SPT-007…009).
+    var sportEventID: String?
 }

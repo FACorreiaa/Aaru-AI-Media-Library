@@ -255,6 +255,19 @@ enum WidgetLink {
         URL(string: "\(scheme)://title/\(libraryItemId)")
     }
 
+    /// A sport event's link (SPT-008): the match Live Activity opens its event in Sports.
+    static func sportEvent(_ id: String) -> URL? {
+        URL(string: "\(scheme)://sport/\(id)")
+    }
+
+    /// The event id in a sport event link, or nil for any other URL.
+    static func sportEventId(in url: URL) -> String? {
+        guard url.scheme == scheme, url.host() == "sport",
+              let id = url.pathComponents.dropFirst().first, !id.isEmpty
+        else { return nil }
+        return id
+    }
+
     /// The library item id in a title link, or nil for any other URL.
     static func libraryItemId(in url: URL) -> String? {
         guard url.scheme == scheme, url.host() == "title",

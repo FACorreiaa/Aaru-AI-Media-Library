@@ -214,6 +214,7 @@ struct MainTabs: View {
                 linkedTitle = LinkedTitle(id: id)
                 PushInbox.shared.libraryItemID = nil
             }
+            .opensSportEventsFromPush(api: api)
             .onChange(of: PushInbox.shared.groupLink, initial: true) { _, url in
                 guard let url else { return }
                 openGroup(url)
@@ -301,6 +302,8 @@ private extension MainTabs {
         }
         if let id = WidgetLink.libraryItemId(in: url) {
             linkedTitle = LinkedTitle(id: id)
+        } else if let id = WidgetLink.sportEventId(in: url) {
+            PushInbox.shared.sportEventID = id
         } else if !router.open(url) {
             openGroup(url)
         }

@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Settings → Notifications (§18): three switches, per account, on every platform (UX-032).
+/// Settings → Notifications (§18): four switches, per account, on every platform (UX-032); Sports
+/// (SPT-007…009) in its own section.
 struct NotificationsPage: View {
     let model: NotificationsModel
 
@@ -13,6 +14,12 @@ struct NotificationsPage: View {
                 Toggle("Group invites", isOn: binding(\.groupInvites))
             } footer: {
                 Text(footer)
+            }
+            .disabled(!model.hasLoaded)
+            Section {
+                Toggle("Sports", isOn: binding(\.sports))
+            } footer: {
+                Text(sportsFooter)
             }
             .disabled(!model.hasLoaded)
         }
@@ -30,6 +37,20 @@ struct NotificationsPage: View {
         ]
         #if os(macOS)
             lines.append(String(localized: "Alerts go to your iPhone and your browsers."))
+        #endif
+        return lines.joined(separator: "\n\n")
+    }
+
+    private var sportsFooter: String {
+        var lines = [
+            String(localized: """
+            Kick-off, goals and full time for teams you follow, and fight results for promotions and \
+            fighters you follow.
+            """),
+        ]
+        #if os(iOS)
+            lines
+                .append(String(localized: "A match you follow also shows its score on the Lock Screen while it plays."))
         #endif
         return lines.joined(separator: "\n\n")
     }
