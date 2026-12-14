@@ -11,6 +11,8 @@ import type {
   SportFavorites,
   SportSchedule,
   SportSettings,
+  SportStandings,
+  SportStandingsList,
 } from './model'
 
 // SPT-003 on the web: the Worker forwards to `/v1/sports/*`, `/v1/me/sport-follows` and
@@ -132,3 +134,24 @@ export const unfollowSport = createServerFn({ method: 'POST' })
     if (!response.ok)
       throw new Error(errorMessage(error, 'That was not unfollowed.'))
   })
+
+/** SPT-006 · the tables of the user's leagues. */
+export const getSportStandingsList = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<SportStandingsList> =>
+    check(
+      await api(sessionToken()).GET('/v1/sports/standings'),
+      'The tables could not be loaded.',
+    ),
+)
+
+/** SPT-006 · one league's table. */
+export const getSportStandings = createServerFn({ method: 'GET' })
+  .validator(z.object({ id: providerId }))
+  .handler(async ({ data }): Promise<SportStandings> =>
+    check(
+      await api(sessionToken()).GET('/v1/sports/leagues/{id}/standings', {
+        params: { path: { id: data.id } },
+      }),
+      'That table could not be loaded.',
+    ),
+  )

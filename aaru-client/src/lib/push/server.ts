@@ -50,6 +50,7 @@ export const saveNotifications = createServerFn({ method: 'POST' })
       airing: z.boolean().optional(),
       groupMentions: z.boolean().optional(),
       groupInvites: z.boolean().optional(),
+      sports: z.boolean().optional(),
     }),
   )
   .handler(async ({ data }): Promise<NotificationSettings> =>

@@ -16,6 +16,10 @@ export type SportScheduleGroup = components['schemas']['SportScheduleGroup']
 export type SportBroadcast = components['schemas']['SportBroadcast']
 export type SportEventDetail = components['schemas']['SportEventDetail']
 export type SportSettings = components['schemas']['SportSettings']
+export type SportBout = components['schemas']['SportBout']
+export type SportStandings = components['schemas']['SportStandings']
+export type SportStandingRow = components['schemas']['SportStandingRow']
+export type SportStandingsList = components['schemas']['SportStandingsList']
 
 export const SPORT_KINDS = ['league', 'team', 'player'] as const
 
@@ -334,3 +338,69 @@ export function scheduleState(schedule: SportSchedule): LiveState {
 /** A follow's key, the same for an entity in search, in picks and in Favorites. */
 export const followKey = (entity: Pick<SportEntity, 'kind' | 'id'>) =>
   `${entity.kind}:${entity.id}`
+
+// SPT-006 · tables. A league's rows arrive in rank order; a league with conferences or groups
+// names each row's, and they are shown under one heading per group, in first-seen order.
+
+export type StandingGroup = { name: string | null; rows: SportStandingRow[] }
+
+export function standingGroups(rows: SportStandingRow[]): StandingGroup[] {
+  const groups: StandingGroup[] = []
+  for (const row of rows) {
+    const name = row.group ?? null
+    const found = groups.find((g) => g.name === name)
+    if (found) found.rows.push(row)
+    else groups.push({ name, rows: [row] })
+  }
+  return groups
+}
+
+/** Goal difference as a table prints it: +12, 0, −3. */
+export function signed(n: number | undefined): string {
+  if (n === undefined) return '–'
+  if (n > 0) return `+${n}`
+  if (n < 0) return `−${Math.abs(n)}`
+  return '0'
+}
+
+/** Tables ask again only while one is still being fetched: a table moves after a match. */
+export function standingsState(list: SportStandingsList): LiveState {
+  return { live: false, pending: list.pending }
+}
+
+// SPT-009 · a card's results, fight by fight.
+
+/** "Diego Lopes def. Charles Oliveira", "A and B drew", "A vs. B: no contest". */
+export function boutLine(bout: SportBout): string {
+  switch (bout.outcome) {
+    case 'draw':
+      return `${bout.winner} and ${bout.loser} drew`
+    case 'no_contest':
+      return `${bout.winner} vs. ${bout.loser}: no contest`
+    default:
+      return `${bout.winner} def. ${bout.loser}`
+  }
+}
+
+/** "KO (punches) · R1 · 0:58", the parts the provider posted. */
+export function boutDetail(bout: SportBout): string {
+  const parts: string[] = []
+  if (bout.method) parts.push(bout.method)
+  if (bout.round !== undefined) parts.push(`R${bout.round}`)
+  if (bout.time) parts.push(bout.time)
+  return parts.join(' · ')
+}
+
+export type BoutSegment = { name: string | null; bouts: SportBout[] }
+
+/** A card's fights under its segments (Main card, Preliminary card), in card order. */
+export function boutSegments(bouts: SportBout[]): BoutSegment[] {
+  const out: BoutSegment[] = []
+  for (const bout of bouts) {
+    const name = bout.segment ?? null
+    const last = out.at(-1)
+    if (last && last.name === name) last.bouts.push(bout)
+    else out.push({ name, bouts: [bout] })
+  }
+  return out
+}

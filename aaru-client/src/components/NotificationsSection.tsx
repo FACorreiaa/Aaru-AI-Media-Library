@@ -33,6 +33,12 @@ const switches: { key: SettingKey; label: string; detail: string }[] = [
     label: 'Group invites',
     detail: 'When a friend invites you into a group.',
   },
+  {
+    key: 'sports',
+    label: 'Sports',
+    detail:
+      'Kick-off, goals and full time for teams you follow, and fight results for promotions and fighters you follow.',
+  },
 ]
 
 // Alerts in this browser. The switches are the account's, shared with the Apple apps, and reach
