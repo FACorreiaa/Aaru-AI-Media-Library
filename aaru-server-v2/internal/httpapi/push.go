@@ -58,7 +58,7 @@ func (s *Server) UpdateNotificationSettings(ctx context.Context, req api.UpdateN
 	if req.Body == nil {
 		return nil, apperr.BadRequest()
 	}
-	settings, err := s.pushService().UpdateNotificationSettings(ctx, userID, req.Body.Airing, req.Body.GroupMentions, req.Body.GroupInvites)
+	settings, err := s.pushService().UpdateNotificationSettings(ctx, userID, req.Body.Airing, req.Body.GroupMentions, req.Body.GroupInvites, req.Body.Sports)
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +66,7 @@ func (s *Server) UpdateNotificationSettings(ctx context.Context, req api.UpdateN
 }
 
 func notificationSettingsDTO(s push.Settings) api.NotificationSettings {
-	return api.NotificationSettings{Airing: s.Airing, GroupMentions: s.GroupMentions, GroupInvites: s.GroupInvites}
+	return api.NotificationSettings{Airing: s.Airing, GroupMentions: s.GroupMentions, GroupInvites: s.GroupInvites, Sports: s.Sports}
 }
 
 func (s *Server) GetWebPushKey(ctx context.Context, _ api.GetWebPushKeyRequestObject) (api.GetWebPushKeyResponseObject, error) {

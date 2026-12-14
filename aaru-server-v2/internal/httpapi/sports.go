@@ -147,10 +147,74 @@ func (s *Server) GetSportEvent(ctx context.Context, req api.GetSportEventRequest
 	if detail == nil {
 		return nil, apperr.NotFound("No such event.")
 	}
+	bouts := sportBoutDTOs(detail.Bouts)
 	return api.GetSportEvent200JSONResponse{
 		Event: sportEventDTO(detail.Event, detail.IsFavorite), InYourCountry: sportBroadcastDTOs(detail.InYourCountry),
 		Elsewhere: sportBroadcastDTOs(detail.Elsewhere), WatchCountryCode: detail.WatchCountryCode,
+		Bouts: &bouts,
 	}, nil
+}
+
+// GetSportStandingsList is the Tables tab: the user's leagues' tables (SPT-006).
+func (s *Server) GetSportStandingsList(ctx context.Context, _ api.GetSportStandingsListRequestObject) (api.GetSportStandingsListResponseObject, error) {
+	userID, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	list, err := s.Sports.StandingsList(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	items := make([]api.SportStandings, 0, len(list.Items))
+	for _, t := range list.Items {
+		items = append(items, sportStandingsDTO(t))
+	}
+	return api.GetSportStandingsList200JSONResponse{Items: items, Pending: list.Pending, Unavailable: list.Unavailable}, nil
+}
+
+// GetSportStandings is one league's table (SPT-006).
+func (s *Server) GetSportStandings(ctx context.Context, req api.GetSportStandingsRequestObject) (api.GetSportStandingsResponseObject, error) {
+	userID, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !isSportsProviderID(req.Id) {
+		return nil, apperr.NotFound()
+	}
+	if err := s.Sports.AllowEvent(userID); err != nil {
+		return nil, err
+	}
+	table, err := s.Sports.Standings(ctx, req.Id, userID)
+	if err != nil {
+		return nil, err
+	}
+	return api.GetSportStandings200JSONResponse(sportStandingsDTO(table)), nil
+}
+
+func sportStandingsDTO(t sports.Standings) api.SportStandings {
+	rows := make([]api.SportStandingRow, 0, len(t.Rows))
+	for _, r := range t.Rows {
+		rows = append(rows, api.SportStandingRow{
+			Rank: r.Rank, Team: *sportSideDTO(&r.Team), Group: r.Group, Played: r.Played, Won: r.Won, Drawn: r.Drawn,
+			Lost: r.Lost, GoalsFor: r.GoalsFor, GoalsAgainst: r.GoalsAgainst, GoalDifference: r.GoalDiff,
+			Points: r.Points, Form: r.Form, Note: r.Note, IsFavorite: r.Team.ID != nil && t.Favorites[*r.Team.ID],
+		})
+	}
+	return api.SportStandings{
+		LeagueId: t.LeagueID, League: t.League, Sport: t.Sport, BadgeUrl: t.BadgeURL, Season: t.Season,
+		Rows: rows, Pending: t.Pending, Unavailable: t.Unavailable,
+	}
+}
+
+func sportBoutDTOs(list []sports.Bout) []api.SportBout {
+	out := make([]api.SportBout, 0, len(list))
+	for _, b := range list {
+		out = append(out, api.SportBout{
+			Segment: b.Segment, WeightClass: b.WeightClass, Winner: b.Winner, Loser: b.Loser,
+			Outcome: api.SportBoutOutcome(b.Outcome), Method: b.Method, Round: b.Round, Time: b.Time,
+		})
+	}
+	return out
 }
 
 func (s *Server) ListSportFollows(ctx context.Context, _ api.ListSportFollowsRequestObject) (api.ListSportFollowsResponseObject, error) {

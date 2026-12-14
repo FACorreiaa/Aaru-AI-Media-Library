@@ -38,6 +38,10 @@ type LiveActivityPush struct {
 	Timestamp time.Time
 	// Considerate is `apns-priority` 5 (Apple budgets the immediate ones); false is 10.
 	Considerate bool
+	// AttributesType is the ActivityAttributes type a start is for; empty is Now playing's.
+	AttributesType string
+	// Attributes are the started activity's fixed attributes; nil is none (Now playing has none).
+	Attributes any
 }
 
 // LiveActivityTokenKind says what a Live Activity token can do.
@@ -57,7 +61,21 @@ type LiveActivityToken struct {
 	Environment Environment
 	// Topic is the app's bundle id; APNs gets `<topic>.push-type.liveactivity`.
 	Topic string
+	// Activity is which Live Activity the token is for; empty is Now playing.
+	Activity LiveActivityKind
+	// EventID is a match activity's sport event, for its own (update) token.
+	EventID *string
 }
+
+// LiveActivityKind is one of the app's Live Activities.
+type LiveActivityKind string
+
+const (
+	// NowPlayingActivity is "Now playing" (SCR-008, SCR-009): `NowPlayingActivityAttributes`.
+	NowPlayingActivity LiveActivityKind = "now_playing"
+	// MatchActivity is one sports match (SPT-008): `MatchActivityAttributes`.
+	MatchActivity LiveActivityKind = "match"
+)
 
 // LiveActivitySender sends one Live Activity push. APNSSender implements it.
 type LiveActivitySender interface {
@@ -80,7 +98,7 @@ type liveActivityAPS struct {
 	DismissalDate  *int64             `json:"dismissal-date,omitempty"`
 	StaleDate      *int64             `json:"stale-date,omitempty"`
 	Alert          *liveActivityAlert `json:"alert,omitempty"`
-	Attributes     *struct{}          `json:"attributes,omitempty"`
+	Attributes     any                `json:"attributes,omitempty"`
 	AttributesType string             `json:"attributes-type,omitempty"`
 }
 
@@ -97,8 +115,13 @@ func LiveActivityPayload(p LiveActivityPush) ([]byte, error) {
 		aps.Event = "start"
 		aps.StaleDate = stale
 		aps.Alert = &liveActivityAlert{Title: p.AlertTitle, Body: p.AlertBody}
-		aps.Attributes = &struct{}{}
-		aps.AttributesType = attributesType
+		aps.Attributes, aps.AttributesType = &struct{}{}, attributesType
+		if p.AttributesType != "" {
+			aps.AttributesType = p.AttributesType
+		}
+		if p.Attributes != nil {
+			aps.Attributes = p.Attributes
+		}
 	case LiveActivityUpdate:
 		aps.Event = "update"
 		aps.StaleDate = stale

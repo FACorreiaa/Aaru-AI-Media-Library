@@ -12,6 +12,55 @@ import (
 	"github.com/google/uuid"
 )
 
+const claimSportAlert = `-- name: ClaimSportAlert :many
+INSERT INTO sport_alerts_sent (user_id, event_id, alert, sent_at)
+VALUES ($1, $2, $3, $4)
+ON CONFLICT DO NOTHING
+RETURNING alert
+`
+
+type ClaimSportAlertParams struct {
+	UserID  uuid.UUID
+	EventID string
+	Alert   string
+	SentAt  time.Time
+}
+
+// Claims one alert for one user; no row back means it was sent already.
+func (q *Queries) ClaimSportAlert(ctx context.Context, arg ClaimSportAlertParams) ([]string, error) {
+	rows, err := q.db.Query(ctx, claimSportAlert,
+		arg.UserID,
+		arg.EventID,
+		arg.Alert,
+		arg.SentAt,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var alert string
+		if err := rows.Scan(&alert); err != nil {
+			return nil, err
+		}
+		items = append(items, alert)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const deleteSportEventState = `-- name: DeleteSportEventState :exec
+DELETE FROM sport_event_states WHERE event_id = $1
+`
+
+func (q *Queries) DeleteSportEventState(ctx context.Context, eventID string) error {
+	_, err := q.db.Exec(ctx, deleteSportEventState, eventID)
+	return err
+}
+
 const deleteSportFollow = `-- name: DeleteSportFollow :exec
 DELETE FROM sport_follows WHERE user_id = $1 AND kind = $2 AND provider_id = $3
 `
@@ -37,6 +86,126 @@ func (q *Queries) LockUserForSportFollow(ctx context.Context, id uuid.UUID) erro
 	return err
 }
 
+const matchActivityTokens = `-- name: MatchActivityTokens :many
+SELECT token, kind, environment, topic FROM live_activity_tokens
+WHERE user_id = $1::uuid AND activity = 'match' AND kind = $2::text
+  AND ($2::text = 'start' OR event_id = $3::text)
+`
+
+type MatchActivityTokensParams struct {
+	UserID  uuid.UUID
+	Kind    string
+	EventID string
+}
+
+type MatchActivityTokensRow struct {
+	Token       string
+	Kind        string
+	Environment string
+	Topic       string
+}
+
+// A user's push-to-start token for the match activity (kind start), or one match's own (update).
+func (q *Queries) MatchActivityTokens(ctx context.Context, arg MatchActivityTokensParams) ([]MatchActivityTokensRow, error) {
+	rows, err := q.db.Query(ctx, matchActivityTokens, arg.UserID, arg.Kind, arg.EventID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []MatchActivityTokensRow{}
+	for rows.Next() {
+		var i MatchActivityTokensRow
+		if err := rows.Scan(
+			&i.Token,
+			&i.Kind,
+			&i.Environment,
+			&i.Topic,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const pruneSportAlerts = `-- name: PruneSportAlerts :exec
+DELETE FROM sport_alerts_sent WHERE sent_at < $1
+`
+
+func (q *Queries) PruneSportAlerts(ctx context.Context, before time.Time) error {
+	_, err := q.db.Exec(ctx, pruneSportAlerts, before)
+	return err
+}
+
+const pruneSportEventStates = `-- name: PruneSportEventStates :exec
+DELETE FROM sport_event_states WHERE seen_at < $1
+`
+
+func (q *Queries) PruneSportEventStates(ctx context.Context, before time.Time) error {
+	_, err := q.db.Exec(ctx, pruneSportEventStates, before)
+	return err
+}
+
+const runningMatchActivities = `-- name: RunningMatchActivities :many
+SELECT s.event_id FROM sport_alerts_sent s
+WHERE s.user_id = $1 AND s.alert = 'activity:start'
+  AND NOT EXISTS (SELECT 1 FROM sport_alerts_sent e
+      WHERE e.user_id = s.user_id AND e.event_id = s.event_id AND e.alert = 'activity:end')
+`
+
+// The matches whose Live Activity a user has running: started and not ended.
+func (q *Queries) RunningMatchActivities(ctx context.Context, userID uuid.UUID) ([]string, error) {
+	rows, err := q.db.Query(ctx, runningMatchActivities, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var event_id string
+		if err := rows.Scan(&event_id); err != nil {
+			return nil, err
+		}
+		items = append(items, event_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const saveSportEventState = `-- name: SaveSportEventState :exec
+INSERT INTO sport_event_states (event_id, home_score, away_score, status, progress, seen_at)
+VALUES ($1, $2, $3, $4,
+    $5, $6)
+ON CONFLICT (event_id) DO UPDATE SET home_score = EXCLUDED.home_score, away_score = EXCLUDED.away_score,
+    status = EXCLUDED.status, progress = EXCLUDED.progress, seen_at = EXCLUDED.seen_at
+`
+
+type SaveSportEventStateParams struct {
+	EventID   string
+	HomeScore *int32
+	AwayScore *int32
+	Status    string
+	Progress  *string
+	SeenAt    time.Time
+}
+
+func (q *Queries) SaveSportEventState(ctx context.Context, arg SaveSportEventStateParams) error {
+	_, err := q.db.Exec(ctx, saveSportEventState,
+		arg.EventID,
+		arg.HomeScore,
+		arg.AwayScore,
+		arg.Status,
+		arg.Progress,
+		arg.SeenAt,
+	)
+	return err
+}
+
 const saveSportWatchCountry = `-- name: SaveSportWatchCountry :exec
 INSERT INTO sport_settings (user_id, watch_country_code, updated_at)
 VALUES ($1, $2, $3)
@@ -53,6 +222,104 @@ type SaveSportWatchCountryParams struct {
 func (q *Queries) SaveSportWatchCountry(ctx context.Context, arg SaveSportWatchCountryParams) error {
 	_, err := q.db.Exec(ctx, saveSportWatchCountry, arg.UserID, arg.WatchCountryCode, arg.UpdatedAt)
 	return err
+}
+
+const sportAlertFollows = `-- name: SportAlertFollows :many
+
+SELECT sf.user_id, sf.kind, sf.provider_id, sf.name, sf.sport, sf.league_id, sf.team_id
+FROM sport_follows sf
+JOIN notification_settings ns ON ns.user_id = sf.user_id AND ns.sports
+ORDER BY sf.user_id, sf.created_at
+`
+
+type SportAlertFollowsRow struct {
+	UserID     uuid.UUID
+	Kind       string
+	ProviderID string
+	Name       string
+	Sport      string
+	LeagueID   *string
+	TeamID     *string
+}
+
+// SPT-007…009 · the alert worker.
+// Every follow of a user with sports alerts on that can alert: teams, players, and leagues of
+// sports without sides (a card's promotion). A league follow of a team sport alerts nothing.
+func (q *Queries) SportAlertFollows(ctx context.Context) ([]SportAlertFollowsRow, error) {
+	rows, err := q.db.Query(ctx, sportAlertFollows)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SportAlertFollowsRow{}
+	for rows.Next() {
+		var i SportAlertFollowsRow
+		if err := rows.Scan(
+			&i.UserID,
+			&i.Kind,
+			&i.ProviderID,
+			&i.Name,
+			&i.Sport,
+			&i.LeagueID,
+			&i.TeamID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const sportAlertSent = `-- name: SportAlertSent :one
+SELECT EXISTS (SELECT 1 FROM sport_alerts_sent
+    WHERE user_id = $1 AND event_id = $2 AND alert = $3)::bool
+`
+
+type SportAlertSentParams struct {
+	UserID  uuid.UUID
+	EventID string
+	Alert   string
+}
+
+func (q *Queries) SportAlertSent(ctx context.Context, arg SportAlertSentParams) (bool, error) {
+	row := q.db.QueryRow(ctx, sportAlertSent, arg.UserID, arg.EventID, arg.Alert)
+	var column_1 bool
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const sportEventStates = `-- name: SportEventStates :many
+SELECT event_id, home_score, away_score, status, progress, seen_at FROM sport_event_states
+`
+
+func (q *Queries) SportEventStates(ctx context.Context) ([]SportEventState, error) {
+	rows, err := q.db.Query(ctx, sportEventStates)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SportEventState{}
+	for rows.Next() {
+		var i SportEventState
+		if err := rows.Scan(
+			&i.EventID,
+			&i.HomeScore,
+			&i.AwayScore,
+			&i.Status,
+			&i.Progress,
+			&i.SeenAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const sportFollowCounts = `-- name: SportFollowCounts :one

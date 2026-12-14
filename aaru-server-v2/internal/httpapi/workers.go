@@ -16,6 +16,7 @@ import (
 	"aaru-go-api/internal/safe"
 	"aaru-go-api/internal/schedule"
 	"aaru-go-api/internal/scrobble"
+	"aaru-go-api/internal/sports"
 	"context"
 	"fmt"
 	"log/slog"
@@ -83,6 +84,15 @@ func (s *Server) Workers() []Worker {
 			notifier.APNs, notifier.Web = s.Push.APNs, s.Push.Web
 		}
 		workers = append(workers, schedule.NewAiringWorker(notifier, s.Log))
+	}
+	if s.Sports != nil && s.Sports.IsAvailable() && s.Pool != nil && s.Push != nil {
+		// Sends followed teams' kick-offs, scores and finals, followed cards' fight results and
+		// the match Live Activity every 2 minutes, to users with sports alerts on (SPT-007…009).
+		alerts := &sports.Alerts{Service: s.Sports, Q: s.q, Push: s.Push, Log: s.Log}
+		if s.APNs != nil {
+			alerts.Activities = s.APNs
+		}
+		workers = append(workers, &sports.AlertWorker{Alerts: alerts})
 	}
 	if s.Model != nil && s.Groups != nil {
 		// Answers queued `@aaru` mentions (GRP-011), AGENT_REPLY_WORKERS loops on a leased queue.

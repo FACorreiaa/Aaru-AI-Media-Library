@@ -66,6 +66,15 @@ type SocialInvite struct {
 	RevokedAt  *time.Time
 }
 
+type SportEventState struct {
+	EventID   string
+	HomeScore *int32
+	AwayScore *int32
+	Status    string
+	Progress  *string
+	SeenAt    time.Time
+}
+
 type Title struct {
 	ID                   uuid.UUID
 	Type                 string

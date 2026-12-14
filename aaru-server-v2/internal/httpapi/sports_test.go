@@ -29,6 +29,7 @@ type fakeSports struct {
 	events     map[string]sports.Event
 	liveEvents []sports.Event
 	channels   map[string][]sports.Broadcast
+	tables     map[string]sports.Table
 }
 
 func (f *fakeSports) asked() []string {
@@ -117,6 +118,16 @@ func (f *fakeSports) Broadcasts(_ context.Context, eventID string) ([]sports.Bro
 	return f.channels[eventID], nil
 }
 
+func (f *fakeSports) Standings(_ context.Context, leagueID string) (sports.Table, error) {
+	if err := f.record("table:" + leagueID); err != nil {
+		return sports.Table{}, err
+	}
+	if t, ok := f.tables[leagueID]; ok {
+		return t, nil
+	}
+	return sports.Table{Rows: []sports.StandingRow{}}, nil
+}
+
 func sp(s string) *string { return &s }
 
 var (
@@ -135,7 +146,7 @@ var (
 func sportsProvider() *fakeSports {
 	f := &fakeSports{
 		entities: map[string]sports.Entity{}, schedules: map[string][]sports.Event{}, days: map[string][]sports.Event{},
-		events: map[string]sports.Event{}, channels: map[string][]sports.Broadcast{},
+		events: map[string]sports.Event{}, channels: map[string][]sports.Broadcast{}, tables: map[string]sports.Table{},
 	}
 	for _, e := range []sports.Entity{arsenal, pereira, heavyweight, nba} {
 		f.entities[string(e.Kind)+":"+e.ID] = e
@@ -473,4 +484,78 @@ func TestSportFollowIsRateLimitedPerUser(t *testing.T) {
 		require.NotEqual(t, http.StatusTooManyRequests, code)
 	}
 	assert.Equal(t, http.StatusTooManyRequests, h.do(http.MethodPut, "/v1/me/sport-follows/team/42", bearer, nil).Code)
+}
+
+func TestSportStandingsMarkFollowedTeams(t *testing.T) {
+	fake := sportsProvider()
+	premier := sports.Entity{Kind: sports.KindLeague, ID: "4328", Name: "English Premier League", Sport: "Soccer"}
+	fake.entities["league:4328"] = premier
+	fake.tables["4328"] = sports.Table{Season: sp("2026-2027"), Rows: []sports.StandingRow{
+		{Rank: 1, Team: sports.Side{ID: sp("133604"), Name: "Arsenal"}, Points: ip(40), Note: sp("Promotion - Champions League")},
+		{Rank: 2, Team: sports.Side{ID: sp("133613"), Name: "Manchester City"}, Points: ip(37)},
+	}}
+	h := newHarness(t, withSports(fake))
+	_, bearer := h.signIn()
+	require.Equal(t, http.StatusOK, h.do(http.MethodPut, "/v1/me/sport-follows/team/133604", bearer, nil).Code)
+	require.Equal(t, http.StatusOK, h.do(http.MethodPut, "/v1/me/sport-follows/league/4387", bearer, nil).Code)
+	require.Equal(t, http.StatusOK, h.do(http.MethodPut, "/v1/me/sport-follows/player/34215679", bearer, nil).Code)
+
+	list := decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/standings", bearer, nil))
+	items := list["items"].([]any)
+	var leagues []string
+	for _, item := range items {
+		leagues = append(leagues, item.(map[string]any)["leagueId"].(string))
+	}
+	assert.Equal(t, []string{"4387", "4328"}, leagues, "followed leagues first, then followed teams' leagues; no table for UFC")
+	nbaTable := items[0].(map[string]any)
+	assert.Equal(t, []any{}, nbaTable["rows"], "a league with no table is an empty one")
+	table := items[1].(map[string]any)
+	assert.Equal(t, "English Premier League", table["league"], "a team's league is named from its lookup")
+	assert.Equal(t, "2026-2027", table["season"])
+	rows := table["rows"].([]any)
+	require.Len(t, rows, 2)
+	assert.Equal(t, true, rows[0].(map[string]any)["isFavorite"])
+	assert.Equal(t, false, rows[1].(map[string]any)["isFavorite"])
+	assert.Equal(t, "Promotion - Champions League", rows[0].(map[string]any)["note"])
+
+	one := decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/leagues/4328/standings", bearer, nil))
+	assert.Len(t, one["rows"], 2)
+	assert.Equal(t, http.StatusNotFound, h.do(http.MethodGet, "/v1/sports/leagues/abc/standings", bearer, nil).Code)
+}
+
+func TestSportEventReadsACardsResults(t *testing.T) {
+	fake := sportsProvider()
+	result := "Main card\r\nWeight class \t\tMethod \tRound \tTime\r\n" +
+		"Lightweight \tDiego Lopes \tdef. \tCharles Oliveira (c) \tKO (punches) \t1 \t0:58 \t\r\n" +
+		"Heavyweight \tAlex Pereira \tvs. \tSergei Pavlovich \t\t\t"
+	fake.events["2601530"] = sports.Event{
+		ID: "2601530", Sport: "Fighting", Name: "UFC 335 Oliveira vs Lopes", LeagueID: sp("4443"), League: sp("UFC"),
+		Day: "2026-12-12", Status: sports.StatusFinished, Result: &result,
+	}
+	fake.events["42"] = sampleMatch("42", "133604", "133615", "", "2026-10-18T14:00:00Z", "", ip(2), ip(0))
+	h := newHarness(t, withSports(fake))
+	_, bearer := h.signIn()
+	card := decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/events/2601530", bearer, nil))
+	bouts := card["bouts"].([]any)
+	require.Len(t, bouts, 1, "the fight not fought yet is not a result")
+	bout := bouts[0].(map[string]any)
+	assert.Equal(t, "Diego Lopes", bout["winner"])
+	assert.Equal(t, "Charles Oliveira", bout["loser"], "the champion's mark is dropped")
+	assert.Equal(t, "win", bout["outcome"])
+	assert.Equal(t, "Main card", bout["segment"])
+	assert.EqualValues(t, 1, bout["round"])
+
+	match := decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/events/42", bearer, nil))
+	assert.Equal(t, []any{}, match["bouts"], "a match has no bouts")
+}
+
+func TestSportAlertsSwitch(t *testing.T) {
+	h := newHarness(t, withSports(sportsProvider()))
+	_, bearer := h.signIn()
+	settings := decode[map[string]any](t, h.do(http.MethodGet, "/v1/me/notifications", bearer, nil))
+	assert.Equal(t, false, settings["sports"], "off until turned on")
+	require.Equal(t, http.StatusOK, h.do(http.MethodPut, "/v1/me/notifications", bearer, map[string]any{"airing": true}).Code)
+	settings = decode[map[string]any](t, h.do(http.MethodPut, "/v1/me/notifications", bearer, map[string]any{"sports": true}))
+	assert.Equal(t, true, settings["sports"])
+	assert.Equal(t, true, settings["airing"], "a switch left out keeps its value")
 }

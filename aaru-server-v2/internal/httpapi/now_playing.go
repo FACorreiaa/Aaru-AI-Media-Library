@@ -102,6 +102,16 @@ func (s *Server) RegisterLiveActivityToken(ctx context.Context, req api.Register
 		environment = push.Production
 	}
 	registration := push.LiveActivityToken{Token: token, Kind: kind, Environment: environment, Topic: body.BundleId}
+	if body.Activity != nil && *body.Activity == api.LiveActivityRegistrationActivityMatch {
+		// A match activity (SPT-008): its own token names the match.
+		registration.Activity = push.MatchActivity
+		if kind == push.LiveActivityTokenUpdate {
+			if body.EventId == nil || !isSportsProviderID(*body.EventId) {
+				return nil, liveActivityInvalid("eventId", "The match's sport event id.")
+			}
+			registration.EventID = body.EventId
+		}
+	}
 	user, err := currentUser(ctx)
 	if err != nil {
 		return nil, err
@@ -109,7 +119,7 @@ func (s *Server) RegisterLiveActivityToken(ctx context.Context, req api.Register
 	if err := s.Scrobble.Store.RegisterLiveActivity(ctx, registration, user, time.Now()); err != nil {
 		return nil, err
 	}
-	if kind == push.LiveActivityTokenUpdate && s.Scrobble.Notifier != nil {
+	if kind == push.LiveActivityTokenUpdate && registration.Activity != push.MatchActivity && s.Scrobble.Notifier != nil {
 		s.Scrobble.Notifier.CaughtUp(ctx, registration, user, time.Now())
 	}
 	return api.RegisterLiveActivityToken204Response{}, nil

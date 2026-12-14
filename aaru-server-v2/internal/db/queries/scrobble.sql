@@ -47,24 +47,31 @@ LIMIT sqlc.arg(max_rows)::int;
 
 -- name: RegisterLiveActivityToken :exec
 -- A token belongs to one user: registering it again moves it.
-INSERT INTO live_activity_tokens (token, user_id, kind, environment, topic, updated_at)
+INSERT INTO live_activity_tokens (token, user_id, kind, environment, topic, updated_at, activity, event_id)
 VALUES (sqlc.arg(token)::text, sqlc.arg(user_id)::uuid, sqlc.arg(kind)::text, sqlc.arg(environment)::text,
-        sqlc.arg(topic)::text, sqlc.arg(now)::timestamptz)
+        sqlc.arg(topic)::text, sqlc.arg(now)::timestamptz, sqlc.arg(activity)::text, sqlc.narg(event_id)::text)
 ON CONFLICT (token) DO UPDATE SET user_id = EXCLUDED.user_id, kind = EXCLUDED.kind,
-    environment = EXCLUDED.environment, topic = EXCLUDED.topic, updated_at = EXCLUDED.updated_at;
+    environment = EXCLUDED.environment, topic = EXCLUDED.topic, updated_at = EXCLUDED.updated_at,
+    activity = EXCLUDED.activity, event_id = EXCLUDED.event_id;
 
 -- name: HasLiveActivityTokens :one
-SELECT EXISTS (SELECT 1 FROM live_activity_tokens WHERE user_id = sqlc.arg(user_id)::uuid)::bool;
+SELECT EXISTS (SELECT 1 FROM live_activity_tokens
+    WHERE user_id = sqlc.arg(user_id)::uuid AND activity = 'now_playing')::bool;
 
 -- name: LiveActivityTokens :many
 SELECT token, kind, environment, topic FROM live_activity_tokens
-WHERE user_id = sqlc.arg(user_id)::uuid AND kind = sqlc.arg(kind)::text;
+WHERE user_id = sqlc.arg(user_id)::uuid AND kind = sqlc.arg(kind)::text AND activity = 'now_playing';
 
 -- name: ForgetLiveActivityToken :exec
 DELETE FROM live_activity_tokens WHERE token = sqlc.arg(token)::text;
 
 -- name: ForgetLiveActivityUpdates :exec
-DELETE FROM live_activity_tokens WHERE user_id = sqlc.arg(user_id)::uuid AND kind = 'update';
+DELETE FROM live_activity_tokens
+WHERE user_id = sqlc.arg(user_id)::uuid AND kind = 'update' AND activity = 'now_playing';
+
+-- name: ForgetMatchActivityUpdates :exec
+DELETE FROM live_activity_tokens
+WHERE user_id = sqlc.arg(user_id)::uuid AND kind = 'update' AND activity = 'match' AND event_id = sqlc.arg(event_id)::text;
 
 -- name: SaveLivePlay :exec
 -- Replaces the connection's last play of that kind. The same `ref` again keeps the row's id and start,

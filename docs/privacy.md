@@ -282,6 +282,13 @@ a few hours, shared by everyone who searches the same name; it is not logged or 
 appear only in your Sports tab: never on your profile, to friends, in your library or in your
 stats. The export includes them.
 
+**Sports alerts.** If you turn on sports alerts, Aaru sends a notification when a match of a team
+or player you follow kicks off, when it scores, and at full time, and one for each fight result
+on a card of a promotion or fighter you follow; on iPhone a match can also show its live score
+on the Lock Screen. They go through the same push tokens as other alerts. To send each alert once,
+Aaru keeps which ones it sent you for a few days, and the last score it saw for each match
+(which is not about you). Turning sports alerts off stops all of it.
+
 **Error reports.** When the app, the website, the browser extension or Aaru's server hits an
 error or crashes, or the app on iPhone or Mac stops responding for a few seconds, it sends a
 report to Sentry: what failed, where in Aaru's code, the device or

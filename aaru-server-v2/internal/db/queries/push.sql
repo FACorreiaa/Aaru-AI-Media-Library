@@ -16,16 +16,17 @@ DELETE FROM apns_devices WHERE token = $1;
 SELECT token, environment, topic FROM apns_devices WHERE user_id = $1;
 
 -- name: NotificationSettings :one
-SELECT airing, group_mentions, group_invites FROM notification_settings WHERE user_id = $1;
+SELECT airing, group_mentions, group_invites, sports FROM notification_settings WHERE user_id = $1;
 
 -- name: SaveNotificationSettings :exec
-INSERT INTO notification_settings (user_id, airing, airing_since, group_mentions, group_invites)
+INSERT INTO notification_settings (user_id, airing, airing_since, group_mentions, group_invites, sports)
 VALUES (sqlc.arg(user_id), sqlc.arg(airing), sqlc.narg(airing_since),
-    sqlc.arg(group_mentions), sqlc.arg(group_invites))
+    sqlc.arg(group_mentions), sqlc.arg(group_invites), sqlc.arg(sports))
 ON CONFLICT (user_id) DO UPDATE SET airing = EXCLUDED.airing,
     airing_since = CASE WHEN EXCLUDED.airing AND NOT notification_settings.airing
         THEN EXCLUDED.airing_since ELSE notification_settings.airing_since END,
-    group_mentions = EXCLUDED.group_mentions, group_invites = EXCLUDED.group_invites;
+    group_mentions = EXCLUDED.group_mentions, group_invites = EXCLUDED.group_invites,
+    sports = EXCLUDED.sports;
 
 -- name: MentionRecipients :many
 SELECT gm.user_id FROM group_members gm
