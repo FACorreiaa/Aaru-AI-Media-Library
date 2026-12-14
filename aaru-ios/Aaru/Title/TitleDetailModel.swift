@@ -210,8 +210,10 @@ final class TitleDetailModel {
     /// Watching when its next episode airs (owner, 2026-10-30). The picker settles on its answer.
     func markShowWatched() async {
         let before = (entry, watched)
-        let aired = Set(orderedSeasons.filter { $0.number > 0 }.flatMap(\.episodes).filter(hasAired)
-            .map(EpisodeKey.init))
+        let aired = Set(
+            orderedSeasons.filter { $0.number > 0 }.flatMap(\.episodes).filter(hasAired)
+                .map(EpisodeKey.init)
+        )
         problem = nil
         watched.formUnion(aired)
         if !aired.isEmpty {

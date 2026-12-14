@@ -150,9 +150,10 @@ struct RecapEntrance: ViewModifier {
             .rotationEffect(.degrees(shown || reduceMotion || !pop ? 0 : -2))
             .onAppear {
                 guard !reduceMotion else { return }
-                withAnimation(pop ? .spring(duration: 0.7, bounce: 0.35).delay(delay) : .smooth(duration: 0.6)
-                    .delay(delay))
-                {
+                withAnimation(
+                    pop ? .spring(duration: 0.7, bounce: 0.35).delay(delay) : .smooth(duration: 0.6)
+                        .delay(delay)
+                ) {
                     shown = true
                 }
             }

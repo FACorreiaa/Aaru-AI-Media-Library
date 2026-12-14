@@ -197,10 +197,12 @@ struct AiringCard: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color(.accent))
                         .lineLimit(1)
-                    Text([EpisodeCode.short(season: entry.season, number: entry.number), entry.episodeName]
-                        .compactMap(\.self).joined(separator: " · "))
-                        .font(.caption2)
-                        .lineLimit(1)
+                    Text(
+                        [EpisodeCode.short(season: entry.season, number: entry.number), entry.episodeName]
+                            .compactMap(\.self).joined(separator: " · ")
+                    )
+                    .font(.caption2)
+                    .lineLimit(1)
                     if let detail = entry.whereAndWhen {
                         Text(detail)
                             .font(.caption2)
@@ -213,8 +215,10 @@ struct AiringCard: View {
         }
         .buttonStyle(.plain)
         .modifier(HoverLift())
-        .accessibilityLabel([entry.title.title, EpisodeCode.short(season: entry.season, number: entry.number), when]
-            .joined(separator: ", "))
+        .accessibilityLabel(
+            [entry.title.title, EpisodeCode.short(season: entry.season, number: entry.number), when]
+                .joined(separator: ", ")
+        )
         .accessibilityHint("Shows the episode")
     }
 

@@ -74,8 +74,10 @@ final class ConnectionsModel {
                 insert(result.token)
                 return .success(result)
             case let .default(_, error):
-                return .failure(Failure((try? error.body.json.message) ??
-                        String(localized: "The connection could not be made.")))
+                return .failure(Failure(
+                    (try? error.body.json.message) ??
+                        String(localized: "The connection could not be made.")
+                ))
             }
         } catch {
             return .failure(

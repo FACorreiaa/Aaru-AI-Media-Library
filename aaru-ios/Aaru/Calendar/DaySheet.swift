@@ -20,12 +20,14 @@ struct DaySheet: View {
                         Divider().padding(.leading, AaruSpace.page + AaruSpace.xlarge)
                     }
                     if entries.isEmpty {
-                        Text(feed.filter.isActive
-                            ? "No episodes match these filters this day."
-                            : "Nothing from your shows airs this day.")
-                            .font(.callout)
-                            .foregroundStyle(Color(.muted))
-                            .padding(24)
+                        Text(
+                            feed.filter.isActive
+                                ? "No episodes match these filters this day."
+                                : "Nothing from your shows airs this day."
+                        )
+                        .font(.callout)
+                        .foregroundStyle(Color(.muted))
+                        .padding(24)
                     }
                 }
             }

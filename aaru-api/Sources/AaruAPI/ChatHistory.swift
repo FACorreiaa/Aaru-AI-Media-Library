@@ -77,9 +77,11 @@ public extension Client {
                 let chat = try response.body.json
                 return .loaded(StoredChat(id: chat.id, title: chat.title, exchanges: ChatExchange.pairs(chat.turns)))
             case let .default(status, error):
-                return .failed(status == 404
-                    ? "That chat is no longer here."
-                    : (try? error.body.json.message) ?? "That chat could not be opened.")
+                return .failed(
+                    status == 404
+                        ? "That chat is no longer here."
+                        : (try? error.body.json.message) ?? "That chat could not be opened."
+                )
             }
         } catch {
             return .failed("That chat could not be opened. \(Self.unreachable)")

@@ -61,9 +61,11 @@ struct NowSection: View {
                     }
                     if group.backlogCount > 0 {
                         NavigationLink(value: NowGroupRoute(group: group.id, kind: kind, opensBacklog: true)) {
-                            Text(group.backlogCount == 1
-                                ? "1 anime in your backlog →"
-                                : "\(group.backlogCount) anime in your backlog →")
+                            Text(
+                                group.backlogCount == 1
+                                    ? "1 anime in your backlog →"
+                                    : "\(group.backlogCount) anime in your backlog →"
+                            )
                         }
                         .font(.footnote)
                         .foregroundStyle(Color(.muted))

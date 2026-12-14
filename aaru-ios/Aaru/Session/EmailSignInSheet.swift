@@ -21,11 +21,13 @@ struct EmailSignInSheet: View {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(codeSent ? "Check your email" : "Sign in with email")
                         .font(.aaruDisplay(.title))
-                    Text(codeSent
-                        ? "We sent a six-digit code to \(email). It works once, for 15 minutes."
-                        : "We'll email you a six-digit code. No password.")
-                        .foregroundStyle(Color(.muted))
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(
+                        codeSent
+                            ? "We sent a six-digit code to \(email). It works once, for 15 minutes."
+                            : "We'll email you a six-digit code. No password."
+                    )
+                    .foregroundStyle(Color(.muted))
+                    .fixedSize(horizontal: false, vertical: true)
 
                     if codeSent {
                         field(String(localized: "Code"), text: $code, prompt: "123 456", focus: .code)

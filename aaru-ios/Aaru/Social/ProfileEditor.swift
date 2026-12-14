@@ -42,11 +42,13 @@ struct ProfileEditor: View {
             } header: {
                 Text("Handle")
             } footer: {
-                Text(handleProblem
-                    ??
-                    String(
-                        localized: "Friends find you by your exact handle. 3–20 letters, numbers or underscores."
-                    ))
+                Text(
+                    handleProblem
+                        ??
+                        String(
+                            localized: "Friends find you by your exact handle. 3–20 letters, numbers or underscores."
+                        )
+                )
             }
             emailSection
             Section {
@@ -144,12 +146,14 @@ struct ProfileEditor: View {
                     ))
                 }
             } footer: {
-                Text(model.account?.emailShareable == true
-                    ? String(localized: "On your profile, for friends only. People in your groups never see it.")
-                    : String(localized: """
-                    This is an Apple “Hide My Email” address. It takes mail only from Aaru, \
-                    so it can’t be shared with friends.
-                    """))
+                Text(
+                    model.account?.emailShareable == true
+                        ? String(localized: "On your profile, for friends only. People in your groups never see it.")
+                        : String(localized: """
+                        This is an Apple “Hide My Email” address. It takes mail only from Aaru, \
+                        so it can’t be shared with friends.
+                        """)
+                )
             }
         }
     }

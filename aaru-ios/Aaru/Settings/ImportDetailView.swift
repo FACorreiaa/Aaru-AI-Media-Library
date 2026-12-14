@@ -227,8 +227,10 @@ struct ImportDetailView: View {
         if applied.isListens {
             let added = applied.stats.created
             toasts?
-                .show(added == 1 ? String(localized: "Added 1 listen") :
-                    String(localized: "Added \(added.formatted()) listens"))
+                .show(
+                    added == 1 ? String(localized: "Added 1 listen") :
+                        String(localized: "Added \(added.formatted()) listens")
+                )
             return
         }
         await onApplied()

@@ -10,7 +10,12 @@ typealias NotificationSettings = Components.Schemas.NotificationSettings
 @MainActor
 @Observable
 final class NotificationsModel {
-    private(set) var settings = NotificationSettings(airing: false, groupMentions: false, groupInvites: false, sports: false)
+    private(set) var settings = NotificationSettings(
+        airing: false,
+        groupMentions: false,
+        groupInvites: false,
+        sports: false
+    )
     private(set) var hasLoaded = false
     var problem: String?
 
