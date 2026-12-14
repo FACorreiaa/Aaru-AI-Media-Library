@@ -64,6 +64,8 @@ type EventDetail struct {
 	InYourCountry    []Broadcast
 	Elsewhere        []Broadcast
 	WatchCountryCode *string
+	// Bouts is a card's results so far (SPT-009); empty for a match.
+	Bouts []Bout
 }
 
 // MARK: Favorites
@@ -370,7 +372,7 @@ func (s *Service) Event(ctx context.Context, id string, userID uuid.UUID) (*Even
 	})
 	return &EventDetail{
 		Event: Normalized(*found, live, now), IsFavorite: favorite, InYourCountry: mine, Elsewhere: elsewhere,
-		WatchCountryCode: code,
+		WatchCountryCode: code, Bouts: cardBouts(*found),
 	}, nil
 }
 
@@ -396,4 +398,12 @@ func (s *Service) PublicEvent(ctx context.Context, id string) (*Event, error) {
 	s.cache.Settle(ctx, []string{liveKey}, s.Patience)
 	event := Normalized(*found, s.liveByID(), now)
 	return &event, nil
+}
+
+// cardBouts is a card's results; none for a match, whose result text is not a card's.
+func cardBouts(e Event) []Bout {
+	if e.HasSides() {
+		return []Bout{}
+	}
+	return Bouts(e.Result)
 }

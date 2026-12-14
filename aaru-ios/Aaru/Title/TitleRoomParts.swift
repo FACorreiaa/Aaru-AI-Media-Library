@@ -132,11 +132,13 @@ struct RatingStars: View {
                 Button {
                     onChange(rating == value ? nil : value)
                 } label: {
-                    Image(systemName: (rating ?? 0) >= value ? "star.fill"
-                        : (rating ?? 0) >= value - 1 ? "star.leadinghalf.filled" : "star")
-                        .foregroundStyle(Color(.gold))
-                        .frame(minWidth: 28, minHeight: 44)
-                        .contentShape(Rectangle())
+                    Image(
+                        systemName: (rating ?? 0) >= value ? "star.fill"
+                            : (rating ?? 0) >= value - 1 ? "star.leadinghalf.filled" : "star"
+                    )
+                    .foregroundStyle(Color(.gold))
+                    .frame(minWidth: 28, minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(star) star\(star == 1 ? "" : "s")")

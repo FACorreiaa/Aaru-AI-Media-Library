@@ -28,9 +28,11 @@ struct HistoryView: View {
             ) { action in
                 Button("Undo") { Task { await undo(action) } }
             } message: { action in
-                Text(action.itemIds.count > 1
-                    ? "This puts back \(action.itemIds.count) titles as they were before."
-                    : "This puts it back as it was before.")
+                Text(
+                    action.itemIds.count > 1
+                        ? "This puts back \(action.itemIds.count) titles as they were before."
+                        : "This puts it back as it was before."
+                )
             }
     }
 

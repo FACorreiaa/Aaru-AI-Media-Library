@@ -63,17 +63,19 @@ struct OpenPartySheet: View {
                 Section {
                     EmptyView()
                 } footer: {
-                    Text(isReading
-                        ? String(
-                            localized: """
-                            Everyone reads on their own. When the host \
-                            ends, it is marked for everyone who joined.
-                            """
-                        )
-                        : String(localized: """
-                        Everyone presses play on their own screen when the countdown reaches zero. \
-                        When the host ends, it is marked for everyone who joined.
-                        """))
+                    Text(
+                        isReading
+                            ? String(
+                                localized: """
+                                Everyone reads on their own. When the host \
+                                ends, it is marked for everyone who joined.
+                                """
+                            )
+                            : String(localized: """
+                            Everyone presses play on their own screen when the countdown reaches zero. \
+                            When the host ends, it is marked for everyone who joined.
+                            """)
+                    )
                 }
             }
             .paperPage()

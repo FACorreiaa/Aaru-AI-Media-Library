@@ -165,6 +165,14 @@ func (c *Cache) Has(key string) bool {
 	return ok
 }
 
+// Running is whether a fetch for the key is under way.
+func (c *Cache) Running(key string) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	_, ok := c.inFlight[key]
+	return ok
+}
+
 func (c *Cache) cachedAny(key string) (any, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()

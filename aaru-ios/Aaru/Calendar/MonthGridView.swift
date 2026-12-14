@@ -26,8 +26,10 @@ struct MonthSwitcher: View {
         .font(.aaruDisplay(.body))
         .foregroundStyle(Color(.muted))
         .lineLimit(1)
-        .accessibilityLabel(offset < 0 ? "Previous month, \(model.title(offset: offset))"
-            : "Next month, \(model.title(offset: offset))")
+        .accessibilityLabel(
+            offset < 0 ? "Previous month, \(model.title(offset: offset))"
+                : "Next month, \(model.title(offset: offset))"
+        )
     }
 }
 

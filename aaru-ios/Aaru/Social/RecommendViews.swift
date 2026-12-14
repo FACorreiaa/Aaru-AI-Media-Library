@@ -98,26 +98,28 @@ struct RecommendSheet: View {
                 }
             }
             .paperPage()
-            .navigationTitle(friend
-                .map { String(localized: "Recommend to \($0.inviteName)") } ?? String(localized: "Recommend"))
+            .navigationTitle(
+                friend
+                    .map { String(localized: "Recommend to \($0.inviteName)") } ?? String(localized: "Recommend")
+            )
             #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(.inline)
             #endif
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(sent ? "Done" : "Cancel") { dismiss() }
-                    }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Send", action: send)
-                            .disabled(sending || sent || picked == nil || chosen.isEmpty)
-                    }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(sent ? "Done" : "Cancel") { dismiss() }
                 }
-                .sheet(isPresented: $choosingTitle) {
-                    TitlePickerSheet(api: model.api, navigationTitle: String(localized: "Recommend")) { hit in
-                        picked = (MediaRef(_type: hit._type, ids: hit.ids, title: hit.title, year: hit.year), hit.title)
-                        return true
-                    }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Send", action: send)
+                        .disabled(sending || sent || picked == nil || chosen.isEmpty)
                 }
+            }
+            .sheet(isPresented: $choosingTitle) {
+                TitlePickerSheet(api: model.api, navigationTitle: String(localized: "Recommend")) { hit in
+                    picked = (MediaRef(_type: hit._type, ids: hit.ids, title: hit.title, year: hit.year), hit.title)
+                    return true
+                }
+            }
         }
         .task {
             picked = title

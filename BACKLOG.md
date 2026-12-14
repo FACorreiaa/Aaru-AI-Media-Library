@@ -426,6 +426,13 @@ Friends and groups (design: `docs/superpowers/specs/2026-10-27-friends-groups-de
   Watching page. Derived on the server (`LibraryEntry.inBacklog`), never stored; the first live
   tick or a status set by hand brings it out for good. Imported TV and films never go there.
   Apple matches the web: six cards a group and "Show all N".
+- **Sports alerts, tables and fight results (owner, 2026-12-14).** Standings (SPT-006); push for
+  followed teams' matches: kick-off, goals, full time (SPT-007); a match Live Activity on iPhone
+  (SPT-008); and UFC, MMA and boxing results, fight by fight, at the provider's pace (SPT-009).
+  This lifts "no push" from the decision below for one `sports` switch, off by default. Alerts
+  are for followed teams and players (and a fighter's or promotion's card); a league follow alone
+  sends none. No paid feed: TheSportsDB's 2-minute livescores and its card results, whenever
+  they are posted.
 - **Sports, a tab of its own (owner, 2026-10-24).** Pulled forward past the P2 gate. Users follow
   leagues and promotions (Premier League, NBA, NFL, UFC, WWE…), teams and players, and see their
   fixtures, near-live scores, results and where to watch, SofaScore-style: a Favorites tab
@@ -3285,7 +3292,60 @@ Broadcasts split into the chosen country and the rest (TheSportsDB's country nam
 ISO codes with aliases: USA, UK…). `docs/privacy.md` and `docs/providers.md` updated first;
 `THESPORTSDB_API_KEY` in the infra secrets template, sealed by the owner.
 
-Later, not built: a "kicks off in an hour" push, a match Live Activity, standings.
+Later, not built: a "kicks off in an hour" push. Standings, live alerts, the match Live
+Activity and fight results came with SPT-006…009 (owner, 2026-12-14).
+
+### SPT-006 · Standings · M · owner, 2026-12-14
+**Needs:** SPT-002.
+`GET /v1/sports/standings` (the tables of the leagues the user follows, and of followed teams'
+leagues, at most 10) and `GET /v1/sports/leagues/{id}/standings` (one), from TheSportsDB's
+`lookuptable.php` (current season), cached an hour. Rows: rank, team, played, won, drawn, lost,
+for, against, difference, points, form and the provider's note (promotion, relegation), followed
+teams marked. A league the provider has no table for answers an empty table. A third tab,
+Tables, on web, iPhone and Mac; the event sheet links to its league's table.
+
+**Done when:** the Premier League table shows on three clients with a followed team marked, and a
+league without a table says so instead of failing.
+
+### SPT-007 · Live match alerts · M · owner, 2026-12-14
+**Needs:** SPT-002, the push stack. Lifts "no push" from the 2026-10-24 decision for this one
+switch. A `sports` switch in notification settings, off by default. One worker, every 2 minutes
+and only while someone with the switch on follows a team or player, reads `livescore/all` (the
+tab's own cache) and keeps the last score and status per match in `sport_event_states`. For a
+match of a followed team (or a player's team): kick-off, each score in football, ice hockey,
+American football, baseball and rugby (never basketball's every basket), and full time. A
+match that leaves the live feed is looked up once to read its final. A score that goes down
+(a goal ruled out) updates the state and sends nothing. Each alert is claimed in
+`sport_alerts_sent` before it goes out (at most once, as airing alerts), pruned after 3 days.
+League follows alone send nothing. Web push and APNs; a tap opens the event.
+
+**Done when:** a followed team's goal reaches a phone and a browser within about 3 minutes,
+once, and turning the switch off stops it.
+
+### SPT-008 · Match Live Activity · M · owner, 2026-12-14
+**Needs:** SPT-007, SCR-008's token plumbing.
+`MatchActivityAttributes` in the widget extension: both sides with badges, the score, the clock
+and the league. The app registers a push-to-start token for it (`activity: match` on
+`PUT /v1/devices/live-activity`, beside Now playing's); SPT-007's worker starts it at kick-off for
+at most two matches a user at once, updates it on every score or clock change, and ends it at
+full time (it stays 15 minutes). Only with the `sports` switch on.
+
+**Done when:** a followed team's match appears on a locked iPhone without opening Aaru, its score
+moves within a few minutes of a goal, and it ends at full time.
+
+### SPT-009 · Fight results · S · owner, 2026-12-14
+**Needs:** SPT-007.
+TheSportsDB has no live feed for fighting: a UFC, MMA or boxing card is one event whose result is
+text filled in as the card goes or after it (checked 2026-12-14 on UFC 335). Aaru reads each
+fight's line from it (weight class, winner, loser, method, round, time; draws and no contests)
+and shows them on the event sheet as the card's results. For a card of a followed promotion or a
+followed fighter's promotion, the worker looks at the card every 5 minutes from its start for 10
+hours and sends each new result once ("Lopes def. Oliveira · KO R1 0:58"); a fighter follow only
+their own fight, matched by name within their card. Delays are the provider's (owner, 2026-12-14:
+acceptable; no paid feed).
+
+**Done when:** a card's results show on the sheet as fights, and a followed promotion's results
+arrive as alerts while the card runs or soon after.
 
 ## P2 · Navigation by kind (owner, 2026-10-25)
 

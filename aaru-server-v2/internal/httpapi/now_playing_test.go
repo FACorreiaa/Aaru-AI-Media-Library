@@ -301,3 +301,18 @@ func TestNowPlayingLateTokenHearsThePauseThenTheStopItMissed(t *testing.T) {
 	assert.Equal(t, push.LiveActivityEnd, env.apns.last(t).push.Event)
 	assert.Len(t, env.apns.pushes(), 3)
 }
+
+func TestMatchActivityTokensAreTheirOwn(t *testing.T) {
+	env := newNowPlayingEnv(t)
+	register := func(body map[string]any) int {
+		body["token"], body["environment"], body["bundleId"] = liveToken(), "production", "com.fernandocorreia.aaru"
+		return env.send(http.MethodPut, "/v1/devices/live-activity", body).Code
+	}
+	assert.Equal(t, http.StatusNoContent, register(map[string]any{"kind": "start", "activity": "match"}))
+	assert.Equal(t, http.StatusUnprocessableEntity, register(map[string]any{"kind": "update", "activity": "match"}),
+		"a match's own token names the match")
+	assert.Equal(t, http.StatusNoContent, register(map[string]any{"kind": "update", "activity": "match", "eventId": "2601530"}))
+	has, err := env.server.Scrobble.Store.HasLiveActivityTokens(context.Background(), env.user)
+	require.NoError(t, err)
+	assert.False(t, has, "match tokens are not Now playing's")
+}

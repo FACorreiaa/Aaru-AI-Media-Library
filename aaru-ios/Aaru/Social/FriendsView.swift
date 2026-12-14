@@ -317,11 +317,13 @@ private struct YouCard: View {
             Text("You").eyebrow()
             Text("Level \(progress.level) · \(StreakWords.headline(progress.streak.current))")
                 .font(.aaruDisplay(.title3))
-            Text(String(localized: "\(progress.weekPoints.formatted()) points this week") +
-                (handle.map { " · @\($0)" } ?? ""))
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(Color(.muted))
+            Text(
+                String(localized: "\(progress.weekPoints.formatted()) points this week") +
+                    (handle.map { " · @\($0)" } ?? "")
+            )
+            .font(.subheadline)
+            .monospacedDigit()
+            .foregroundStyle(Color(.muted))
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)

@@ -15,6 +15,7 @@
 
 package app.aaru.api.generated.models
 
+import app.aaru.api.generated.models.SportBout
 import app.aaru.api.generated.models.SportBroadcast
 import app.aaru.api.generated.models.SportEvent
 
@@ -29,6 +30,7 @@ import kotlinx.serialization.Contextual
  * @param inYourCountry Channels in the \"Where to watch\" country. Empty when none is chosen.
  * @param elsewhere Every other channel the provider lists, by country.
  * @param watchCountryCode 
+ * @param bouts A fight card's results, fight by fight, as the provider has posted them so far (SPT-009). Empty for a match, and for a card nothing is posted for yet.
  */
 @Serializable
 
@@ -46,7 +48,11 @@ public data class SportEventDetail (
     val elsewhere: kotlin.collections.List<SportBroadcast>,
 
     @SerialName(value = "watchCountryCode")
-    val watchCountryCode: kotlin.String? = null
+    val watchCountryCode: kotlin.String? = null,
+
+    /* A fight card's results, fight by fight, as the provider has posted them so far (SPT-009). Empty for a match, and for a card nothing is posted for yet. */
+    @SerialName(value = "bouts")
+    val bouts: kotlin.collections.List<SportBout>? = null
 
 ) {
 

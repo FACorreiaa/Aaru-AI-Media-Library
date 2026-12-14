@@ -100,7 +100,8 @@ func (q *Queries) ForgetLiveActivityToken(ctx context.Context, token string) err
 }
 
 const forgetLiveActivityUpdates = `-- name: ForgetLiveActivityUpdates :exec
-DELETE FROM live_activity_tokens WHERE user_id = $1::uuid AND kind = 'update'
+DELETE FROM live_activity_tokens
+WHERE user_id = $1::uuid AND kind = 'update' AND activity = 'now_playing'
 `
 
 func (q *Queries) ForgetLiveActivityUpdates(ctx context.Context, userID uuid.UUID) error {
@@ -108,8 +109,24 @@ func (q *Queries) ForgetLiveActivityUpdates(ctx context.Context, userID uuid.UUI
 	return err
 }
 
+const forgetMatchActivityUpdates = `-- name: ForgetMatchActivityUpdates :exec
+DELETE FROM live_activity_tokens
+WHERE user_id = $1::uuid AND kind = 'update' AND activity = 'match' AND event_id = $2::text
+`
+
+type ForgetMatchActivityUpdatesParams struct {
+	UserID  uuid.UUID
+	EventID string
+}
+
+func (q *Queries) ForgetMatchActivityUpdates(ctx context.Context, arg ForgetMatchActivityUpdatesParams) error {
+	_, err := q.db.Exec(ctx, forgetMatchActivityUpdates, arg.UserID, arg.EventID)
+	return err
+}
+
 const hasLiveActivityTokens = `-- name: HasLiveActivityTokens :one
-SELECT EXISTS (SELECT 1 FROM live_activity_tokens WHERE user_id = $1::uuid)::bool
+SELECT EXISTS (SELECT 1 FROM live_activity_tokens
+    WHERE user_id = $1::uuid AND activity = 'now_playing')::bool
 `
 
 func (q *Queries) HasLiveActivityTokens(ctx context.Context, userID uuid.UUID) (bool, error) {
@@ -144,7 +161,7 @@ func (q *Queries) LiveActivityState(ctx context.Context, userID uuid.UUID) (Live
 
 const liveActivityTokens = `-- name: LiveActivityTokens :many
 SELECT token, kind, environment, topic FROM live_activity_tokens
-WHERE user_id = $1::uuid AND kind = $2::text
+WHERE user_id = $1::uuid AND kind = $2::text AND activity = 'now_playing'
 `
 
 type LiveActivityTokensParams struct {
@@ -388,11 +405,12 @@ func (q *Queries) RecordWatchEvent(ctx context.Context, arg RecordWatchEventPara
 }
 
 const registerLiveActivityToken = `-- name: RegisterLiveActivityToken :exec
-INSERT INTO live_activity_tokens (token, user_id, kind, environment, topic, updated_at)
+INSERT INTO live_activity_tokens (token, user_id, kind, environment, topic, updated_at, activity, event_id)
 VALUES ($1::text, $2::uuid, $3::text, $4::text,
-        $5::text, $6::timestamptz)
+        $5::text, $6::timestamptz, $7::text, $8::text)
 ON CONFLICT (token) DO UPDATE SET user_id = EXCLUDED.user_id, kind = EXCLUDED.kind,
-    environment = EXCLUDED.environment, topic = EXCLUDED.topic, updated_at = EXCLUDED.updated_at
+    environment = EXCLUDED.environment, topic = EXCLUDED.topic, updated_at = EXCLUDED.updated_at,
+    activity = EXCLUDED.activity, event_id = EXCLUDED.event_id
 `
 
 type RegisterLiveActivityTokenParams struct {
@@ -402,6 +420,8 @@ type RegisterLiveActivityTokenParams struct {
 	Environment string
 	Topic       string
 	Now         pgtype.Timestamptz
+	Activity    string
+	EventID     *string
 }
 
 // A token belongs to one user: registering it again moves it.
@@ -413,6 +433,8 @@ func (q *Queries) RegisterLiveActivityToken(ctx context.Context, arg RegisterLiv
 		arg.Environment,
 		arg.Topic,
 		arg.Now,
+		arg.Activity,
+		arg.EventID,
 	)
 	return err
 }

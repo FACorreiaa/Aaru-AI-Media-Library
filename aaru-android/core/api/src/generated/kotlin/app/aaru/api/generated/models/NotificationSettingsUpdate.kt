@@ -26,6 +26,7 @@ import kotlinx.serialization.Contextual
  * @param airing 
  * @param groupMentions 
  * @param groupInvites 
+ * @param sports 
  */
 @Serializable
 
@@ -38,7 +39,10 @@ public data class NotificationSettingsUpdate (
     val groupMentions: kotlin.Boolean? = null,
 
     @SerialName(value = "groupInvites")
-    val groupInvites: kotlin.Boolean? = null
+    val groupInvites: kotlin.Boolean? = null,
+
+    @SerialName(value = "sports")
+    val sports: kotlin.Boolean? = null
 
 ) {
 

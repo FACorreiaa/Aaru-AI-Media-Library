@@ -118,6 +118,58 @@ func (t *TheSportsDB) Live(ctx context.Context) ([]Event, error) {
 	return events(rows.rows("livescore"), wireLiveScore), nil
 }
 
+// Standings is a league's current table: the league's current season from its lookup, then v1's
+// `lookuptable.php` for that season. A league with no table, or no season, is an empty table.
+func (t *TheSportsDB) Standings(ctx context.Context, leagueID string) (Table, error) {
+	league, err := t.v2(ctx, "lookup/league/"+leagueID)
+	if err != nil && !provider.IsNotFound(err) {
+		return Table{}, err
+	}
+	query := map[string]string{"l": leagueID}
+	var season *string
+	if found := league.rows("lookup"); len(found) > 0 {
+		season = found[0].text("strCurrentSeason")
+	}
+	if season != nil {
+		query["s"] = *season
+	}
+	rows, err := t.v1(ctx, "lookuptable.php", query)
+	if provider.IsNotFound(err) {
+		return Table{Season: season, Rows: []StandingRow{}}, nil
+	}
+	if err != nil {
+		return Table{}, err
+	}
+	out := Table{Season: season, Rows: []StandingRow{}}
+	for _, r := range rows.rows("table") {
+		if row := wireStanding(r); row != nil {
+			out.Rows = append(out.Rows, *row)
+			if out.Season == nil {
+				out.Season = r.text("strSeason")
+			}
+		}
+	}
+	return out, nil
+}
+
+func wireStanding(r wireRow) *StandingRow {
+	name, rank := r.text("strTeam"), r.int("intRank")
+	if name == nil || rank == nil {
+		return nil
+	}
+	row := &StandingRow{
+		Rank: *rank, Team: Side{ID: r.text("idTeam"), Name: *name, BadgeURL: r.url("strBadge")},
+		Played: r.int("intPlayed"), Won: r.int("intWin"), Drawn: r.int("intDraw"), Lost: r.int("intLoss"),
+		GoalsFor: r.int("intGoalsFor"), GoalsAgainst: r.int("intGoalsAgainst"), GoalDiff: r.int("intGoalDifference"),
+		Points: r.int("intPoints"), Form: r.text("strForm"), Note: r.text("strDescription"),
+	}
+	// The provider repeats the league's name as the group of a league without groups.
+	if group, league := r.text("strGroup"), r.text("strLeague"); group != nil && (league == nil || !strings.Contains(*league, *group)) {
+		row.Group = group
+	}
+	return row
+}
+
 // Broadcasts is an event's TV listings.
 func (t *TheSportsDB) Broadcasts(ctx context.Context, eventID string) ([]Broadcast, error) {
 	rows, err := t.v1(ctx, "lookuptv.php", map[string]string{"id": eventID})
@@ -427,6 +479,7 @@ func wireEvent(r wireRow) *Event {
 		LeagueBadgeURL: r.url("strLeagueBadge"), StartsAt: startsAt, Day: day,
 		Status:   Status(r.text("strStatus"), r.text("strPostponed")),
 		Progress: r.text("strProgress"), Venue: r.text("strVenue"), ImageURL: or(r.url("strThumb"), r.url("strPoster")),
+		Result: r.text("strResult"),
 	}
 	if s := r.text("strSport"); s != nil {
 		e.Sport = *s

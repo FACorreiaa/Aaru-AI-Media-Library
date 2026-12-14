@@ -80,7 +80,13 @@ type Event struct {
 	Venue    *string
 	Round    *string
 	ImageURL *string
+	// Result is the provider's free-text result. For a fight card it lists the fights (SPT-009);
+	// read it through Bouts, never show it raw.
+	Result *string
 }
+
+// HasSides is a match (home and away); a card (UFC, WWE, boxing) has none.
+func (e Event) HasSides() bool { return e.Home != nil && e.Away != nil }
 
 // Involves is whether this event involves the team (as home or away).
 func (e Event) Involves(teamID string) bool {
@@ -128,6 +134,26 @@ type Listing interface {
 	// score. Laid over listed events by id.
 	Live(ctx context.Context) ([]Event, error)
 	Broadcasts(ctx context.Context, eventID string) ([]Broadcast, error)
+	// Standings is a league's current table (SPT-006): empty when the provider has none.
+	Standings(ctx context.Context, leagueID string) (Table, error)
+}
+
+// Table is one league's current standings (SPT-006).
+type Table struct {
+	Season *string
+	Rows   []StandingRow
+}
+
+// StandingRow is one team's line in a table. Counts are nil when the provider leaves them out.
+type StandingRow struct {
+	Rank                             int
+	Team                             Side
+	Group                            *string
+	Played, Won, Drawn, Lost         *int
+	GoalsFor, GoalsAgainst, GoalDiff *int
+	Points                           *int
+	Form                             *string
+	Note                             *string
 }
 
 // Follow is a followed league, team or player, with what was known of it when followed so the

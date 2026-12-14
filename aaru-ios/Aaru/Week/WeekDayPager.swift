@@ -99,13 +99,15 @@ private struct WeekDayList: View {
                     ForEach(entries, id: \.cellID) { cell($0) }
                 }
                 if entries.isEmpty, model.isLoaded {
-                    Text(filtersActive
-                        ? "No episodes match these filters on \(day.formatted(.dateTime.weekday(.wide)))."
-                        : "Nothing from your shows on \(day.formatted(.dateTime.weekday(.wide))).")
-                        .multilineTextAlignment(.center)
-                        .font(.callout)
-                        .foregroundStyle(Color(.muted))
-                        .frame(maxWidth: .infinity, minHeight: 160)
+                    Text(
+                        filtersActive
+                            ? "No episodes match these filters on \(day.formatted(.dateTime.weekday(.wide)))."
+                            : "Nothing from your shows on \(day.formatted(.dateTime.weekday(.wide)))."
+                    )
+                    .multilineTextAlignment(.center)
+                    .font(.callout)
+                    .foregroundStyle(Color(.muted))
+                    .frame(maxWidth: .infinity, minHeight: 160)
                 }
             }
             .padding(.horizontal, 16)

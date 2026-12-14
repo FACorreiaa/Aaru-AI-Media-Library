@@ -2351,6 +2351,33 @@ paths:
               schema: {$ref: '#/components/schemas/SportSchedule'}
         default:
           $ref: '#/components/responses/Error'
+  /v1/sports/standings:
+    get:
+      operationId: getSportStandingsList
+      summary: The tables of the leagues the user follows and of followed teams' leagues (SPT-006).
+      description: At most 10 leagues, in follow order. Entries still being fetched come back `pending`.
+      responses:
+        '200':
+          description: The tables.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SportStandingsList'}
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/sports/leagues/{id}/standings:
+    get:
+      operationId: getSportStandings
+      summary: One league's current table (SPT-006). Empty rows when the provider has none.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: The table.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SportStandings'}
+        default:
+          $ref: '#/components/responses/Error'
   /v1/sports/events/{id}:
     get:
       operationId: getSportEvent
@@ -4345,6 +4372,15 @@ components:
           type: string
           enum: [start, update]
           description: "`start` is the device's push-to-start token; `update` one activity's own."
+        activity:
+          type: string
+          enum: [now_playing, match]
+          description: >-
+            Which Live Activity the token belongs to: "Now playing" (`NowPlayingActivityAttributes`,
+            the default) or a sports match (`MatchActivityAttributes`, SPT-008).
+        eventId:
+          type: string
+          description: A match activity's sport event id, with `kind` `update`.
         watchEventId:
           type: string
           format: uuid
@@ -4454,7 +4490,7 @@ components:
             auth: {type: string}
     NotificationSettings:
       type: object
-      required: [airing, groupMentions, groupInvites]
+      required: [airing, groupMentions, groupInvites, sports]
       properties:
         airing:
           type: boolean
@@ -4465,12 +4501,19 @@ components:
         groupInvites:
           type: boolean
           description: Push when a friend invites you into a group.
+        sports:
+          type: boolean
+          description: >-
+            Push kick-off, scores and full time for followed teams' and players' matches, and each
+            fight result on a followed promotion's or fighter's card (SPT-007, SPT-009); on iPhone,
+            also the match Live Activity (SPT-008).
     NotificationSettingsUpdate:
       type: object
       properties:
         airing: {type: boolean}
         groupMentions: {type: boolean}
         groupInvites: {type: boolean}
+        sports: {type: boolean}
     GoogleSignInRequest:
       type: object
       required: [idToken]
@@ -5898,6 +5941,68 @@ components:
           description: Every other channel the provider lists, by country.
           items: {$ref: '#/components/schemas/SportBroadcast'}
         watchCountryCode: {type: string}
+        bouts:
+          type: array
+          description: >-
+            A fight card's results, fight by fight, as the provider has posted them so far (SPT-009).
+            Empty for a match, and for a card nothing is posted for yet.
+          items: {$ref: '#/components/schemas/SportBout'}
+    SportBout:
+      type: object
+      description: One fight's result on a card, read from the provider's text.
+      required: [winner, loser, outcome]
+      properties:
+        segment: {type: string, description: 'The part of the card: "Main card", "Preliminary card".'}
+        weightClass: {type: string}
+        winner: {type: string, description: 'The winner; with a draw or no contest, the first named.'}
+        loser: {type: string}
+        outcome:
+          type: string
+          enum: [win, draw, no_contest]
+        method: {type: string, description: '"KO (punches)", "Decision (unanimous) (29–28, 29–28, 29–28)".'}
+        round: {type: integer}
+        time: {type: string, description: '"0:58".'}
+    SportStandingRow:
+      type: object
+      required: [rank, team, isFavorite]
+      properties:
+        rank: {type: integer}
+        team: {$ref: '#/components/schemas/SportSide'}
+        group: {type: string, description: 'A conference or group, when the league has them.'}
+        played: {type: integer}
+        won: {type: integer}
+        drawn: {type: integer}
+        lost: {type: integer}
+        goalsFor: {type: integer}
+        goalsAgainst: {type: integer}
+        goalDifference: {type: integer}
+        points: {type: integer}
+        form: {type: string, description: 'The last results, newest last: "WWDLW".'}
+        note: {type: string, description: 'The provider''s note: "Promotion - Champions League".'}
+        isFavorite: {type: boolean, description: A followed team.}
+    SportStandings:
+      type: object
+      required: [leagueId, rows, pending, unavailable]
+      properties:
+        leagueId: {type: string}
+        league: {type: string}
+        sport: {type: string}
+        badgeUrl: {type: string}
+        season: {type: string}
+        rows:
+          type: array
+          items: {$ref: '#/components/schemas/SportStandingRow'}
+        pending: {type: boolean, description: Still being fetched; ask again in a few seconds.}
+        unavailable: {type: boolean}
+    SportStandingsList:
+      type: object
+      required: [items, pending, unavailable]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/SportStandings'}
+        pending: {type: boolean}
+        unavailable: {type: boolean}
     SportSettings:
       type: object
       required: [available]

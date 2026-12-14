@@ -177,19 +177,25 @@ func (q *Queries) MentionRecipients(ctx context.Context, arg MentionRecipientsPa
 }
 
 const notificationSettings = `-- name: NotificationSettings :one
-SELECT airing, group_mentions, group_invites FROM notification_settings WHERE user_id = $1
+SELECT airing, group_mentions, group_invites, sports FROM notification_settings WHERE user_id = $1
 `
 
 type NotificationSettingsRow struct {
 	Airing        bool
 	GroupMentions bool
 	GroupInvites  bool
+	Sports        bool
 }
 
 func (q *Queries) NotificationSettings(ctx context.Context, userID uuid.UUID) (NotificationSettingsRow, error) {
 	row := q.db.QueryRow(ctx, notificationSettings, userID)
 	var i NotificationSettingsRow
-	err := row.Scan(&i.Airing, &i.GroupMentions, &i.GroupInvites)
+	err := row.Scan(
+		&i.Airing,
+		&i.GroupMentions,
+		&i.GroupInvites,
+		&i.Sports,
+	)
 	return i, err
 }
 
@@ -250,13 +256,14 @@ func (q *Queries) RegisterPushDevice(ctx context.Context, arg RegisterPushDevice
 }
 
 const saveNotificationSettings = `-- name: SaveNotificationSettings :exec
-INSERT INTO notification_settings (user_id, airing, airing_since, group_mentions, group_invites)
+INSERT INTO notification_settings (user_id, airing, airing_since, group_mentions, group_invites, sports)
 VALUES ($1, $2, $3,
-    $4, $5)
+    $4, $5, $6)
 ON CONFLICT (user_id) DO UPDATE SET airing = EXCLUDED.airing,
     airing_since = CASE WHEN EXCLUDED.airing AND NOT notification_settings.airing
         THEN EXCLUDED.airing_since ELSE notification_settings.airing_since END,
-    group_mentions = EXCLUDED.group_mentions, group_invites = EXCLUDED.group_invites
+    group_mentions = EXCLUDED.group_mentions, group_invites = EXCLUDED.group_invites,
+    sports = EXCLUDED.sports
 `
 
 type SaveNotificationSettingsParams struct {
@@ -265,6 +272,7 @@ type SaveNotificationSettingsParams struct {
 	AiringSince   *time.Time
 	GroupMentions bool
 	GroupInvites  bool
+	Sports        bool
 }
 
 func (q *Queries) SaveNotificationSettings(ctx context.Context, arg SaveNotificationSettingsParams) error {
@@ -274,6 +282,7 @@ func (q *Queries) SaveNotificationSettings(ctx context.Context, arg SaveNotifica
 		arg.AiringSince,
 		arg.GroupMentions,
 		arg.GroupInvites,
+		arg.Sports,
 	)
 	return err
 }

@@ -54,6 +54,7 @@ func TestWebPaths(t *testing.T) {
 	assert.Equal(t, "/app/groups", WebPath(map[string]string{"groupInvite": "g"}))
 	assert.Equal(t, "/app/plans/p", WebPath(map[string]string{"planId": "p", "libraryItemId": "i"}))
 	assert.Equal(t, "/app/imports/i", WebPath(map[string]string{"importId": "i"}))
+	assert.Equal(t, "/app/sports?event=2601530", WebPath(map[string]string{"sportEventId": "2601530"}))
 	assert.Equal(t, "/app/title/x", WebPath(map[string]string{"libraryItemId": "x", "titleId": "t"}))
 	assert.Equal(t, "/app", WebPath(map[string]string{"groupId": "only"}))
 }

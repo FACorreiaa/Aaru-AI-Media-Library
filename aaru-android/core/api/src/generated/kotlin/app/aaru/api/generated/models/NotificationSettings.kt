@@ -26,6 +26,7 @@ import kotlinx.serialization.Contextual
  * @param airing Push when a new episode of a show you are watching airs.
  * @param groupMentions Push when someone tags you in a group you have not muted. The alert never holds the message.
  * @param groupInvites Push when a friend invites you into a group.
+ * @param sports Push kick-off, scores and full time for followed teams' and players' matches, and each fight result on a followed promotion's or fighter's card (SPT-007, SPT-009); on iPhone, also the match Live Activity (SPT-008).
  */
 @Serializable
 
@@ -41,7 +42,11 @@ public data class NotificationSettings (
 
     /* Push when a friend invites you into a group. */
     @SerialName(value = "groupInvites")
-    val groupInvites: kotlin.Boolean
+    val groupInvites: kotlin.Boolean,
+
+    /* Push kick-off, scores and full time for followed teams' and players' matches, and each fight result on a followed promotion's or fighter's card (SPT-007, SPT-009); on iPhone, also the match Live Activity (SPT-008). */
+    @SerialName(value = "sports")
+    val sports: kotlin.Boolean
 
 ) {
 

@@ -720,6 +720,18 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/sports/schedule`.
     /// - Remark: Generated from `#/paths//v1/sports/schedule/get(getSportSchedule)`.
     func getSportSchedule(_ input: Operations.GetSportSchedule.Input) async throws -> Operations.GetSportSchedule.Output
+    /// The tables of the leagues the user follows and of followed teams' leagues (SPT-006).
+    ///
+    /// At most 10 leagues, in follow order. Entries still being fetched come back `pending`.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/standings`.
+    /// - Remark: Generated from `#/paths//v1/sports/standings/get(getSportStandingsList)`.
+    func getSportStandingsList(_ input: Operations.GetSportStandingsList.Input) async throws -> Operations.GetSportStandingsList.Output
+    /// One league's current table (SPT-006). Empty rows when the provider has none.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/leagues/{id}/standings`.
+    /// - Remark: Generated from `#/paths//v1/sports/leagues/{id}/standings/get(getSportStandings)`.
+    func getSportStandings(_ input: Operations.GetSportStandings.Input) async throws -> Operations.GetSportStandings.Output
     /// One event with its live line and where to watch it (SPT-002, SPT-005).
     ///
     /// - Remark: HTTP `GET /v1/sports/events/{id}`.
@@ -2808,6 +2820,28 @@ extension APIProtocol {
     ) async throws -> Operations.GetSportSchedule.Output {
         try await getSportSchedule(Operations.GetSportSchedule.Input(
             query: query,
+            headers: headers
+        ))
+    }
+    /// The tables of the leagues the user follows and of followed teams' leagues (SPT-006).
+    ///
+    /// At most 10 leagues, in follow order. Entries still being fetched come back `pending`.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/standings`.
+    /// - Remark: Generated from `#/paths//v1/sports/standings/get(getSportStandingsList)`.
+    public func getSportStandingsList(headers: Operations.GetSportStandingsList.Input.Headers = .init()) async throws -> Operations.GetSportStandingsList.Output {
+        try await getSportStandingsList(Operations.GetSportStandingsList.Input(headers: headers))
+    }
+    /// One league's current table (SPT-006). Empty rows when the provider has none.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/leagues/{id}/standings`.
+    /// - Remark: Generated from `#/paths//v1/sports/leagues/{id}/standings/get(getSportStandings)`.
+    public func getSportStandings(
+        path: Operations.GetSportStandings.Input.Path,
+        headers: Operations.GetSportStandings.Input.Headers = .init()
+    ) async throws -> Operations.GetSportStandings.Output {
+        try await getSportStandings(Operations.GetSportStandings.Input(
+            path: path,
             headers: headers
         ))
     }
@@ -5390,6 +5424,21 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/LiveActivityRegistration/kind`.
             public var kind: Components.Schemas.LiveActivityRegistration.KindPayload
+            /// Which Live Activity the token belongs to: "Now playing" (`NowPlayingActivityAttributes`, the default) or a sports match (`MatchActivityAttributes`, SPT-008).
+            ///
+            /// - Remark: Generated from `#/components/schemas/LiveActivityRegistration/activity`.
+            @frozen public enum ActivityPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case nowPlaying = "now_playing"
+                case match = "match"
+            }
+            /// Which Live Activity the token belongs to: "Now playing" (`NowPlayingActivityAttributes`, the default) or a sports match (`MatchActivityAttributes`, SPT-008).
+            ///
+            /// - Remark: Generated from `#/components/schemas/LiveActivityRegistration/activity`.
+            public var activity: Components.Schemas.LiveActivityRegistration.ActivityPayload?
+            /// A match activity's sport event id, with `kind` `update`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LiveActivityRegistration/eventId`.
+            public var eventId: Swift.String?
             /// Ignored since SCR-009, when one activity shows everything playing.
             ///
             /// - Remark: Generated from `#/components/schemas/LiveActivityRegistration/watchEventId`.
@@ -5409,18 +5458,24 @@ public enum Components {
             /// - Parameters:
             ///   - token: The ActivityKit push token
             ///   - kind: `start` is the device's push-to-start token; `update` one activity's own.
+            ///   - activity: Which Live Activity the token belongs to: "Now playing" (`NowPlayingActivityAttributes`, the default) or a sports match (`MatchActivityAttributes`, SPT-008).
+            ///   - eventId: A match activity's sport event id, with `kind` `update`.
             ///   - watchEventId: Ignored since SCR-009, when one activity shows everything playing.
             ///   - environment:
             ///   - bundleId:
             public init(
                 token: Swift.String,
                 kind: Components.Schemas.LiveActivityRegistration.KindPayload,
+                activity: Components.Schemas.LiveActivityRegistration.ActivityPayload? = nil,
+                eventId: Swift.String? = nil,
                 watchEventId: Swift.String? = nil,
                 environment: Components.Schemas.LiveActivityRegistration.EnvironmentPayload,
                 bundleId: Swift.String
             ) {
                 self.token = token
                 self.kind = kind
+                self.activity = activity
+                self.eventId = eventId
                 self.watchEventId = watchEventId
                 self.environment = environment
                 self.bundleId = bundleId
@@ -5428,6 +5483,8 @@ public enum Components {
             public enum CodingKeys: String, CodingKey {
                 case token
                 case kind
+                case activity
+                case eventId
                 case watchEventId
                 case environment
                 case bundleId
@@ -5770,25 +5827,33 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/NotificationSettings/groupInvites`.
             public var groupInvites: Swift.Bool
+            /// Push kick-off, scores and full time for followed teams' and players' matches, and each fight result on a followed promotion's or fighter's card (SPT-007, SPT-009); on iPhone, also the match Live Activity (SPT-008).
+            ///
+            /// - Remark: Generated from `#/components/schemas/NotificationSettings/sports`.
+            public var sports: Swift.Bool
             /// Creates a new `NotificationSettings`.
             ///
             /// - Parameters:
             ///   - airing: Push when a new episode of a show you are watching airs.
             ///   - groupMentions: Push when someone tags you in a group you have not muted. The alert never holds the message.
             ///   - groupInvites: Push when a friend invites you into a group.
+            ///   - sports: Push kick-off, scores and full time for followed teams' and players' matches, and each fight result on a followed promotion's or fighter's card (SPT-007, SPT-009); on iPhone, also the match Live Activity (SPT-008).
             public init(
                 airing: Swift.Bool,
                 groupMentions: Swift.Bool,
-                groupInvites: Swift.Bool
+                groupInvites: Swift.Bool,
+                sports: Swift.Bool
             ) {
                 self.airing = airing
                 self.groupMentions = groupMentions
                 self.groupInvites = groupInvites
+                self.sports = sports
             }
             public enum CodingKeys: String, CodingKey {
                 case airing
                 case groupMentions
                 case groupInvites
+                case sports
             }
         }
         /// - Remark: Generated from `#/components/schemas/NotificationSettingsUpdate`.
@@ -5799,25 +5864,31 @@ public enum Components {
             public var groupMentions: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/NotificationSettingsUpdate/groupInvites`.
             public var groupInvites: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/NotificationSettingsUpdate/sports`.
+            public var sports: Swift.Bool?
             /// Creates a new `NotificationSettingsUpdate`.
             ///
             /// - Parameters:
             ///   - airing:
             ///   - groupMentions:
             ///   - groupInvites:
+            ///   - sports:
             public init(
                 airing: Swift.Bool? = nil,
                 groupMentions: Swift.Bool? = nil,
-                groupInvites: Swift.Bool? = nil
+                groupInvites: Swift.Bool? = nil,
+                sports: Swift.Bool? = nil
             ) {
                 self.airing = airing
                 self.groupMentions = groupMentions
                 self.groupInvites = groupInvites
+                self.sports = sports
             }
             public enum CodingKeys: String, CodingKey {
                 case airing
                 case groupMentions
                 case groupInvites
+                case sports
             }
         }
         /// - Remark: Generated from `#/components/schemas/GoogleSignInRequest`.
@@ -10796,6 +10867,10 @@ public enum Components {
             public var elsewhere: [Components.Schemas.SportBroadcast]
             /// - Remark: Generated from `#/components/schemas/SportEventDetail/watchCountryCode`.
             public var watchCountryCode: Swift.String?
+            /// A fight card's results, fight by fight, as the provider has posted them so far (SPT-009). Empty for a match, and for a card nothing is posted for yet.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportEventDetail/bouts`.
+            public var bouts: [Components.Schemas.SportBout]?
             /// Creates a new `SportEventDetail`.
             ///
             /// - Parameters:
@@ -10803,22 +10878,294 @@ public enum Components {
             ///   - inYourCountry: Channels in the "Where to watch" country. Empty when none is chosen.
             ///   - elsewhere: Every other channel the provider lists, by country.
             ///   - watchCountryCode:
+            ///   - bouts: A fight card's results, fight by fight, as the provider has posted them so far (SPT-009). Empty for a match, and for a card nothing is posted for yet.
             public init(
                 event: Components.Schemas.SportEvent,
                 inYourCountry: [Components.Schemas.SportBroadcast],
                 elsewhere: [Components.Schemas.SportBroadcast],
-                watchCountryCode: Swift.String? = nil
+                watchCountryCode: Swift.String? = nil,
+                bouts: [Components.Schemas.SportBout]? = nil
             ) {
                 self.event = event
                 self.inYourCountry = inYourCountry
                 self.elsewhere = elsewhere
                 self.watchCountryCode = watchCountryCode
+                self.bouts = bouts
             }
             public enum CodingKeys: String, CodingKey {
                 case event
                 case inYourCountry
                 case elsewhere
                 case watchCountryCode
+                case bouts
+            }
+        }
+        /// One fight's result on a card, read from the provider's text.
+        ///
+        /// - Remark: Generated from `#/components/schemas/SportBout`.
+        public struct SportBout: Codable, Hashable, Sendable {
+            /// The part of the card: "Main card", "Preliminary card".
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportBout/segment`.
+            public var segment: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SportBout/weightClass`.
+            public var weightClass: Swift.String?
+            /// The winner; with a draw or no contest, the first named.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportBout/winner`.
+            public var winner: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SportBout/loser`.
+            public var loser: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SportBout/outcome`.
+            @frozen public enum OutcomePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case win = "win"
+                case draw = "draw"
+                case noContest = "no_contest"
+            }
+            /// - Remark: Generated from `#/components/schemas/SportBout/outcome`.
+            public var outcome: Components.Schemas.SportBout.OutcomePayload
+            /// "KO (punches)", "Decision (unanimous) (29–28, 29–28, 29–28)".
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportBout/method`.
+            public var method: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SportBout/round`.
+            public var round: Swift.Int?
+            /// "0:58".
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportBout/time`.
+            public var time: Swift.String?
+            /// Creates a new `SportBout`.
+            ///
+            /// - Parameters:
+            ///   - segment: The part of the card: "Main card", "Preliminary card".
+            ///   - weightClass:
+            ///   - winner: The winner; with a draw or no contest, the first named.
+            ///   - loser:
+            ///   - outcome:
+            ///   - method: "KO (punches)", "Decision (unanimous) (29–28, 29–28, 29–28)".
+            ///   - round:
+            ///   - time: "0:58".
+            public init(
+                segment: Swift.String? = nil,
+                weightClass: Swift.String? = nil,
+                winner: Swift.String,
+                loser: Swift.String,
+                outcome: Components.Schemas.SportBout.OutcomePayload,
+                method: Swift.String? = nil,
+                round: Swift.Int? = nil,
+                time: Swift.String? = nil
+            ) {
+                self.segment = segment
+                self.weightClass = weightClass
+                self.winner = winner
+                self.loser = loser
+                self.outcome = outcome
+                self.method = method
+                self.round = round
+                self.time = time
+            }
+            public enum CodingKeys: String, CodingKey {
+                case segment
+                case weightClass
+                case winner
+                case loser
+                case outcome
+                case method
+                case round
+                case time
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SportStandingRow`.
+        public struct SportStandingRow: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/rank`.
+            public var rank: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/team`.
+            public var team: Components.Schemas.SportSide
+            /// A conference or group, when the league has them.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/group`.
+            public var group: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/played`.
+            public var played: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/won`.
+            public var won: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/drawn`.
+            public var drawn: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/lost`.
+            public var lost: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/goalsFor`.
+            public var goalsFor: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/goalsAgainst`.
+            public var goalsAgainst: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/goalDifference`.
+            public var goalDifference: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/points`.
+            public var points: Swift.Int?
+            /// The last results, newest last: "WWDLW".
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/form`.
+            public var form: Swift.String?
+            /// The provider's note: "Promotion - Champions League".
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/note`.
+            public var note: Swift.String?
+            /// A followed team.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportStandingRow/isFavorite`.
+            public var isFavorite: Swift.Bool
+            /// Creates a new `SportStandingRow`.
+            ///
+            /// - Parameters:
+            ///   - rank:
+            ///   - team:
+            ///   - group: A conference or group, when the league has them.
+            ///   - played:
+            ///   - won:
+            ///   - drawn:
+            ///   - lost:
+            ///   - goalsFor:
+            ///   - goalsAgainst:
+            ///   - goalDifference:
+            ///   - points:
+            ///   - form: The last results, newest last: "WWDLW".
+            ///   - note: The provider's note: "Promotion - Champions League".
+            ///   - isFavorite: A followed team.
+            public init(
+                rank: Swift.Int,
+                team: Components.Schemas.SportSide,
+                group: Swift.String? = nil,
+                played: Swift.Int? = nil,
+                won: Swift.Int? = nil,
+                drawn: Swift.Int? = nil,
+                lost: Swift.Int? = nil,
+                goalsFor: Swift.Int? = nil,
+                goalsAgainst: Swift.Int? = nil,
+                goalDifference: Swift.Int? = nil,
+                points: Swift.Int? = nil,
+                form: Swift.String? = nil,
+                note: Swift.String? = nil,
+                isFavorite: Swift.Bool
+            ) {
+                self.rank = rank
+                self.team = team
+                self.group = group
+                self.played = played
+                self.won = won
+                self.drawn = drawn
+                self.lost = lost
+                self.goalsFor = goalsFor
+                self.goalsAgainst = goalsAgainst
+                self.goalDifference = goalDifference
+                self.points = points
+                self.form = form
+                self.note = note
+                self.isFavorite = isFavorite
+            }
+            public enum CodingKeys: String, CodingKey {
+                case rank
+                case team
+                case group
+                case played
+                case won
+                case drawn
+                case lost
+                case goalsFor
+                case goalsAgainst
+                case goalDifference
+                case points
+                case form
+                case note
+                case isFavorite
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SportStandings`.
+        public struct SportStandings: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SportStandings/leagueId`.
+            public var leagueId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SportStandings/league`.
+            public var league: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SportStandings/sport`.
+            public var sport: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SportStandings/badgeUrl`.
+            public var badgeUrl: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SportStandings/season`.
+            public var season: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SportStandings/rows`.
+            public var rows: [Components.Schemas.SportStandingRow]
+            /// Still being fetched; ask again in a few seconds.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportStandings/pending`.
+            public var pending: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SportStandings/unavailable`.
+            public var unavailable: Swift.Bool
+            /// Creates a new `SportStandings`.
+            ///
+            /// - Parameters:
+            ///   - leagueId:
+            ///   - league:
+            ///   - sport:
+            ///   - badgeUrl:
+            ///   - season:
+            ///   - rows:
+            ///   - pending: Still being fetched; ask again in a few seconds.
+            ///   - unavailable:
+            public init(
+                leagueId: Swift.String,
+                league: Swift.String? = nil,
+                sport: Swift.String? = nil,
+                badgeUrl: Swift.String? = nil,
+                season: Swift.String? = nil,
+                rows: [Components.Schemas.SportStandingRow],
+                pending: Swift.Bool,
+                unavailable: Swift.Bool
+            ) {
+                self.leagueId = leagueId
+                self.league = league
+                self.sport = sport
+                self.badgeUrl = badgeUrl
+                self.season = season
+                self.rows = rows
+                self.pending = pending
+                self.unavailable = unavailable
+            }
+            public enum CodingKeys: String, CodingKey {
+                case leagueId
+                case league
+                case sport
+                case badgeUrl
+                case season
+                case rows
+                case pending
+                case unavailable
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SportStandingsList`.
+        public struct SportStandingsList: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SportStandingsList/items`.
+            public var items: [Components.Schemas.SportStandings]
+            /// - Remark: Generated from `#/components/schemas/SportStandingsList/pending`.
+            public var pending: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SportStandingsList/unavailable`.
+            public var unavailable: Swift.Bool
+            /// Creates a new `SportStandingsList`.
+            ///
+            /// - Parameters:
+            ///   - items:
+            ///   - pending:
+            ///   - unavailable:
+            public init(
+                items: [Components.Schemas.SportStandings],
+                pending: Swift.Bool,
+                unavailable: Swift.Bool
+            ) {
+                self.items = items
+                self.pending = pending
+                self.unavailable = unavailable
+            }
+            public enum CodingKeys: String, CodingKey {
+                case items
+                case pending
+                case unavailable
             }
         }
         /// - Remark: Generated from `#/components/schemas/SportSettings`.
@@ -36138,6 +36485,284 @@ public enum Operations {
             /// Any error, in the shared shape.
             ///
             /// - Remark: Generated from `#/paths//v1/sports/schedule/get(getSportSchedule)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The tables of the leagues the user follows and of followed teams' leagues (SPT-006).
+    ///
+    /// At most 10 leagues, in follow order. Entries still being fetched come back `pending`.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/standings`.
+    /// - Remark: Generated from `#/paths//v1/sports/standings/get(getSportStandingsList)`.
+    public enum GetSportStandingsList {
+        public static let id: Swift.String = "getSportStandingsList"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/sports/standings/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSportStandingsList.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSportStandingsList.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetSportStandingsList.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            public init(headers: Operations.GetSportStandingsList.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sports/standings/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sports/standings/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SportStandingsList)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.SportStandingsList {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetSportStandingsList.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetSportStandingsList.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The tables.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sports/standings/get(getSportStandingsList)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetSportStandingsList.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetSportStandingsList.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sports/standings/get(getSportStandingsList)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// One league's current table (SPT-006). Empty rows when the provider has none.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/leagues/{id}/standings`.
+    /// - Remark: Generated from `#/paths//v1/sports/leagues/{id}/standings/get(getSportStandings)`.
+    public enum GetSportStandings {
+        public static let id: Swift.String = "getSportStandings"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/sports/leagues/{id}/standings/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sports/leagues/{id}/standings/GET/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                public init(id: Swift.String) {
+                    self.id = id
+                }
+            }
+            public var path: Operations.GetSportStandings.Input.Path
+            /// - Remark: Generated from `#/paths/v1/sports/leagues/{id}/standings/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSportStandings.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSportStandings.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetSportStandings.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.GetSportStandings.Input.Path,
+                headers: Operations.GetSportStandings.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sports/leagues/{id}/standings/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sports/leagues/{id}/standings/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SportStandings)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.SportStandings {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetSportStandings.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetSportStandings.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The table.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sports/leagues/{id}/standings/get(getSportStandings)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetSportStandings.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetSportStandings.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sports/leagues/{id}/standings/get(getSportStandings)/responses/default`.
             ///
             /// HTTP response code: `default`.
             case `default`(statusCode: Swift.Int, Components.Responses._Error)

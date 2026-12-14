@@ -23,6 +23,8 @@ type Settings struct {
 	GroupMentions bool
 	// GroupInvites: a friend invited them into a group.
 	GroupInvites bool
+	// Sports: followed teams' and fighters' matches and cards, and the match Live Activity (SPT-007…009).
+	Sports bool
 }
 
 // Service holds the rules behind the device, notification and web push routes (PushHandlers.swift).
@@ -95,7 +97,7 @@ func (s *Service) NotificationSettings(ctx context.Context, userID uuid.UUID) (S
 	if err != nil {
 		return Settings{}, fmt.Errorf("notification settings: %w", err)
 	}
-	return Settings{Airing: row.Airing, GroupMentions: row.GroupMentions, GroupInvites: row.GroupInvites}, nil
+	return Settings{Airing: row.Airing, GroupMentions: row.GroupMentions, GroupInvites: row.GroupInvites, Sports: row.Sports}, nil
 }
 
 // SaveNotificationSettings writes the switches. Turning airing on starts its clock at now, so
@@ -107,7 +109,7 @@ func (s *Service) SaveNotificationSettings(ctx context.Context, userID uuid.UUID
 	}
 	if err := s.Q.SaveNotificationSettings(ctx, sqlc.SaveNotificationSettingsParams{
 		UserID: userID, Airing: settings.Airing, AiringSince: since,
-		GroupMentions: settings.GroupMentions, GroupInvites: settings.GroupInvites,
+		GroupMentions: settings.GroupMentions, GroupInvites: settings.GroupInvites, Sports: settings.Sports,
 	}); err != nil {
 		return fmt.Errorf("save notification settings: %w", err)
 	}
@@ -115,7 +117,7 @@ func (s *Service) SaveNotificationSettings(ctx context.Context, userID uuid.UUID
 }
 
 // UpdateNotificationSettings changes only the switches that are set and returns the result.
-func (s *Service) UpdateNotificationSettings(ctx context.Context, userID uuid.UUID, airing, mentions, invites *bool) (Settings, error) {
+func (s *Service) UpdateNotificationSettings(ctx context.Context, userID uuid.UUID, airing, mentions, invites, sports *bool) (Settings, error) {
 	settings, err := s.NotificationSettings(ctx, userID)
 	if err != nil {
 		return Settings{}, err
@@ -128,6 +130,9 @@ func (s *Service) UpdateNotificationSettings(ctx context.Context, userID uuid.UU
 	}
 	if invites != nil {
 		settings.GroupInvites = *invites
+	}
+	if sports != nil {
+		settings.Sports = *sports
 	}
 	if err := s.SaveNotificationSettings(ctx, userID, settings, time.Now()); err != nil {
 		return Settings{}, err
