@@ -449,6 +449,10 @@ func WebPath(payload map[string]string) string {
 	if _, ok := payload["groupInvite"]; ok {
 		return "/app/groups"
 	}
+	if v, ok := payload["sportEventId"]; ok {
+		// A sports alert (SPT-007, SPT-009) opens the event's sheet in Sports.
+		return "/app/sports?event=" + url.QueryEscape(v)
+	}
 	return "/app"
 }
 
