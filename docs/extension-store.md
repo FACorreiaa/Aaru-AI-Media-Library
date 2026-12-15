@@ -11,8 +11,8 @@ accounts and submits; nothing here is automated.
 
 | Step | Status |
 | --- | --- |
-| Netflix checked live: an episode past 80% ticks once, the badge shows ✓ | Owner, 2026-12-14 |
-| YouTube checked live: the video shows in Now playing | Owner, 2026-12-14 |
+| Netflix checked live: the badge shows ✓, an episode past 80% ticks once | Done, owner 2026-12-14/15 (Fool Night S1·E4 matched; owner reported it works) |
+| YouTube checked live: the video shows in Now playing | Owner reported it works, 2026-12-15 |
 | Disney+ and Prime Video checked live | **Not checked.** Readers built from fixtures only |
 | `POST https://api.aaruapp.com/v1/scrobble/start` answers 401 without a token | Checked 2026-12-14 |
 | `https://aaruapp.com/connect/extension` served in production | Checked 2026-12-14 (redirects to sign-in) |
