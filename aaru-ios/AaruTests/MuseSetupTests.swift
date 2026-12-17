@@ -56,4 +56,10 @@ struct MuseSetupTests {
         #expect(!ConnectionSetupView.connectLabel(.muse).contains("Muse"))
         #expect(ConnectionSetupView.connectLabel(.codex) == "Connect Codex")
     }
+
+    /// The guide opened from Settings says it came from the app (App Store 3.1.1).
+    @Test
+    func theGuideLinkSaysItCameFromTheApp() {
+        #expect(AssistantExamples.guide.absoluteString == "https://aaruapp.com/mcp?from=app")
+    }
 }

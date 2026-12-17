@@ -158,7 +158,12 @@ struct SettingsRowLabel: View {
 
     var body: some View {
         Label {
-            Text(page.title).foregroundStyle(page == .delete ? Color(.danger) : Color(.ink))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(page.title).foregroundStyle(page == .delete ? Color(.danger) : Color(.ink))
+                if let subtitle = page.subtitle {
+                    Text(subtitle).font(.caption).foregroundStyle(Color(.muted))
+                }
+            }
         } icon: {
             Image(systemName: page.symbol)
                 .font(.subheadline.weight(.semibold))

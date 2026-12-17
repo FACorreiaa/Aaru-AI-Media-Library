@@ -52,7 +52,10 @@ function Connected() {
   })
   return (
     <>
-      <SettingsPageTitle title="Connections" />
+      <SettingsPageTitle
+        title="Connections"
+        description="Connect your AI assistant to ask about your library from Claude, Muse or any MCP assistant. Stremio, MyAnimeList and music scrobblers connect here too."
+      />
       <Show when={malReturn}>
         {(result) =>
           result().ok ? (
