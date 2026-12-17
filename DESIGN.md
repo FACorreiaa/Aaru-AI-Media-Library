@@ -815,6 +815,18 @@ watched"), so history and undo treat them like a tap.
 name themselves; the host they cannot fake), then a name for the history, **Allow changes**
 (off), and **Allow** / **Not now**. A signed-out visitor signs in first and lands back on it.
 
+**Muse, 2026-12-17** (OUT-004, owner's choices). Muse is an agent app that builds the connector
+itself from a message and asks for the token in its own secure credential prompt. It is a choice in
+the same picker, after Claude, and setup only: its one step is that message (the endpoint, the
+`Authorization: Bearer <key>` header, "ask me for the key through your secure credential prompt"),
+never a token. Connecting makes an `other` token named Muse; the token is then shown on its own,
+above the message, with "Paste your key only into your assistant's secure credential prompt, never
+into a chat." The web's button reads **Connect Muse**. On iPhone and Mac the sheet is titled
+**Connect your AI assistant**, Muse is named only in the picker and the step label, the button
+reads **Create a key**, and **Send setup to my computer** shares the message alone. The public page
+`/mcp` ("Connect your AI assistant") carries the same message, Claude's connector steps and the
+generic URL + Bearer header block.
+
 **Browser extension, 2026-10-21** (SCR-007, owner's choices). It is the last choice in the same
 Connections picker, not a section of its own. Choosing it shows no token: one sentence on what it
 does (finish an episode or a film on Netflix, Disney+ or Prime Video in your browser and it is
