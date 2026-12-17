@@ -1425,6 +1425,9 @@
     "Ask whoever sent it for a new one." : {
 
     },
+    "Ask your AI assistant about your library" : {
+
+    },
     "Asking you" : {
 
     },
@@ -1671,6 +1674,9 @@
 
     },
     "Choose whether Stremio may also change your library, then tap Connect Stremio." : {
+
+    },
+    "Choose your assistant" : {
 
     },
     "Choose your country to see its channels first." : {
@@ -2703,6 +2709,9 @@
 
     },
     "Kind" : {
+
+    },
+    "Learn more" : {
 
     },
     "LIVE" : {
@@ -5855,6 +5864,9 @@
     "What are you watching or reading?" : {
 
     },
+    "What can it do?" : {
+
+    },
     "What do you keep?" : {
 
     },
@@ -6563,6 +6575,15 @@
 
     },
     "“%@” in your import. Choose the title it means." : {
+
+    },
+    "“What airs this week from the shows I follow?”" : {
+
+    },
+    "“What am I in the middle of, and what should I start next?”" : {
+
+    },
+    "“Which books are on my plan-to-read list?”" : {
 
     },
     "• %@" : {
