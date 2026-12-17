@@ -69,8 +69,10 @@ struct AgentsSection: View {
 /// in the server's MCP catalog (`aaru-server-v2/internal/mcp/catalog.go`), and all three work on a
 /// read-only connection, the default. The web's `ASSISTANT_EXAMPLES` asks the same three.
 struct AssistantExamples: View {
-    /// The public guide: every way to connect, signed out.
-    static let guide = URL(string: "https://aaruapp.com/mcp") ?? .applicationDirectory
+    /// The public guide: every way to connect, signed out. `from=app` marks a visit from the app,
+    /// like every app guide link: a guide page shows no pricing link when opened that way
+    /// (App Store 3.1.1).
+    static let guide = URL(string: "https://aaruapp.com/mcp?from=app") ?? .applicationDirectory
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
