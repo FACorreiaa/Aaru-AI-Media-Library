@@ -66,7 +66,11 @@ export function ConnectionsSection(props: { connections: AgentToken[] }) {
   const [revoking, setRevoking] = createSignal(false)
   // The last token asked about, so the dialog keeps its title while it fades out.
   const asked = createMemo<AgentToken | null>((last) => pending() ?? last, null)
-  const [preview] = createResource(kind, (k) => getSetup({ data: { kind: k } }))
+  // The steps are a convenience, as on Apple: one that cannot be read shows none, and never
+  // takes the section down (a `muse` setup on a server that predates it, for one).
+  const [preview] = createResource(kind, (k) =>
+    getSetup({ data: { kind: k } }).catch(() => undefined),
+  )
   const mcpKind = () => kind() ?? 'claude'
 
   const fail = (error: unknown, fallback: string) =>
