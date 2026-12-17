@@ -20,9 +20,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * 
+ * An MCP client's setup. `muse` is setup only: Muse, an agent app, builds the connector from a message and asks for the token in its own secure prompt. Its token is made as `other`; there is no `muse` token kind.
  *
- * Values: claude,claudeCode,codex,hermes,gemini,other
+ * Values: claude,claudeCode,codex,hermes,gemini,other,muse
  */
 @Serializable
 public enum class AgentMCPKind(public val value: kotlin.String) {
@@ -43,7 +43,10 @@ public enum class AgentMCPKind(public val value: kotlin.String) {
     gemini("gemini"),
 
     @SerialName(value = "other")
-    other("other");
+    other("other"),
+
+    @SerialName(value = "muse")
+    muse("muse");
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

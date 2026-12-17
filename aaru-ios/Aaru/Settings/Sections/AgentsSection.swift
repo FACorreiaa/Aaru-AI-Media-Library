@@ -18,7 +18,7 @@ struct AgentsSection: View {
             ForEach(model.agents, id: \.id) { token in
                 ConnectionRow(token: token, detail: detail(token)) { disconnecting = token }
             }
-            Button("Connect an agent", systemImage: "sparkles") { connecting = true }
+            Button("Connect your AI assistant", systemImage: "sparkles") { connecting = true }
                 .disabled(!model.isAvailable)
             Button("Browser extension", systemImage: "puzzlepiece.extension") { showsExtension = true }
         } header: {

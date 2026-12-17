@@ -4,7 +4,7 @@ import { api } from '../api/client'
 import { errorMessage } from '../api/errors'
 import { sessionRejected, sessionToken } from '../session/guard'
 import type { components } from '../api/schema'
-import { AGENT_KINDS } from './model'
+import { AGENT_KINDS, MCP_TOKEN_KINDS } from './model'
 
 // OUT-004 on the web: connect an MCP client (Claude Code, Codex, Hermes, Gemini CLI, any
 // other) over the same `/v1/agent/tokens` routes as the Apple apps. The setup steps come from
@@ -78,7 +78,7 @@ export const getSetup = createServerFn({ method: 'GET' })
 export const createConnection = createServerFn({ method: 'POST' })
   .validator(
     z.object({
-      kind,
+      kind: z.enum(MCP_TOKEN_KINDS),
       name: z.string().max(80).optional(),
       allowLibraryWrites: z.boolean(),
       allowImports: z.boolean(),

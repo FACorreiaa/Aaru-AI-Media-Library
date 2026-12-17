@@ -815,6 +815,18 @@ watched"), so history and undo treat them like a tap.
 name themselves; the host they cannot fake), then a name for the history, **Allow changes**
 (off), and **Allow** / **Not now**. A signed-out visitor signs in first and lands back on it.
 
+**Muse, 2026-12-17** (OUT-004, owner's choices). Muse is an agent app that builds the connector
+itself from a message and asks for the token in its own secure credential prompt. It is a choice in
+the same picker, after Claude, and setup only: its one step is that message (the endpoint, the
+`Authorization: Bearer <key>` header, "ask me for the key through your secure credential prompt"),
+never a token. Connecting makes an `other` token named Muse; the token is then shown on its own,
+above the message, with "Paste your key only into your assistant's secure credential prompt, never
+into a chat." The web's button reads **Connect Muse**. On iPhone and Mac the sheet is titled
+**Connect your AI assistant**, Muse is named only in the picker and the step label, the button
+reads **Create a key**, and **Send setup to my computer** shares the message alone. The public page
+`/mcp` ("Connect your AI assistant") carries the same message, Claude's connector steps and the
+generic URL + Bearer header block.
+
 **Browser extension, 2026-10-21** (SCR-007, owner's choices). It is the last choice in the same
 Connections picker, not a section of its own. Choosing it shows no token: one sentence on what it
 does (finish an episode or a film on Netflix, Disney+ or Prime Video in your browser and it is
@@ -1217,7 +1229,7 @@ new import source or connected app joins its page; it never gets a page of its o
 | 2 | Friends & privacy | `friends` | Add a friend · Asking you · Waiting on · Friends · Blocked · Show my badges and level to friends · Join the weekly friends board (2026-10-22) · Location: Concerts near, Remove (only while concerts are on). Footer: "Friends find you by your exact handle. Nobody can search or browse for you, and your library stays private." |
 | 3 | Notifications | `notifications` | New episodes · Mentions in groups · Group invites · Sports · this browser's alerts (web). Footer: "Requests from your connected agents always alert you." The switches are per account, so the Mac shows them too: "Alerts go to your iPhone and your browsers." |
 | 4 | Import | `import` | Trakt · Bring your history, in `CLAUDE.md`'s import order: Stremio history, IMDb, Letterboxd, Goodreads, Pogdesign CAT, Netflix, MyAnimeList, AniList, Any other CSV · Music history (MUS-004): Last.fm, ListenBrainz (usernames), Spotify, YouTube (files), into the Music log · Imports (the jobs; "No imports yet." when none). A listening import's page shows new, already in the log and left out, then Add N listens, then Undo this import |
-| 5 | Connections | `connections` | Agents: the picker (Claude, Claude Code, Codex, Hermes, Gemini CLI, other MCP client, Browser extension) and live connections · Stremio: the addon, with "Import your Stremio history" linking to Import · MyAnimeList: connect, what goes over (status, episodes and score per season; only changes from now on, both ways, forward only; removals stay on the other side), "Connected as … · since …" and "Last read …", the entries removed on MyAnimeList that Aaru keeps, Reconnect when MAL stopped accepting Aaru (SCR-005, SCR-010, owner 2026-10-23) · Music: scrobblers, the last listen → Listens. One verb: Disconnect |
+| 5 | Connections | `connections` | Agents: the picker (Claude, Muse, Claude Code, Codex, Hermes, Gemini CLI, other MCP client, Browser extension) and live connections · Stremio: the addon, with "Import your Stremio history" linking to Import · MyAnimeList: connect, what goes over (status, episodes and score per season; only changes from now on, both ways, forward only; removals stay on the other side), "Connected as … · since …" and "Last read …", the entries removed on MyAnimeList that Aaru keeps, Reconnect when MAL stopped accepting Aaru (SCR-005, SCR-010, owner 2026-10-23) · Music: scrobblers, the last listen → Listens. One verb: Disconnect |
 | 6 | Your data | `data` | AI data sharing: the disclosure and its switch (PRV-002) · Recaps: this year, last month, last year · History: every journaled action, newest first, by whom (you, an import, a connection), with Undo · Export: Everything (JSON), Library spreadsheet (CSV) |
 | 7 | About | `about` | Wordmark, version, channel (Apple) · Credits · Privacy policy, About Aaru, Contact · Ask me to rate Aaru (Apple, on by default) |
 | 8 | Delete account | `delete` | One sentence on what goes, a link to Your data → Export, **Delete account** in danger styling; confirm "Delete account?" with **Delete account and library** / Keep it |

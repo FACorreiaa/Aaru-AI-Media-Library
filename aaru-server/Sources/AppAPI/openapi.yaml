@@ -4002,7 +4002,11 @@ components:
       enum: [stremio, claude_code, codex, hermes, gemini, other, claude, browser, music]
     AgentMCPKind:
       type: string
-      enum: [claude, claude_code, codex, hermes, gemini, other]
+      description: >-
+        An MCP client's setup. `muse` is setup only: Muse, an agent app, builds the connector
+        from a message and asks for the token in its own secure prompt. Its token is made as
+        `other`; there is no `muse` token kind.
+      enum: [claude, claude_code, codex, hermes, gemini, other, muse]
     MusicScrobbler:
       type: string
       enum: [web_scrobbler, pano_scrobbler, navidrome, jellyfin, other]

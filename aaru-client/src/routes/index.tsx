@@ -60,6 +60,10 @@ const faqs: Array<[string, string]> = [
     'Now. Aaru is on the App Store for iPhone and Mac, and on the web. Android follows.',
   ],
   [
+    'Does it work with AI assistants?',
+    'Yes, if you want it to. Connect Muse, Claude or any MCP client from Settings to ask about your own library. You choose what it may do, and you can disconnect it any time. The steps are at aaruapp.com/mcp.',
+  ],
+  [
     'What will it cost?',
     'Pricing is not final. Your library, your export and your statistics will never sit behind a paywall.',
   ],
@@ -263,6 +267,9 @@ function Landing() {
             </div>
             <div class="flex flex-wrap items-center gap-4">
               <LegalLinks />
+              <Link to="/mcp" class="py-3 hover:text-ink md:py-0">
+                AI assistants
+              </Link>
               <a
                 href={X_URL}
                 target="_blank"
