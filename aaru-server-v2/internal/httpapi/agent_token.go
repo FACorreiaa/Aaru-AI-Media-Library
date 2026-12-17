@@ -86,6 +86,10 @@ func (s *Server) GetAgentSetup(ctx context.Context, req api.GetAgentSetupRequest
 	if _, err := currentUser(ctx); err != nil {
 		return nil, err
 	}
+	// Muse is setup only: its token is made as `other`, so it is not a token kind.
+	if req.Kind == api.AgentMCPKindMuse {
+		return api.GetAgentSetup200JSONResponse(museSetup(s.AgentTokens.PublicBaseURL)), nil
+	}
 	// The path takes only the MCP kinds; anything else fails decoding, as the Swift router did.
 	if _, ok := mcpKind(auth.TokenKind(req.Kind)); !ok {
 		return nil, apperr.BadRequest()

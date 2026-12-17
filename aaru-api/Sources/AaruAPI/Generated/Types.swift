@@ -4201,6 +4201,8 @@ public enum Components {
             case browser = "browser"
             case music = "music"
         }
+        /// An MCP client's setup. `muse` is setup only: Muse, an agent app, builds the connector from a message and asks for the token in its own secure prompt. Its token is made as `other`; there is no `muse` token kind.
+        ///
         /// - Remark: Generated from `#/components/schemas/AgentMCPKind`.
         @frozen public enum AgentMCPKind: String, Codable, Hashable, Sendable, CaseIterable {
             case claude = "claude"
@@ -4209,6 +4211,7 @@ public enum Components {
             case hermes = "hermes"
             case gemini = "gemini"
             case other = "other"
+            case muse = "muse"
         }
         /// - Remark: Generated from `#/components/schemas/MusicScrobbler`.
         @frozen public enum MusicScrobbler: String, Codable, Hashable, Sendable, CaseIterable {

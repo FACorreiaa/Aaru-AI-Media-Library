@@ -3323,9 +3323,18 @@ export interface components {
       | 'claude'
       | 'browser'
       | 'music'
-    /** @enum {string} */
+    /**
+     * @description An MCP client's setup. `muse` is setup only: Muse, an agent app, builds the connector from a message and asks for the token in its own secure prompt. Its token is made as `other`; there is no `muse` token kind.
+     * @enum {string}
+     */
     AgentMCPKind:
-      'claude' | 'claude_code' | 'codex' | 'hermes' | 'gemini' | 'other'
+      | 'claude'
+      | 'claude_code'
+      | 'codex'
+      | 'hermes'
+      | 'gemini'
+      | 'other'
+      | 'muse'
     /** @enum {string} */
     MusicScrobbler:
       'web_scrobbler' | 'pano_scrobbler' | 'navidrome' | 'jellyfin' | 'other'

@@ -25,6 +25,30 @@ const agentSetupPrompt = `You are connected to my Aaru library (movies, shows, a
 	`with apply_library_patch if this connection allows changes; anything bigger needs my approval in ` +
 	`Aaru, so never say a change was made unless the tool says applied.`
 
+// agentSetupName is what an agent calls the connector it builds.
+const agentSetupName = "Aaru"
+
+// museMessage is what to send Muse, an agent app that builds a custom connector from a message
+// and asks for the token in its own secure credential prompt. It never holds a token: the same
+// words as LuminaVault's museMessage, only the name and endpoint change.
+func museMessage(endpoint string) string {
+	return "Create a custom connector named " + agentSetupName + ". It is a remote MCP server using streamable HTTP at " +
+		endpoint + `. It needs the header "Authorization: Bearer <key>". Ask me for the key through your secure ` +
+		"credential prompt, not in this chat. Then list its tools to check that it works."
+}
+
+// museSetup is the setup for Muse. It is setup only: the token is made as `other`, so nothing here
+// ever carries a secret, the placeholder included.
+func museSetup(publicBaseURL *url.URL) api.AgentSetup {
+	endpoint := auth.MCPEndpoint(publicBaseURL)
+	return api.AgentSetup{
+		Kind: api.AgentMCPKindMuse, Title: "Muse", Auth: api.AgentSetupAuthToken, Url: endpoint,
+		Steps: []setupStep{step("Send Muse this message", api.AgentSetupStepsLanguageText, museMessage(endpoint),
+			"Paste your key only into your assistant's secure credential prompt, never into a chat.")},
+		Prompt: agentSetupPrompt,
+	}
+}
+
 type setupStep = struct {
 	Label    string                      `json:"label"`
 	Language api.AgentSetupStepsLanguage `json:"language"`
@@ -84,7 +108,7 @@ func agentSetupSteps(kind auth.TokenKind, url, token string) []setupStep {
 	case auth.KindClaude:
 		// claude.ai, Claude Desktop and Claude mobile: a custom connector over OAuth, no token.
 		return []setupStep{step("In Claude, open Settings → Connectors → Add custom connector", api.AgentSetupStepsLanguageText,
-			"Name: Aaru\nURL:  "+url,
+			"Name: "+agentSetupName+"\nURL:  "+url,
 			"Then choose Connect: Claude sends you to Aaru to approve. On a Team or Enterprise plan, an owner "+
 				"adds the connector for everyone first.")}
 	default:
