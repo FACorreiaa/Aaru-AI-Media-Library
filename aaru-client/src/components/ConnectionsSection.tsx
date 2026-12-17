@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/solid-router'
 import { For, Show, createMemo, createResource, createSignal } from 'solid-js'
 import {
   AGENT_KINDS,
@@ -27,6 +28,10 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { CopyBlock } from './CopyBlock'
 import { SettingsSection } from './settings/SettingsSection'
 import { EXTENSION_STORES } from '../lib/agents/extension'
+import {
+  ASSISTANT_EXAMPLES,
+  ASSISTANT_GUIDE_PATH,
+} from '../lib/agents/examples'
 import { MUSE_SAFETY_LINE } from '../lib/agents/muse'
 import {
   createConnection,
@@ -121,13 +126,14 @@ export function ConnectionsSection(props: { connections: AgentToken[] }) {
   return (
     <SettingsSection
       id="agents"
-      title="Agents"
-      description="Let an AI agent read your library over MCP: what you are watching, what airs this week, what to add. If you allow changes, it can change one item at a time, and every change shows in your history with an undo. The browser extension marks what you finish on streaming sites."
+      title="Connect your AI assistant"
+      description="Ask Claude, Muse or any MCP assistant about your own library. It reads what you track; if you allow changes, it changes one item at a time, and every change shows in your history with an undo. The browser extension, last in the list, marks what you finish on streaming sites."
     >
       <Show
         when={fresh()}
         fallback={
           <div class="flex flex-col gap-4">
+            <AssistantExamples />
             <RadioGroup
               aria-label="Agent"
               class="flex flex-wrap gap-2"
@@ -308,6 +314,26 @@ export function ConnectionsSection(props: { connections: AgentToken[] }) {
         onCancel={() => setPending(null)}
       />
     </SettingsSection>
+  )
+}
+
+/** What a connection is for, in the user's words, and the public guide (OUT-004). */
+function AssistantExamples() {
+  return (
+    <div class="flex flex-col gap-2">
+      <span class="text-sm font-medium">What can it do?</span>
+      <ul class="flex flex-col gap-1 text-sm text-muted">
+        <For each={ASSISTANT_EXAMPLES}>
+          {(example) => <li>“{example.question}”</li>}
+        </For>
+      </ul>
+      <Link
+        to={ASSISTANT_GUIDE_PATH}
+        class="self-start text-sm font-semibold text-accent underline-offset-2 hover:underline"
+      >
+        Full guide
+      </Link>
+    </div>
   )
 }
 

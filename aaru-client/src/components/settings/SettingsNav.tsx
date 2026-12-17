@@ -43,7 +43,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
   {
     to: '/app/settings/connections',
     label: 'Connections',
-    hint: 'Agents, the Stremio addon and music scrobblers',
+    hint: 'Your AI assistant, Stremio, MyAnimeList and scrobblers',
   },
   {
     to: '/app/settings/data',
