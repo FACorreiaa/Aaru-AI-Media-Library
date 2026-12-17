@@ -3,7 +3,7 @@
   "css": 27814,
   "shared": 99017,
   "routes": {
-    "/": 111400,
+    "/": 114948,
     "/_shell": 138376,
     "/_shell/app": 163356,
     "/_shell/app_/achievements": 106642,
@@ -43,20 +43,21 @@
     "/_shell/app_/settings/import": 116172,
     "/_shell/app_/settings/notifications": 106652,
     "/_shell/app_/sports": 128489,
-    "/_shell/app_/title/$id": 169500,
+    "/_shell/app_/title/$id": 174789,
     "/_shell/app_/world/$titleId": 109321,
     "/_shell/app_/worlds": 107708,
     "/about": 104955,
     "/app_/ai-sharing": 117649,
-    "/app_/welcome": 172939,
+    "/app_/welcome": 178169,
     "/auth/verify": 114447,
     "/connect/extension": 115060,
     "/i/$code": 123789,
     "/oauth/consent": 122418,
     "/privacy": 116460,
     "/s/$code": 121564,
-    "/sign-in": 123928,
+    "/sign-in": 127804,
     "/support": 104361,
-    "/terms": 105942
+    "/terms": 105942,
+    "/mcp": 121139
   }
 }

@@ -1,5 +1,10 @@
 import { For, Show, createMemo, createResource, createSignal } from 'solid-js'
-import { AGENT_KINDS, accessLabel, kindLabel } from '../lib/agents/model'
+import {
+  AGENT_KINDS,
+  accessLabel,
+  kindLabel,
+  tokenKind,
+} from '../lib/agents/model'
 import type { AgentKind } from '../lib/agents/model'
 import { lastUsedLabel } from '../lib/stremio/model'
 import {
@@ -17,11 +22,12 @@ import {
   RadioGroupItem,
   RadioGroupItemInput,
   RadioGroupItemLabel,
-  toast,
 } from '~/components/ui'
 import { ConfirmDialog } from './ConfirmDialog'
+import { CopyBlock } from './CopyBlock'
 import { SettingsSection } from './settings/SettingsSection'
 import { EXTENSION_STORES } from '../lib/agents/extension'
+import { MUSE_SAFETY_LINE } from '../lib/agents/muse'
 import {
   createConnection,
   getSetup,
@@ -54,6 +60,8 @@ export function ConnectionsSection(props: { connections: AgentToken[] }) {
   const [busy, setBusy] = createSignal(false)
   const [problem, setProblem] = createSignal<string | null>(null)
   const [fresh, setFresh] = createSignal<AgentConnection | null>(null)
+  // The Muse setup the fresh token was made for: Muse gets the message, the token on its own.
+  const [freshMuse, setFreshMuse] = createSignal<AgentSetup | null>(null)
   const [pending, setPending] = createSignal<AgentToken | null>(null)
   const [revoking, setRevoking] = createSignal(false)
   // The last token asked about, so the dialog keeps its title while it fades out.
@@ -65,19 +73,23 @@ export function ConnectionsSection(props: { connections: AgentToken[] }) {
     setProblem(error instanceof Error ? error.message : fallback)
 
   async function create() {
+    const picked = mcpKind()
+    const madeAs = tokenKind(picked)
+    if (!madeAs) return
     setBusy(true)
     setProblem(null)
     try {
-      setFresh(
-        await createConnection({
-          data: {
-            kind: mcpKind(),
-            name: name() || undefined,
-            allowLibraryWrites: allowWrites(),
-            allowImports: allowImports(),
-          },
-        }),
-      )
+      const created = await createConnection({
+        data: {
+          kind: madeAs,
+          // Muse's token is an `other` token; its name says what it is for.
+          name: name() || (picked === 'muse' ? kindLabel(picked) : undefined),
+          allowLibraryWrites: allowWrites(),
+          allowImports: allowImports(),
+        },
+      })
+      setFreshMuse(picked === 'muse' ? (preview() ?? null) : null)
+      setFresh(created)
       setName('')
       setConnections(await listConnections())
     } catch (error) {
@@ -134,6 +146,9 @@ export function ConnectionsSection(props: { connections: AgentToken[] }) {
             </RadioGroup>
 
             <Show when={kind()} fallback={<ExtensionSteps />}>
+              <Show when={kind() === 'muse'}>
+                <MuseIntro />
+              </Show>
               <Show when={preview()}>
                 {(setup) => <SetupSteps setup={setup()} />}
               </Show>
@@ -201,12 +216,35 @@ export function ConnectionsSection(props: { connections: AgentToken[] }) {
       >
         {(connection) => (
           <div class="flex flex-col gap-3 rounded-panel border border-line p-4">
-            <p class="text-sm font-medium">
-              Your token is in the steps below. Anyone with it can read your
-              library, so treat it like a password; it is shown only now.
-            </p>
-            <Show when={connection().setup}>
-              {(setup) => <SetupSteps setup={setup()} />}
+            <Show
+              when={freshMuse()}
+              fallback={
+                <>
+                  <p class="text-sm font-medium">
+                    Your token is in the steps below. Anyone with it can read
+                    your library, so treat it like a password; it is shown only
+                    now.
+                  </p>
+                  <Show when={connection().setup}>
+                    {(setup) => <SetupSteps setup={setup()} />}
+                  </Show>
+                </>
+              }
+            >
+              {(setup) => (
+                <>
+                  <p class="text-sm font-medium">
+                    This is the key Muse asks for. Anyone with it can read your
+                    library, so treat it like a password; it is shown only now.
+                  </p>
+                  <div class="flex flex-col gap-1">
+                    <span class="text-sm font-medium">Your key</span>
+                    <CopyBlock text={connection().secret} />
+                    <span class="text-xs text-muted">{MUSE_SAFETY_LINE}</span>
+                  </div>
+                  <SetupSteps setup={setup()} />
+                </>
+              )}
             </Show>
             <Button
               variant="link"
@@ -266,6 +304,25 @@ export function ConnectionsSection(props: { connections: AgentToken[] }) {
         onCancel={() => setPending(null)}
       />
     </SettingsSection>
+  )
+}
+
+/** Muse builds the connector itself from a message; it asks for the key in its own prompt. */
+function MuseIntro() {
+  return (
+    <div class="flex flex-col gap-3">
+      <p class="max-w-prose text-sm">
+        Muse builds the connection itself when you send it the message below. It
+        needs a key.
+      </p>
+      <ol class="flex list-decimal flex-col gap-1 pl-5 text-sm">
+        <li>Create a key here with Connect Muse.</li>
+        <li>Send Muse the message.</li>
+        <li>
+          Enter the key only in the secure prompt Muse opens, never in the chat.
+        </li>
+      </ol>
+    </div>
   )
 }
 
@@ -329,38 +386,5 @@ function SetupSteps(props: { setup: AgentSetup }) {
         <CopyBlock text={props.setup.prompt} wrap />
       </li>
     </ol>
-  )
-}
-
-function CopyBlock(props: { text: string; wrap?: boolean }) {
-  const [copied, setCopied] = createSignal(false)
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(props.text)
-      setCopied(true)
-      // The label change is silent to a screen reader; the toast is announced.
-      toast('Copied to the clipboard.')
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // Clipboard can be blocked; the text stays selectable.
-    }
-  }
-  return (
-    <div class="relative rounded-field bg-paper">
-      <pre
-        class="overflow-x-auto p-3 pr-20 font-mono text-xs"
-        classList={{ 'whitespace-pre-wrap': props.wrap }}
-      >
-        {props.text}
-      </pre>
-      <Button
-        variant="outline"
-        size="xs"
-        class="absolute top-2 right-2 bg-surface"
-        onClick={() => void copy()}
-      >
-        {copied() ? 'Copied' : 'Copy'}
-      </Button>
-    </div>
   )
 }

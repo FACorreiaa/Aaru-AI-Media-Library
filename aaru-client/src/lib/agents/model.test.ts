@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { AGENT_KINDS, accessLabel, kindLabel } from './model'
+import {
+  AGENT_KINDS,
+  MCP_TOKEN_KINDS,
+  accessLabel,
+  kindLabel,
+  tokenKind,
+} from './model'
 import type { AgentToken } from './server'
 
 const token = (overrides: Partial<AgentToken> = {}): AgentToken => ({
@@ -15,6 +21,7 @@ describe('agents model', () => {
   it('offers every MCP client, Claude first', () => {
     expect(AGENT_KINDS).toEqual([
       'claude',
+      'muse',
       'claude_code',
       'codex',
       'hermes',
@@ -23,12 +30,22 @@ describe('agents model', () => {
     ])
     expect(AGENT_KINDS.map(kindLabel)).toEqual([
       'Claude',
+      'Muse',
       'Claude Code',
       'Codex',
       'Hermes',
       'Gemini CLI',
       'Other MCP client',
     ])
+  })
+
+  it("makes Muse's token as an `other` token, never as `muse`", () => {
+    expect(tokenKind('muse')).toBe('other')
+    expect(tokenKind('codex')).toBe('codex')
+    expect(tokenKind('claude')).toBeNull()
+    expect(MCP_TOKEN_KINDS).not.toContain('muse')
+    for (const kind of AGENT_KINDS.filter((k) => k !== 'claude'))
+      expect(MCP_TOKEN_KINDS).toContain(tokenKind(kind) ?? 'none')
   })
 
   it('says what a connection may do', () => {
