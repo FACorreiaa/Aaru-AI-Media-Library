@@ -13,11 +13,11 @@ struct SportsScreen: View {
     }
 }
 
-/// Sports: Favorites (each follow with what is live, next and last), Schedule (one local day
-/// of the followed leagues, from a date strip) and Tables (their standings, SPT-006). Near-live while the app is
-/// active: fetched again
-/// every 90 seconds while something shown is live, and after a few seconds while the server is
-/// still fetching. Lives only here: no Home rows, no library, no widgets.
+/// Sports: a day bar (SPT-012) over Favorites (the day's followed events, and on today each follow
+/// with what is live, next and last) and All (the day of the followed leagues), then Tables (their
+/// standings, SPT-006). On iPhone a swipe across the list moves a day. Near-live while the app is
+/// active: fetched again every 90 seconds while something shown is live, and after a few seconds
+/// while the server is still fetching. Lives only here: no Home rows, no library, no widgets.
 struct SportsView: View {
     @State private var model: SportsModel
     @State private var showsSearch = false
@@ -51,14 +51,23 @@ struct SportsView: View {
                     systemImage: "sportscourt",
                     description: Text("This server has Sports turned off.")
                 )
+            } else if model.section == .tables {
+                SportTablesView(model: model, onFind: { showsSearch = true })
             } else {
-                switch model.section {
-                case .favorites:
-                    SportFavoritesView(model: model, onFind: { showsSearch = true }, onOpen: open)
-                case .schedule:
-                    SportScheduleView(model: model, onFind: { showsSearch = true }, onOpen: open)
-                case .tables:
-                    SportTablesView(model: model, onFind: { showsSearch = true })
+                VStack(spacing: 0) {
+                    SportDayBar(model: model)
+                    Divider()
+                    Group {
+                        if model.section == .favorites {
+                            SportFavoritesView(model: model, onFind: { showsSearch = true }, onOpen: open)
+                        } else {
+                            SportScheduleView(model: model, onFind: { showsSearch = true }, onOpen: open)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    #if os(iOS)
+                        .simultaneousGesture(daySwipe)
+                    #endif
                 }
             }
         }
@@ -123,6 +132,18 @@ struct SportsView: View {
             set: { if !$0 { model.alertOffer = nil } }
         )
     }
+
+    #if os(iOS)
+        /// A mostly sideways swipe across the list moves to the next or previous day.
+        private var daySwipe: some Gesture {
+            DragGesture(minimumDistance: 40)
+                .onEnded { value in
+                    let across = value.translation.width
+                    guard abs(across) > 80, abs(across) > abs(value.translation.height) * 2 else { return }
+                    model.move(by: across < 0 ? 1 : -1)
+                }
+        }
+    #endif
 
     private func open(_ event: SportEvent) {
         openEvent = SportEventLink(id: event.id)

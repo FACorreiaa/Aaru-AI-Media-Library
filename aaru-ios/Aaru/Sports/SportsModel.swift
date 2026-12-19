@@ -11,6 +11,7 @@ typealias SportFavorite = Components.Schemas.SportFavorite
 typealias SportFavorites = Components.Schemas.SportFavorites
 typealias SportSchedule = Components.Schemas.SportSchedule
 typealias SportScheduleGroup = Components.Schemas.SportScheduleGroup
+typealias SportScheduleScope = Components.Schemas.SportScheduleScope
 typealias SportBroadcast = Components.Schemas.SportBroadcast
 typealias SportEventDetail = Components.Schemas.SportEventDetail
 typealias SportSettings = Components.Schemas.SportSettings
@@ -37,9 +38,10 @@ extension SportEntity {
     }
 }
 
-/// Sports (SPT-004): the leagues, teams and players a user follows, with what is live, next and
-/// last (Favorites), and one local day of their leagues' events (Schedule). Catalog data from
-/// TheSportsDB through Aaru: never a Title, never a library write, never journaled.
+/// Sports (SPT-004, SPT-012): one day bar over Favorites (the chosen day's followed events, and on
+/// today each follow with what is live, next and last) and All (the day of their leagues'
+/// events), then Tables. Catalog data from TheSportsDB through Aaru: never a Title, never a
+/// library write, never journaled.
 @MainActor
 @Observable
 final class SportsModel {
@@ -53,19 +55,21 @@ final class SportsModel {
         var label: String {
             switch self {
             case .favorites: String(localized: "Favorites")
-            case .schedule: String(localized: "Schedule")
+            case .schedule: String(localized: "All")
             case .tables: String(localized: "Tables")
             }
         }
     }
 
     var section: Section = .favorites
-    /// The date strip, three days back to seven ahead of the local today.
+    /// The day bar's strip: a month either side of the chosen day, within a year of today.
     private(set) var days: [SportDay]
-    var day: SportDay
+    /// The chosen day, for Favorites and All. Change it with `select`.
+    private(set) var day: SportDay
 
     private(set) var favorites: SportFavorites?
     private(set) var favoritesFailed = false
+    /// Days by scope and day: "favorites|2026-12-19".
     private(set) var schedules: [String: SportSchedule] = [:]
     private(set) var failedDays: Set<String> = []
     private(set) var suggestions: [SportEntity] = []
@@ -97,20 +101,18 @@ final class SportsModel {
         day = days.first(where: \.isToday) ?? days[days.count / 2]
     }
 
+    /// The chosen day of every followed league (All).
     var schedule: SportSchedule? {
-        schedules[day.key]
+        schedules[Self.scheduleKey(.all, day)]
+    }
+
+    /// The chosen day's followed events (Favorites, SPT-010).
+    var favoritesDay: SportSchedule? {
+        schedules[Self.scheduleKey(.favorites, day)]
     }
 
     func isFollowing(_ entity: SportEntity) -> Bool {
         followOverrides[entity.followKey] ?? entity.following
-    }
-
-    /// After midnight the strip moves: today is today again, and the old days are dropped.
-    func rollDays(now: Date = .now) {
-        let fresh = SportDay.strip(around: now)
-        guard fresh.first?.key != days.first?.key else { return }
-        days = fresh
-        day = fresh.first(where: { $0.key == day.key }) ?? fresh.first(where: \.isToday) ?? day
     }
 
     // MARK: Near-live
@@ -139,9 +141,13 @@ final class SportsModel {
     @discardableResult
     private func loadCurrent() async -> SportsRefresh.Snapshot? {
         switch section {
-        case .favorites: await loadFavorites()
-        case .schedule: await loadSchedule(day)
-        case .tables: await loadStandings()
+        case .favorites:
+            let dated = await loadSchedule(day, scope: .favorites)
+            // The follow cards show under today only.
+            guard day.isToday else { return dated }
+            return SportsRefresh.Snapshot.merged(dated, await loadFavorites())
+        case .schedule: return await loadSchedule(day, scope: .all)
+        case .tables: return await loadStandings()
         }
     }
 
@@ -173,27 +179,30 @@ final class SportsModel {
     }
 
     @discardableResult
-    func loadSchedule(_ day: SportDay) async -> SportsRefresh.Snapshot? {
+    func loadSchedule(_ day: SportDay, scope: SportScheduleScope = .all) async -> SportsRefresh.Snapshot? {
         guard let api else { return nil }
-        let query = Operations.GetSportSchedule.Input.Query(date: day.key, tz: TimeZone.current.identifier)
+        let key = Self.scheduleKey(scope, day)
+        let query = Operations.GetSportSchedule.Input.Query(
+            date: day.key, tz: TimeZone.current.identifier, scope: scope
+        )
         do {
             switch try await api.getSportSchedule(query: query) {
             case let .ok(response):
                 let schedule = try response.body.json
-                schedules[day.key] = schedule
+                schedules[key] = schedule
                 unavailable = schedule.unavailable
-                failedDays.remove(day.key)
+                failedDays.remove(key)
                 return SportsRefresh.Snapshot(schedule)
             case .default:
-                if schedules[day.key] == nil {
-                    failedDays.insert(day.key)
+                if schedules[key] == nil {
+                    failedDays.insert(key)
                 } else {
                     problem = String(localized: "The schedule could not be refreshed.")
                 }
             }
         } catch {
-            if !Self.isCancellation(error), schedules[day.key] == nil {
-                failedDays.insert(day.key)
+            if !Self.isCancellation(error), schedules[key] == nil {
+                failedDays.insert(key)
             }
         }
         return nil
@@ -329,63 +338,49 @@ final class SportsModel {
     }
 }
 
-/// The "Where to watch" country and whether this server has Sports at all. The Sports tab shows
-/// only when it does; Settings → Friends & privacy and an event's "Where to watch" edit the
-/// country through it.
-@MainActor
-@Observable
-final class SportSettingsModel {
-    private(set) var settings: SportSettings?
-    private(set) var isSaving = false
-    var problem: String?
+// MARK: Days
 
-    @ObservationIgnored private let api: Client?
-
-    init(api: Client?) {
-        self.api = api
+extension SportsModel {
+    func failed(_ scope: SportScheduleScope) -> Bool {
+        failedDays.contains(Self.scheduleKey(scope, day))
     }
 
-    var available: Bool {
-        settings?.available ?? false
+    static func scheduleKey(_ scope: SportScheduleScope, _ day: SportDay) -> String {
+        "\(scope.rawValue)|\(day.key)"
     }
 
-    var countryCode: String? {
-        settings?.watchCountryCode
+    /// Chooses a day; the strip follows it.
+    func select(_ chosen: SportDay, now: Date = .now) {
+        let fresh = SportDay.strip(around: now, center: chosen.date)
+        days = fresh
+        day = fresh.first(where: { $0.key == chosen.key }) ?? chosen
     }
 
-    /// Whether this server has Sports on; nil when it could not be asked, so a failed re-check
-    /// on return to the app keeps what was known.
-    static func isAvailable(api: Client?) async -> Bool? {
-        let model = SportSettingsModel(api: api)
-        await model.load()
-        return model.settings.map(\.available)
-    }
-
-    /// A failure leaves Sports hidden.
-    func load() async {
-        guard let api, case let .ok(response) = try? await api.getSportSettings(),
-              let settings = try? response.body.json
-        else { return }
-        self.settings = settings
-    }
-
-    /// Saves the country, or clears it with nil. Returns whether it was saved.
-    func save(_ code: String?) async -> Bool {
-        guard let api else { return false }
-        isSaving = true
-        defer { isSaving = false }
-        do {
-            switch try await api.saveSportSettings(body: .json(.init(watchCountryCode: code))) {
-            case let .ok(response):
-                settings = try response.body.json
-                problem = nil
-                return true
-            case let .default(_, error):
-                problem = (try? error.body.json.message) ?? String(localized: "The country was not saved.")
-            }
-        } catch {
-            problem = String(localized: "The country was not saved. Aaru could not reach the server.")
+    /// Chooses the day `date` falls on, if the schedule answers it.
+    func select(date: Date, now: Date = .now) {
+        let fresh = SportDay.strip(around: now, center: date, span: 0)
+        if let chosen = fresh.first {
+            select(chosen, now: now)
         }
-        return false
+    }
+
+    /// The next (1) or previous (-1) day, if there is one.
+    func move(by step: Int, now: Date = .now) {
+        guard let index = days.firstIndex(of: day), days.indices.contains(index + step) else { return }
+        select(days[index + step], now: now)
+    }
+
+    func selectToday(now: Date = .now) {
+        select(date: now, now: now)
+    }
+
+    /// After midnight the strip is named again: today is today, on the same chosen day.
+    func rollDays(now: Date = .now) {
+        let fresh = SportDay.strip(around: now, center: day.date)
+        guard fresh.first(where: \.isToday)?.key != days.first(where: \.isToday)?.key
+            || fresh.first?.key != days.first?.key
+        else { return }
+        days = fresh
+        day = fresh.first(where: { $0.key == day.key }) ?? fresh.first(where: \.isToday) ?? day
     }
 }
