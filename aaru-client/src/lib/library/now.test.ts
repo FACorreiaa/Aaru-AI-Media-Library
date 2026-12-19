@@ -31,6 +31,30 @@ describe('library Now', () => {
     expect(item.next).toEqual({ season: 1, number: 5, label: 'S1 · E5' })
   })
 
+  it('lists a finished title with an open rewatch, read from the run (LIB-008)', () => {
+    const rewatching = entry({
+      status: 'finished',
+      progress: { watchedCount: 10, airedCount: 10 },
+      activeRun: {
+        id: 'r1',
+        startedAt: '2026-12-19T00:00:00Z',
+        progress: {
+          watchedCount: 3,
+          airedCount: 10,
+          nextEpisode: { season: 1, number: 4 },
+        },
+      },
+    })
+    const item = nowItem(rewatching)
+    expect(item.progressLabel).toBe('Rewatching · 3 of 10 episodes')
+    expect(item.next).toEqual({ season: 1, number: 4, label: 'S1 · E4' })
+    const finished = entry({ id: 'i2', status: 'finished' })
+    const listed = nowSections([rewatching, finished], null).flatMap((s) =>
+      s.items.map((i) => i.entry.id),
+    )
+    expect(listed).toEqual(['i1'])
+  })
+
   it('reads a book by percent, else by page', () => {
     const book = {
       id: 'b',

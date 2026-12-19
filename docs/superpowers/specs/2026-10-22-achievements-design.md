@@ -222,7 +222,9 @@ Notes:
   - Applause T reactions 10/100
   - Watch Party T E 1/5/25
 
-**Dropped because the data doesn't exist on main:** country and language badges, rewatches, concerts. Group message counts are dropped too, because they would reward spam.
+**Added with rewatch and reread runs (LIB-008, 2026-12-19):** Encore, Comfort Film 5/15/50, By Heart (hidden, the same film three times) in films; Second Viewing, Rewatch Club 3/10/25, Deja View 50/250/1,000 episodes in shows; Dog-Eared, Worn Spine 5/15/50 in books.
+
+**Dropped because the data doesn't exist on main:** country and language badges, concerts. Group message counts are dropped too, because they would reward spam.
 
 ## API (`aaru-server/Sources/AppAPI/openapi.yaml`)
 

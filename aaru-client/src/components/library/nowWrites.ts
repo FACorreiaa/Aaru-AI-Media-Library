@@ -3,7 +3,12 @@ import { stepMessage } from '../../lib/home/reading'
 import type { ReadingStep } from '../../lib/home/reading'
 import type { LibraryEntry } from '../../lib/library/model'
 import type { NowItem } from '../../lib/library/now'
-import { setEpisode, stepItem } from '../../lib/title/server'
+import {
+  setEpisode,
+  setRunEpisode,
+  stepItem,
+  updateRun,
+} from '../../lib/title/server'
 import type { Ticked } from '../../lib/title/server'
 import { offerUndo } from '../undo-toast'
 
@@ -12,6 +17,7 @@ import { offerUndo } from '../undo-toast'
  * log a chapter, finish. Nothing is optimistic: each waits for the server's entry and hands it to
  * `onEntry`, so every view of the library agrees. One write per item at a time. With `onUndone`
  * (Home's Reading row), a page, chapter or finish also offers Undo; `onUndone` reloads after it.
+ * While a rewatch or reread is open (LIB-008), every step goes to that run, never the first watch.
  */
 export function createNowWrites(
   onEntry: (entry: LibraryEntry) => void,
@@ -50,6 +56,37 @@ export function createNowWrites(
   function actions(item: NowItem) {
     const id = item.entry.id
     const name = item.entry.title.title
+    const runId = item.entry.activeRun?.id
+    if (runId) {
+      return {
+        onTickNext: (next: { season: number; number: number }) =>
+          run(id, () =>
+            setRunEpisode({
+              data: {
+                id,
+                runId,
+                season: next.season,
+                episode: next.number,
+                watched: true,
+              },
+            }),
+          ),
+        onPage: (page: number) =>
+          run(id, () =>
+            updateRun({ data: { id, runId, patch: { bookPage: page } } }),
+          ),
+        onChapter: (chapter: number) =>
+          run(id, () =>
+            updateRun({
+              data: { id, runId, patch: { mangaChapter: chapter } },
+            }),
+          ),
+        onFinish: () =>
+          run(id, () =>
+            updateRun({ data: { id, runId, patch: { finished: true } } }),
+          ),
+      }
+    }
     return {
       onTickNext: (next: { season: number; number: number }) =>
         run(id, () =>

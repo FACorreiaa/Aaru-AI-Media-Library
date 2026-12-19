@@ -13234,6 +13234,555 @@ public struct Client: APIProtocol {
             }
         )
     }
+    /// Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)`.
+    public func startLibraryRun(_ input: Operations.StartLibraryRun.Input) async throws -> Operations.StartLibraryRun.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.StartLibraryRun.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/v1/library/items/{}/runs",
+                    parameters: [
+                        input.path.id
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .post
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                let body: OpenAPIRuntime.HTTPBody?
+                switch input.body {
+                case let .json(value):
+                    body = try converter.setRequiredRequestBodyAsJSON(
+                        value,
+                        headerFields: &request.headerFields,
+                        contentType: "application/json; charset=utf-8"
+                    )
+                }
+                return (request, body)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let headers: Operations.StartLibraryRun.Output.Ok.Headers = .init(aaruAction: try converter.getOptionalHeaderFieldAsURI(
+                        in: response.headerFields,
+                        name: "Aaru-Action",
+                        as: Swift.String.self
+                    ))
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.StartLibraryRun.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.LibraryEntry.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(
+                        headers: headers,
+                        body: body
+                    ))
+                default:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Components.Responses._Error.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorResponse.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .`default`(
+                        statusCode: response.status.code,
+                        .init(body: body)
+                    )
+                }
+            }
+        )
+    }
+    /// Finish, reopen, or update progress or notes on a rewatch or reread run.
+    ///
+    /// - Remark: HTTP `PATCH /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/patch(updateLibraryRun)`.
+    public func updateLibraryRun(_ input: Operations.UpdateLibraryRun.Input) async throws -> Operations.UpdateLibraryRun.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.UpdateLibraryRun.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/v1/library/items/{}/runs/{}",
+                    parameters: [
+                        input.path.id,
+                        input.path.runId
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .patch
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                let body: OpenAPIRuntime.HTTPBody?
+                switch input.body {
+                case let .json(value):
+                    body = try converter.setRequiredRequestBodyAsJSON(
+                        value,
+                        headerFields: &request.headerFields,
+                        contentType: "application/json; charset=utf-8"
+                    )
+                }
+                return (request, body)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let headers: Operations.UpdateLibraryRun.Output.Ok.Headers = .init(aaruAction: try converter.getOptionalHeaderFieldAsURI(
+                        in: response.headerFields,
+                        name: "Aaru-Action",
+                        as: Swift.String.self
+                    ))
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.UpdateLibraryRun.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.LibraryEntry.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(
+                        headers: headers,
+                        body: body
+                    ))
+                default:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Components.Responses._Error.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorResponse.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .`default`(
+                        statusCode: response.status.code,
+                        .init(body: body)
+                    )
+                }
+            }
+        )
+    }
+    /// Cancel an active run or delete a logged rewatch or reread run.
+    ///
+    /// - Remark: HTTP `DELETE /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/delete(deleteLibraryRun)`.
+    public func deleteLibraryRun(_ input: Operations.DeleteLibraryRun.Input) async throws -> Operations.DeleteLibraryRun.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.DeleteLibraryRun.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/v1/library/items/{}/runs/{}",
+                    parameters: [
+                        input.path.id,
+                        input.path.runId
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .delete
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let headers: Operations.DeleteLibraryRun.Output.Ok.Headers = .init(aaruAction: try converter.getOptionalHeaderFieldAsURI(
+                        in: response.headerFields,
+                        name: "Aaru-Action",
+                        as: Swift.String.self
+                    ))
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.DeleteLibraryRun.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.LibraryEntry.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(
+                        headers: headers,
+                        body: body
+                    ))
+                default:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Components.Responses._Error.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorResponse.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .`default`(
+                        statusCode: response.status.code,
+                        .init(body: body)
+                    )
+                }
+            }
+        )
+    }
+    /// Tick or untick an episode inside a show or anime rewatch run. Ticking the last aired regular episode finishes the run in the same undoable action.
+    ///
+    /// - Remark: HTTP `PUT /v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/put(setRunEpisodeWatched)`.
+    public func setRunEpisodeWatched(_ input: Operations.SetRunEpisodeWatched.Input) async throws -> Operations.SetRunEpisodeWatched.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.SetRunEpisodeWatched.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/v1/library/items/{}/runs/{}/episodes/{}/{}",
+                    parameters: [
+                        input.path.id,
+                        input.path.runId,
+                        input.path.season,
+                        input.path.episode
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .put
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                let body: OpenAPIRuntime.HTTPBody?
+                switch input.body {
+                case let .json(value):
+                    body = try converter.setRequiredRequestBodyAsJSON(
+                        value,
+                        headerFields: &request.headerFields,
+                        contentType: "application/json; charset=utf-8"
+                    )
+                }
+                return (request, body)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let headers: Operations.SetRunEpisodeWatched.Output.Ok.Headers = .init(aaruAction: try converter.getOptionalHeaderFieldAsURI(
+                        in: response.headerFields,
+                        name: "Aaru-Action",
+                        as: Swift.String.self
+                    ))
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.SetRunEpisodeWatched.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.LibraryEntry.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(
+                        headers: headers,
+                        body: body
+                    ))
+                default:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Components.Responses._Error.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorResponse.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .`default`(
+                        statusCode: response.status.code,
+                        .init(body: body)
+                    )
+                }
+            }
+        )
+    }
+    /// Mark every aired episode of a season rewatched in this run as one undoable action. Auto-finishes the run if every aired regular episode of the show is now ticked.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/seasons/{season}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/post(markRunSeasonWatched)`.
+    public func markRunSeasonWatched(_ input: Operations.MarkRunSeasonWatched.Input) async throws -> Operations.MarkRunSeasonWatched.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.MarkRunSeasonWatched.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/v1/library/items/{}/runs/{}/seasons/{}/watched",
+                    parameters: [
+                        input.path.id,
+                        input.path.runId,
+                        input.path.season
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .post
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let headers: Operations.MarkRunSeasonWatched.Output.Ok.Headers = .init(aaruAction: try converter.getOptionalHeaderFieldAsURI(
+                        in: response.headerFields,
+                        name: "Aaru-Action",
+                        as: Swift.String.self
+                    ))
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.MarkRunSeasonWatched.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.LibraryEntry.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(
+                        headers: headers,
+                        body: body
+                    ))
+                default:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Components.Responses._Error.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorResponse.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .`default`(
+                        statusCode: response.status.code,
+                        .init(body: body)
+                    )
+                }
+            }
+        )
+    }
+    /// Mark every aired regular episode rewatched in this run and finish the run, as one undoable action with watch dates unknown.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/watched/post(markRunShowWatched)`.
+    public func markRunShowWatched(_ input: Operations.MarkRunShowWatched.Input) async throws -> Operations.MarkRunShowWatched.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.MarkRunShowWatched.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/v1/library/items/{}/runs/{}/watched",
+                    parameters: [
+                        input.path.id,
+                        input.path.runId
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .post
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.MarkRunShowWatched.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ShowWatched.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                default:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Components.Responses._Error.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorResponse.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .`default`(
+                        statusCode: response.status.code,
+                        .init(body: body)
+                    )
+                }
+            }
+        )
+    }
     /// Items changed and ids deleted since a previous sync token (all items when absent).
     ///
     /// - Remark: HTTP `GET /v1/library/sync`.

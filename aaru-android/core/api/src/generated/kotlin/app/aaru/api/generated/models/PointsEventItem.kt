@@ -25,7 +25,7 @@ import kotlinx.serialization.Contextual
  * 
  *
  * @param id 
- * @param kind episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone
+ * @param kind episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone, rewatch_episode, rewatch_finished, reread_finished, reread_progress
  * @param points 
  * @param day 
  * @param at 
@@ -39,7 +39,7 @@ public data class PointsEventItem (
     @Contextual @SerialName(value = "id")
     val id: java.util.UUID,
 
-    /* episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone */
+    /* episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone, rewatch_episode, rewatch_finished, reread_finished, reread_progress */
     @SerialName(value = "kind")
     val kind: kotlin.String,
 

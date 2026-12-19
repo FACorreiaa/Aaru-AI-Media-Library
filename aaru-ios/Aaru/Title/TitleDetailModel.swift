@@ -37,8 +37,14 @@ final class TitleDetailModel {
     private(set) var entry: LibraryEntry
     private(set) var title: TitleDetail?
     private(set) var watched: Set<EpisodeKey> = []
-    private(set) var pending: Set<EpisodeKey> = []
+    /// The open rewatch's ticks. Written only by the runs extension (TitleDetailModel+Runs).
+    var runWatched: Set<EpisodeKey> = []
+    var viewingOriginal = false
+    /// Episodes with a write in flight; the runs extension adds its own.
+    var pending: Set<EpisodeKey> = []
     private(set) var isSaving = false
+    /// A run write is in flight (TitleDetailModel+Runs).
+    var runBusy = false
     /// `GET /v1/titles/{id}` failed, so there are no seasons to show. Cleared by the next `load()`.
     private(set) var loadFailed = false
     /// The last write that failed and was rolled back. Shown until the next action.
@@ -48,7 +54,7 @@ final class TitleDetailModel {
     private(set) var finishes = 0
 
     @ObservationIgnored let api: Client?
-    @ObservationIgnored private let library: LibraryModel
+    @ObservationIgnored let library: LibraryModel
     /// The undo toast, from the view's environment. Nil in previews.
     @ObservationIgnored var toasts: ToastCenter?
     /// The status the server last confirmed, so an optimistic change is not mistaken for it.
@@ -103,8 +109,9 @@ final class TitleDetailModel {
     /// The first aired episode not yet watched, specials aside. Nil when caught up.
     var nextEpisode: EpisodeKey? {
         let now = Date()
+        let activeWatched = displayedWatched
         return orderedSeasons.filter { $0.number > 0 }.flatMap(\.episodes)
-            .first { ($0.airsAt ?? .distantPast) <= now && !self.watched.contains(EpisodeKey($0)) }
+            .first { ($0.airsAt ?? .distantPast) <= now && !activeWatched.contains(EpisodeKey($0)) }
             .map(EpisodeKey.init)
     }
 
@@ -121,7 +128,7 @@ final class TitleDetailModel {
 
     /// Unaired episodes cannot be ticked; one already ticked can still be unticked.
     func canToggle(_ episode: Episode) -> Bool {
-        hasAired(episode) || watched.contains(EpisodeKey(episode))
+        hasAired(episode) || displayedWatched.contains(EpisodeKey(episode))
     }
 
     func hasAired(_ episode: Episode) -> Bool {
@@ -132,6 +139,10 @@ final class TitleDetailModel {
 
     func toggle(_ key: EpisodeKey) async {
         guard let api, !pending.contains(key) else { return }
+        if isRewatchingShow, let active = entry.activeRun {
+            await toggleRunEpisode(key, runID: active.id, api: api)
+            return
+        }
         let watch = !watched.contains(key)
         problem = nil
         // Optimistic: the tick moves now; the server's answer decides.
@@ -180,6 +191,10 @@ final class TitleDetailModel {
 
     func markSeasonWatched(_ season: Int) async {
         guard let api else { return }
+        if isRewatchingShow, let active = entry.activeRun {
+            await markRunSeasonWatched(season, runID: active.id, api: api)
+            return
+        }
         let before = watched
         let aired = airedEpisodes(in: season)
         problem = nil
@@ -242,34 +257,6 @@ final class TitleDetailModel {
         }
     }
 
-    /// "Caught up · next Oct 30": a running show with every aired episode watched, and its next
-    /// air date when the catalog has one. Nil for anything else.
-    var caughtUpLine: String? {
-        guard isShow, entry.status != .finished, let progress = entry.progress, progress.airedCount > 0,
-              progress.watchedCount >= progress.airedCount
-        else { return nil }
-        if let status = title?.status, status == .ended || status == .canceled {
-            return nil
-        }
-        let now = Date()
-        let next = orderedSeasons.filter { $0.number > 0 }.flatMap(\.episodes)
-            .filter { ($0.airsAt ?? .distantPast) > now }
-            .min { ($0.airsAt ?? .distantFuture) < ($1.airsAt ?? .distantFuture) }
-        guard let next, let airsAt = next.airsAt else { return String(localized: "Caught up") }
-        // A date-only air date is midnight UTC of that date, so it is read in UTC.
-        var style = Date.FormatStyle.dateTime.month(.abbreviated).day()
-        if !next.airTimeKnown {
-            style.timeZone = .gmt
-        }
-        return String(localized: "Caught up · next \(airsAt.formatted(style))")
-    }
-
-    func airedEpisodes(in season: Int) -> Set<EpisodeKey> {
-        let now = Date()
-        let episodes = title?.seasons?.first { $0.number == season }?.episodes ?? []
-        return Set(episodes.filter { ($0.airsAt ?? .distantPast) <= now }.map(EpisodeKey.init))
-    }
-
     // MARK: Item fields
 
     func update(_ patch: LibraryItemPatch, optimistic: (inout LibraryEntry) -> Void) async {
@@ -316,10 +303,11 @@ final class TitleDetailModel {
     // MARK: Reconcile
 
     /// The server's answer is the truth: it replaces the optimistic state and the shelf's row.
-    private func commit(_ response: LibraryEntry) {
+    func commit(_ response: LibraryEntry) {
         apply(response, byTap: true)
         var forShelf = response
         forShelf.watchedEpisodes = nil
+        forShelf.runs = nil
         library.upsert(forShelf)
     }
 
@@ -328,6 +316,16 @@ final class TitleDetailModel {
         entry = response
         if let episodes = response.watchedEpisodes {
             watched = Set(episodes.map { EpisodeKey(season: $0.season, number: $0.number) })
+        }
+        // The active rewatch's ticks come with the item's runs; with no run open, the page shows
+        // the first watch again.
+        if let active = response.activeRun {
+            if let run = response.runs?.first(where: { $0.id == active.id }) {
+                runWatched = Set((run.watchedEpisodes ?? []).map { EpisodeKey(season: $0.season, number: $0.number) })
+            }
+        } else {
+            runWatched = []
+            viewingOriginal = false
         }
     }
 
@@ -339,6 +337,36 @@ final class TitleDetailModel {
         }
         let code = EpisodeCode.short(season: key.season, number: key.number)
         problem = message ?? String(localized: "\(code) was not saved. Aaru could not reach the server.")
+    }
+}
+
+extension TitleDetailModel {
+    /// "Caught up · next Oct 30": a running show with every aired episode watched, and its next
+    /// air date when the catalog has one. Nil for anything else.
+    var caughtUpLine: String? {
+        guard isShow, entry.status != .finished, let progress = entry.progress, progress.airedCount > 0,
+              progress.watchedCount >= progress.airedCount
+        else { return nil }
+        if let status = title?.status, status == .ended || status == .canceled {
+            return nil
+        }
+        let now = Date()
+        let next = orderedSeasons.filter { $0.number > 0 }.flatMap(\.episodes)
+            .filter { ($0.airsAt ?? .distantPast) > now }
+            .min { ($0.airsAt ?? .distantFuture) < ($1.airsAt ?? .distantFuture) }
+        guard let next, let airsAt = next.airsAt else { return String(localized: "Caught up") }
+        // A date-only air date is midnight UTC of that date, so it is read in UTC.
+        var style = Date.FormatStyle.dateTime.month(.abbreviated).day()
+        if !next.airTimeKnown {
+            style.timeZone = .gmt
+        }
+        return String(localized: "Caught up · next \(airsAt.formatted(style))")
+    }
+
+    func airedEpisodes(in season: Int) -> Set<EpisodeKey> {
+        let now = Date()
+        let episodes = title?.seasons?.first { $0.number == season }?.episodes ?? []
+        return Set(episodes.filter { ($0.airsAt ?? .distantPast) <= now }.map(EpisodeKey.init))
     }
 }
 
