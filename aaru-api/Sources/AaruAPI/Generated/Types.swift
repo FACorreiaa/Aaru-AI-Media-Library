@@ -853,6 +853,36 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/library/items/{id}/watched`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/watched/post(markShowWatched)`.
     func markShowWatched(_ input: Operations.MarkShowWatched.Input) async throws -> Operations.MarkShowWatched.Output
+    /// Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)`.
+    func startLibraryRun(_ input: Operations.StartLibraryRun.Input) async throws -> Operations.StartLibraryRun.Output
+    /// Finish, reopen, or update progress or notes on a rewatch or reread run.
+    ///
+    /// - Remark: HTTP `PATCH /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/patch(updateLibraryRun)`.
+    func updateLibraryRun(_ input: Operations.UpdateLibraryRun.Input) async throws -> Operations.UpdateLibraryRun.Output
+    /// Cancel an active run or delete a logged rewatch or reread run.
+    ///
+    /// - Remark: HTTP `DELETE /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/delete(deleteLibraryRun)`.
+    func deleteLibraryRun(_ input: Operations.DeleteLibraryRun.Input) async throws -> Operations.DeleteLibraryRun.Output
+    /// Tick or untick an episode inside a show or anime rewatch run. Ticking the last aired regular episode finishes the run in the same undoable action.
+    ///
+    /// - Remark: HTTP `PUT /v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/put(setRunEpisodeWatched)`.
+    func setRunEpisodeWatched(_ input: Operations.SetRunEpisodeWatched.Input) async throws -> Operations.SetRunEpisodeWatched.Output
+    /// Mark every aired episode of a season rewatched in this run as one undoable action. Auto-finishes the run if every aired regular episode of the show is now ticked.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/seasons/{season}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/post(markRunSeasonWatched)`.
+    func markRunSeasonWatched(_ input: Operations.MarkRunSeasonWatched.Input) async throws -> Operations.MarkRunSeasonWatched.Output
+    /// Mark every aired regular episode rewatched in this run and finish the run, as one undoable action with watch dates unknown.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/watched/post(markRunShowWatched)`.
+    func markRunShowWatched(_ input: Operations.MarkRunShowWatched.Input) async throws -> Operations.MarkRunShowWatched.Output
     /// Items changed and ids deleted since a previous sync token (all items when absent).
     ///
     /// - Remark: HTTP `GET /v1/library/sync`.
@@ -3163,6 +3193,90 @@ extension APIProtocol {
         headers: Operations.MarkShowWatched.Input.Headers = .init()
     ) async throws -> Operations.MarkShowWatched.Output {
         try await markShowWatched(Operations.MarkShowWatched.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)`.
+    public func startLibraryRun(
+        path: Operations.StartLibraryRun.Input.Path,
+        headers: Operations.StartLibraryRun.Input.Headers = .init(),
+        body: Operations.StartLibraryRun.Input.Body
+    ) async throws -> Operations.StartLibraryRun.Output {
+        try await startLibraryRun(Operations.StartLibraryRun.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Finish, reopen, or update progress or notes on a rewatch or reread run.
+    ///
+    /// - Remark: HTTP `PATCH /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/patch(updateLibraryRun)`.
+    public func updateLibraryRun(
+        path: Operations.UpdateLibraryRun.Input.Path,
+        headers: Operations.UpdateLibraryRun.Input.Headers = .init(),
+        body: Operations.UpdateLibraryRun.Input.Body
+    ) async throws -> Operations.UpdateLibraryRun.Output {
+        try await updateLibraryRun(Operations.UpdateLibraryRun.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Cancel an active run or delete a logged rewatch or reread run.
+    ///
+    /// - Remark: HTTP `DELETE /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/delete(deleteLibraryRun)`.
+    public func deleteLibraryRun(
+        path: Operations.DeleteLibraryRun.Input.Path,
+        headers: Operations.DeleteLibraryRun.Input.Headers = .init()
+    ) async throws -> Operations.DeleteLibraryRun.Output {
+        try await deleteLibraryRun(Operations.DeleteLibraryRun.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Tick or untick an episode inside a show or anime rewatch run. Ticking the last aired regular episode finishes the run in the same undoable action.
+    ///
+    /// - Remark: HTTP `PUT /v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/put(setRunEpisodeWatched)`.
+    public func setRunEpisodeWatched(
+        path: Operations.SetRunEpisodeWatched.Input.Path,
+        headers: Operations.SetRunEpisodeWatched.Input.Headers = .init(),
+        body: Operations.SetRunEpisodeWatched.Input.Body
+    ) async throws -> Operations.SetRunEpisodeWatched.Output {
+        try await setRunEpisodeWatched(Operations.SetRunEpisodeWatched.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Mark every aired episode of a season rewatched in this run as one undoable action. Auto-finishes the run if every aired regular episode of the show is now ticked.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/seasons/{season}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/post(markRunSeasonWatched)`.
+    public func markRunSeasonWatched(
+        path: Operations.MarkRunSeasonWatched.Input.Path,
+        headers: Operations.MarkRunSeasonWatched.Input.Headers = .init()
+    ) async throws -> Operations.MarkRunSeasonWatched.Output {
+        try await markRunSeasonWatched(Operations.MarkRunSeasonWatched.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Mark every aired regular episode rewatched in this run and finish the run, as one undoable action with watch dates unknown.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/watched/post(markRunShowWatched)`.
+    public func markRunShowWatched(
+        path: Operations.MarkRunShowWatched.Input.Path,
+        headers: Operations.MarkRunShowWatched.Input.Headers = .init()
+    ) async throws -> Operations.MarkRunShowWatched.Output {
+        try await markRunShowWatched(Operations.MarkRunShowWatched.Input(
             path: path,
             headers: headers
         ))
@@ -7303,7 +7417,7 @@ public enum Components {
         public struct PointsEventItem: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/PointsEventItem/id`.
             public var id: Swift.String
-            /// episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone
+            /// episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone, rewatch_episode, rewatch_finished, reread_finished, reread_progress
             ///
             /// - Remark: Generated from `#/components/schemas/PointsEventItem/kind`.
             public var kind: Swift.String
@@ -7323,7 +7437,7 @@ public enum Components {
             ///
             /// - Parameters:
             ///   - id:
-            ///   - kind: episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone
+            ///   - kind: episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone, rewatch_episode, rewatch_finished, reread_finished, reread_progress
             ///   - points:
             ///   - title:
             ///   - day:
@@ -13127,6 +13241,16 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/LibraryEntry/watchedEpisodes`.
             public var watchedEpisodes: [Components.Schemas.EpisodeRef]?
+            /// Completed rewatch or reread runs after the first watch or read.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LibraryEntry/revisitCount`.
+            public var revisitCount: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/LibraryEntry/activeRun`.
+            public var activeRun: Components.Schemas.LibraryRunSummary?
+            /// All rewatch or reread runs, newest first. Only on single-item responses (the item, and run writes); lists and sync leave it out.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LibraryEntry/runs`.
+            public var runs: [Components.Schemas.LibraryRun]?
             /// Creates a new `LibraryEntry`.
             ///
             /// - Parameters:
@@ -13145,6 +13269,9 @@ public enum Components {
             ///   - lastWatchedAt: The newest episode tick the user made in Aaru. Imported, pulled and restored ticks do not count. Absent when there is none.
             ///   - inBacklog: APP-018 · an anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. Derived on every read; the status stays `in_progress`. Library's Now leaves these out of Watching.
             ///   - watchedEpisodes: Every watched episode of a show, in order. Only on single-item responses (the item,
+            ///   - revisitCount: Completed rewatch or reread runs after the first watch or read.
+            ///   - activeRun:
+            ///   - runs: All rewatch or reread runs, newest first. Only on single-item responses (the item, and run writes); lists and sync leave it out.
             public init(
                 id: Swift.String,
                 title: Components.Schemas.TitleSummary,
@@ -13160,7 +13287,10 @@ public enum Components {
                 mangaProgress: Components.Schemas.MangaProgress? = nil,
                 lastWatchedAt: Foundation.Date? = nil,
                 inBacklog: Swift.Bool,
-                watchedEpisodes: [Components.Schemas.EpisodeRef]? = nil
+                watchedEpisodes: [Components.Schemas.EpisodeRef]? = nil,
+                revisitCount: Swift.Int? = nil,
+                activeRun: Components.Schemas.LibraryRunSummary? = nil,
+                runs: [Components.Schemas.LibraryRun]? = nil
             ) {
                 self.id = id
                 self.title = title
@@ -13177,6 +13307,9 @@ public enum Components {
                 self.lastWatchedAt = lastWatchedAt
                 self.inBacklog = inBacklog
                 self.watchedEpisodes = watchedEpisodes
+                self.revisitCount = revisitCount
+                self.activeRun = activeRun
+                self.runs = runs
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -13194,6 +13327,9 @@ public enum Components {
                 case lastWatchedAt
                 case inBacklog
                 case watchedEpisodes
+                case revisitCount
+                case activeRun
+                case runs
             }
         }
         /// - Remark: Generated from `#/components/schemas/ChatCreated`.
@@ -15601,6 +15737,246 @@ public enum Components {
                 case entry
                 case action
                 case episodes
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LibraryRunSource`.
+        @frozen public enum LibraryRunSource: String, Codable, Hashable, Sendable, CaseIterable {
+            case live = "live"
+            case _import = "import"
+        }
+        /// The currently active rewatch or reread run, summarized for lists and Now.
+        ///
+        /// - Remark: Generated from `#/components/schemas/LibraryRunSummary`.
+        public struct LibraryRunSummary: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LibraryRunSummary/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LibraryRunSummary/startedAt`.
+            public var startedAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/LibraryRunSummary/progress`.
+            public var progress: Components.Schemas.ShowProgress?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunSummary/bookProgress`.
+            public var bookProgress: Components.Schemas.BookProgress?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunSummary/mangaProgress`.
+            public var mangaProgress: Components.Schemas.MangaProgress?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunSummary/notes`.
+            public var notes: Swift.String?
+            /// Creates a new `LibraryRunSummary`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - startedAt:
+            ///   - progress:
+            ///   - bookProgress:
+            ///   - mangaProgress:
+            ///   - notes:
+            public init(
+                id: Swift.String,
+                startedAt: Foundation.Date,
+                progress: Components.Schemas.ShowProgress? = nil,
+                bookProgress: Components.Schemas.BookProgress? = nil,
+                mangaProgress: Components.Schemas.MangaProgress? = nil,
+                notes: Swift.String? = nil
+            ) {
+                self.id = id
+                self.startedAt = startedAt
+                self.progress = progress
+                self.bookProgress = bookProgress
+                self.mangaProgress = mangaProgress
+                self.notes = notes
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case startedAt
+                case progress
+                case bookProgress
+                case mangaProgress
+                case notes
+            }
+        }
+        /// One rewatch or reread run after the original watch or read.
+        ///
+        /// - Remark: Generated from `#/components/schemas/LibraryRun`.
+        public struct LibraryRun: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/libraryItemId`.
+            public var libraryItemId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/startedAt`.
+            public var startedAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/finishedAt`.
+            public var finishedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/progress`.
+            public var progress: Components.Schemas.ShowProgress?
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/bookProgress`.
+            public var bookProgress: Components.Schemas.BookProgress?
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/mangaProgress`.
+            public var mangaProgress: Components.Schemas.MangaProgress?
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/notes`.
+            public var notes: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/source`.
+            public var source: Components.Schemas.LibraryRunSource
+            /// Episodes ticked in this run (shows and anime only).
+            ///
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/watchedEpisodes`.
+            public var watchedEpisodes: [Components.Schemas.EpisodeRef]?
+            /// Creates a new `LibraryRun`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - libraryItemId:
+            ///   - startedAt:
+            ///   - finishedAt:
+            ///   - progress:
+            ///   - bookProgress:
+            ///   - mangaProgress:
+            ///   - notes:
+            ///   - source:
+            ///   - watchedEpisodes: Episodes ticked in this run (shows and anime only).
+            public init(
+                id: Swift.String,
+                libraryItemId: Swift.String,
+                startedAt: Foundation.Date,
+                finishedAt: Foundation.Date? = nil,
+                progress: Components.Schemas.ShowProgress? = nil,
+                bookProgress: Components.Schemas.BookProgress? = nil,
+                mangaProgress: Components.Schemas.MangaProgress? = nil,
+                notes: Swift.String? = nil,
+                source: Components.Schemas.LibraryRunSource,
+                watchedEpisodes: [Components.Schemas.EpisodeRef]? = nil
+            ) {
+                self.id = id
+                self.libraryItemId = libraryItemId
+                self.startedAt = startedAt
+                self.finishedAt = finishedAt
+                self.progress = progress
+                self.bookProgress = bookProgress
+                self.mangaProgress = mangaProgress
+                self.notes = notes
+                self.source = source
+                self.watchedEpisodes = watchedEpisodes
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case libraryItemId
+                case startedAt
+                case finishedAt
+                case progress
+                case bookProgress
+                case mangaProgress
+                case notes
+                case source
+                case watchedEpisodes
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/StartLibraryRunRequest`.
+        public struct StartLibraryRunRequest: Codable, Hashable, Sendable {
+            /// `start` opens an active rewatch/reread (default); `log` immediately records a completed one.
+            ///
+            /// - Remark: Generated from `#/components/schemas/StartLibraryRunRequest/mode`.
+            @frozen public enum ModePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case start = "start"
+                case log = "log"
+            }
+            /// `start` opens an active rewatch/reread (default); `log` immediately records a completed one.
+            ///
+            /// - Remark: Generated from `#/components/schemas/StartLibraryRunRequest/mode`.
+            public var mode: Components.Schemas.StartLibraryRunRequest.ModePayload?
+            /// - Remark: Generated from `#/components/schemas/StartLibraryRunRequest/startedAt`.
+            public var startedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/StartLibraryRunRequest/finishedAt`.
+            public var finishedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/StartLibraryRunRequest/notes`.
+            public var notes: Swift.String?
+            /// Creates a new `StartLibraryRunRequest`.
+            ///
+            /// - Parameters:
+            ///   - mode: `start` opens an active rewatch/reread (default); `log` immediately records a completed one.
+            ///   - startedAt:
+            ///   - finishedAt:
+            ///   - notes:
+            public init(
+                mode: Components.Schemas.StartLibraryRunRequest.ModePayload? = nil,
+                startedAt: Foundation.Date? = nil,
+                finishedAt: Foundation.Date? = nil,
+                notes: Swift.String? = nil
+            ) {
+                self.mode = mode
+                self.startedAt = startedAt
+                self.finishedAt = finishedAt
+                self.notes = notes
+            }
+            public enum CodingKeys: String, CodingKey {
+                case mode
+                case startedAt
+                case finishedAt
+                case notes
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LibraryRunPatch`.
+        public struct LibraryRunPatch: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/finished`.
+            public var finished: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/finishedAt`.
+            public var finishedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/bookPage`.
+            public var bookPage: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/bookPercent`.
+            public var bookPercent: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/mangaChapter`.
+            public var mangaChapter: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/mangaVolume`.
+            public var mangaVolume: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/notes`.
+            public var notes: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/ClearPayload`.
+            @frozen public enum ClearPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case notes = "notes"
+                case bookProgress = "bookProgress"
+                case mangaProgress = "mangaProgress"
+            }
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/clear`.
+            public typealias ClearPayload = [Components.Schemas.LibraryRunPatch.ClearPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/clear`.
+            public var clear: Components.Schemas.LibraryRunPatch.ClearPayload?
+            /// Creates a new `LibraryRunPatch`.
+            ///
+            /// - Parameters:
+            ///   - finished:
+            ///   - finishedAt:
+            ///   - bookPage:
+            ///   - bookPercent:
+            ///   - mangaChapter:
+            ///   - mangaVolume:
+            ///   - notes:
+            ///   - clear:
+            public init(
+                finished: Swift.Bool? = nil,
+                finishedAt: Foundation.Date? = nil,
+                bookPage: Swift.Int? = nil,
+                bookPercent: Swift.Double? = nil,
+                mangaChapter: Swift.Int? = nil,
+                mangaVolume: Swift.Int? = nil,
+                notes: Swift.String? = nil,
+                clear: Components.Schemas.LibraryRunPatch.ClearPayload? = nil
+            ) {
+                self.finished = finished
+                self.finishedAt = finishedAt
+                self.bookPage = bookPage
+                self.bookPercent = bookPercent
+                self.mangaChapter = mangaChapter
+                self.mangaVolume = mangaVolume
+                self.notes = notes
+                self.clear = clear
+            }
+            public enum CodingKeys: String, CodingKey {
+                case finished
+                case finishedAt
+                case bookPage
+                case bookPercent
+                case mangaChapter
+                case mangaVolume
+                case notes
+                case clear
             }
         }
         /// - Remark: Generated from `#/components/schemas/ProfileStats`.
@@ -40657,6 +41033,1070 @@ public enum Operations {
             /// Any error, in the shared shape.
             ///
             /// - Remark: Generated from `#/paths//v1/library/items/{id}/watched/post(markShowWatched)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)`.
+    public enum StartLibraryRun {
+        public static let id: Swift.String = "startLibraryRun"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                public init(id: Swift.String) {
+                    self.id = id
+                }
+            }
+            public var path: Operations.StartLibraryRun.Input.Path
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StartLibraryRun.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StartLibraryRun.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.StartLibraryRun.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/requestBody`.
+            @frozen public enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/requestBody/content/application\/json`.
+                case json(Components.Schemas.StartLibraryRunRequest)
+            }
+            public var body: Operations.StartLibraryRun.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            public init(
+                path: Operations.StartLibraryRun.Input.Path,
+                headers: Operations.StartLibraryRun.Input.Headers = .init(),
+                body: Operations.StartLibraryRun.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/responses/200/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    ///
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/responses/200/headers/Aaru-Action`.
+                    public var aaruAction: Swift.String?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - aaruAction: The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    public init(aaruAction: Swift.String? = nil) {
+                        self.aaruAction = aaruAction
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.StartLibraryRun.Output.Ok.Headers
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.LibraryEntry)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.LibraryEntry {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.StartLibraryRun.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - headers: Received HTTP response headers
+                ///   - body: Received HTTP response body
+                public init(
+                    headers: Operations.StartLibraryRun.Output.Ok.Headers = .init(),
+                    body: Operations.StartLibraryRun.Output.Ok.Body
+                ) {
+                    self.headers = headers
+                    self.body = body
+                }
+            }
+            /// The updated item, including its runs.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.StartLibraryRun.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.StartLibraryRun.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Finish, reopen, or update progress or notes on a rewatch or reread run.
+    ///
+    /// - Remark: HTTP `PATCH /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/patch(updateLibraryRun)`.
+    public enum UpdateLibraryRun {
+        public static let id: Swift.String = "updateLibraryRun"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/path/runId`.
+                public var runId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - runId:
+                public init(
+                    id: Swift.String,
+                    runId: Swift.String
+                ) {
+                    self.id = id
+                    self.runId = runId
+                }
+            }
+            public var path: Operations.UpdateLibraryRun.Input.Path
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateLibraryRun.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateLibraryRun.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.UpdateLibraryRun.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/requestBody`.
+            @frozen public enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/requestBody/content/application\/json`.
+                case json(Components.Schemas.LibraryRunPatch)
+            }
+            public var body: Operations.UpdateLibraryRun.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            public init(
+                path: Operations.UpdateLibraryRun.Input.Path,
+                headers: Operations.UpdateLibraryRun.Input.Headers = .init(),
+                body: Operations.UpdateLibraryRun.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/responses/200/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// The journaled action this write made, for `POST /v1/actions/{id}/undo`. Absent when the patch changed nothing.
+                    ///
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/responses/200/headers/Aaru-Action`.
+                    public var aaruAction: Swift.String?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - aaruAction: The journaled action this write made, for `POST /v1/actions/{id}/undo`. Absent when the patch changed nothing.
+                    public init(aaruAction: Swift.String? = nil) {
+                        self.aaruAction = aaruAction
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.UpdateLibraryRun.Output.Ok.Headers
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/responses/200/content/application\/json`.
+                    case json(Components.Schemas.LibraryEntry)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.LibraryEntry {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.UpdateLibraryRun.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - headers: Received HTTP response headers
+                ///   - body: Received HTTP response body
+                public init(
+                    headers: Operations.UpdateLibraryRun.Output.Ok.Headers = .init(),
+                    body: Operations.UpdateLibraryRun.Output.Ok.Body
+                ) {
+                    self.headers = headers
+                    self.body = body
+                }
+            }
+            /// The updated item, including its runs.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/patch(updateLibraryRun)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.UpdateLibraryRun.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.UpdateLibraryRun.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/patch(updateLibraryRun)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Cancel an active run or delete a logged rewatch or reread run.
+    ///
+    /// - Remark: HTTP `DELETE /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/delete(deleteLibraryRun)`.
+    public enum DeleteLibraryRun {
+        public static let id: Swift.String = "deleteLibraryRun"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/path/runId`.
+                public var runId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - runId:
+                public init(
+                    id: Swift.String,
+                    runId: Swift.String
+                ) {
+                    self.id = id
+                    self.runId = runId
+                }
+            }
+            public var path: Operations.DeleteLibraryRun.Input.Path
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteLibraryRun.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteLibraryRun.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.DeleteLibraryRun.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.DeleteLibraryRun.Input.Path,
+                headers: Operations.DeleteLibraryRun.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/responses/200/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    ///
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/responses/200/headers/Aaru-Action`.
+                    public var aaruAction: Swift.String?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - aaruAction: The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    public init(aaruAction: Swift.String? = nil) {
+                        self.aaruAction = aaruAction
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.DeleteLibraryRun.Output.Ok.Headers
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/responses/200/content/application\/json`.
+                    case json(Components.Schemas.LibraryEntry)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.LibraryEntry {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.DeleteLibraryRun.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - headers: Received HTTP response headers
+                ///   - body: Received HTTP response body
+                public init(
+                    headers: Operations.DeleteLibraryRun.Output.Ok.Headers = .init(),
+                    body: Operations.DeleteLibraryRun.Output.Ok.Body
+                ) {
+                    self.headers = headers
+                    self.body = body
+                }
+            }
+            /// The updated item, including its remaining runs.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/delete(deleteLibraryRun)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.DeleteLibraryRun.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.DeleteLibraryRun.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/delete(deleteLibraryRun)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Tick or untick an episode inside a show or anime rewatch run. Ticking the last aired regular episode finishes the run in the same undoable action.
+    ///
+    /// - Remark: HTTP `PUT /v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/put(setRunEpisodeWatched)`.
+    public enum SetRunEpisodeWatched {
+        public static let id: Swift.String = "setRunEpisodeWatched"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/path/runId`.
+                public var runId: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/path/season`.
+                public var season: Swift.Int
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/path/episode`.
+                public var episode: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - runId:
+                ///   - season:
+                ///   - episode:
+                public init(
+                    id: Swift.String,
+                    runId: Swift.String,
+                    season: Swift.Int,
+                    episode: Swift.Int
+                ) {
+                    self.id = id
+                    self.runId = runId
+                    self.season = season
+                    self.episode = episode
+                }
+            }
+            public var path: Operations.SetRunEpisodeWatched.Input.Path
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SetRunEpisodeWatched.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SetRunEpisodeWatched.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.SetRunEpisodeWatched.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/requestBody`.
+            @frozen public enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.EpisodeWatched)
+            }
+            public var body: Operations.SetRunEpisodeWatched.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            public init(
+                path: Operations.SetRunEpisodeWatched.Input.Path,
+                headers: Operations.SetRunEpisodeWatched.Input.Headers = .init(),
+                body: Operations.SetRunEpisodeWatched.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/responses/200/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    ///
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/responses/200/headers/Aaru-Action`.
+                    public var aaruAction: Swift.String?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - aaruAction: The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    public init(aaruAction: Swift.String? = nil) {
+                        self.aaruAction = aaruAction
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.SetRunEpisodeWatched.Output.Ok.Headers
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/responses/200/content/application\/json`.
+                    case json(Components.Schemas.LibraryEntry)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.LibraryEntry {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.SetRunEpisodeWatched.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - headers: Received HTTP response headers
+                ///   - body: Received HTTP response body
+                public init(
+                    headers: Operations.SetRunEpisodeWatched.Output.Ok.Headers = .init(),
+                    body: Operations.SetRunEpisodeWatched.Output.Ok.Body
+                ) {
+                    self.headers = headers
+                    self.body = body
+                }
+            }
+            /// The updated item, including its runs and active run episode ticks.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/put(setRunEpisodeWatched)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.SetRunEpisodeWatched.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.SetRunEpisodeWatched.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/put(setRunEpisodeWatched)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Mark every aired episode of a season rewatched in this run as one undoable action. Auto-finishes the run if every aired regular episode of the show is now ticked.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/seasons/{season}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/post(markRunSeasonWatched)`.
+    public enum MarkRunSeasonWatched {
+        public static let id: Swift.String = "markRunSeasonWatched"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/path/runId`.
+                public var runId: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/path/season`.
+                public var season: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - runId:
+                ///   - season:
+                public init(
+                    id: Swift.String,
+                    runId: Swift.String,
+                    season: Swift.Int
+                ) {
+                    self.id = id
+                    self.runId = runId
+                    self.season = season
+                }
+            }
+            public var path: Operations.MarkRunSeasonWatched.Input.Path
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.MarkRunSeasonWatched.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.MarkRunSeasonWatched.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.MarkRunSeasonWatched.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.MarkRunSeasonWatched.Input.Path,
+                headers: Operations.MarkRunSeasonWatched.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/responses/200/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    ///
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/responses/200/headers/Aaru-Action`.
+                    public var aaruAction: Swift.String?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - aaruAction: The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    public init(aaruAction: Swift.String? = nil) {
+                        self.aaruAction = aaruAction
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.MarkRunSeasonWatched.Output.Ok.Headers
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.LibraryEntry)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.LibraryEntry {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.MarkRunSeasonWatched.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - headers: Received HTTP response headers
+                ///   - body: Received HTTP response body
+                public init(
+                    headers: Operations.MarkRunSeasonWatched.Output.Ok.Headers = .init(),
+                    body: Operations.MarkRunSeasonWatched.Output.Ok.Body
+                ) {
+                    self.headers = headers
+                    self.body = body
+                }
+            }
+            /// The updated item, including its runs and active run episode ticks.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/post(markRunSeasonWatched)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.MarkRunSeasonWatched.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.MarkRunSeasonWatched.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/post(markRunSeasonWatched)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Mark every aired regular episode rewatched in this run and finish the run, as one undoable action with watch dates unknown.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/watched/post(markRunShowWatched)`.
+    public enum MarkRunShowWatched {
+        public static let id: Swift.String = "markRunShowWatched"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/watched/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/watched/POST/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/watched/POST/path/runId`.
+                public var runId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - runId:
+                public init(
+                    id: Swift.String,
+                    runId: Swift.String
+                ) {
+                    self.id = id
+                    self.runId = runId
+                }
+            }
+            public var path: Operations.MarkRunShowWatched.Input.Path
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/watched/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.MarkRunShowWatched.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.MarkRunShowWatched.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.MarkRunShowWatched.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.MarkRunShowWatched.Input.Path,
+                headers: Operations.MarkRunShowWatched.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/watched/POST/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/watched/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.ShowWatched)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ShowWatched {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.MarkRunShowWatched.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.MarkRunShowWatched.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The item, the action to undo it with, and how many episodes it ticked.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/watched/post(markRunShowWatched)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.MarkRunShowWatched.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.MarkRunShowWatched.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/watched/post(markRunShowWatched)/responses/default`.
             ///
             /// HTTP response code: `default`.
             case `default`(statusCode: Swift.Int, Components.Responses._Error)

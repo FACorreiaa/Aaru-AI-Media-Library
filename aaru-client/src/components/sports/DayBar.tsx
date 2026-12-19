@@ -4,7 +4,7 @@ import { dayStrip, inWindow } from '../../lib/sports/model'
 import { Segmented } from '../Segmented'
 import { CalendarIcon } from './CalendarIcon'
 
-// The calendar and its popover are their own chunk (the route's size budget). The button
+// The calendar and its popover are their own chunk (the route's size budget). A plain button
 // stands in until it loads; a tap before then opens it as soon as it does.
 const DayPicker = lazy(() =>
   import('./DayCalendar').then((m) => ({ default: m.DayPicker })),
@@ -33,6 +33,25 @@ export function DayBar(props: {
       () => props.date,
       () => queueMicrotask(center),
     ),
+  )
+
+  // The calendar's chunk loads once someone reaches for the button (hover or a tap; never on
+  // focus, which would swap the element under the keyboard), not on every visit.
+  const [wanted, setWanted] = createSignal(false)
+  const placeholder = () => (
+    <Button
+      variant="outline"
+      size="sm"
+      aria-label="Choose a day"
+      title="Choose a day"
+      onPointerEnter={() => setWanted(true)}
+      onClick={() => {
+        setWanted(true)
+        setOpen(true)
+      }}
+    >
+      <CalendarIcon />
+    </Button>
   )
 
   function choose(key: string) {
@@ -86,27 +105,17 @@ export function DayBar(props: {
           Today
         </Button>
       </Show>
-      <Suspense
-        fallback={
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label="Choose a day"
-            title="Choose a day"
-            onClick={() => setOpen(true)}
-          >
-            <CalendarIcon />
-          </Button>
-        }
-      >
-        <DayPicker
-          date={props.date}
-          today={props.today}
-          open={open()}
-          onOpenChange={setOpen}
-          onChoose={choose}
-        />
-      </Suspense>
+      <Show when={wanted()} fallback={placeholder()}>
+        <Suspense fallback={placeholder()}>
+          <DayPicker
+            date={props.date}
+            today={props.today}
+            open={open()}
+            onOpenChange={setOpen}
+            onChoose={choose}
+          />
+        </Suspense>
+      </Show>
     </div>
   )
 }

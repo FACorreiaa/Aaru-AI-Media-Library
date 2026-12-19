@@ -57,6 +57,15 @@ type entryRow struct {
 	watchedCount, airedCount                            int32
 	nextSeason, nextEpisode                             *int32
 	lastWatchedAt                                       *time.Time
+	revisitCount                                        int32
+	activeRunID                                         *uuid.UUID
+	activeRunStartedAt                                  *time.Time
+	activeRunNotes                                      *string
+	activeRunPage                                       *int32
+	activeRunPercent                                    *float64
+	activeRunChapter, activeRunVolume                   *int32
+	activeRunWatchedCount                               *int32
+	activeRunNextSeason, activeRunNextEpisode           *int32
 }
 
 func (s *Store) entryRows(ctx context.Context, user uuid.UUID, now time.Time, q entryQuery, limit int) ([]entryRow, error) {
@@ -83,7 +92,14 @@ SELECT li.id, li.title_id, li.status, li.rating, li.notes, li.is_owned, li.added
         AND ` + aired + `) AS aired_count,
     next.season AS next_season, next.episode AS next_episode,
     (SELECT max(ep.watched_at) FROM episode_progress ep WHERE ep.library_item_id = li.id
-        AND ep.watched_at_known) AS last_watched_at
+        AND ep.watched_at_known) AS last_watched_at,
+    (SELECT count(*)::int FROM library_runs lr WHERE lr.library_item_id = li.id AND lr.finished_at IS NOT NULL)
+        AS revisit_count,
+    ar.id AS active_run_id, ar.started_at AS active_run_started_at, ar.notes AS active_run_notes,
+    ar.progress_page AS active_run_page, ar.progress_percent AS active_run_percent,
+    ar.progress_chapter AS active_run_chapter, ar.progress_volume AS active_run_volume,
+    ar.watched_count AS active_run_watched_count,
+    ar.next_season AS active_run_next_season, ar.next_episode AS active_run_next_episode
 FROM library_items li
 JOIN titles t ON t.id = li.title_id
 LEFT JOIN LATERAL (
@@ -93,6 +109,22 @@ LEFT JOIN LATERAL (
                       AND ep.season = se.season AND ep.episode = se.episode)
     ORDER BY se.season, se.episode LIMIT 1
 ) next ON t.type = 'show'
+LEFT JOIN LATERAL (
+    SELECT lr.id, lr.started_at, lr.notes, lr.progress_page, lr.progress_percent,
+        lr.progress_chapter, lr.progress_volume,
+        (SELECT count(*)::int FROM library_run_episodes re WHERE re.run_id = lr.id AND re.season > 0) AS watched_count,
+        rn.season AS next_season, rn.episode AS next_episode
+    FROM library_runs lr
+    LEFT JOIN LATERAL (
+        SELECT se.season, se.episode FROM show_episodes se
+        WHERE t.type = 'show' AND se.title_id = li.title_id AND se.season > 0 AND ` + aired + `
+          AND NOT EXISTS (SELECT 1 FROM library_run_episodes re WHERE re.run_id = lr.id
+                          AND re.season = se.season AND re.episode = se.episode)
+        ORDER BY se.season, se.episode LIMIT 1
+    ) rn ON true
+    WHERE lr.library_item_id = li.id AND lr.finished_at IS NULL
+    LIMIT 1
+) ar ON true
 WHERE li.user_id = $1` + where + `
 ORDER BY li.updated_at DESC, li.id DESC LIMIT ` + limitParam + `::bigint`
 	rows, err := s.pool.Query(ctx, sql, args...)
@@ -111,6 +143,9 @@ ORDER BY li.updated_at DESC, li.id DESC LIMIT ` + limitParam + `::bigint`
 			&r.byline, &r.pageCount, &r.chapterCount, &r.volumeCount, &r.tmdb, &r.imdb, &r.trakt, &r.tvdb, &r.isbn,
 			&r.openLibrary, &r.anilist, &r.mal, &r.anidb, &r.musicbrainz,
 			&r.watchedCount, &r.airedCount, &r.nextSeason, &r.nextEpisode, &r.lastWatchedAt,
+			&r.revisitCount, &r.activeRunID, &r.activeRunStartedAt, &r.activeRunNotes,
+			&r.activeRunPage, &r.activeRunPercent, &r.activeRunChapter, &r.activeRunVolume,
+			&r.activeRunWatchedCount, &r.activeRunNextSeason, &r.activeRunNextEpisode,
 		); err != nil {
 			return nil, fmt.Errorf("library entry row: %w", err)
 		}
@@ -157,7 +192,7 @@ func (r entryRow) entry(user uuid.UUID) (Entry, bool) {
 		},
 		IsAnime: r.isAnime,
 	}
-	e := Entry{Item: item, Title: title, LastWatchedAt: utcPtr(r.lastWatchedAt), StatusByHand: r.statusByHand}
+	e := Entry{Item: item, Title: title, LastWatchedAt: utcPtr(r.lastWatchedAt), StatusByHand: r.statusByHand, RevisitCount: int(r.revisitCount)}
 	switch typ {
 	case core.MediaBook:
 		e.BookProgress = &BookPosition{Page: iptr(r.bookPage), Percent: r.bookPercent}
@@ -171,6 +206,32 @@ func (r entryRow) entry(user uuid.UUID) (Entry, bool) {
 			}
 		}
 		e.Progress = p
+	}
+	if r.activeRunID != nil && r.activeRunStartedAt != nil {
+		ar := &RunSummary{ID: *r.activeRunID, StartedAt: r.activeRunStartedAt.UTC(), Notes: r.activeRunNotes}
+		switch typ {
+		case core.MediaBook:
+			if r.activeRunPage != nil || r.activeRunPercent != nil {
+				ar.BookProgress = &BookPosition{Page: iptr(r.activeRunPage), Percent: r.activeRunPercent}
+			}
+		case core.MediaManga:
+			if r.activeRunChapter != nil || r.activeRunVolume != nil {
+				ar.MangaProgress = &MangaPosition{Chapter: iptr(r.activeRunChapter), Volume: iptr(r.activeRunVolume)}
+			}
+		case core.MediaShow:
+			watched := 0
+			if r.activeRunWatchedCount != nil {
+				watched = int(*r.activeRunWatchedCount)
+			}
+			p := &ProgressSummary{WatchedCount: watched, AiredCount: int(r.airedCount)}
+			if r.activeRunNextSeason != nil && r.activeRunNextEpisode != nil {
+				if k, err := core.NewEpisodeKey(int(*r.activeRunNextSeason), int(*r.activeRunNextEpisode)); err == nil {
+					p.NextEpisode = &k
+				}
+			}
+			ar.Progress = p
+		}
+		e.ActiveRun = ar
 	}
 	return e, true
 }

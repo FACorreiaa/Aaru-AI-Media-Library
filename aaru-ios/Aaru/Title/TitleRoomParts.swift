@@ -54,7 +54,7 @@ struct EpisodeRow: View {
     }
 
     var body: some View {
-        let isWatched = model.watched.contains(key)
+        let isWatched = model.displayedWatched.contains(key)
         HStack(spacing: 12) {
             Button {
                 Task { await model.toggle(key) }

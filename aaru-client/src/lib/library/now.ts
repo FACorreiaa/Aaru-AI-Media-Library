@@ -34,6 +34,68 @@ export interface NowSection {
 
 export function nowItem(entry: LibraryEntry): NowItem {
   const kind = kindOf(entry.title.type, entry.title.isAnime)
+  const activeRun = entry.activeRun
+  if (activeRun) {
+    const rp = activeRun.progress
+    if (rp && rp.airedCount > 0) {
+      const next = rp.nextEpisode
+      return {
+        entry,
+        kind,
+        done: Math.min(1, rp.watchedCount / rp.airedCount),
+        progressLabel: `Rewatching · ${rp.watchedCount} of ${rp.airedCount} episodes`,
+        next: next
+          ? {
+              season: next.season,
+              number: next.number,
+              label: `S${next.season} · E${next.number}`,
+            }
+          : undefined,
+      }
+    }
+    if (kind === 'manga') {
+      const chapter = activeRun.mangaProgress?.chapter
+      const total = entry.title.chapterCount
+      const parts: string[] = []
+      if (chapter != null)
+        parts.push(total ? `Ch ${chapter} of ${total}` : `Ch ${chapter}`)
+      if (activeRun.mangaProgress?.volume != null)
+        parts.push(`Vol ${activeRun.mangaProgress.volume}`)
+      return {
+        entry,
+        kind,
+        done:
+          chapter != null && total ? Math.min(1, chapter / total) : undefined,
+        progressLabel:
+          parts.length > 0 ? `Rereading · ${parts.join(' · ')}` : 'Rereading',
+      }
+    }
+    const book = activeRun.bookProgress
+    if (book?.percent !== undefined) {
+      return {
+        entry,
+        kind,
+        done: Math.min(1, book.percent / 100),
+        progressLabel: `Rereading · ${Math.round(book.percent)}%`,
+      }
+    }
+    const pages = entry.title.pageCount
+    if (book?.page !== undefined) {
+      return pages
+        ? {
+            entry,
+            kind,
+            done: Math.min(1, book.page / pages),
+            progressLabel: `Rereading · Page ${book.page} of ${pages}`,
+          }
+        : { entry, kind, progressLabel: `Rereading · Page ${book.page}` }
+    }
+    return {
+      entry,
+      kind,
+      progressLabel: kind === 'book' ? 'Rereading' : 'Rewatching',
+    }
+  }
   const progress = entry.progress
   if (progress && progress.airedCount > 0) {
     const next = progress.nextEpisode
@@ -101,14 +163,17 @@ export function recentKey(entry: LibraryEntry): string {
 const byRecent = (a: NowItem, b: NowItem) =>
   recentKey(b.entry).localeCompare(recentKey(a.entry))
 
-/** In-progress items in their groups, newest first; empty groups left out. A chosen kind keeps
- *  only that kind. Backlog anime are counted, not listed. */
+const isNowEntry = (entry: LibraryEntry) =>
+  entry.status === 'in_progress' || entry.activeRun != null
+
+/** In-progress items (and active rewatches/rereads) in their groups, newest first; empty groups
+ *  left out. A chosen kind keeps only that kind. Backlog anime are counted, not listed. */
 export function nowSections(
   entries: LibraryEntry[],
   kind?: MediaKind | null,
 ): NowSection[] {
   const active = entries
-    .filter((entry) => entry.status === 'in_progress')
+    .filter(isNowEntry)
     .map(nowItem)
     .filter((item) => !kind || item.kind === kind)
     .sort(byRecent)
@@ -133,7 +198,7 @@ export function groupItems(
   kind?: MediaKind | null,
 ): { active: NowItem[]; backlog: NowItem[] } {
   const all = entries
-    .filter((entry) => entry.status === 'in_progress')
+    .filter(isNowEntry)
     .map(nowItem)
     .filter(
       (item) =>

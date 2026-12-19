@@ -18,6 +18,13 @@ import {
 } from 'solid-js'
 import { AddToListDialog } from '../components/AddToListDialog'
 import { announceShowWatched } from '../components/mark-watched'
+import { offerUndo } from '../components/undo-toast'
+import {
+  ActiveRunBanner,
+  RevisitActions,
+  RevisitHistory,
+  revisitNoun,
+} from '../components/RevisitPanel'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { AlbumHeader, Tracklist } from '../components/AlbumParts'
 import { DiscussButton } from '../components/groups/DiscussButton'
@@ -70,11 +77,17 @@ import { KINDS, kindOf, statusOptions } from '../lib/library/model'
 import type { LibraryEntry, LibraryStatus } from '../lib/library/model'
 import { titlePageQuery } from '../lib/queries'
 import {
+  deleteRun,
+  markRunSeason,
+  markRunShowWatched,
   markSeason,
   markShowWatched,
   removeItem,
   setEpisode,
+  setRunEpisode,
+  startRun,
   updateItem,
+  updateRun,
 } from '../lib/title/server'
 import {
   airLabel,
@@ -90,7 +103,12 @@ import {
   showStatusLabel,
 } from '../lib/title/model'
 import { useAssistantTitle } from '../components/shell/context'
-import type { Episode, LibraryItemPatch, Season } from '../lib/title/model'
+import type {
+  Episode,
+  LibraryItemPatch,
+  LibraryRun,
+  Season,
+} from '../lib/title/model'
 import { hasBranches } from '../lib/title/tree'
 
 // APP-005 on the web: the Title room, at parity with the Apple apps' `TitleDetailView`. An album
@@ -131,6 +149,15 @@ const watchedSet = (entry: LibraryEntry) =>
     (entry.watchedEpisodes ?? []).map((e) => episodeKey(e.season, e.number)),
   )
 
+const runWatchedSet = (entry: LibraryEntry): Set<string> => {
+  const active = entry.activeRun
+  if (!active) return new Set()
+  const run = entry.runs?.find((r) => r.id === active.id)
+  return new Set(
+    (run?.watchedEpisodes ?? []).map((e) => episodeKey(e.season, e.number)),
+  )
+}
+
 function TitleRoom() {
   const page = Route.useLoaderData()
   const { queryClient } = Route.useRouteContext()()
@@ -141,6 +168,9 @@ function TitleRoom() {
   // ASK-009: a question asked from here is about this title.
   useAssistantTitle(() => entry().title.id)
   const [watched, setWatched] = createSignal(watchedSet(page().entry))
+  const [runWatched, setRunWatched] = createSignal(runWatchedSet(page().entry))
+  const [viewingOriginal, setViewingOriginal] = createSignal(false)
+  const [runBusy, setRunBusy] = createSignal(false)
   const [pending, setPending] = createSignal<Set<string>>(new Set())
   const [problem, setProblem] = createSignal<string | null>(null)
   const [picking, setPicking] = createSignal(false)
@@ -213,8 +243,13 @@ function TitleRoom() {
 
   const kind = () => kindOf(entry().title.type, entry().title.isAnime)
   const isAlbum = () => kind() === 'album'
+  const isRewatchingShow = () =>
+    entry().title.type === 'show' &&
+    Boolean(entry().activeRun) &&
+    !viewingOriginal()
+  const displayedWatched = () => (isRewatchingShow() ? runWatched() : watched())
   const seasons = createMemo(() => orderedSeasons(title()))
-  const upNext = createMemo(() => nextEpisode(title(), watched()))
+  const upNext = createMemo(() => nextEpisode(title(), displayedWatched()))
   /** The season to open first: the one holding the next episode, else the first. */
   const openSeason = () => upNext()?.season ?? seasons()[0]?.number
 
@@ -252,31 +287,46 @@ function TitleRoom() {
     confirmedStatus = response.status
     setEntry(response)
     if (response.watchedEpisodes) setWatched(watchedSet(response))
+    if (response.runs || !response.activeRun) {
+      setRunWatched(runWatchedSet(response))
+    }
+    if (!response.activeRun) setViewingOriginal(false)
     if (finishedNow) void showWhereItLeads()
   }
 
   async function toggle(season: number, number: number) {
     const key = episodeKey(season, number)
     if (pending().has(key)) return
-    const watch = !watched().has(key)
-    const before = watched()
+    const active = entry().activeRun
+    const rewatching = isRewatchingShow() && active != null
+    const before = rewatching ? runWatched() : watched()
+    const watch = !before.has(key)
     setProblem(null)
     // Optimistic: the tick moves now; the server's answer decides.
     const next = new Set(before)
     if (watch) next.add(key)
     else next.delete(key)
-    setWatched(next)
+    if (rewatching) setRunWatched(next)
+    else setWatched(next)
     setPending(new Set([...pending(), key]))
     try {
-      commit(
-        (
-          await setEpisode({
+      const result = rewatching
+        ? await setRunEpisode({
+            data: {
+              id: entry().id,
+              runId: active.id,
+              season,
+              episode: number,
+              watched: watch,
+            },
+          })
+        : await setEpisode({
             data: { id: entry().id, season, episode: number, watched: watch },
           })
-        ).entry,
-      )
+      commit(result.entry)
     } catch (error) {
-      setWatched(before)
+      if (rewatching) setRunWatched(before)
+      else setWatched(before)
       setProblem(
         error instanceof Error
           ? error.message
@@ -291,14 +341,23 @@ function TitleRoom() {
 
   async function markAll(season: number) {
     const keys = airedKeys(title(), season)
-    const before = watched()
+    const active = entry().activeRun
+    const rewatching = isRewatchingShow() && active != null
+    const before = rewatching ? runWatched() : watched()
     setProblem(null)
-    setWatched(new Set([...before, ...keys]))
+    if (rewatching) setRunWatched(new Set([...before, ...keys]))
+    else setWatched(new Set([...before, ...keys]))
     setPending(new Set([...pending(), ...keys]))
     try {
-      commit((await markSeason({ data: { id: entry().id, season } })).entry)
+      const result = rewatching
+        ? await markRunSeason({
+            data: { id: entry().id, runId: active.id, season },
+          })
+        : await markSeason({ data: { id: entry().id, season } })
+      commit(result.entry)
     } catch (error) {
-      setWatched(before)
+      if (rewatching) setRunWatched(before)
+      else setWatched(before)
       setProblem(
         error instanceof Error
           ? error.message
@@ -308,6 +367,130 @@ function TitleRoom() {
       const rest = new Set(pending())
       keys.forEach((k) => rest.delete(k))
       setPending(rest)
+    }
+  }
+
+  async function handleStartRun(mode: 'start' | 'log') {
+    if (runBusy()) return
+    const noun = revisitNoun(entry().title.type)
+    setRunBusy(true)
+    setProblem(null)
+    try {
+      const result = await startRun({ data: { id: entry().id, mode } })
+      commit(result.entry)
+      if (mode === 'start') setViewingOriginal(false)
+      if (result.actionId) {
+        offerUndo(
+          mode === 'log'
+            ? `Logged ${noun} of ${entry().title.title}`
+            : `Started ${noun} of ${entry().title.title}`,
+          result.actionId,
+          () => void reload(),
+        )
+      }
+    } catch (error) {
+      setProblem(
+        error instanceof Error ? error.message : `Could not ${mode} ${noun}.`,
+      )
+    } finally {
+      setRunBusy(false)
+    }
+  }
+
+  async function handleFinishRun() {
+    const active = entry().activeRun
+    if (!active || runBusy()) return
+    const noun = revisitNoun(entry().title.type)
+    setRunBusy(true)
+    setProblem(null)
+    try {
+      const result = await updateRun({
+        data: { id: entry().id, runId: active.id, patch: { finished: true } },
+      })
+      commit(result.entry)
+      if (result.actionId) {
+        offerUndo(
+          `Finished ${noun} of ${entry().title.title}`,
+          result.actionId,
+          () => void reload(),
+        )
+      }
+    } catch (error) {
+      setProblem(
+        error instanceof Error ? error.message : `Could not finish ${noun}.`,
+      )
+    } finally {
+      setRunBusy(false)
+    }
+  }
+
+  async function handleDeleteRun(runId: string, label: string) {
+    if (runBusy()) return
+    setRunBusy(true)
+    setProblem(null)
+    try {
+      const result = await deleteRun({ data: { id: entry().id, runId } })
+      commit(result.entry)
+      if (result.actionId) {
+        offerUndo(label, result.actionId, () => void reload())
+      }
+    } catch (error) {
+      setProblem(
+        error instanceof Error ? error.message : 'Could not remove that run.',
+      )
+    } finally {
+      setRunBusy(false)
+    }
+  }
+
+  async function handleRunProgress(patch: {
+    bookPage?: number
+    mangaChapter?: number
+    mangaVolume?: number
+  }) {
+    const active = entry().activeRun
+    if (!active || runBusy()) return
+    setRunBusy(true)
+    setProblem(null)
+    try {
+      const result = await updateRun({
+        data: { id: entry().id, runId: active.id, patch },
+      })
+      commit(result.entry)
+    } catch (error) {
+      setProblem(
+        error instanceof Error ? error.message : 'Could not save progress.',
+      )
+    } finally {
+      setRunBusy(false)
+    }
+  }
+
+  async function handleFinishRunShow() {
+    const active = entry().activeRun
+    if (!active || runBusy()) return
+    setRunBusy(true)
+    setProblem(null)
+    try {
+      const result = await markRunShowWatched({
+        data: { id: entry().id, runId: active.id },
+      })
+      commit(result.entry)
+      if (result.action) {
+        offerUndo(
+          `Finished rewatch of ${entry().title.title}`,
+          result.action.id,
+          () => void reload(),
+        )
+      }
+    } catch (error) {
+      setProblem(
+        error instanceof Error
+          ? error.message
+          : 'Could not mark rewatch finished.',
+      )
+    } finally {
+      setRunBusy(false)
     }
   }
 
@@ -534,7 +717,8 @@ function TitleRoom() {
                 )}
                 onClick={() => void toggle(episode().season, episode().number)}
               >
-                Mark {episodeCode(episode().season, episode().number)} watched
+                Mark {episodeCode(episode().season, episode().number)}{' '}
+                {isRewatchingShow() ? 'rewatched' : 'watched'}
               </Button>
             )}
           </Show>
@@ -550,6 +734,22 @@ function TitleRoom() {
             onChange={(status: LibraryStatus) =>
               void update({ status }, { status })
             }
+          />
+          <RevisitActions
+            entry={entry()}
+            busy={runBusy()}
+            onStart={() => void handleStartRun('start')}
+            onLog={() => void handleStartRun('log')}
+            onFinish={() => void handleFinishRun()}
+            onCancel={() => {
+              const active = entry().activeRun
+              if (active) {
+                void handleDeleteRun(
+                  active.id,
+                  `Canceled ${revisitNoun(entry().title.type)} of ${entry().title.title}`,
+                )
+              }
+            }}
           />
           <Show
             when={isCaughtUp({
@@ -612,6 +812,19 @@ function TitleRoom() {
 
         <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div class="flex min-w-0 flex-col gap-8">
+            <ActiveRunBanner
+              entry={entry()}
+              busy={runBusy()}
+              viewingOriginal={viewingOriginal()}
+              onToggleView={() => setViewingOriginal((v) => !v)}
+              onSaveBookPage={(bookPage) =>
+                void handleRunProgress({ bookPage })
+              }
+              onSaveManga={(mangaChapter, mangaVolume) =>
+                void handleRunProgress({ mangaChapter, mangaVolume })
+              }
+              onMarkShowFinished={() => void handleFinishRunShow()}
+            />
             <Show when={entry().title.type !== 'show' && title()?.synopsis}>
               <section>
                 <h2 class="eyebrow">About</h2>
@@ -668,11 +881,13 @@ function TitleRoom() {
               </Show>
               <Show when={seasons().length > 0}>
                 <section>
-                  <h2 class="eyebrow">Episodes</h2>
+                  <h2 class="eyebrow">
+                    {isRewatchingShow() ? 'Rewatch episodes' : 'Episodes'}
+                  </h2>
                   <div class="mt-3">
                     <SeasonMap
                       seasons={seasons()}
-                      watched={watched()}
+                      watched={displayedWatched()}
                       pending={pending()}
                       next={upNext()}
                       onToggle={toggle}
@@ -685,10 +900,10 @@ function TitleRoom() {
                       <SeasonBlock
                         season={season}
                         open={season.number === openSeason()}
-                        watched={watched()}
+                        watched={displayedWatched()}
                         pending={pending()}
                         canMarkAll={airedKeys(title(), season.number).some(
-                          (k) => !watched().has(k),
+                          (k) => !displayedWatched().has(k),
                         )}
                         onToggle={toggle}
                         onMarkAll={markAll}
@@ -894,6 +1109,16 @@ function TitleRoom() {
               </Show>
             </section>
 
+            <RevisitHistory
+              entry={entry()}
+              busy={runBusy()}
+              onDelete={(run: LibraryRun) =>
+                void handleDeleteRun(
+                  run.id,
+                  `Removed ${revisitNoun(entry().title.type)} of ${entry().title.title}`,
+                )
+              }
+            />
             <Show
               when={
                 fromFriends() &&
@@ -955,7 +1180,7 @@ function TitleRoom() {
               showTitle={entry().title.title}
               episode={episode()}
               {...neighbours(title(), episode().season, episode().number)}
-              watched={watched()}
+              watched={displayedWatched()}
               pending={pending()}
               onToggle={toggle}
               onSelect={setOpened}
