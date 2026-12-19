@@ -7,11 +7,10 @@ import {
   createEffect,
   createSignal,
   on,
-  onMount,
 } from 'solid-js'
 import { Alert, AlertDescription, Button, Skeleton } from '~/components/ui'
 import { cn } from '~/lib/utils'
-import { dayStrip, scheduleState } from '../../lib/sports/model'
+import { scheduleState } from '../../lib/sports/model'
 import type {
   LiveState,
   SportEvent,
@@ -19,30 +18,40 @@ import type {
 } from '../../lib/sports/model'
 import { createNearLive } from '../../lib/sports/near-live'
 import { getSportSchedule } from '../../lib/sports/server'
-import { Segmented } from '../Segmented'
 import { EventRow } from './EventRow'
 import { SportBadge } from './SportBadge'
 
 const UNAVAILABLE = 'Sports aren’t answering right now.'
 
+const EMPTY = {
+  all: {
+    title: 'Nothing on this day',
+    body: 'All shows games in the leagues you follow and your teams’ other games.',
+  },
+  favorites: {
+    title: 'Nothing you follow on this day',
+    body: 'Your teams, fighters and leagues have no events this day.',
+  },
+} as const
+
 /**
- * SPT-003's Schedule: a date strip, three days back to a week ahead with Today marked, and the
- * chosen local day's events grouped by league under its badge (leagues with a followed team
- * first, as the server orders them). A followed team's row carries the amber edge.
+ * SPT-003's Schedule, by the day bar's day (SPT-011): the chosen local day's events grouped by
+ * league under its badge (leagues with a favorite first, as the server orders them). A followed
+ * team's game or a followed fighter's card carries the amber edge. `favorites` keeps only what
+ * is followed (SPT-010); `all` is every event of the followed leagues.
  */
 export function ScheduleView(props: {
   date: string
   today: string
   timeZone: string
+  scope: 'all' | 'favorites'
   version: number
-  onDateChange: (date: string) => void
   onOpenEvent: (event: SportEvent) => void
   onSearch: () => void
 }) {
   const [schedule, setSchedule] = createSignal<SportSchedule | null>(null)
   const [loading, setLoading] = createSignal(true)
   const [problem, setProblem] = createSignal<string | null>(null)
-  let strip: HTMLDivElement | undefined
   let latest = 0
 
   async function load(quiet: boolean): Promise<LiveState | null> {
@@ -54,7 +63,7 @@ export function ScheduleView(props: {
     }
     try {
       const found = await getSportSchedule({
-        data: { date, tz: props.timeZone },
+        data: { date, tz: props.timeZone, scope: props.scope },
       })
       if (request !== latest) return null
       setSchedule(found)
@@ -77,12 +86,6 @@ export function ScheduleView(props: {
 
   const nearLive = createNearLive(() => load(true))
 
-  onMount(() => {
-    // The chosen day starts in view on a narrow screen.
-    strip
-      ?.querySelector('[data-checked]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'center' })
-  })
   createEffect(
     on(
       () => props.date,
@@ -105,35 +108,7 @@ export function ScheduleView(props: {
   const groups = () => schedule()?.groups ?? []
 
   return (
-    <div class="mt-6">
-      <div ref={strip}>
-        <Segmented
-          label="Day"
-          variant="chip"
-          trackClass="flex-nowrap overflow-x-auto pb-1 [scrollbar-width:none]"
-          itemClass="flex-col gap-0 px-3 py-1.5 text-center leading-tight"
-          options={dayStrip(props.today).map((day) => ({
-            value: day.key,
-            label: (
-              <>
-                <span aria-hidden="true" class="text-xs font-semibold">
-                  {day.name}
-                </span>
-                <span
-                  aria-hidden="true"
-                  class="text-2xs font-normal tabular-nums opacity-80"
-                >
-                  {day.date}
-                </span>
-                <span class="sr-only">{day.label}</span>
-              </>
-            ),
-          }))}
-          value={props.date}
-          onChange={props.onDateChange}
-        />
-      </div>
-
+    <div>
       <Show when={problem()}>
         {(message) => (
           <Alert variant="destructive" class="mt-4">
@@ -163,12 +138,9 @@ export function ScheduleView(props: {
           <Match when={schedule() && groups().length === 0 && !stale()}>
             <div class="max-w-prose py-8">
               <p class="font-display text-lg font-medium">
-                Nothing on this day
+                {EMPTY[props.scope].title}
               </p>
-              <p class="mt-1 text-sm text-muted">
-                The schedule shows games in the leagues you follow and your
-                teams’ other games.
-              </p>
+              <p class="mt-1 text-sm text-muted">{EMPTY[props.scope].body}</p>
               <Button
                 variant="outline"
                 class="mt-4"

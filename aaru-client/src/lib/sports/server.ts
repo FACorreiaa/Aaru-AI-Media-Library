@@ -86,12 +86,14 @@ export const getSportSchedule = createServerFn({ method: 'GET' })
         .string()
         .max(64)
         .refine((tz) => validTimeZone(tz) !== null),
+      // SPT-010: the whole day of the followed leagues, or only what is followed.
+      scope: z.enum(['all', 'favorites']).default('all'),
     }),
   )
   .handler(async ({ data }): Promise<SportSchedule> =>
     check(
       await api(sessionToken()).GET('/v1/sports/schedule', {
-        params: { query: { date: data.date, tz: data.tz } },
+        params: { query: { date: data.date, tz: data.tz, scope: data.scope } },
       }),
       'The schedule could not be loaded.',
     ),

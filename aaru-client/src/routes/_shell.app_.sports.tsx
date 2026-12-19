@@ -12,6 +12,7 @@ import {
 import { Alert, AlertDescription, Button, Skeleton } from '~/components/ui'
 import { Segmented } from '../components/Segmented'
 import { AlertOfferDialog } from '../components/sports/AlertOfferDialog'
+import { DayBar } from '../components/sports/DayBar'
 import { EventSheet } from '../components/sports/EventSheet'
 import { FavoritesView } from '../components/sports/FavoritesView'
 import { FollowDialog } from '../components/sports/FollowDialog'
@@ -22,7 +23,7 @@ import { lastShown } from '../lib/presence'
 import { getPushSetup } from '../lib/push/server'
 import { optionalEnum, optionalString } from '../lib/search-params'
 import { ALERT_OFFER_SHOWN_KEY, offersAlerts } from '../lib/sports/alert-offer'
-import { followKey, inStrip } from '../lib/sports/model'
+import { followKey, inWindow } from '../lib/sports/model'
 import type {
   SportEntity,
   SportEvent,
@@ -35,8 +36,9 @@ import { viewerTimeZone } from '../lib/timezone'
 const SPORTS_DB = 'https://www.thesportsdb.com'
 
 // SPT-003: Sports on the web, a destination of its own and the only place sports appear
-// (DESIGN.md §13a). Favorites, Schedule (`?view=schedule&date=`) and Tables (`?view=tables`,
-// SPT-006), an event sheet with "Where to watch", search to follow and the first-run picks. A
+// (DESIGN.md §13a). A day bar (`?date=`, SPT-011) over Favorites (that day's followed events, and
+// on today the follow cards) and All (`?view=schedule`, the day of the followed leagues), then
+// Tables (`?view=tables`, SPT-006, no day), an event sheet with "Where to watch", search to follow and the first-run picks. A
 // sports alert opens `?event=<id>`: that event's sheet over the view (SPT-007). Scores and times depend on the
 // viewer's clock and zone, so everything below the heading loads in the browser.
 export const Route = createFileRoute('/_shell/app_/sports')({
@@ -120,7 +122,7 @@ function SportsPage() {
   const view = (): View => search().view ?? 'favorites'
   const date = (day: string) => {
     const chosen = search().date
-    return chosen && inStrip(chosen, day) ? chosen : day
+    return chosen && inWindow(chosen, day) ? chosen : day
   }
 
   const isFollowing = (entity: SportEntity) =>
@@ -206,13 +208,17 @@ function SportsPage() {
             itemClass="px-4 py-1.5 text-sm"
             options={[
               { value: 'favorites', label: 'Favorites' },
-              { value: 'schedule', label: 'Schedule' },
+              { value: 'schedule', label: 'All' },
               { value: 'tables', label: 'Tables' },
             ]}
             value={view()}
             onChange={(next) =>
               void navigate({
-                search: next === 'favorites' ? {} : { view: next },
+                // The chosen day stays as the view changes; Tables has none.
+                search: (prev) => ({
+                  view: next === 'favorites' ? undefined : next,
+                  date: next === 'tables' ? undefined : prev.date,
+                }),
                 replace: true,
               })
             }
@@ -237,46 +243,71 @@ function SportsPage() {
             }
           >
             {(day) => (
-              <Switch>
-                <Match when={view() === 'favorites'}>
-                  <FavoritesView
-                    timeZone={timeZone()}
-                    today={day()}
-                    version={version()}
-                    isFollowing={isFollowing}
-                    isBusy={isBusy}
-                    onToggle={(entity) => void toggle(entity)}
-                    onOpenEvent={setEvent}
-                    onSearch={() => setSearching(true)}
-                  />
-                </Match>
-                <Match when={view() === 'schedule'}>
-                  <ScheduleView
-                    date={date(day())}
-                    today={day()}
-                    timeZone={timeZone()}
-                    version={version()}
-                    onDateChange={(next) =>
-                      void navigate({
-                        search: {
-                          view: 'schedule',
-                          date: next === day() ? undefined : next,
-                        },
-                        replace: true,
-                        resetScroll: false,
-                      })
-                    }
-                    onOpenEvent={setEvent}
-                    onSearch={() => setSearching(true)}
-                  />
-                </Match>
-                <Match when={view() === 'tables'}>
-                  <TablesView
-                    version={version()}
-                    onSearch={() => setSearching(true)}
-                  />
-                </Match>
-              </Switch>
+              <>
+                <Show when={view() !== 'tables'}>
+                  <div class="mt-6 mb-6">
+                    <DayBar
+                      date={date(day())}
+                      today={day()}
+                      onChange={(next) =>
+                        void navigate({
+                          search: (prev) => ({
+                            ...prev,
+                            date: next === day() ? undefined : next,
+                          }),
+                          replace: true,
+                          resetScroll: false,
+                        })
+                      }
+                    />
+                  </div>
+                </Show>
+                <Switch>
+                  <Match when={view() === 'favorites'}>
+                    <ScheduleView
+                      date={date(day())}
+                      today={day()}
+                      timeZone={timeZone()}
+                      scope="favorites"
+                      version={version()}
+                      onOpenEvent={setEvent}
+                      onSearch={() => setSearching(true)}
+                    />
+                    <Show when={date(day()) === day()}>
+                      <h2 class="mt-12 font-display text-xl font-medium">
+                        Following
+                      </h2>
+                      <FavoritesView
+                        timeZone={timeZone()}
+                        today={day()}
+                        version={version()}
+                        isFollowing={isFollowing}
+                        isBusy={isBusy}
+                        onToggle={(entity) => void toggle(entity)}
+                        onOpenEvent={setEvent}
+                        onSearch={() => setSearching(true)}
+                      />
+                    </Show>
+                  </Match>
+                  <Match when={view() === 'schedule'}>
+                    <ScheduleView
+                      date={date(day())}
+                      today={day()}
+                      timeZone={timeZone()}
+                      scope="all"
+                      version={version()}
+                      onOpenEvent={setEvent}
+                      onSearch={() => setSearching(true)}
+                    />
+                  </Match>
+                  <Match when={view() === 'tables'}>
+                    <TablesView
+                      version={version()}
+                      onSearch={() => setSearching(true)}
+                    />
+                  </Match>
+                </Switch>
+              </>
             )}
           </Show>
         </Show>

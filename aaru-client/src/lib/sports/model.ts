@@ -72,8 +72,18 @@ export type StripDay = {
   label: string
 }
 
-export const STRIP_BACK = 3
-export const STRIP_AHEAD = 7
+/** The day bar's strip runs this many days either side of the chosen day (SPT-011). */
+export const STRIP_SPAN = 30
+/** The furthest day from today the schedule answers, either way (SPT-010). */
+export const DAY_WINDOW = 366
+
+/** Whole days from `from` to `to`, negative when `to` is earlier; NaN when either is not a day. */
+export function daysBetween(from: string, to: string): number {
+  const a = parseDay(from)
+  const b = parseDay(to)
+  if (!a || !b) return Number.NaN
+  return Math.round((b.getTime() - a.getTime()) / 86_400_000)
+}
 
 const LONG_WEEKDAYS = [
   'Sunday',
@@ -106,36 +116,43 @@ function relativeName(offset: number): string | null {
   return null
 }
 
-/** The Schedule's date strip: `back` days before `today` to `ahead` days after, in order. */
+/**
+ * The day bar's strip: `span` days either side of `center` (the chosen day), named against
+ * `today`, and never past the window. A day in another year than today says its year to a
+ * screen reader.
+ */
 export function dayStrip(
   today: string,
-  back = STRIP_BACK,
-  ahead = STRIP_AHEAD,
+  center = today,
+  span = STRIP_SPAN,
 ): StripDay[] {
   const days: StripDay[] = []
-  for (let offset = -back; offset <= ahead; offset++) {
-    const key = addDays(today, offset)
+  const thisYear = today.slice(0, 4)
+  for (let offset = -span; offset <= span; offset++) {
+    const key = addDays(center, offset)
     const date = parseDay(key)
-    if (!date) continue
+    const fromToday = daysBetween(today, key)
+    if (!date || !(Math.abs(fromToday) <= DAY_WINDOW)) continue
     const weekday = date.getUTCDay()
     const month = date.getUTCMonth()
     const day = date.getUTCDate()
-    const relative = relativeName(offset)
-    const long = `${LONG_WEEKDAYS[weekday]} ${day} ${LONG_MONTHS[month]}`
+    const relative = relativeName(fromToday)
+    const year = key.slice(0, 4) === thisYear ? '' : ` ${key.slice(0, 4)}`
+    const long = `${LONG_WEEKDAYS[weekday]} ${day} ${LONG_MONTHS[month]}${year}`
     days.push({
       key,
       name: relative ?? WEEKDAYS[weekday],
       date: `${day} ${MONTHS[month]}`,
-      isToday: offset === 0,
+      isToday: fromToday === 0,
       label: relative ? `${relative}, ${long}` : long,
     })
   }
   return days
 }
 
-/** True when `day` is one of the strip's days around `today`. */
-export function inStrip(day: string, today: string): boolean {
-  return dayStrip(today).some((d) => d.key === day)
+/** True when `day` is a day the schedule answers: within DAY_WINDOW of `today`. */
+export function inWindow(day: string, today: string): boolean {
+  return Math.abs(daysBetween(today, day)) <= DAY_WINDOW
 }
 
 /** The viewer's local day of an instant, `YYYY-MM-DD`. */
