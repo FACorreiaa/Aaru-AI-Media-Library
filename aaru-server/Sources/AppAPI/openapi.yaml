@@ -3246,10 +3246,11 @@ paths:
           required: true
           schema:
             type: string
-            enum: [auto, imdb, letterboxd, netflix, tvtime, goodreads, mal, csv, spotify, youtube]
+            enum: [auto, imdb, letterboxd, netflix, tvtime, goodreads, kindle, mal, csv, spotify, youtube]
           description: >-
             `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList),
-            an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, or any other CSV
+            an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, a Kindle's
+            `My Clippings.txt` (`kindle`: the books highlighted, never the highlights), or any other CSV
             read by its column names (`csv`); for an `application/octet-stream` body, Spotify's extended streaming history
             or Google Takeout's YouTube watch history. `spotify` and `youtube` are listening history
             (MUS-004): their plays go to the listening log, never the library, and the job's stats
@@ -4240,7 +4241,7 @@ components:
         id: {type: string, format: uuid}
         source:
           type: string
-          enum: [trakt, stremio, imdb_csv, letterboxd_csv, goodreads_csv, cat_list, cat_ics, netflix_csv, tvtime_csv, mal_xml, anilist, csv, capture, lastfm, listenbrainz, spotify_json, youtube_takeout]
+          enum: [trakt, stremio, imdb_csv, letterboxd_csv, goodreads_csv, kindle_clippings, cat_list, cat_ics, netflix_csv, tvtime_csv, mal_xml, anilist, csv, capture, lastfm, listenbrainz, spotify_json, youtube_takeout]
           description: >-
             `lastfm`, `listenbrainz`, `spotify_json` and `youtube_takeout` are listening history (MUS-004):
             they have no rows, are applied into the listening log, and undo with POST /v1/imports/{id}/undo.

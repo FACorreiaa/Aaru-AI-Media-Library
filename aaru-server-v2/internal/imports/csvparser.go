@@ -8,7 +8,7 @@ import (
 	"unicode"
 )
 
-// Parse is the uploaded file's rows: MyAnimeList XML, a CAT list or calendar, or one of the CSV
+// Parse is the uploaded file's rows: MyAnimeList XML, a CAT list or calendar, a Kindle's clippings, or one of the CSV
 // layouts (ImportService.parse).
 func Parse(text string, source core.ImportSource, filename *string) ([]Row, error) {
 	switch source {
@@ -18,6 +18,8 @@ func Parse(text string, source core.ImportSource, filename *string) ([]Row, erro
 		return ParseCATList(text)
 	case core.SourceCATICS:
 		return ParseCATCalendar(text)
+	case core.SourceKindleClippings:
+		return ParseKindleClippings(text)
 	}
 	return ParseCSVImport(text, source, filename)
 }

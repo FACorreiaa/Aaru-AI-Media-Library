@@ -11,6 +11,9 @@ public enum ImportSource: String, Codable, Hashable, Sendable, CaseIterable {
     case imdbCSV = "imdb_csv"
     case letterboxdCSV = "letterboxd_csv"
     case goodreadsCSV = "goodreads_csv"
+    /// A Kindle's `My Clippings.txt` (BOOK-004): the books the person highlighted, by title and
+    /// author. The highlights themselves are never kept.
+    case kindleClippings = "kindle_clippings"
     case catList = "cat_list"
     case catICS = "cat_ics"
     /// Netflix's viewing activity download, one profile (IMP-018). Names only, so after every

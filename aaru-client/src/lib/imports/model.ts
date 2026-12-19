@@ -24,6 +24,12 @@ export const FILE_SOURCES = [
     accept: '.csv,text/csv,text/plain',
   },
   {
+    source: 'kindle',
+    label: 'Kindle highlights',
+    hint: 'Connect your Kindle by USB and upload documents/My Clippings.txt. The books you highlighted come in as Reading, matched by title and author. The highlights themselves are not kept.',
+    accept: '.txt,text/plain',
+  },
+  {
     source: 'netflix',
     label: 'Netflix',
     hint: 'Account → Profile → Viewing activity → Download all. One profile per file.',
@@ -54,6 +60,7 @@ const SOURCE_LABELS: Record<ImportJob['source'], string> = {
   imdb_csv: 'IMDb',
   letterboxd_csv: 'Letterboxd',
   goodreads_csv: 'Goodreads',
+  kindle_clippings: 'Kindle',
   trakt: 'Trakt',
   stremio: 'Stremio',
   cat_list: 'Pogdesign CAT',

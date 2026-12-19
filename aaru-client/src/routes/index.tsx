@@ -54,7 +54,7 @@ const faqs: Array<[string, string]> = [
   ],
   [
     'Can I bring my Kindle books?',
-    'Yes, through Goodreads. Link your Amazon account in Goodreads, export your Goodreads library, and import that file into Aaru. Kindle has no export Aaru can read on its own.',
+    'Yes, two ways. Link your Amazon account in Goodreads, export your Goodreads library, and import that file into Aaru. Or connect your Kindle by USB and import its My Clippings.txt: the books you highlighted come in, never the highlights.',
   ],
   [
     'Does it handle anime properly?',

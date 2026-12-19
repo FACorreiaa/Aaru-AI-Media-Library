@@ -513,6 +513,7 @@ public interface DefaultApi {
         @SerialName(value = "netflix") netflix("netflix"),
         @SerialName(value = "tvtime") tvtime("tvtime"),
         @SerialName(value = "goodreads") goodreads("goodreads"),
+        @SerialName(value = "kindle") kindle("kindle"),
         @SerialName(value = "mal") mal("mal"),
         @SerialName(value = "csv") csv("csv"),
         @SerialName(value = "spotify") spotify("spotify"),
@@ -527,7 +528,7 @@ public interface DefaultApi {
      *  - 202: Queued for matching.
      *  - 0: Any error, in the shared shape.
      *
-     * @param source `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList), an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, or any other CSV read by its column names (`csv`); for an `application/octet-stream` body, Spotify&#39;s extended streaming history or Google Takeout&#39;s YouTube watch history. `spotify` and `youtube` are listening history (MUS-004): their plays go to the listening log, never the library, and the job&#39;s stats count new listens (`created`), listens already in the log (`skipped`) and plays left out (`ignored`). `tvtime` takes one CSV from TV Time&#39;s export at a time: `tvtime-series-episodes.csv`, `tvtime-series.csv` or `tvtime-movies.csv` (Export my data), or `tracking-prod-records-v2.csv`, `tracking-prod-records.csv`, `followed_tv_show.csv` or `seen_episode.csv` (GDPR export).
+     * @param source `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList), an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, a Kindle&#39;s `My Clippings.txt` (`kindle`: the books highlighted, never the highlights), or any other CSV read by its column names (`csv`); for an `application/octet-stream` body, Spotify&#39;s extended streaming history or Google Takeout&#39;s YouTube watch history. `spotify` and `youtube` are listening history (MUS-004): their plays go to the listening log, never the library, and the job&#39;s stats count new listens (`created`), listens already in the log (`skipped`) and plays left out (`ignored`). `tvtime` takes one CSV from TV Time&#39;s export at a time: `tvtime-series-episodes.csv`, `tvtime-series.csv` or `tvtime-movies.csv` (Export my data), or `tracking-prod-records-v2.csv`, `tracking-prod-records.csv`, `followed_tv_show.csv` or `seen_episode.csv` (GDPR export).
      * @param body 
      * @param filename The file&#39;s name. Letterboxd&#39;s watchlist export is told apart by it. (optional)
      * @return [ImportJob]
