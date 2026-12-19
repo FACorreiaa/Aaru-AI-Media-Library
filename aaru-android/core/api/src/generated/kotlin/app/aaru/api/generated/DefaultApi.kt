@@ -173,6 +173,7 @@ import app.aaru.api.generated.models.SportEventDetail
 import app.aaru.api.generated.models.SportFavorites
 import app.aaru.api.generated.models.SportFollowList
 import app.aaru.api.generated.models.SportSchedule
+import app.aaru.api.generated.models.SportScheduleScope
 import app.aaru.api.generated.models.SportSettings
 import app.aaru.api.generated.models.SportSettingsInput
 import app.aaru.api.generated.models.SportStandings
@@ -1714,18 +1715,19 @@ public interface DefaultApi {
 
     /**
      * GET v1/sports/schedule
-     * One day of events for the leagues the user follows, favorites highlighted (SPT-002).
+     * One day of events for the leagues the user follows, favorites highlighted (SPT-002, SPT-010).
      * 
      * Responses:
      *  - 200: The day, grouped by league.
      *  - 0: Any error, in the shared shape.
      *
-     * @param date The local day, YYYY-MM-DD.
+     * @param date The local day, YYYY-MM-DD, at most 366 days from today (422 otherwise).
      * @param tz The IANA time zone the day is in. Default UTC. (optional)
+     * @param scope `all` (default) is every event of the followed leagues and of the leagues of followed teams and players. `favorites` keeps only the day&#39;s events of a followed league, team, player&#39;s team or fighter&#39;s promotion (SPT-010). (optional)
      * @return [SportSchedule]
      */
     @GET("v1/sports/schedule")
-    public suspend fun getSportSchedule(@Query("date") date: kotlin.String, @Query("tz") tz: kotlin.String? = null): Response<SportSchedule>
+    public suspend fun getSportSchedule(@Query("date") date: kotlin.String, @Query("tz") tz: kotlin.String? = null, @Query("scope") scope: SportScheduleScope? = null): Response<SportSchedule>
 
     /**
      * GET v1/me/sport-settings

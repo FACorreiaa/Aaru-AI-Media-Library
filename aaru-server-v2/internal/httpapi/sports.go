@@ -109,7 +109,11 @@ func (s *Server) GetSportSchedule(ctx context.Context, req api.GetSportScheduleR
 	if _, ok := sports.StartOfDay(req.Params.Date, zone); !ok {
 		return nil, apperr.Validation("date", "A day as YYYY-MM-DD.")
 	}
-	schedule, err := s.Sports.Schedule(ctx, userID, req.Params.Date, zone)
+	scope := sports.ScopeAll // an unknown scope is a 400 from the generated binding
+	if given := req.Params.Scope; given != nil {
+		scope = sports.ScheduleScope(*given)
+	}
+	schedule, err := s.Sports.Schedule(ctx, userID, req.Params.Date, zone, scope)
 	if err != nil {
 		return nil, err
 	}
