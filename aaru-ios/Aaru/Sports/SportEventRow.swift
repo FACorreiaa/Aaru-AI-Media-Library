@@ -74,7 +74,8 @@ struct SportEventRow: View {
                         SideLine(side: event.away, winner: winner == .away, showsScore: showsScore)
                     }
                 }
-                if event.isFavorite {
+                // A followed team's match, or one starred (SPT-014): only the first has the bar.
+                if event.isFavorite || event.isPinned == true {
                     Image(systemName: "star.fill")
                         .font(.caption2)
                         .foregroundStyle(Color(.gold))
@@ -95,7 +96,7 @@ struct SportEventRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(event.spoken)
+        .accessibilityLabel(event.isPinned == true ? "\(event.spoken), starred" : event.spoken)
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Shows the score and where to watch")
     }

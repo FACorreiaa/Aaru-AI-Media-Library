@@ -109,6 +109,7 @@ import app.aaru.api.generated.models.ListDetail
 import app.aaru.api.generated.models.ListList
 import app.aaru.api.generated.models.ListOrder
 import app.aaru.api.generated.models.ListPlans200Response
+import app.aaru.api.generated.models.ListSportPins200Response
 import app.aaru.api.generated.models.ListenAccount
 import app.aaru.api.generated.models.ListenPage
 import app.aaru.api.generated.models.ListenTop
@@ -173,6 +174,7 @@ import app.aaru.api.generated.models.SportEntityPage
 import app.aaru.api.generated.models.SportEventDetail
 import app.aaru.api.generated.models.SportFavorites
 import app.aaru.api.generated.models.SportFollowList
+import app.aaru.api.generated.models.SportPin
 import app.aaru.api.generated.models.SportSchedule
 import app.aaru.api.generated.models.SportScheduleScope
 import app.aaru.api.generated.models.SportSettings
@@ -2480,6 +2482,19 @@ public interface DefaultApi {
     public suspend fun listSportFollows(): Response<SportFollowList>
 
     /**
+     * GET v1/me/sport-pins
+     * The matches and cards the user starred (SPT-014), soonest first.
+     * Each is the snapshot the server took when it was pinned. A pin goes 7 days after its event.
+     * Responses:
+     *  - 200: The pins.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @return [ListSportPins200Response]
+     */
+    @GET("v1/me/sport-pins")
+    public suspend fun listSportPins(): Response<ListSportPins200Response>
+
+    /**
      * GET v1/titles/{id}/posts
      * Posts about this title by you and your friends, newest first.
      * 
@@ -2641,6 +2656,20 @@ public interface DefaultApi {
      */
     @POST("v1/groups/{groupId}/channels/{channelId}/party")
     public suspend fun openWatchParty(@Path("groupId") groupId: java.util.UUID, @Path("channelId") channelId: java.util.UUID, @Body watchPartyCreate: WatchPartyCreate): Response<WatchPartyView>
+
+    /**
+     * PUT v1/me/sport-pins/{eventId}
+     * Stars one match or card by the sports provider&#39;s event id (SPT-014). Idempotent.
+     * The server looks the event up and keeps its own snapshot. It shows in Favorites on its day and alerts like a followed team&#39;s match with sports alerts on. Never a library write, never journaled, never shown to friends. 404 when the provider does not know the id, 409 `too_many_pins` past 50, 503 when Sports are off.
+     * Responses:
+     *  - 200: Pinned.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param eventId 
+     * @return [SportPin]
+     */
+    @PUT("v1/me/sport-pins/{eventId}")
+    public suspend fun pinSportEvent(@Path("eventId") eventId: kotlin.String): Response<SportPin>
 
     /**
      * POST v1/titles/{id}/relations/chain
@@ -3442,6 +3471,20 @@ public interface DefaultApi {
      */
     @DELETE("v1/me/sport-follows/{kind}/{providerId}")
     public suspend fun unfollowSport(@Path("kind") kind: SportEntityKind, @Path("providerId") providerId: kotlin.String): Response<Unit>
+
+    /**
+     * DELETE v1/me/sport-pins/{eventId}
+     * Removes the star. Idempotent.
+     * 
+     * Responses:
+     *  - 204: Not pinned any more, or never was.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param eventId 
+     * @return [Unit]
+     */
+    @DELETE("v1/me/sport-pins/{eventId}")
+    public suspend fun unpinSportEvent(@Path("eventId") eventId: kotlin.String): Response<Unit>
 
     /**
      * DELETE v1/devices/{token}

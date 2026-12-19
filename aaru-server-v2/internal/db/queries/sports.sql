@@ -88,3 +88,39 @@ DELETE FROM sport_event_states WHERE seen_at < sqlc.arg(before);
 SELECT token, kind, environment, topic FROM live_activity_tokens
 WHERE user_id = sqlc.arg(user_id)::uuid AND activity = 'match' AND kind = sqlc.arg(kind)::text
   AND (sqlc.arg(kind)::text = 'start' OR event_id = sqlc.arg(event_id)::text);
+
+-- SPT-014 · pins.
+
+-- name: SportPins :many
+SELECT event_id, name, sport, league_id, league, has_sides, starts_at, day, created_at
+FROM sport_event_pins WHERE user_id = $1
+ORDER BY day, starts_at NULLS LAST, event_id;
+
+-- name: SportPinCounts :one
+SELECT count(*)::int AS count,
+    (count(*) FILTER (WHERE event_id = sqlc.arg(event_id)))::int AS existing
+FROM sport_event_pins WHERE user_id = sqlc.arg(user_id);
+
+-- name: UpsertSportPin :exec
+INSERT INTO sport_event_pins (user_id, event_id, name, sport, league_id, league, has_sides,
+    starts_at, day, created_at)
+VALUES (sqlc.arg(user_id), sqlc.arg(event_id), sqlc.arg(name), sqlc.arg(sport), sqlc.narg(league_id),
+    sqlc.narg(league), sqlc.arg(has_sides), sqlc.narg(starts_at), sqlc.arg(day), sqlc.arg(created_at))
+ON CONFLICT (user_id, event_id) DO UPDATE SET name = EXCLUDED.name, sport = EXCLUDED.sport,
+    league_id = EXCLUDED.league_id, league = EXCLUDED.league, has_sides = EXCLUDED.has_sides,
+    starts_at = EXCLUDED.starts_at, day = EXCLUDED.day;
+
+-- name: DeleteSportPin :exec
+DELETE FROM sport_event_pins WHERE user_id = $1 AND event_id = $2;
+
+-- Pins 7 days past their day go (SPT-014); the alert worker calls it each pass.
+-- name: PruneSportPins :exec
+DELETE FROM sport_event_pins WHERE day < sqlc.arg(before)::date;
+
+-- Every pin of a user with sports alerts on, from a few days back (SPT-015).
+-- name: SportAlertPins :many
+SELECT p.user_id, p.event_id, p.league_id, p.has_sides, p.starts_at, p.day
+FROM sport_event_pins p
+JOIN notification_settings ns ON ns.user_id = p.user_id AND ns.sports
+WHERE p.day >= sqlc.arg(since)::date
+ORDER BY p.user_id, p.event_id;

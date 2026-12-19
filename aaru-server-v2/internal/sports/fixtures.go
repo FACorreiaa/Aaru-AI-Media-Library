@@ -38,6 +38,8 @@ type ScheduledEvent struct {
 	Event Event
 	// IsFavorite: a followed team (or player's team) plays in it.
 	IsFavorite bool
+	// IsPinned: the user starred it (SPT-014).
+	IsPinned bool
 }
 
 // ScheduleGroup is one league's events of a day.
@@ -61,6 +63,7 @@ type Schedule struct {
 type EventDetail struct {
 	Event            Event
 	IsFavorite       bool
+	IsPinned         bool
 	InYourCountry    []Broadcast
 	Elsewhere        []Broadcast
 	WatchCountryCode *string
@@ -316,6 +319,10 @@ func (s *Service) Schedule(ctx context.Context, userID uuid.UUID, date string, l
 	if err != nil {
 		return Schedule{}, err
 	}
+	pins, err := s.Pins(ctx, userID)
+	if err != nil {
+		return Schedule{}, err
+	}
 	if s.Listing == nil {
 		return Schedule{Date: date, Groups: []ScheduleGroup{}, Unavailable: true}, nil
 	}
@@ -325,6 +332,18 @@ func (s *Service) Schedule(ctx context.Context, userID uuid.UUID, date string, l
 	}
 	sort.Strings(days)
 	events, pending := s.fixtures(ctx, follows, days, now)
+	// SPT-014: a pinned event its league's day did not bring is read by its id.
+	have := make(map[string]bool, len(events))
+	for _, e := range events {
+		have[e.ID] = true
+	}
+	extra, pinsPending := s.pinnedOnDays(ctx, pins, days, have, now)
+	events = append(events, extra...)
+	pending = pending || pinsPending
+	pinned := make(map[string]bool, len(pins))
+	for _, p := range pins {
+		pinned[p.EventID] = true
+	}
 	live := s.liveByID()
 	favorite := favoritesOf(follows)
 	seen := map[string]bool{}
@@ -335,7 +354,7 @@ func (s *Service) Schedule(ctx context.Context, userID uuid.UUID, date string, l
 			continue
 		}
 		seen[e.ID] = true
-		if scope == ScopeFavorites && !favorite.kept(e) {
+		if scope == ScopeFavorites && !favorite.kept(e) && !pinned[e.ID] {
 			continue
 		}
 		if e.StartsAt != nil {
@@ -346,7 +365,13 @@ func (s *Service) Schedule(ctx context.Context, userID uuid.UUID, date string, l
 			onDay = append(onDay, e)
 		}
 	}
-	return Schedule{Date: date, Groups: Grouped(onDay, favorite.marked), Pending: pending}, nil
+	groups := Grouped(onDay, favorite.marked)
+	for g := range groups {
+		for i := range groups[g].Events {
+			groups[g].Events[i].IsPinned = pinned[groups[g].Events[i].Event.ID]
+		}
+	}
+	return Schedule{Date: date, Groups: groups, Pending: pending}, nil
 }
 
 // fixtures is the followed leagues' events on these UTC days and the followed teams' own
@@ -518,8 +543,12 @@ func (s *Service) Event(ctx context.Context, id string, userID uuid.UUID) (*Even
 		}
 		return elsewhere[a].Channel < elsewhere[b].Channel
 	})
+	pinned, err := s.PinnedIDs(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
 	return &EventDetail{
-		Event: Normalized(*found, live, now), IsFavorite: favorite, InYourCountry: mine, Elsewhere: elsewhere,
+		Event: Normalized(*found, live, now), IsFavorite: favorite, IsPinned: pinned[found.ID], InYourCountry: mine, Elsewhere: elsewhere,
 		WatchCountryCode: code, Bouts: cardBouts(*found),
 	}, nil
 }

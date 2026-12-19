@@ -30,7 +30,7 @@ const EMPTY = {
   },
   favorites: {
     title: 'Nothing you follow on this day',
-    body: 'Your teams, fighters and leagues have no events this day.',
+    body: 'Your teams, fighters and leagues have no events this day, and nothing you starred is on it.',
   },
 } as const
 

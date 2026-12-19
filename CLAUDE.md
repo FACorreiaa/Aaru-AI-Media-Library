@@ -210,7 +210,13 @@ Use these words in code, APIs, and UI:
   Sports tab, by the provider's id (`sport_follows`). Sports-only: never the social sense of
   follow (there is none), never a Favorite, never shown to friends
 - **Sport event** — one match, game or card from the sports provider. Catalog data for the Sports
-  tab, kept no longer than the cache: never a Title, never a library item, never journaled
+  tab, kept no longer than the cache: never a Title, never a library item, never journaled. A
+  pinned event's id and snapshot are the one exception, kept until 7 days after it starts
+- **Sport pin** — one sport event a user starred (SPT-014, owner 2026-12-19), by the provider's
+  event id with a snapshot the server takes (name, league, sport, start), in
+  `sport_event_pins`, 50 at most. It shows in Favorites on its day and alerts like a followed
+  team's match or a followed promotion's card. Deleted 7 days after the event. The UI shows a
+  star; never a Favorite (FAV-001), never shown to friends
 - **AI sharing** — a user's yes or no to Aaru sending their data to its AI provider (PRV-002,
   owner 2026-11-12): `unanswered` | `allowed` | `declined`, with when it was decided. Unanswered
   counts as no. The server refuses every path that would send a user's data to the model without

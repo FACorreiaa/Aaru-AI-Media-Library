@@ -15,6 +15,7 @@ import (
 	"unicode"
 
 	"github.com/google/uuid"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
 // SportsHandlers.swift: SPT-002 · the Sports tab: follows, favorites, one day's schedule, one
@@ -74,18 +75,26 @@ func (s *Server) GetSportFavorites(ctx context.Context, _ api.GetSportFavoritesR
 	if err != nil {
 		return nil, err
 	}
+	pinned, err := s.Sports.PinnedIDs(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
 	items := make([]api.SportFavorite, 0, len(favorites.Items))
 	for _, f := range favorites.Items {
+		live := make([]api.SportEvent, 0, len(f.Live))
+		for _, e := range f.Live {
+			live = append(live, pinnedEventDTO(e, false, pinned))
+		}
 		item := api.SportFavorite{
 			Entity: sportEntityDTO(f.Entity, map[string]bool{sportFollowKey(f.Entity): true}),
-			Live:   sportEventDTOs(f.Live), Pending: f.Pending,
+			Live:   live, Pending: f.Pending,
 		}
 		if f.Next != nil {
-			next := sportEventDTO(*f.Next, false)
+			next := pinnedEventDTO(*f.Next, false, pinned)
 			item.Next = &next
 		}
 		if f.Last != nil {
-			last := sportEventDTO(*f.Last, false)
+			last := pinnedEventDTO(*f.Last, false, pinned)
 			item.Last = &last
 		}
 		items = append(items, item)
@@ -121,7 +130,9 @@ func (s *Server) GetSportSchedule(ctx context.Context, req api.GetSportScheduleR
 	for _, g := range schedule.Groups {
 		events := make([]api.SportEvent, 0, len(g.Events))
 		for _, e := range g.Events {
-			events = append(events, sportEventDTO(e.Event, e.IsFavorite))
+			dto := sportEventDTO(e.Event, e.IsFavorite)
+			dto.IsPinned = &e.IsPinned
+			events = append(events, dto)
 		}
 		groups = append(groups, api.SportScheduleGroup{LeagueId: g.LeagueID, League: g.League, Sport: g.Sport, BadgeUrl: g.BadgeURL, Events: events})
 	}
@@ -152,8 +163,10 @@ func (s *Server) GetSportEvent(ctx context.Context, req api.GetSportEventRequest
 		return nil, apperr.NotFound("No such event.")
 	}
 	bouts := sportBoutDTOs(detail.Bouts)
+	event := sportEventDTO(detail.Event, detail.IsFavorite)
+	event.IsPinned = &detail.IsPinned
 	return api.GetSportEvent200JSONResponse{
-		Event: sportEventDTO(detail.Event, detail.IsFavorite), InYourCountry: sportBroadcastDTOs(detail.InYourCountry),
+		Event: event, InYourCountry: sportBroadcastDTOs(detail.InYourCountry),
 		Elsewhere: sportBroadcastDTOs(detail.Elsewhere), WatchCountryCode: detail.WatchCountryCode,
 		Bouts: &bouts,
 	}, nil
@@ -186,10 +199,14 @@ func (s *Server) GetSportEntity(ctx context.Context, req api.GetSportEntityReque
 		return nil, apperr.NotFound("No such league, team or player.")
 	}
 	following := map[string]bool{sportFollowKey(page.Entity): page.Following}
+	pinned, err := s.Sports.PinnedIDs(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
 	events := func(list []sports.Event) []api.SportEvent {
 		out := make([]api.SportEvent, 0, len(list))
 		for _, e := range list {
-			out = append(out, sportEventDTO(e, false))
+			out = append(out, pinnedEventDTO(e, false, pinned))
 		}
 		return out
 	}
@@ -413,14 +430,6 @@ func sportSideDTO(side *sports.Side) *api.SportSide {
 	return &api.SportSide{Id: side.ID, Name: side.Name, BadgeUrl: side.BadgeURL, Score: side.Score}
 }
 
-func sportEventDTOs(list []sports.Event) []api.SportEvent {
-	out := make([]api.SportEvent, 0, len(list))
-	for _, e := range list {
-		out = append(out, sportEventDTO(e, false))
-	}
-	return out
-}
-
 func sportEventDTO(e sports.Event, isFavorite bool) api.SportEvent {
 	dto := api.SportEvent{
 		Id: e.ID, Sport: e.Sport, Name: e.Name, LeagueId: e.LeagueID, League: e.League, LeagueBadgeUrl: e.LeagueBadgeURL,
@@ -429,6 +438,88 @@ func sportEventDTO(e sports.Event, isFavorite bool) api.SportEvent {
 	}
 	if e.StartsAt != nil {
 		t := apitime.From(*e.StartsAt)
+		dto.StartsAt = &t
+	}
+	return dto
+}
+
+// pinnedEventDTO is a signed-in user's event, with whether they starred it (SPT-014). A share
+// link's preview uses sportEventDTO, which leaves isPinned out.
+func pinnedEventDTO(e sports.Event, isFavorite bool, pinned map[string]bool) api.SportEvent {
+	dto := sportEventDTO(e, isFavorite)
+	is := pinned[e.ID]
+	dto.IsPinned = &is
+	return dto
+}
+
+// MARK: Pins (SPT-014)
+
+func (s *Server) ListSportPins(ctx context.Context, _ api.ListSportPinsRequestObject) (api.ListSportPinsResponseObject, error) {
+	userID, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	pins, err := s.Sports.Pins(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return api.ListSportPins200JSONResponse{Items: sportPinDTOs(pins)}, nil
+}
+
+func (s *Server) PinSportEvent(ctx context.Context, req api.PinSportEventRequestObject) (api.PinSportEventResponseObject, error) {
+	userID, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !isSportsProviderID(req.EventId) {
+		return nil, apperr.NotFound()
+	}
+	// Any id is a provider lookup, on the shared budget (CON-001).
+	if err := s.Sports.AllowEvent(userID); err != nil {
+		return nil, err
+	}
+	pin, err := s.Sports.Pin(ctx, req.EventId, userID)
+	switch {
+	case errors.Is(err, sports.ErrSportsOff):
+		return nil, errSportsOff
+	case errors.Is(err, sports.ErrUnknownEntity):
+		return nil, apperr.NotFound("No such event.")
+	case errors.Is(err, sports.ErrTooManyPins):
+		return nil, apperr.New(http.StatusConflict, "too_many_pins",
+			"You can star up to "+strconv.Itoa(sports.PinLimit)+" matches and cards. Unstar one first.")
+	case err != nil:
+		return nil, err
+	}
+	return api.PinSportEvent200JSONResponse(sportPinDTO(pin)), nil
+}
+
+func (s *Server) UnpinSportEvent(ctx context.Context, req api.UnpinSportEventRequestObject) (api.UnpinSportEventResponseObject, error) {
+	userID, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.Sports.Unpin(ctx, req.EventId, userID); err != nil {
+		return nil, err
+	}
+	return api.UnpinSportEvent204Response{}, nil
+}
+
+func sportPinDTOs(pins []sports.Pin) []api.SportPin {
+	out := make([]api.SportPin, 0, len(pins))
+	for _, p := range pins {
+		out = append(out, sportPinDTO(p))
+	}
+	return out
+}
+
+func sportPinDTO(p sports.Pin) api.SportPin {
+	day, _ := time.Parse(time.DateOnly, p.Day)
+	dto := api.SportPin{
+		EventId: p.EventID, Name: p.Name, Sport: p.Sport, LeagueId: p.LeagueID, League: p.League,
+		HasSides: p.HasSides, Day: openapi_types.Date{Time: day}, CreatedAt: apitime.From(p.CreatedAt),
+	}
+	if p.StartsAt != nil {
+		t := apitime.From(*p.StartsAt)
 		dto.StartsAt = &t
 	}
 	return dto

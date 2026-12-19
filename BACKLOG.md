@@ -3442,7 +3442,9 @@ league's table. A fighter's are their promotion's cards.
 `sport_event_pins` (user, event id, league, sport, title, start), at most 50 a user, deleted 7 days
 after the event. `PUT`/`DELETE /v1/me/sport-pins/{eventId}` (the server reads the event itself)
 and `GET /v1/me/sport-pins`. A pinned event is in the Favorites scope of its day and carries
-`isPinned`; a star on the row and the event sheet. In the export; gone with the account.
+`isPinned` (never on a share link's public preview); the event sheet (web) and event detail
+(iOS, Mac) have Star / Starred, and a starred row shows a star. In the export; gone with the
+account.
 `docs/privacy.md` first.
 
 ### SPT-015 · Pin alerts · S · owner, 2026-12-19

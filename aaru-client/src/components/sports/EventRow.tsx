@@ -38,7 +38,11 @@ export function EventRow(props: {
     return dayName(local ?? props.event.day, props.today)
   }
   const label = () =>
-    `${eventTitle(props.event)}, ${[day(), spoken(props.event, props.timeZone)]
+    `${eventTitle(props.event)}, ${[
+      day(),
+      spoken(props.event, props.timeZone),
+      props.event.isPinned && 'starred',
+    ]
       .filter(Boolean)
       .join(', ')}`
 
@@ -99,6 +103,11 @@ export function EventRow(props: {
             <span>{props.event.away?.score}</span>
           </span>
         </Show>
+      </Show>
+      <Show when={props.event.isPinned}>
+        <span aria-hidden="true" class="shrink-0 text-gold" title="Starred">
+          ★
+        </span>
       </Show>
       <Show when={props.event.isFavorite}>
         <span class="sr-only">, followed</span>

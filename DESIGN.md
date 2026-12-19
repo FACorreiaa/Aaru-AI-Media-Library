@@ -695,6 +695,11 @@ colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-
   grouped by league under the league badge; leagues with a favorite first. A row is time or
   clock, the two sides with badges, the score; a followed team's row, and a followed fighter's or
   promotion's card, carries the amber accent.
+- **Starred events** (SPT-014…015, owner 2026-12-19). The event sheet (web) and event detail
+  (iPhone, Mac) have Star / Starred: a starred match or card shows in Favorites on its day, even
+  with nothing followed, and alerts like a followed team's match with sports alerts on. A starred
+  row shows a gold star; a followed team's also has the gold bar. 50 at most, gone 7 days after
+  the event.
 - **Team, player and league pages** (SPT-013, owner 2026-12-19). A follow card's badge and
   name, an event's side and a search hit open a sheet for that one: badge, name, what it is and
   Follow, then Live, Next (soonest first) and Results (latest first), a few each way as the

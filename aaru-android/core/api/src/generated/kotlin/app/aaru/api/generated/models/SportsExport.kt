@@ -16,6 +16,7 @@
 package app.aaru.api.generated.models
 
 import app.aaru.api.generated.models.SportEntity
+import app.aaru.api.generated.models.SportPin
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
@@ -25,6 +26,7 @@ import kotlinx.serialization.Contextual
  * 
  *
  * @param follows 
+ * @param pins 
  * @param watchCountryCode 
  */
 @Serializable
@@ -33,6 +35,9 @@ public data class SportsExport (
 
     @SerialName(value = "follows")
     val follows: kotlin.collections.List<SportEntity>,
+
+    @SerialName(value = "pins")
+    val pins: kotlin.collections.List<SportPin>? = null,
 
     @SerialName(value = "watchCountryCode")
     val watchCountryCode: kotlin.String? = null

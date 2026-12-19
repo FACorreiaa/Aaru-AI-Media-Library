@@ -97,10 +97,40 @@ type watching struct {
 	teams map[string][]uuid.UUID
 	// cards is a promotion's league id → its watchers.
 	cards map[string][]cardWatcher
+	// matchPins is a starred match's event id → the users who starred it (SPT-015).
+	matchPins map[string][]uuid.UUID
+	// cardPins is a starred card's event id → its snapshot and the users who starred it.
+	cardPins map[string]*pinnedCard
+}
+
+// pinnedCard is one starred card: when it runs (from the pin's snapshot) and who starred it.
+type pinnedCard struct {
+	event Event
+	users []uuid.UUID
+}
+
+// addPins adds the pins of users with the switch on: a starred match alerts like a followed
+// team's, a starred card sends every fight's result.
+func (w *watching) addPins(rows []sqlc.SportAlertPinsRow) {
+	for _, r := range rows {
+		if r.HasSides {
+			w.matchPins[r.EventID] = append(w.matchPins[r.EventID], r.UserID)
+			continue
+		}
+		card := w.cardPins[r.EventID]
+		if card == nil {
+			card = &pinnedCard{event: Event{ID: r.EventID, StartsAt: r.StartsAt, Day: dateKey(r.Day)}}
+			w.cardPins[r.EventID] = card
+		}
+		card.users = append(card.users, r.UserID)
+	}
 }
 
 func watchingOf(rows []sqlc.SportAlertFollowsRow) watching {
-	w := watching{teams: map[string][]uuid.UUID{}, cards: map[string][]cardWatcher{}}
+	w := watching{
+		teams: map[string][]uuid.UUID{}, cards: map[string][]cardWatcher{},
+		matchPins: map[string][]uuid.UUID{}, cardPins: map[string]*pinnedCard{},
+	}
 	addTeam := func(team string, user uuid.UUID) {
 		for _, u := range w.teams[team] {
 			if u == user {
@@ -136,6 +166,9 @@ func (a *Alerts) RunOnce(ctx context.Context) (int, error) {
 		return 0, nil
 	}
 	now := a.now()
+	if err := a.Q.PruneSportPins(ctx, pgDate(now.Add(-PinKeep).UTC().Format(time.DateOnly))); err != nil {
+		return 0, fmt.Errorf("prune sport pins: %w", err)
+	}
 	if err := a.Q.PruneSportAlerts(ctx, now.Add(-alertKeep)); err != nil {
 		return 0, fmt.Errorf("prune sport alerts: %w", err)
 	}
@@ -147,17 +180,22 @@ func (a *Alerts) RunOnce(ctx context.Context) (int, error) {
 		return 0, fmt.Errorf("sport alert follows: %w", err)
 	}
 	w := watchingOf(rows)
+	pins, err := a.Q.SportAlertPins(ctx, pgDate(now.Add(-48*time.Hour).UTC().Format(time.DateOnly)))
+	if err != nil {
+		return 0, fmt.Errorf("sport alert pins: %w", err)
+	}
+	w.addPins(pins)
 	sent := 0
 	var failed []error
-	if len(w.teams) > 0 {
-		n, err := a.matches(ctx, w.teams, now)
+	if len(w.teams) > 0 || len(w.matchPins) > 0 {
+		n, err := a.matches(ctx, w.teams, w.matchPins, now)
 		sent += n
 		if err != nil {
 			failed = append(failed, err)
 		}
 	}
-	if len(w.cards) > 0 {
-		n, err := a.cards(ctx, w.cards, now)
+	if len(w.cards) > 0 || len(w.cardPins) > 0 {
+		n, err := a.cards(ctx, w.cards, w.cardPins, now)
 		sent += n
 		if err != nil {
 			failed = append(failed, err)
@@ -175,7 +213,7 @@ type matchState struct {
 	seenAt     time.Time
 }
 
-func (a *Alerts) matches(ctx context.Context, teams map[string][]uuid.UUID, now time.Time) (int, error) {
+func (a *Alerts) matches(ctx context.Context, teams, pins map[string][]uuid.UUID, now time.Time) (int, error) {
 	s := a.Service
 	feed, ok := Value(ctx, s.cache, liveKey, ttlLive, now, s.Listing.Live)
 	if !ok {
@@ -195,17 +233,20 @@ func (a *Alerts) matches(ctx context.Context, teams map[string][]uuid.UUID, now 
 	watchers := func(e Event) []uuid.UUID {
 		var out []uuid.UUID
 		seen := map[uuid.UUID]bool{}
-		for _, side := range []*Side{e.Home, e.Away} {
-			if side == nil || side.ID == nil {
-				continue
-			}
-			for _, u := range teams[*side.ID] {
+		add := func(users []uuid.UUID) {
+			for _, u := range users {
 				if !seen[u] {
 					seen[u] = true
 					out = append(out, u)
 				}
 			}
 		}
+		for _, side := range []*Side{e.Home, e.Away} {
+			if side != nil && side.ID != nil {
+				add(teams[*side.ID])
+			}
+		}
+		add(pins[e.ID]) // SPT-015: who starred it
 		return out
 	}
 	sent := 0
@@ -306,7 +347,7 @@ func (a *Alerts) match(ctx context.Context, e Event, prev *matchState, users []u
 
 // MARK: Cards
 
-func (a *Alerts) cards(ctx context.Context, cards map[string][]cardWatcher, now time.Time) (int, error) {
+func (a *Alerts) cards(ctx context.Context, cards map[string][]cardWatcher, pins map[string]*pinnedCard, now time.Time) (int, error) {
 	s := a.Service
 	sent := 0
 	var failed []error
@@ -338,6 +379,28 @@ func (a *Alerts) cards(ctx context.Context, cards map[string][]cardWatcher, now 
 							failed = append(failed, err)
 						}
 					}
+				}
+			}
+		}
+	}
+	// SPT-015: a starred card sends every fight's result to who starred it, read by its id, so
+	// its promotion need not be followed. The claim keeps a fight already sent from going twice.
+	for id, pinned := range pins {
+		if !cardRunning(pinned.event, now) {
+			continue
+		}
+		card, _ := Value(ctx, s.cache, "event:"+id, ttlEvent, now, func(ctx context.Context) (*Event, error) {
+			return s.Listing.Event(ctx, id)
+		})
+		if card == nil || card.HasSides() {
+			continue
+		}
+		for _, bout := range Bouts(card.Result) {
+			for _, user := range pinned.users {
+				n, err := a.send(ctx, user, id, boutAlert(*card, bout))
+				sent += n
+				if err != nil {
+					failed = append(failed, err)
 				}
 			}
 		}

@@ -2180,6 +2180,49 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/me/sport-pins': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * The matches and cards the user starred (SPT-014), soonest first.
+     * @description Each is the snapshot the server took when it was pinned. A pin goes 7 days after its event.
+     */
+    get: operations['listSportPins']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/me/sport-pins/{eventId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        eventId: string
+      }
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Stars one match or card by the sports provider's event id (SPT-014). Idempotent.
+     * @description The server looks the event up and keeps its own snapshot. It shows in Favorites on its day and alerts like a followed team's match with sports alerts on. Never a library write, never journaled, never shown to friends. 404 when the provider does not know the id, 409 `too_many_pins` past 50, 503 when Sports are off.
+     */
+    put: operations['pinSportEvent']
+    post?: never
+    /** Removes the star. Idempotent. */
+    delete: operations['unpinSportEvent']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/me/sport-settings': {
     parameters: {
       query?: never
@@ -4966,6 +5009,8 @@ export interface components {
       imageUrl?: string
       /** @description A followed team or player's team plays in it. */
       isFavorite: boolean
+      /** @description The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public. */
+      isPinned?: boolean
     }
     SportFavorite: {
       entity: components['schemas']['SportEntity']
@@ -5084,8 +5129,27 @@ export interface components {
       /** @description ISO 3166-1 alpha-2; null or absent clears it. */
       watchCountryCode?: string | null
     }
+    SportPin: {
+      eventId: string
+      name: string
+      sport: string
+      leagueId?: string
+      league?: string
+      /** @description A match (home and away); false for a card. */
+      hasSides: boolean
+      /** Format: date-time */
+      startsAt?: string
+      /**
+       * Format: date
+       * @description The event's UTC day.
+       */
+      day: string
+      /** Format: date-time */
+      createdAt: string
+    }
     SportsExport: {
       follows: components['schemas']['SportEntity'][]
+      pins?: components['schemas']['SportPin'][]
       watchCountryCode?: string
     }
     ConcertPlace: {
@@ -9815,6 +9879,73 @@ export interface operations {
     requestBody?: never
     responses: {
       /** @description Not followed any more, or never was. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      default: components['responses']['Error']
+    }
+  }
+  listSportPins: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The pins. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            items: components['schemas']['SportPin'][]
+          }
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  pinSportEvent: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        eventId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Pinned. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SportPin']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  unpinSportEvent: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        eventId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Not pinned any more, or never was. */
       204: {
         headers: {
           [name: string]: unknown
