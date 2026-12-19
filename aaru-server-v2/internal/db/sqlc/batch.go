@@ -331,3 +331,61 @@ func (b *LibraryInsertTicksBatchResults) Close() error {
 	b.closed = true
 	return b.br.Close()
 }
+
+const runInsertTicks = `-- name: RunInsertTicks :batchexec
+INSERT INTO library_run_episodes (id, run_id, season, episode, watched_at_known)
+SELECT ($1::uuid[])[i], $2, ($3::int[])[i], ($4::int[])[i], $5::boolean
+FROM generate_subscripts($3::int[], 1) AS i
+ON CONFLICT (run_id, season, episode) DO NOTHING
+`
+
+type RunInsertTicksBatchResults struct {
+	br     pgx.BatchResults
+	tot    int
+	closed bool
+}
+
+type RunInsertTicksParams struct {
+	Ids      []uuid.UUID
+	RunID    uuid.UUID
+	Seasons  []int32
+	Episodes []int32
+	Known    bool
+}
+
+func (q *Queries) RunInsertTicks(ctx context.Context, arg []RunInsertTicksParams) *RunInsertTicksBatchResults {
+	batch := &pgx.Batch{}
+	for _, a := range arg {
+		vals := []interface{}{
+			a.Ids,
+			a.RunID,
+			a.Seasons,
+			a.Episodes,
+			a.Known,
+		}
+		batch.Queue(runInsertTicks, vals...)
+	}
+	br := q.db.SendBatch(ctx, batch)
+	return &RunInsertTicksBatchResults{br, len(arg), false}
+}
+
+func (b *RunInsertTicksBatchResults) Exec(f func(int, error)) {
+	defer b.br.Close()
+	for t := 0; t < b.tot; t++ {
+		if b.closed {
+			if f != nil {
+				f(t, ErrBatchAlreadyClosed)
+			}
+			continue
+		}
+		_, err := b.br.Exec()
+		if f != nil {
+			f(t, err)
+		}
+	}
+}
+
+func (b *RunInsertTicksBatchResults) Close() error {
+	b.closed = true
+	return b.br.Close()
+}

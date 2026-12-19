@@ -2854,6 +2854,140 @@ paths:
               schema: {$ref: '#/components/schemas/ShowWatched'}
         default:
           $ref: '#/components/responses/Error'
+  /v1/library/items/{id}/runs:
+    post:
+      operationId: startLibraryRun
+      summary: >-
+        Start an active rewatch or reread run, or log a completed one immediately. The item must be
+        `finished` and not an album (422 otherwise). Starting when an active run already exists is
+        409.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/StartLibraryRunRequest'}
+      responses:
+        '200':
+          description: The updated item, including its runs.
+          headers:
+            Aaru-Action:
+              description: The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+              schema: {type: string, format: uuid}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LibraryEntry'}
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/library/items/{id}/runs/{runId}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: runId, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      operationId: updateLibraryRun
+      summary: Finish, reopen, or update progress or notes on a rewatch or reread run.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LibraryRunPatch'}
+      responses:
+        '200':
+          description: The updated item, including its runs.
+          headers:
+            Aaru-Action:
+              description: >-
+                The journaled action this write made, for `POST /v1/actions/{id}/undo`. Absent when
+                the patch changed nothing.
+              schema: {type: string, format: uuid}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LibraryEntry'}
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteLibraryRun
+      summary: Cancel an active run or delete a logged rewatch or reread run.
+      responses:
+        '200':
+          description: The updated item, including its remaining runs.
+          headers:
+            Aaru-Action:
+              description: The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+              schema: {type: string, format: uuid}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LibraryEntry'}
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}:
+    put:
+      operationId: setRunEpisodeWatched
+      summary: >-
+        Tick or untick an episode inside a show or anime rewatch run. Ticking the last aired regular
+        episode finishes the run in the same undoable action.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: runId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: season, in: path, required: true, schema: {type: integer}}
+        - {name: episode, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EpisodeWatched'}
+      responses:
+        '200':
+          description: The updated item, including its runs and active run episode ticks.
+          headers:
+            Aaru-Action:
+              description: The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+              schema: {type: string, format: uuid}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LibraryEntry'}
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/library/items/{id}/runs/{runId}/seasons/{season}/watched:
+    post:
+      operationId: markRunSeasonWatched
+      summary: >-
+        Mark every aired episode of a season rewatched in this run as one undoable action. Auto-finishes
+        the run if every aired regular episode of the show is now ticked.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: runId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: season, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200':
+          description: The updated item, including its runs and active run episode ticks.
+          headers:
+            Aaru-Action:
+              description: The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+              schema: {type: string, format: uuid}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LibraryEntry'}
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/library/items/{id}/runs/{runId}/watched:
+    post:
+      operationId: markRunShowWatched
+      summary: >-
+        Mark every aired regular episode rewatched in this run and finish the run, as one undoable
+        action with watch dates unknown.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: runId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: The item, the action to undo it with, and how many episodes it ticked.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ShowWatched'}
+        default:
+          $ref: '#/components/responses/Error'
   /v1/library/sync:
     get:
       operationId: syncLibrary
@@ -4973,7 +5107,8 @@ components:
           type: string
           description: >-
             episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus,
-            book_progress, listen, room_attended, friend_added, import_first, streak_milestone
+            book_progress, listen, room_attended, friend_added, import_first, streak_milestone,
+            rewatch_episode, rewatch_finished, reread_finished, reread_progress
         points: {type: integer}
         title: {$ref: '#/components/schemas/TitleSummary'}
         day: {type: string, format: date}
@@ -6642,6 +6777,17 @@ components:
             Every watched episode of a show, in order. Only on single-item responses (the item,
             and episode and season writes); lists and sync leave it out.
           items: {$ref: '#/components/schemas/EpisodeRef'}
+        revisitCount:
+          type: integer
+          description: Completed rewatch or reread runs after the first watch or read.
+        activeRun:
+          $ref: '#/components/schemas/LibraryRunSummary'
+        runs:
+          type: array
+          description: >-
+            All rewatch or reread runs, newest first. Only on single-item responses (the item, and
+            run writes); lists and sync leave it out.
+          items: {$ref: '#/components/schemas/LibraryRun'}
     ChatCreated:
       type: object
       required: [id]
@@ -7377,6 +7523,65 @@ components:
         episodes:
           type: integer
           description: Episodes this ticked.
+    LibraryRunSource:
+      type: string
+      enum: [live, import]
+    LibraryRunSummary:
+      type: object
+      description: The currently active rewatch or reread run, summarized for lists and Now.
+      required: [id, startedAt]
+      properties:
+        id: {type: string, format: uuid}
+        startedAt: {type: string, format: date-time}
+        progress: {$ref: '#/components/schemas/ShowProgress'}
+        bookProgress: {$ref: '#/components/schemas/BookProgress'}
+        mangaProgress: {$ref: '#/components/schemas/MangaProgress'}
+        notes: {type: string}
+    LibraryRun:
+      type: object
+      description: One rewatch or reread run after the original watch or read.
+      required: [id, libraryItemId, startedAt, source]
+      properties:
+        id: {type: string, format: uuid}
+        libraryItemId: {type: string, format: uuid}
+        startedAt: {type: string, format: date-time}
+        finishedAt: {type: string, format: date-time}
+        progress: {$ref: '#/components/schemas/ShowProgress'}
+        bookProgress: {$ref: '#/components/schemas/BookProgress'}
+        mangaProgress: {$ref: '#/components/schemas/MangaProgress'}
+        notes: {type: string}
+        source: {$ref: '#/components/schemas/LibraryRunSource'}
+        watchedEpisodes:
+          type: array
+          description: Episodes ticked in this run (shows and anime only).
+          items: {$ref: '#/components/schemas/EpisodeRef'}
+    StartLibraryRunRequest:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum: [start, log]
+          description: >-
+            `start` opens an active rewatch/reread (default); `log` immediately records a completed
+            one.
+        startedAt: {type: string, format: date-time}
+        finishedAt: {type: string, format: date-time}
+        notes: {type: string}
+    LibraryRunPatch:
+      type: object
+      properties:
+        finished: {type: boolean}
+        finishedAt: {type: string, format: date-time}
+        bookPage: {type: integer, minimum: 0}
+        bookPercent: {type: number, minimum: 0, maximum: 100}
+        mangaChapter: {type: integer, minimum: 0}
+        mangaVolume: {type: integer, minimum: 0}
+        notes: {type: string}
+        clear:
+          type: array
+          items:
+            type: string
+            enum: [notes, bookProgress, mangaProgress]
     ProfileStats:
       type: object
       required: [episodesWatched, minutesWatched, pagesRead, shows, anime, movies, books, byKind, topGenres, topNetworks, mostWatched, ratings]

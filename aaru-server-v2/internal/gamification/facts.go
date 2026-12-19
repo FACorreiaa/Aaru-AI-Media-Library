@@ -40,6 +40,16 @@ func (s store) facts(ctx context.Context, userID uuid.UUID) (Facts, error) {
 	f.EpisodesTicked, f.AnimeEpisodes = int(shows.Episodes), int(shows.AnimeEpisodes)
 	f.SeasonsComplete, f.EndedShowsComplete, f.LongShowsComplete = int(shows.Seasons), int(shows.EndedComplete), int(shows.LongComplete)
 
+	revisits, err := s.q.GamificationRevisitFacts(ctx, userID)
+	if err != nil {
+		return f, fmt.Errorf("revisit facts: %w", err)
+	}
+	f.FilmRewatches = int(revisits.FilmRewatches)
+	f.MaxSingleFilmRewatches = int(revisits.MaxSingleFilmRewatches)
+	f.ShowRewatches = int(revisits.ShowRewatches)
+	f.BookRereads = int(revisits.BookRereads)
+	f.RewatchEpisodes = int(revisits.RewatchEpisodes)
+
 	other, err := s.q.GamificationOtherFacts(ctx, userID)
 	if err != nil {
 		return f, fmt.Errorf("other facts: %w", err)

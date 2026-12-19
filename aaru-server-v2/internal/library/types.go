@@ -127,6 +127,31 @@ type ProgressSummary struct {
 	NextEpisode  *core.EpisodeKey
 }
 
+// RunSummary is the currently active rewatch or reread run, summarized for lists and Now.
+type RunSummary struct {
+	ID            uuid.UUID
+	StartedAt     time.Time
+	Progress      *ProgressSummary
+	BookProgress  *BookPosition
+	MangaProgress *MangaPosition
+	Notes         *string
+}
+
+// Run is one rewatch or reread run after the original watch or read.
+type Run struct {
+	ID              uuid.UUID
+	ItemID          uuid.UUID
+	StartedAt       time.Time
+	FinishedAt      *time.Time
+	FinishedAtKnown bool
+	Progress        *ProgressSummary
+	BookProgress    *BookPosition
+	MangaProgress   *MangaPosition
+	Notes           *string
+	Source          string
+	Watched         []core.EpisodeKey
+}
+
 // Entry is a library item with the title it points at and derived progress (LibraryEntry).
 type Entry struct {
 	Item  core.LibraryItem
@@ -142,6 +167,10 @@ type Entry struct {
 	LastWatchedAt *time.Time
 	// StatusByHand: the status was chosen by a tap, not an import.
 	StatusByHand bool
+	// RevisitCount is the number of completed rewatch or reread runs after the first finish.
+	RevisitCount int
+	// ActiveRun is the in-progress rewatch or reread run, if any.
+	ActiveRun *RunSummary
 }
 
 // InBacklog (APP-018) is an anime in progress the user never touched in Aaru: an imported status

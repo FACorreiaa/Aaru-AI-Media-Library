@@ -131,6 +131,174 @@ export const markShowWatched = createServerFn({ method: 'POST' })
     return result
   })
 
+const runId = z.string().uuid()
+
+export const startRun = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      id: itemId,
+      mode: z.enum(['start', 'log']).default('start'),
+      finishedAt: z.string().optional(),
+      notes: z.string().optional(),
+    }),
+  )
+  .handler(async ({ data }): Promise<Ticked> => {
+    const {
+      data: entry,
+      error,
+      response,
+    } = await api(sessionToken()).POST('/v1/library/items/{id}/runs', {
+      params: { path: { id: data.id } },
+      body: {
+        mode: data.mode,
+        finishedAt: data.finishedAt,
+        notes: data.notes,
+      },
+    })
+    if (response.status === 401) sessionRejected()
+    if (!entry) {
+      throw new Error(errorMessage(error, 'Could not start or log that run.'))
+    }
+    return { entry, actionId: tickedAction(response) }
+  })
+
+export const updateRun = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      id: itemId,
+      runId,
+      patch: z.object({
+        finished: z.boolean().optional(),
+        finishedAt: z.string().optional(),
+        bookPage: z.number().int().min(0).optional(),
+        bookPercent: z.number().min(0).max(100).optional(),
+        mangaChapter: z.number().int().min(0).optional(),
+        mangaVolume: z.number().int().min(0).optional(),
+        notes: z.string().optional(),
+        clear: z
+          .array(z.enum(['notes', 'bookProgress', 'mangaProgress']))
+          .optional(),
+      }),
+    }),
+  )
+  .handler(async ({ data }): Promise<Ticked> => {
+    const {
+      data: entry,
+      error,
+      response,
+    } = await api(sessionToken()).PATCH('/v1/library/items/{id}/runs/{runId}', {
+      params: { path: { id: data.id, runId: data.runId } },
+      body: data.patch,
+    })
+    if (response.status === 401) sessionRejected()
+    if (!entry) {
+      throw new Error(errorMessage(error, 'That change was not saved.'))
+    }
+    return { entry, actionId: tickedAction(response) }
+  })
+
+export const deleteRun = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: itemId, runId }))
+  .handler(async ({ data }): Promise<Ticked> => {
+    const {
+      data: entry,
+      error,
+      response,
+    } = await api(sessionToken()).DELETE(
+      '/v1/library/items/{id}/runs/{runId}',
+      {
+        params: { path: { id: data.id, runId: data.runId } },
+      },
+    )
+    if (response.status === 401) sessionRejected()
+    if (!entry) {
+      throw new Error(errorMessage(error, 'Could not remove that run.'))
+    }
+    return { entry, actionId: tickedAction(response) }
+  })
+
+export const setRunEpisode = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      id: itemId,
+      runId,
+      season: z.number().int().min(0),
+      episode: z.number().int().min(1),
+      watched: z.boolean(),
+    }),
+  )
+  .handler(async ({ data }): Promise<Ticked> => {
+    const {
+      data: entry,
+      error,
+      response,
+    } = await api(sessionToken()).PUT(
+      '/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}',
+      {
+        params: {
+          path: {
+            id: data.id,
+            runId: data.runId,
+            season: data.season,
+            episode: data.episode,
+          },
+        },
+        body: { watched: data.watched },
+      },
+    )
+    if (response.status === 401) sessionRejected()
+    if (!entry) {
+      throw new Error(
+        errorMessage(error, `S${data.season} E${data.episode} was not saved.`),
+      )
+    }
+    return { entry, actionId: tickedAction(response) }
+  })
+
+export const markRunSeason = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: itemId, runId, season: z.number().int().min(1) }))
+  .handler(async ({ data }): Promise<Ticked> => {
+    const {
+      data: entry,
+      error,
+      response,
+    } = await api(sessionToken()).POST(
+      '/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched',
+      {
+        params: {
+          path: { id: data.id, runId: data.runId, season: data.season },
+        },
+      },
+    )
+    if (response.status === 401) sessionRejected()
+    if (!entry) {
+      throw new Error(
+        errorMessage(error, `Season ${data.season} was not marked.`),
+      )
+    }
+    return { entry, actionId: tickedAction(response) }
+  })
+
+export const markRunShowWatched = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: itemId, runId }))
+  .handler(async ({ data }): Promise<ShowWatched> => {
+    const {
+      data: result,
+      error,
+      response,
+    } = await api(sessionToken()).POST(
+      '/v1/library/items/{id}/runs/{runId}/watched',
+      { params: { path: { id: data.id, runId: data.runId } } },
+    )
+    if (response.status === 401) sessionRejected()
+    if (!result) {
+      throw new Error(
+        errorMessage(error, 'The rewatch was not marked finished.'),
+      )
+    }
+    return result
+  })
+
 type ItemPatchBody = components['schemas']['LibraryItemPatch']
 
 async function patchItem(id: string, patch: ItemPatchBody): Promise<Ticked> {
