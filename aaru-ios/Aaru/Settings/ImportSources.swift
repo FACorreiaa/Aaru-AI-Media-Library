@@ -51,7 +51,9 @@ extension ImportFileSource: @retroactive Identifiable {
         case .goodreads:
             String(localized: """
             On Goodreads: My Books → Import and export → Export Library, then upload the CSV. \
-            Goodreads closed its API, so there is no connect option. Custom shelves become lists.
+            Goodreads closed its API, so there is no connect option. Custom shelves become lists. \
+            Reading on Kindle? Link your Amazon account in Goodreads first, and your Kindle books come \
+            with the export.
             """)
         case .mal: String(
                 localized: "On MyAnimeList: Profile → Export → Anime list or Manga list. The .xml or .xml.gz file."
