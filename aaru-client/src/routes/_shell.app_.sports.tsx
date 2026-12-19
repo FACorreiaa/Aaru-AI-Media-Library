@@ -1,8 +1,17 @@
 import { OwlEmpty } from '../components/Brand'
 import { createFileRoute } from '@tanstack/solid-router'
-import { Index, Match, Show, Switch, createSignal, onMount } from 'solid-js'
+import {
+  Index,
+  Match,
+  Show,
+  Switch,
+  createEffect,
+  createSignal,
+  onMount,
+} from 'solid-js'
 import { Alert, AlertDescription, Button, Skeleton } from '~/components/ui'
 import { Segmented } from '../components/Segmented'
+import { AlertOfferDialog } from '../components/sports/AlertOfferDialog'
 import { EventSheet } from '../components/sports/EventSheet'
 import { FavoritesView } from '../components/sports/FavoritesView'
 import { FollowDialog } from '../components/sports/FollowDialog'
@@ -10,7 +19,9 @@ import { ScheduleView } from '../components/sports/ScheduleView'
 import { TablesView } from '../components/sports/TablesView'
 import { localDayKey } from '../lib/calendar/model'
 import { lastShown } from '../lib/presence'
+import { getPushSetup } from '../lib/push/server'
 import { optionalEnum, optionalString } from '../lib/search-params'
+import { ALERT_OFFER_SHOWN_KEY, offersAlerts } from '../lib/sports/alert-offer'
 import { followKey, inStrip } from '../lib/sports/model'
 import type {
   SportEntity,
@@ -66,6 +77,18 @@ function SportsPage() {
   const [busy, setBusy] = createSignal(new Set<string>())
   const [version, setVersion] = createSignal(0)
   const [problem, setProblem] = createSignal<string | null>(null)
+  // The Sports switch offered after a follow, once the follow dialog has closed.
+  const [pendingOffer, setPendingOffer] = createSignal<SportEntity | null>(null)
+  const [offer, setOffer] = createSignal<SportEntity | null>(null)
+  const shownOffer = lastShown(offer)
+
+  createEffect(() => {
+    const waiting = pendingOffer()
+    if (waiting && !searching()) {
+      setPendingOffer(null)
+      setOffer(waiting)
+    }
+  })
 
   onMount(() => {
     setTimeZone(viewerTimeZone())
@@ -116,6 +139,7 @@ function SportsPage() {
       else await unfollowSport({ data: { kind: entity.kind, id: entity.id } })
       setOverrides((map) => new Map(map).set(key, follow))
       setVersion((v) => v + 1)
+      if (follow) void queueAlertOffer(entity)
     } catch (error) {
       setProblem(
         error instanceof Error
@@ -130,6 +154,19 @@ function SportsPage() {
         next.delete(key)
         return next
       })
+    }
+  }
+
+  // Once per browser, after a follow the Sports switch would alert for, and only while it is off.
+  // Already on counts as offered.
+  async function queueAlertOffer(entity: SportEntity) {
+    if (!offersAlerts(entity) || offerShown()) return
+    try {
+      const setup = await getPushSetup()
+      localStorage.setItem(ALERT_OFFER_SHOWN_KEY, '1')
+      if (!setup.settings.sports) setPendingOffer(entity)
+    } catch {
+      // No offer this time; the switch is in Settings.
     }
   }
 
@@ -263,6 +300,15 @@ function SportsPage() {
           onClose={() => setSearching(false)}
         />
       </Show>
+      <Show when={shownOffer()}>
+        {(shown) => (
+          <AlertOfferDialog
+            entity={shown()}
+            open={offer() !== null}
+            onClose={() => setOffer(null)}
+          />
+        )}
+      </Show>
       <Show when={shownEvent()}>
         {(shown) => (
           <EventSheet
@@ -276,4 +322,12 @@ function SportsPage() {
       </Show>
     </div>
   )
+}
+
+function offerShown() {
+  try {
+    return localStorage.getItem(ALERT_OFFER_SHOWN_KEY) !== null
+  } catch {
+    return true
+  }
 }

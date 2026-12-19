@@ -79,7 +79,13 @@ final class SportsModel {
     /// Bumped when a follow changes, so the screen fetches what it shows again.
     private(set) var followRevision = 0
     var problem: String?
+    /// A follow the Sports switch would alert for, waiting for the sheet on top to close before
+    /// the switch is offered (`SportsAlertOffer`).
+    var pendingAlertOffer: SportEntity?
+    /// The offer on screen.
+    var alertOffer: SportEntity?
 
+    @ObservationIgnored var defaults: UserDefaults = .standard
     /// A follow or unfollow made here, ahead of the next search or reload.
     @ObservationIgnored private var followOverrides: [String: Bool] = [:]
     @ObservationIgnored let api: Client?
@@ -284,6 +290,7 @@ final class SportsModel {
                 case .ok:
                     followRevision += 1
                     problem = nil
+                    await queueAlertOffer(for: entity)
                 case let .default(statusCode, error):
                     followOverrides[key] = previous
                     problem = Self.followProblem(statusCode, error: try? error.body.json, name: entity.name)
