@@ -30,7 +30,10 @@ weight ("Coming soon" until a listing exists; URLs in `src/lib/site.ts`; one uni
 so iPhone and Mac open the same listing). Below sits a still fan of real
 posters (`PosterFan`) that fades into the page; it enters once and never sways. Then one card
 per thing tracked (TV shows, movies, anime, books, music, sports), each with a small fan of
-three covers (`KindCard`), imports, native apps, FAQ. The header and footer link to X. Art is
+three covers (`KindCard`); then "Your teams, live." (`SportsLive`, owner 2026-12-19): what following
+a team gets you (alerts, the lock-screen match, tables, fight results; off until turned on) beside
+a lock screen drawn in Night and On-scrim, so it reads alike by day and night, no screenshot;
+then imports, native apps, FAQ. The header and footer link to X. Art is
 hotlinked from TMDB, Open Library and the Cover Art Archive (`src/lib/landing/art.ts`); sports
 use type tiles. `WelcomeView` has not been brought in line yet.
 
