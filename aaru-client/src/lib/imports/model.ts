@@ -20,8 +20,14 @@ export const FILE_SOURCES = [
   {
     source: 'goodreads',
     label: 'Goodreads',
-    hint: 'On Goodreads: My Books → Import and export → Export Library, then upload the CSV. Goodreads closed its API, so there is no connect option. Custom shelves become lists.',
+    hint: 'On Goodreads: My Books → Import and export → Export Library, then upload the CSV. Goodreads closed its API, so there is no connect option. Custom shelves become lists. Reading on Kindle? Link your Amazon account in Goodreads first, and your Kindle books come with the export.',
     accept: '.csv,text/csv,text/plain',
+  },
+  {
+    source: 'kindle',
+    label: 'Kindle highlights',
+    hint: 'Connect your Kindle by USB and upload documents/My Clippings.txt. The books you highlighted come in as Reading, matched by title and author. The highlights themselves are not kept.',
+    accept: '.txt,text/plain',
   },
   {
     source: 'netflix',
@@ -54,6 +60,7 @@ const SOURCE_LABELS: Record<ImportJob['source'], string> = {
   imdb_csv: 'IMDb',
   letterboxd_csv: 'Letterboxd',
   goodreads_csv: 'Goodreads',
+  kindle_clippings: 'Kindle',
   trakt: 'Trakt',
   stremio: 'Stremio',
   cat_list: 'Pogdesign CAT',

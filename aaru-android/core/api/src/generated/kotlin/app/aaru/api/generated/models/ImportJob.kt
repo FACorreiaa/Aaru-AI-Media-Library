@@ -84,7 +84,7 @@ public data class ImportJob (
     /**
      * `lastfm`, `listenbrainz`, `spotify_json` and `youtube_takeout` are listening history (MUS-004): they have no rows, are applied into the listening log, and undo with POST /v1/imports/{id}/undo.
      *
-     * Values: trakt,stremio,imdbCsv,letterboxdCsv,goodreadsCsv,catList,catIcs,netflixCsv,tvtimeCsv,malXml,anilist,csv,capture,lastfm,listenbrainz,spotifyJson,youtubeTakeout
+     * Values: trakt,stremio,imdbCsv,letterboxdCsv,goodreadsCsv,kindleClippings,catList,catIcs,netflixCsv,tvtimeCsv,malXml,anilist,csv,capture,lastfm,listenbrainz,spotifyJson,youtubeTakeout
      */
     @Serializable
     public enum class Source(public val value: kotlin.String) {
@@ -93,6 +93,7 @@ public data class ImportJob (
         @SerialName(value = "imdb_csv") imdbCsv("imdb_csv"),
         @SerialName(value = "letterboxd_csv") letterboxdCsv("letterboxd_csv"),
         @SerialName(value = "goodreads_csv") goodreadsCsv("goodreads_csv"),
+        @SerialName(value = "kindle_clippings") kindleClippings("kindle_clippings"),
         @SerialName(value = "cat_list") catList("cat_list"),
         @SerialName(value = "cat_ics") catIcs("cat_ics"),
         @SerialName(value = "netflix_csv") netflixCsv("netflix_csv"),

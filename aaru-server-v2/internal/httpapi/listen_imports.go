@@ -39,7 +39,7 @@ func (s *Server) createListenFileImport(c *echo.Context, user uuid.UUID, asked s
 		v := core.SourceYouTubeTakeout
 		source = &v
 	case "auto":
-	case "imdb", "letterboxd", "netflix", "tvtime", "goodreads", "mal", "csv":
+	case "imdb", "letterboxd", "netflix", "tvtime", "goodreads", "kindle", "mal", "csv":
 		return apperr.Validation("file", "Only Spotify and YouTube history are JSON. Send other exports as CSV or XML.").
 			WithDetails(map[string]string{"file": "Only Spotify and YouTube history are JSON."})
 	default:

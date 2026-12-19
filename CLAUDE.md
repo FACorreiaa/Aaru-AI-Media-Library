@@ -44,7 +44,7 @@ This file is the working contract for anyone — human or agent — changing the
 | Concerts | Ticketmaster Discovery API v2 (`TICKETMASTER_API_KEY`, free, 5,000 calls/day; Aaru stops at 4,500), behind `ConcertListing`; off without the key. Tickets link out (MUS-003) |
 | Geocoding | Open-Meteo geocoding (no key, non-commercial) for the "Concerts near" city only (MUS-003) |
 | User import — primary | Trakt OAuth; Stremio history by link code (one library read, then logout; key never stored) |
-| User import — files | IMDb CSV, Letterboxd CSV, Goodreads CSV, CAT show list / ICS file or iCal link, Netflix viewing activity CSV (one profile), TV Time export (its CSVs one at a time: Export my data or the GDPR export), MAL-format XML, anime or manga (MyAnimeList, Kitsu, AniList exports), AniList anime and manga lists by username, any other CSV read by its column names; `source=auto` detects the format |
+| User import — files | IMDb CSV, Letterboxd CSV, Goodreads CSV, a Kindle's `My Clippings.txt` (the books highlighted, never the highlights; BOOK-004), CAT show list / ICS file or iCal link, Netflix viewing activity CSV (one profile), TV Time export (its CSVs one at a time: Export my data or the GDPR export), MAL-format XML, anime or manga (MyAnimeList, Kitsu, AniList exports), AniList anime and manga lists by username, any other CSV read by its column names; `source=auto` detects the format |
 | User import — music | Last.fm and ListenBrainz by username, Spotify extended streaming history, Google Takeout's YouTube and YouTube Music history (music only) into the listening log as import jobs undone by job (MUS-004). Never library rows, never in the import order |
 | Scrobble — music | ListenBrainz's submit protocol at `/listenbrainz/1/` with music tokens only (MUS-005, owner 2026-10-21): Web Scrobbler, Pano Scrobbler, Navidrome, Jellyfin's plugin. No Spotify OAuth, no native Apple Music path |
 | Scrobble (P3) | `POST /v1/scrobble/*` (Trakt-shaped, scrobble tokens only), the browser extension for Netflix / Disney+ / Prime Video (SCR-007, owner exception 2026-10-21), Plex + Jellyfin webhooks, Stremio addon (catalogs + `player`/`library` events, no `stream`; pulled forward 2026-10-19) |
@@ -420,12 +420,13 @@ When implementing multi-source import for one account, apply in this order and s
 3. IMDb CSV
 4. Letterboxd CSV
 5. Goodreads CSV
-6. CAT show list / ICS
-7. Netflix viewing activity
-8. TV Time export
-9. MyAnimeList XML
-10. AniList list
-11. Any other CSV (generic, by column names): fills gaps only
+6. Kindle highlights (`My Clippings.txt`)
+7. CAT show list / ICS
+8. Netflix viewing activity
+9. TV Time export
+10. MyAnimeList XML
+11. AniList list
+12. Any other CSV (generic, by column names): fills gaps only
 
 Capture is **not** in this order. It is a user-triggered one-shot, applied when the user asks
 and never as part of reconciling an account's connected sources.

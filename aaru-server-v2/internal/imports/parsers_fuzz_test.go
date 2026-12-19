@@ -231,7 +231,7 @@ func FuzzStremioRow(f *testing.F) {
 // FuzzDetectAndParse is source=auto: detect the format, then parse with what was detected.
 func FuzzDetectAndParse(f *testing.F) {
 	seeds := []string{
-		fzIMDbRatings, fzLetterboxd, fzGoodreads, fzGeneric, fzNetflix, fzCATCalendar, pzRealExport,
+		fzIMDbRatings, fzLetterboxd, fzGoodreads, fzGeneric, fzNetflix, fzCATCalendar, pzRealExport, fzKindle,
 		pzMALExport, "PK\x03\x04\x14\x00", "  [{\"ts\": 1}]", "<rss><channel/></rss>",
 	}
 	seeds = append(seeds, fzTVTime...)

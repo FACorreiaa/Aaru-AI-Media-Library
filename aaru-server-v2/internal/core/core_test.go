@@ -214,8 +214,8 @@ func TestWireContract(t *testing.T) {
 	assert.Equal(t, []LibraryStatus{"wishlist", "in_progress", "on_hold", "finished", "dropped"}, LibraryStatuses)
 	assert.Equal(t, []MediaType{"movie", "show", "book", "album", "manga"}, MediaTypes)
 	want := []ImportSource{
-		"trakt", "stremio", "imdb_csv", "letterboxd_csv", "goodreads_csv", "cat_list", "cat_ics",
-		"netflix_csv", "tvtime_csv", "mal_xml", "anilist", "csv", "capture",
+		"trakt", "stremio", "imdb_csv", "letterboxd_csv", "goodreads_csv", "kindle_clippings", "cat_list",
+		"cat_ics", "netflix_csv", "tvtime_csv", "mal_xml", "anilist", "csv", "capture",
 		"lastfm", "listenbrainz", "spotify_json", "youtube_takeout",
 	}
 	assert.Equal(t, want, ImportSources)

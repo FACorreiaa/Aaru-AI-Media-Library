@@ -157,14 +157,14 @@ var planImport = Tool{
 	Name:  "plan_import",
 	Title: "Hand Aaru a list to import",
 	Description: "Give Aaru a list export (IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, " +
-		"MyAnimeList XML, a Pogdesign CAT iCal file or show list with source cat, or any CSV with title columns) " +
+		"a Kindle's My Clippings.txt (the books highlighted), MyAnimeList XML, a Pogdesign CAT iCal file or show list with source cat, or any CSV with title columns) " +
 		"as text. Aaru matches every row and the user reviews and approves the import in Aaru; this tool never " +
 		"changes the library itself. Needs a connection the user allowed imports for.",
 	InputSchema: object(map[string]any{
 		"text":     str("The file's contents, at most 5 MB."),
 		"filename": str("The file's name, if it has one. Helps tell formats apart."),
 		"source": enumeration(
-			[]string{"auto", "imdb", "letterboxd", "netflix", "tvtime", "goodreads", "mal", "csv", "cat"},
+			[]string{"auto", "imdb", "letterboxd", "netflix", "tvtime", "goodreads", "kindle", "mal", "csv", "cat"},
 			"Defaults to auto: detected from the text. A plain list of show names needs cat.",
 		),
 	}, "text"),

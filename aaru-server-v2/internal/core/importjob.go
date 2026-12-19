@@ -22,8 +22,11 @@ const (
 	SourceIMDbCSV       ImportSource = "imdb_csv"
 	SourceLetterboxdCSV ImportSource = "letterboxd_csv"
 	SourceGoodreadsCSV  ImportSource = "goodreads_csv"
-	SourceCATList       ImportSource = "cat_list"
-	SourceCATICS        ImportSource = "cat_ics"
+	// SourceKindleClippings is a Kindle's `My Clippings.txt` (BOOK-004): the books the person
+	// highlighted, by title and author. The highlights themselves are never kept.
+	SourceKindleClippings ImportSource = "kindle_clippings"
+	SourceCATList         ImportSource = "cat_list"
+	SourceCATICS          ImportSource = "cat_ics"
 	// SourceNetflixCSV is Netflix's viewing activity download, one profile (IMP-018). Names only,
 	// so after every source that carries ids.
 	SourceNetflixCSV ImportSource = "netflix_csv"
@@ -49,8 +52,8 @@ const (
 
 // ImportSources are every source, in merge order.
 var ImportSources = []ImportSource{
-	SourceTrakt, SourceStremio, SourceIMDbCSV, SourceLetterboxdCSV, SourceGoodreadsCSV, SourceCATList, SourceCATICS,
-	SourceNetflixCSV, SourceTVTimeCSV, SourceMALXML, SourceAniList, SourceGenericCSV, SourceCapture,
+	SourceTrakt, SourceStremio, SourceIMDbCSV, SourceLetterboxdCSV, SourceGoodreadsCSV, SourceKindleClippings, SourceCATList,
+	SourceCATICS, SourceNetflixCSV, SourceTVTimeCSV, SourceMALXML, SourceAniList, SourceGenericCSV, SourceCapture,
 	SourceLastFM, SourceListenBrainz, SourceSpotifyJSON, SourceYouTubeTakeout,
 }
 

@@ -25,8 +25,8 @@ struct WireContractTests {
     func importSourceRawValuesAreStable() {
         #expect(
             ImportSource.allCases.map(\.rawValue) == [
-                "trakt", "stremio", "imdb_csv", "letterboxd_csv", "goodreads_csv", "cat_list", "cat_ics",
-                "netflix_csv", "tvtime_csv", "mal_xml", "anilist", "csv", "capture",
+                "trakt", "stremio", "imdb_csv", "letterboxd_csv", "goodreads_csv", "kindle_clippings", "cat_list",
+                "cat_ics", "netflix_csv", "tvtime_csv", "mal_xml", "anilist", "csv", "capture",
                 "lastfm", "listenbrainz", "spotify_json", "youtube_takeout",
             ]
         )

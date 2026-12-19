@@ -30,7 +30,10 @@ weight ("Coming soon" until a listing exists; URLs in `src/lib/site.ts`; one uni
 so iPhone and Mac open the same listing). Below sits a still fan of real
 posters (`PosterFan`) that fades into the page; it enters once and never sways. Then one card
 per thing tracked (TV shows, movies, anime, books, music, sports), each with a small fan of
-three covers (`KindCard`), imports, native apps, FAQ. The header and footer link to X. Art is
+three covers (`KindCard`); then "Your teams, live." (`SportsLive`, owner 2026-12-19): what following
+a team gets you (alerts, the lock-screen match, tables, fight results; off until turned on) beside
+a lock screen drawn in Night and On-scrim, so it reads alike by day and night, no screenshot;
+then imports, native apps, FAQ. The header and footer link to X. Art is
 hotlinked from TMDB, Open Library and the Cover Art Archive (`src/lib/landing/art.ts`); sports
 use type tiles. `WelcomeView` has not been brought in line yet.
 
@@ -703,7 +706,12 @@ colour. A segmented control switches **Favorites**, **Schedule** and **Tables** 
 - **Settings.** A Sports section holds the "Where to watch" country. Notifications has a
   **Sports** switch (SPT-007…009): kick-off, goals and full time for followed teams, fight results
   for followed promotions and fighters, and on iPhone the match Live Activity. A sports alert opens
-  the event's sheet (web `?event=`).
+  the event's sheet (web `?event=`). The switch is offered once per device (owner, 2026-12-19):
+  after the first follow it would alert for (a team, a player, or a fighting promotion; never a
+  league alone) while it is off, as an alert ("Get alerts for Arsenal?" · Turn on / Not now) over
+  Sports once the search sheet closes. Turn on takes the Settings path: the system's permission
+  first, and on the web this browser's sign-up. iPhone and web; the Mac takes no push. The first
+  run's alerts screen says a followed team's goals can alert too.
 - **Where.** In More (§18) on every client: the More tab on iPhone, the More section of the
   sidebar on iPad, Mac and the web. Hidden everywhere while the server has no sports provider.
 

@@ -519,6 +519,10 @@ Friends and groups (design: `docs/superpowers/specs/2026-10-27-friends-groups-de
 - **Goodreads stays a CSV (owner, 2026-10-23, IMP-020).** "Connect" is not possible: Goodreads
   closed its API to new developers in December 2020. The owner chose a better CSV flow over an
   RSS read or any scraping: better matching and an export guide on the tile.
+- **Kindle through its own file (owner, 2026-12-19, BOOK-004).** Kindle has no API and Amazon's
+  data export is unverified, so no scraping and no Amazon sign-in: Kindle readers are told to link
+  Amazon in Goodreads and export that (#352), and a Kindle's `My Clippings.txt` imports the books
+  highlighted. The highlights themselves are never kept.
 - **Favorites on the profile (owner, 2026-10-23, FAV-001).** In Settings, a user picks an
   ordered top 10 per kind (films, shows, anime, manga, books, albums; fewer than 10 is fine), from
   any catalog title, not only the library. Favorites show on the user's profile and, behind
@@ -1123,6 +1127,7 @@ account or a stranger that has not happened yet.
 | IMP-018 | Built, unverified | `feat/netflix-import`; NetflixCSVParser, EpisodeNameMatcher, NetflixImportTests | No real export run yet |
 | IMP-019 | Open | BACKLOG IMP-019 | Bingers has an API only for paid plans; owner decides |
 | IMP-020 | Built, unverified | #172; CSVImportParser, TitleResolver, GoodreadsImportTests, BookYearToleranceTests; deployed f6cc317 (infra #456) | Stub catalog only; no real Goodreads export run yet |
+| BOOK-004 | Built, unverified | `imports/kindle.go`, `kindle_clippings`, Kindle highlights tile on web and Apple | Fixture file only; no real `My Clippings.txt` run yet |
 | BOOK-003 | Built, unverified | `plan_title_list`, `capture.ListName`, `imports.titleRows`, `ImportRow.lists`, components frame `importId` | Stub model only. "Review the list" in the Assistant card on iPhone, Mac and web opens the review; the waiting capture card and the push still lead there too |
 | GRAPH-001 | Built, unverified | `GET /v1/titles/{id}/relations`, `catalog/relations*.go`, `catalog/wikidata.go`, migrations 00007 `catalog_relations` and 00010 (cache reset) | Run against live Wikidata and AniList 2026-11-10 (`relations_live_test.go`, `AARU_LIVE=1`): Fellowship, A New Hope, Game of Thrones, Dragon Ball Z, Attack on Titan and Frieren each answer a graph. TMDB collections not run live (no key on the dev machine); production not checked |
 | GRAPH-002 | Built, unverified | `RelatedTitles.tsx`, `_shell.app_.graph.$titleId.tsx`, `TitleRelated.swift` | Builds and tests pass; not looked at on a screen; "Add the chain" moved to GRAPH-003. 2026-11-10: a failed read says so with Try again (it was silent), Related sits above the episodes on Apple, edges are labelled there, related titles open from every stack |
@@ -2870,6 +2875,20 @@ library", from inside Aaru instead of going through ChatGPT. Asked from the owl 
 
 **Done when:** asking for X-Men books in reading order, from the owl and from Books, ends in a review
 with sensible rows, and Approve leaves them in Plan to read and in a list in that order.
+
+### BOOK-004 · Kindle highlights import · S · owner 2026-12-19
+**Needs:** BOOK-001.
+A Kindle's `My Clippings.txt` (the device over USB, `documents/My Clippings.txt`) is a file import,
+`source=kindle` or detected by `auto`, stored as `kindle_clippings` after Goodreads in the merge
+order. Each highlighted or annotated book becomes one `in_progress` row matched by title and author
+(BOOK-001's rule: the file has no ISBN and no year). The author is the last bracket on the title line
+("Corey, James S. A." reads "James S. A. Corey"; the first of several); a series or edition bracket
+leaves the title. Bookmarks alone and documents with no author are skipped. The highlighted text and
+notes are never read into a row, stored or sent. English type lines only for now; another language is
+refused with a reason. No stamp for badges yet (owner's call).
+
+**Done when:** a real `My Clippings.txt` imports its books as Reading, the review shows no highlight
+text, and a file in another language says why it was refused.
 
 ### IMP-021 · Match all in an import's review · M · owner 2026-11-05
 **Needs:** IMP-011, BOOK-001.

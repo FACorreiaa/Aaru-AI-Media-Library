@@ -86,7 +86,7 @@ struct WelcomeView: View {
             Text("Everything you watch, read and listen to, in one library.")
                 .font(.aaruDisplay(.largeTitle))
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Films, shows, anime, books and albums, private by default.")
+            Text("Films, shows, anime, manga, books, albums and sports, private by default.")
                 .font(.title3)
                 .foregroundStyle(Color(.muted))
                 .fixedSize(horizontal: false, vertical: true)

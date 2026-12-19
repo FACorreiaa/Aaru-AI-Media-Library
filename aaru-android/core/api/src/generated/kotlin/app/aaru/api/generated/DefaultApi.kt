@@ -101,6 +101,7 @@ import app.aaru.api.generated.models.LeaveOutImportRowRequest
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryItemPatch
 import app.aaru.api.generated.models.LibraryPage
+import app.aaru.api.generated.models.LibraryRunPatch
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.LibrarySync
 import app.aaru.api.generated.models.ListAgentTokens200Response
@@ -176,6 +177,7 @@ import app.aaru.api.generated.models.SportSettings
 import app.aaru.api.generated.models.SportSettingsInput
 import app.aaru.api.generated.models.SportStandings
 import app.aaru.api.generated.models.SportStandingsList
+import app.aaru.api.generated.models.StartLibraryRunRequest
 import app.aaru.api.generated.models.Stats
 import app.aaru.api.generated.models.StremioLink
 import app.aaru.api.generated.models.TitleDetail
@@ -513,6 +515,7 @@ public interface DefaultApi {
         @SerialName(value = "netflix") netflix("netflix"),
         @SerialName(value = "tvtime") tvtime("tvtime"),
         @SerialName(value = "goodreads") goodreads("goodreads"),
+        @SerialName(value = "kindle") kindle("kindle"),
         @SerialName(value = "mal") mal("mal"),
         @SerialName(value = "csv") csv("csv"),
         @SerialName(value = "spotify") spotify("spotify"),
@@ -527,7 +530,7 @@ public interface DefaultApi {
      *  - 202: Queued for matching.
      *  - 0: Any error, in the shared shape.
      *
-     * @param source `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList), an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, or any other CSV read by its column names (`csv`); for an `application/octet-stream` body, Spotify&#39;s extended streaming history or Google Takeout&#39;s YouTube watch history. `spotify` and `youtube` are listening history (MUS-004): their plays go to the listening log, never the library, and the job&#39;s stats count new listens (`created`), listens already in the log (`skipped`) and plays left out (`ignored`). `tvtime` takes one CSV from TV Time&#39;s export at a time: `tvtime-series-episodes.csv`, `tvtime-series.csv` or `tvtime-movies.csv` (Export my data), or `tracking-prod-records-v2.csv`, `tracking-prod-records.csv`, `followed_tv_show.csv` or `seen_episode.csv` (GDPR export).
+     * @param source `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList), an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, a Kindle&#39;s `My Clippings.txt` (`kindle`: the books highlighted, never the highlights), or any other CSV read by its column names (`csv`); for an `application/octet-stream` body, Spotify&#39;s extended streaming history or Google Takeout&#39;s YouTube watch history. `spotify` and `youtube` are listening history (MUS-004): their plays go to the listening log, never the library, and the job&#39;s stats count new listens (`created`), listens already in the log (`skipped`) and plays left out (`ignored`). `tvtime` takes one CSV from TV Time&#39;s export at a time: `tvtime-series-episodes.csv`, `tvtime-series.csv` or `tvtime-movies.csv` (Export my data), or `tracking-prod-records-v2.csv`, `tracking-prod-records.csv`, `followed_tv_show.csv` or `seen_episode.csv` (GDPR export).
      * @param body 
      * @param filename The file&#39;s name. Letterboxd&#39;s watchlist export is told apart by it. (optional)
      * @return [ImportJob]
@@ -922,6 +925,21 @@ public interface DefaultApi {
      */
     @DELETE("v1/library/items/{id}")
     public suspend fun deleteLibraryItem(@Path("id") id: java.util.UUID): Response<Unit>
+
+    /**
+     * DELETE v1/library/items/{id}/runs/{runId}
+     * Cancel an active run or delete a logged rewatch or reread run.
+     * 
+     * Responses:
+     *  - 200: The updated item, including its remaining runs.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param runId 
+     * @return [LibraryEntry]
+     */
+    @DELETE("v1/library/items/{id}/runs/{runId}")
+    public suspend fun deleteLibraryRun(@Path("id") id: java.util.UUID, @Path("runId") runId: java.util.UUID): Response<LibraryEntry>
 
     /**
      * DELETE v1/lists/{id}
@@ -2502,6 +2520,37 @@ public interface DefaultApi {
     public suspend fun markChannelRead(@Path("groupId") groupId: java.util.UUID, @Path("channelId") channelId: java.util.UUID, @Body readMark: ReadMark): Response<Unit>
 
     /**
+     * POST v1/library/items/{id}/runs/{runId}/seasons/{season}/watched
+     * Mark every aired episode of a season rewatched in this run as one undoable action. Auto-finishes the run if every aired regular episode of the show is now ticked.
+     * 
+     * Responses:
+     *  - 200: The updated item, including its runs and active run episode ticks.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param runId 
+     * @param season 
+     * @return [LibraryEntry]
+     */
+    @POST("v1/library/items/{id}/runs/{runId}/seasons/{season}/watched")
+    public suspend fun markRunSeasonWatched(@Path("id") id: java.util.UUID, @Path("runId") runId: java.util.UUID, @Path("season") season: kotlin.Int): Response<LibraryEntry>
+
+    /**
+     * POST v1/library/items/{id}/runs/{runId}/watched
+     * Mark every aired regular episode rewatched in this run and finish the run, as one undoable action with watch dates unknown.
+     * 
+     * Responses:
+     *  - 200: The item, the action to undo it with, and how many episodes it ticked.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param runId 
+     * @return [ShowWatched]
+     */
+    @POST("v1/library/items/{id}/runs/{runId}/watched")
+    public suspend fun markRunShowWatched(@Path("id") id: java.util.UUID, @Path("runId") runId: java.util.UUID): Response<ShowWatched>
+
+    /**
      * POST v1/library/items/{id}/seasons/{season}/watched
      * Mark every aired episode of a season watched, as one undoable action.
      * 
@@ -3143,6 +3192,24 @@ public interface DefaultApi {
     public suspend fun setMyFavorites(@Path("kind") kind: FavoriteKind, @Body favoritesUpdate: FavoritesUpdate): Response<Favorites>
 
     /**
+     * PUT v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}
+     * Tick or untick an episode inside a show or anime rewatch run. Ticking the last aired regular episode finishes the run in the same undoable action.
+     * 
+     * Responses:
+     *  - 200: The updated item, including its runs and active run episode ticks.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param runId 
+     * @param season 
+     * @param episode 
+     * @param episodeWatched 
+     * @return [LibraryEntry]
+     */
+    @PUT("v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}")
+    public suspend fun setRunEpisodeWatched(@Path("id") id: java.util.UUID, @Path("runId") runId: java.util.UUID, @Path("season") season: kotlin.Int, @Path("episode") episode: kotlin.Int, @Body episodeWatched: EpisodeWatched): Response<LibraryEntry>
+
+    /**
      * POST v1/groups/{groupId}/channels/{channelId}/party/ready
      * Say you are ready, or not. Being ready is joining; autoMark is whether the end of the party marks the title for you.
      * 
@@ -3212,6 +3279,21 @@ public interface DefaultApi {
      */
     @DELETE("v1/auth/sessions")
     public suspend fun signOutOtherDevices(): Response<Unit>
+
+    /**
+     * POST v1/library/items/{id}/runs
+     * Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+     * 
+     * Responses:
+     *  - 200: The updated item, including its runs.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param startLibraryRunRequest 
+     * @return [LibraryEntry]
+     */
+    @POST("v1/library/items/{id}/runs")
+    public suspend fun startLibraryRun(@Path("id") id: java.util.UUID, @Body startLibraryRunRequest: StartLibraryRunRequest): Response<LibraryEntry>
 
     /**
      * POST v1/imports/stremio/link
@@ -3418,6 +3500,22 @@ public interface DefaultApi {
      */
     @PATCH("v1/library/items/{id}")
     public suspend fun updateLibraryItem(@Path("id") id: java.util.UUID, @Body libraryItemPatch: LibraryItemPatch): Response<LibraryEntry>
+
+    /**
+     * PATCH v1/library/items/{id}/runs/{runId}
+     * Finish, reopen, or update progress or notes on a rewatch or reread run.
+     * 
+     * Responses:
+     *  - 200: The updated item, including its runs.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param runId 
+     * @param libraryRunPatch 
+     * @return [LibraryEntry]
+     */
+    @PATCH("v1/library/items/{id}/runs/{runId}")
+    public suspend fun updateLibraryRun(@Path("id") id: java.util.UUID, @Path("runId") runId: java.util.UUID, @Body libraryRunPatch: LibraryRunPatch): Response<LibraryEntry>
 
     /**
      * PUT v1/groups/{groupId}/me
