@@ -759,6 +759,25 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/me/sport-follows/{kind}/{providerId}`.
     /// - Remark: Generated from `#/paths//v1/me/sport-follows/{kind}/{providerId}/delete(unfollowSport)`.
     func unfollowSport(_ input: Operations.UnfollowSport.Input) async throws -> Operations.UnfollowSport.Output
+    /// The matches and cards the user starred (SPT-014), soonest first.
+    ///
+    /// Each is the snapshot the server took when it was pinned. A pin goes 7 days after its event.
+    ///
+    /// - Remark: HTTP `GET /v1/me/sport-pins`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/get(listSportPins)`.
+    func listSportPins(_ input: Operations.ListSportPins.Input) async throws -> Operations.ListSportPins.Output
+    /// Stars one match or card by the sports provider's event id (SPT-014). Idempotent.
+    ///
+    /// The server looks the event up and keeps its own snapshot. It shows in Favorites on its day and alerts like a followed team's match with sports alerts on. Never a library write, never journaled, never shown to friends. 404 when the provider does not know the id, 409 `too_many_pins` past 50, 503 when Sports are off.
+    ///
+    /// - Remark: HTTP `PUT /v1/me/sport-pins/{eventId}`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/put(pinSportEvent)`.
+    func pinSportEvent(_ input: Operations.PinSportEvent.Input) async throws -> Operations.PinSportEvent.Output
+    /// Removes the star. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/sport-pins/{eventId}`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/delete(unpinSportEvent)`.
+    func unpinSportEvent(_ input: Operations.UnpinSportEvent.Input) async throws -> Operations.UnpinSportEvent.Output
     /// The country "Where to watch" looks at, and whether Sports are on at all.
     ///
     /// - Remark: HTTP `GET /v1/me/sport-settings`.
@@ -2937,6 +2956,43 @@ extension APIProtocol {
         headers: Operations.UnfollowSport.Input.Headers = .init()
     ) async throws -> Operations.UnfollowSport.Output {
         try await unfollowSport(Operations.UnfollowSport.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// The matches and cards the user starred (SPT-014), soonest first.
+    ///
+    /// Each is the snapshot the server took when it was pinned. A pin goes 7 days after its event.
+    ///
+    /// - Remark: HTTP `GET /v1/me/sport-pins`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/get(listSportPins)`.
+    public func listSportPins(headers: Operations.ListSportPins.Input.Headers = .init()) async throws -> Operations.ListSportPins.Output {
+        try await listSportPins(Operations.ListSportPins.Input(headers: headers))
+    }
+    /// Stars one match or card by the sports provider's event id (SPT-014). Idempotent.
+    ///
+    /// The server looks the event up and keeps its own snapshot. It shows in Favorites on its day and alerts like a followed team's match with sports alerts on. Never a library write, never journaled, never shown to friends. 404 when the provider does not know the id, 409 `too_many_pins` past 50, 503 when Sports are off.
+    ///
+    /// - Remark: HTTP `PUT /v1/me/sport-pins/{eventId}`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/put(pinSportEvent)`.
+    public func pinSportEvent(
+        path: Operations.PinSportEvent.Input.Path,
+        headers: Operations.PinSportEvent.Input.Headers = .init()
+    ) async throws -> Operations.PinSportEvent.Output {
+        try await pinSportEvent(Operations.PinSportEvent.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Removes the star. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/sport-pins/{eventId}`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/delete(unpinSportEvent)`.
+    public func unpinSportEvent(
+        path: Operations.UnpinSportEvent.Input.Path,
+        headers: Operations.UnpinSportEvent.Input.Headers = .init()
+    ) async throws -> Operations.UnpinSportEvent.Output {
+        try await unpinSportEvent(Operations.UnpinSportEvent.Input(
             path: path,
             headers: headers
         ))
@@ -10741,6 +10797,10 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/SportEvent/isFavorite`.
             public var isFavorite: Swift.Bool
+            /// The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportEvent/isPinned`.
+            public var isPinned: Swift.Bool?
             /// Creates a new `SportEvent`.
             ///
             /// - Parameters:
@@ -10760,6 +10820,7 @@ public enum Components {
             ///   - round:
             ///   - imageUrl:
             ///   - isFavorite: A followed team or player's team plays in it.
+            ///   - isPinned: The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public.
             public init(
                 id: Swift.String,
                 sport: Swift.String,
@@ -10776,7 +10837,8 @@ public enum Components {
                 venue: Swift.String? = nil,
                 round: Swift.String? = nil,
                 imageUrl: Swift.String? = nil,
-                isFavorite: Swift.Bool
+                isFavorite: Swift.Bool,
+                isPinned: Swift.Bool? = nil
             ) {
                 self.id = id
                 self.sport = sport
@@ -10794,6 +10856,7 @@ public enum Components {
                 self.round = round
                 self.imageUrl = imageUrl
                 self.isFavorite = isFavorite
+                self.isPinned = isPinned
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -10812,6 +10875,7 @@ public enum Components {
                 case round
                 case imageUrl
                 case isFavorite
+                case isPinned
             }
         }
         /// - Remark: Generated from `#/components/schemas/SportFavorite`.
@@ -11406,26 +11470,101 @@ public enum Components {
                 case watchCountryCode
             }
         }
+        /// - Remark: Generated from `#/components/schemas/SportPin`.
+        public struct SportPin: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SportPin/eventId`.
+            public var eventId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SportPin/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SportPin/sport`.
+            public var sport: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SportPin/leagueId`.
+            public var leagueId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SportPin/league`.
+            public var league: Swift.String?
+            /// A match (home and away); false for a card.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportPin/hasSides`.
+            public var hasSides: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SportPin/startsAt`.
+            public var startsAt: Foundation.Date?
+            /// The event's UTC day.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportPin/day`.
+            public var day: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SportPin/createdAt`.
+            public var createdAt: Foundation.Date
+            /// Creates a new `SportPin`.
+            ///
+            /// - Parameters:
+            ///   - eventId:
+            ///   - name:
+            ///   - sport:
+            ///   - leagueId:
+            ///   - league:
+            ///   - hasSides: A match (home and away); false for a card.
+            ///   - startsAt:
+            ///   - day: The event's UTC day.
+            ///   - createdAt:
+            public init(
+                eventId: Swift.String,
+                name: Swift.String,
+                sport: Swift.String,
+                leagueId: Swift.String? = nil,
+                league: Swift.String? = nil,
+                hasSides: Swift.Bool,
+                startsAt: Foundation.Date? = nil,
+                day: Swift.String,
+                createdAt: Foundation.Date
+            ) {
+                self.eventId = eventId
+                self.name = name
+                self.sport = sport
+                self.leagueId = leagueId
+                self.league = league
+                self.hasSides = hasSides
+                self.startsAt = startsAt
+                self.day = day
+                self.createdAt = createdAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case eventId
+                case name
+                case sport
+                case leagueId
+                case league
+                case hasSides
+                case startsAt
+                case day
+                case createdAt
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/SportsExport`.
         public struct SportsExport: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/SportsExport/follows`.
             public var follows: [Components.Schemas.SportEntity]
+            /// - Remark: Generated from `#/components/schemas/SportsExport/pins`.
+            public var pins: [Components.Schemas.SportPin]?
             /// - Remark: Generated from `#/components/schemas/SportsExport/watchCountryCode`.
             public var watchCountryCode: Swift.String?
             /// Creates a new `SportsExport`.
             ///
             /// - Parameters:
             ///   - follows:
+            ///   - pins:
             ///   - watchCountryCode:
             public init(
                 follows: [Components.Schemas.SportEntity],
+                pins: [Components.Schemas.SportPin]? = nil,
                 watchCountryCode: Swift.String? = nil
             ) {
                 self.follows = follows
+                self.pins = pins
                 self.watchCountryCode = watchCountryCode
             }
             public enum CodingKeys: String, CodingKey {
                 case follows
+                case pins
                 case watchCountryCode
             }
         }
@@ -37950,6 +38089,432 @@ public enum Operations {
             /// Any error, in the shared shape.
             ///
             /// - Remark: Generated from `#/paths//v1/me/sport-follows/{kind}/{providerId}/delete(unfollowSport)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The matches and cards the user starred (SPT-014), soonest first.
+    ///
+    /// Each is the snapshot the server took when it was pinned. A pin goes 7 days after its event.
+    ///
+    /// - Remark: HTTP `GET /v1/me/sport-pins`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/get(listSportPins)`.
+    public enum ListSportPins {
+        public static let id: Swift.String = "listSportPins"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/me/sport-pins/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSportPins.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSportPins.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.ListSportPins.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            public init(headers: Operations.ListSportPins.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/sport-pins/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/me/sport-pins/GET/responses/200/content/json`.
+                    public struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/me/sport-pins/GET/responses/200/content/json/items`.
+                        public var items: [Components.Schemas.SportPin]
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - items:
+                        public init(items: [Components.Schemas.SportPin]) {
+                            self.items = items
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case items
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/me/sport-pins/GET/responses/200/content/application\/json`.
+                    case json(Operations.ListSportPins.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Operations.ListSportPins.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ListSportPins.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ListSportPins.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The pins.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/get(listSportPins)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListSportPins.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.ListSportPins.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/get(listSportPins)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Stars one match or card by the sports provider's event id (SPT-014). Idempotent.
+    ///
+    /// The server looks the event up and keeps its own snapshot. It shows in Favorites on its day and alerts like a followed team's match with sports alerts on. Never a library write, never journaled, never shown to friends. 404 when the provider does not know the id, 409 `too_many_pins` past 50, 503 when Sports are off.
+    ///
+    /// - Remark: HTTP `PUT /v1/me/sport-pins/{eventId}`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/put(pinSportEvent)`.
+    public enum PinSportEvent {
+        public static let id: Swift.String = "pinSportEvent"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/PUT/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/PUT/path/eventId`.
+                public var eventId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - eventId:
+                public init(eventId: Swift.String) {
+                    self.eventId = eventId
+                }
+            }
+            public var path: Operations.PinSportEvent.Input.Path
+            /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/PUT/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PinSportEvent.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PinSportEvent.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.PinSportEvent.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.PinSportEvent.Input.Path,
+                headers: Operations.PinSportEvent.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/PUT/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/PUT/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SportPin)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.SportPin {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.PinSportEvent.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.PinSportEvent.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Pinned.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/put(pinSportEvent)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.PinSportEvent.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.PinSportEvent.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/put(pinSportEvent)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Removes the star. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/sport-pins/{eventId}`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/delete(unpinSportEvent)`.
+    public enum UnpinSportEvent {
+        public static let id: Swift.String = "unpinSportEvent"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/DELETE/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/DELETE/path/eventId`.
+                public var eventId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - eventId:
+                public init(eventId: Swift.String) {
+                    self.eventId = eventId
+                }
+            }
+            public var path: Operations.UnpinSportEvent.Input.Path
+            /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/DELETE/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UnpinSportEvent.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UnpinSportEvent.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.UnpinSportEvent.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.UnpinSportEvent.Input.Path,
+                headers: Operations.UnpinSportEvent.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                public init() {}
+            }
+            /// Not pinned any more, or never was.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/delete(unpinSportEvent)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.UnpinSportEvent.Output.NoContent)
+            /// Not pinned any more, or never was.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/delete(unpinSportEvent)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            public static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            public var noContent: Operations.UnpinSportEvent.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/delete(unpinSportEvent)/responses/default`.
             ///
             /// HTTP response code: `default`.
             case `default`(statusCode: Swift.Int, Components.Responses._Error)

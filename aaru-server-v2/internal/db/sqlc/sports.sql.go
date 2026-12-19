@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const claimSportAlert = `-- name: ClaimSportAlert :many
@@ -73,6 +74,20 @@ type DeleteSportFollowParams struct {
 
 func (q *Queries) DeleteSportFollow(ctx context.Context, arg DeleteSportFollowParams) error {
 	_, err := q.db.Exec(ctx, deleteSportFollow, arg.UserID, arg.Kind, arg.ProviderID)
+	return err
+}
+
+const deleteSportPin = `-- name: DeleteSportPin :exec
+DELETE FROM sport_event_pins WHERE user_id = $1 AND event_id = $2
+`
+
+type DeleteSportPinParams struct {
+	UserID  uuid.UUID
+	EventID string
+}
+
+func (q *Queries) DeleteSportPin(ctx context.Context, arg DeleteSportPinParams) error {
+	_, err := q.db.Exec(ctx, deleteSportPin, arg.UserID, arg.EventID)
 	return err
 }
 
@@ -146,6 +161,16 @@ DELETE FROM sport_event_states WHERE seen_at < $1
 
 func (q *Queries) PruneSportEventStates(ctx context.Context, before time.Time) error {
 	_, err := q.db.Exec(ctx, pruneSportEventStates, before)
+	return err
+}
+
+const pruneSportPins = `-- name: PruneSportPins :exec
+DELETE FROM sport_event_pins WHERE day < $1::date
+`
+
+// Pins 7 days past their day go (SPT-014); the alert worker calls it each pass.
+func (q *Queries) PruneSportPins(ctx context.Context, before pgtype.Date) error {
+	_, err := q.db.Exec(ctx, pruneSportPins, before)
 	return err
 }
 
@@ -262,6 +287,51 @@ func (q *Queries) SportAlertFollows(ctx context.Context) ([]SportAlertFollowsRow
 			&i.Sport,
 			&i.LeagueID,
 			&i.TeamID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const sportAlertPins = `-- name: SportAlertPins :many
+SELECT p.user_id, p.event_id, p.league_id, p.has_sides, p.starts_at, p.day
+FROM sport_event_pins p
+JOIN notification_settings ns ON ns.user_id = p.user_id AND ns.sports
+WHERE p.day >= $1::date
+ORDER BY p.user_id, p.event_id
+`
+
+type SportAlertPinsRow struct {
+	UserID   uuid.UUID
+	EventID  string
+	LeagueID *string
+	HasSides bool
+	StartsAt *time.Time
+	Day      pgtype.Date
+}
+
+// Every pin of a user with sports alerts on, from a few days back (SPT-015).
+func (q *Queries) SportAlertPins(ctx context.Context, since pgtype.Date) ([]SportAlertPinsRow, error) {
+	rows, err := q.db.Query(ctx, sportAlertPins, since)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SportAlertPinsRow{}
+	for rows.Next() {
+		var i SportAlertPinsRow
+		if err := rows.Scan(
+			&i.UserID,
+			&i.EventID,
+			&i.LeagueID,
+			&i.HasSides,
+			&i.StartsAt,
+			&i.Day,
 		); err != nil {
 			return nil, err
 		}
@@ -398,6 +468,79 @@ func (q *Queries) SportFollows(ctx context.Context, userID uuid.UUID) ([]SportFo
 	return items, nil
 }
 
+const sportPinCounts = `-- name: SportPinCounts :one
+SELECT count(*)::int AS count,
+    (count(*) FILTER (WHERE event_id = $1))::int AS existing
+FROM sport_event_pins WHERE user_id = $2
+`
+
+type SportPinCountsParams struct {
+	EventID string
+	UserID  uuid.UUID
+}
+
+type SportPinCountsRow struct {
+	Count    int32
+	Existing int32
+}
+
+func (q *Queries) SportPinCounts(ctx context.Context, arg SportPinCountsParams) (SportPinCountsRow, error) {
+	row := q.db.QueryRow(ctx, sportPinCounts, arg.EventID, arg.UserID)
+	var i SportPinCountsRow
+	err := row.Scan(&i.Count, &i.Existing)
+	return i, err
+}
+
+const sportPins = `-- name: SportPins :many
+
+SELECT event_id, name, sport, league_id, league, has_sides, starts_at, day, created_at
+FROM sport_event_pins WHERE user_id = $1
+ORDER BY day, starts_at NULLS LAST, event_id
+`
+
+type SportPinsRow struct {
+	EventID   string
+	Name      string
+	Sport     string
+	LeagueID  *string
+	League    *string
+	HasSides  bool
+	StartsAt  *time.Time
+	Day       pgtype.Date
+	CreatedAt time.Time
+}
+
+// SPT-014 · pins.
+func (q *Queries) SportPins(ctx context.Context, userID uuid.UUID) ([]SportPinsRow, error) {
+	rows, err := q.db.Query(ctx, sportPins, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SportPinsRow{}
+	for rows.Next() {
+		var i SportPinsRow
+		if err := rows.Scan(
+			&i.EventID,
+			&i.Name,
+			&i.Sport,
+			&i.LeagueID,
+			&i.League,
+			&i.HasSides,
+			&i.StartsAt,
+			&i.Day,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const sportWatchCountry = `-- name: SportWatchCountry :one
 SELECT watch_country_code FROM sport_settings WHERE user_id = $1
 `
@@ -446,6 +589,45 @@ func (q *Queries) UpsertSportFollow(ctx context.Context, arg UpsertSportFollowPa
 		arg.LeagueID,
 		arg.TeamID,
 		arg.TeamName,
+		arg.CreatedAt,
+	)
+	return err
+}
+
+const upsertSportPin = `-- name: UpsertSportPin :exec
+INSERT INTO sport_event_pins (user_id, event_id, name, sport, league_id, league, has_sides,
+    starts_at, day, created_at)
+VALUES ($1, $2, $3, $4, $5,
+    $6, $7, $8, $9, $10)
+ON CONFLICT (user_id, event_id) DO UPDATE SET name = EXCLUDED.name, sport = EXCLUDED.sport,
+    league_id = EXCLUDED.league_id, league = EXCLUDED.league, has_sides = EXCLUDED.has_sides,
+    starts_at = EXCLUDED.starts_at, day = EXCLUDED.day
+`
+
+type UpsertSportPinParams struct {
+	UserID    uuid.UUID
+	EventID   string
+	Name      string
+	Sport     string
+	LeagueID  *string
+	League    *string
+	HasSides  bool
+	StartsAt  *time.Time
+	Day       pgtype.Date
+	CreatedAt time.Time
+}
+
+func (q *Queries) UpsertSportPin(ctx context.Context, arg UpsertSportPinParams) error {
+	_, err := q.db.Exec(ctx, upsertSportPin,
+		arg.UserID,
+		arg.EventID,
+		arg.Name,
+		arg.Sport,
+		arg.LeagueID,
+		arg.League,
+		arg.HasSides,
+		arg.StartsAt,
+		arg.Day,
 		arg.CreatedAt,
 	)
 	return err

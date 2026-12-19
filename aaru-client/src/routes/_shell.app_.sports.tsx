@@ -377,6 +377,7 @@ function SportsPage() {
             timeZone={timeZone()}
             today={today() ?? localDayKey(new Date())}
             onOpenEntity={openEntity}
+            onPinChange={() => setVersion((v) => v + 1)}
             onClose={() => setEvent(null)}
           />
         )}

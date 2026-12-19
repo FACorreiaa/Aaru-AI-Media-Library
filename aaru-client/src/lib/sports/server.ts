@@ -150,6 +150,34 @@ export const unfollowSport = createServerFn({ method: 'POST' })
       throw new Error(errorMessage(error, 'That was not unfollowed.'))
   })
 
+/** SPT-014 · stars one match or card; the server keeps its own snapshot. */
+export const pinSportEvent = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: providerId }))
+  .handler(async ({ data }): Promise<void> => {
+    const result = await api(sessionToken()).PUT(
+      '/v1/me/sport-pins/{eventId}',
+      { params: { path: { eventId: data.id } } },
+    )
+    if (
+      result.response.status === 409 &&
+      result.error?.code === 'too_many_pins'
+    )
+      throw new Error('You have 50 starred already. Unstar one to add another.')
+    check(result, 'That was not starred.')
+  })
+
+export const unpinSportEvent = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: providerId }))
+  .handler(async ({ data }): Promise<void> => {
+    const { error, response } = await api(sessionToken()).DELETE(
+      '/v1/me/sport-pins/{eventId}',
+      { params: { path: { eventId: data.id } } },
+    )
+    if (response.status === 401) sessionRejected()
+    if (!response.ok)
+      throw new Error(errorMessage(error, 'That was not unstarred.'))
+  })
+
 /** SPT-006 · the tables of the user's leagues. */
 export const getSportStandingsList = createServerFn({ method: 'GET' }).handler(
   async (): Promise<SportStandingsList> =>

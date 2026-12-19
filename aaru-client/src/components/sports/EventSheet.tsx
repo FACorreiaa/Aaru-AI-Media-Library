@@ -34,7 +34,12 @@ import type {
   SportSide,
   SportStandings,
 } from '../../lib/sports/model'
-import { getSportEvent, getSportStandings } from '../../lib/sports/server'
+import {
+  getSportEvent,
+  getSportStandings,
+  pinSportEvent,
+  unpinSportEvent,
+} from '../../lib/sports/server'
 import { ShareDialog } from '../ShareDialog'
 import { SportBadge } from './SportBadge'
 import { StandingsTable } from './StandingsTable'
@@ -52,6 +57,8 @@ export function EventSheet(props: {
   today: string
   /** SPT-013: a side's own sheet. */
   onOpenEntity?: (entity: SportEntityRef) => void
+  /** SPT-014: a star or unstar landed; Favorites reloads. */
+  onPinChange?: () => void
   onClose: () => void
 }) {
   const [detail, setDetail] = createSignal<SportEventDetail | null>(null)
@@ -91,6 +98,37 @@ export function EventSheet(props: {
   }
   const live = () => event().status === 'live'
   const place = () => placeLine(event())
+  // SPT-014: the star, drawn at once and put back if the server refuses it.
+  const [pinned, setPinned] = createSignal<boolean | null>(null)
+  const [pinning, setPinning] = createSignal(false)
+  const [pinProblem, setPinProblem] = createSignal<string | null>(null)
+  createEffect(
+    on(
+      () => props.event.id,
+      () => setPinned(null),
+    ),
+  )
+  const isPinned = () => pinned() ?? event().isPinned ?? false
+  async function togglePin() {
+    if (pinning()) return
+    const next = !isPinned()
+    setPinned(next)
+    setPinning(true)
+    setPinProblem(null)
+    try {
+      await (next ? pinSportEvent : unpinSportEvent)({
+        data: { id: props.event.id },
+      })
+      props.onPinChange?.()
+    } catch (error) {
+      setPinned(!next)
+      setPinProblem(
+        error instanceof Error ? error.message : 'That was not starred.',
+      )
+    } finally {
+      setPinning(false)
+    }
+  }
   const [sharing, setSharing] = createSignal(false)
   // Mounted on first open, then kept, so closing plays the exit (WEB-011).
   const [sharedOnce, setSharedOnce] = createSignal(false)
@@ -133,6 +171,21 @@ export function EventSheet(props: {
                 variant="ghost"
                 size="bare"
                 class="text-sm"
+                aria-pressed={isPinned()}
+                disabled={pinning()}
+                title={
+                  isPinned()
+                    ? 'Starred: in Favorites on its day, with alerts'
+                    : 'Star: show it in Favorites on its day, with alerts'
+                }
+                onClick={() => void togglePin()}
+              >
+                {isPinned() ? '★ Starred' : '☆ Star'}
+              </Button>
+              <Button
+                variant="ghost"
+                size="bare"
+                class="text-sm"
                 onClick={share}
               >
                 Share
@@ -147,6 +200,14 @@ export function EventSheet(props: {
               </Button>
             </div>
           </div>
+
+          <Show when={pinProblem()}>
+            {(message) => (
+              <p role="alert" class="px-5 pt-2 text-sm text-danger">
+                {message()}
+              </p>
+            )}
+          </Show>
 
           <h2 id="sport-event-title" class="sr-only">
             {eventTitle(event())}

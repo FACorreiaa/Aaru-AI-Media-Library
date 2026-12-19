@@ -67,6 +67,19 @@ struct SportEventDetailView: View {
                         ToolbarItem(placement: .primaryAction) {
                             Button("Share", systemImage: "square.and.arrow.up") { shares = true }
                         }
+                        if let event = detail?.event {
+                            ToolbarItem(placement: .primaryAction) {
+                                let pinned = model.isPinned(event)
+                                Button(
+                                    pinned ? "Unstar" : "Star",
+                                    systemImage: pinned ? "star.fill" : "star"
+                                ) {
+                                    Task { await model.setPinned(event, !pinned) }
+                                }
+                                .disabled(model.pinning.contains(event.id))
+                                .accessibilityHint("Shows it in Favorites on its day, with its alerts")
+                            }
+                        }
                     }
                 }
                 // A share link opened while this sheet is up: give way to the share sheet.

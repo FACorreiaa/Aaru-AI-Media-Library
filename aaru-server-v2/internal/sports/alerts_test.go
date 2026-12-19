@@ -341,3 +341,78 @@ func TestAtMostTwoMatchActivitiesAtOnce(t *testing.T) {
 	assert.Empty(t, e.rec.activities, "two running already: no third")
 	assert.Len(t, e.rec.alerts, 1, "the kick-off alert still goes")
 }
+
+// pin stars an event for a user, as PUT /v1/me/sport-pins would.
+func (e *alertEnv) pin(user uuid.UUID, ev Event) {
+	e.t.Helper()
+	p, ok := pinOf(ev, e.clock)
+	require.True(e.t, ok)
+	e.exec(`INSERT INTO sport_event_pins (user_id, event_id, name, sport, league_id, has_sides, starts_at, day, created_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, user, p.EventID, p.Name, p.Sport, p.LeagueID, p.HasSides,
+		p.StartsAt, p.Day, p.CreatedAt)
+}
+
+// SPT-015: a starred match alerts like a followed team's; a user who both follows and starred
+// it hears each alert once; a star with the switch off is silent.
+func TestPinnedMatchAlertsOnceAndOnlyWithTheSwitch(t *testing.T) {
+	e := newAlertEnv(t)
+	other := match("901", 0, 0, StatusLive, "1")
+	other.Home = &Side{ID: ptr("1"), Name: "Lazio", Score: ptr(0)}
+	other.Away = &Side{ID: ptr("2"), Name: "Roma", Score: ptr(0)}
+	other.Name = "Lazio vs Roma"
+	starred := e.user(true)
+	e.pin(starred, other)
+	both := e.user(true, arsenal)
+	e.pin(both, match("900", 0, 0, StatusScheduled, ""))
+	silent := e.user(false)
+	e.pin(silent, other)
+
+	e.listing.setFeed(other, match("900", 0, 0, StatusLive, "1"))
+	e.pass()
+	e.pass()
+
+	assert.ElementsMatch(t, []string{
+		"Lazio v Roma | Kick-off · Premier League",
+		"Arsenal v Chelsea | Kick-off · Premier League",
+	}, e.rec.bodies(), "one kick-off each: the starred match, and the followed-and-starred one once")
+}
+
+// SPT-015: a starred card of a promotion nobody follows sends every fight's result, once.
+func TestPinnedCardSendsEveryFight(t *testing.T) {
+	e := newAlertEnv(t)
+	start := e.clock.Add(-2 * time.Hour)
+	card := Event{
+		ID: "2601599", Sport: "Fighting", Name: "PFL 12", LeagueID: ptr("5555"),
+		Day: "2026-12-13", StartsAt: &start, Status: StatusLive,
+	}
+	starred := e.user(true)
+	e.pin(starred, card)
+	posted := "Main card\r\nLightweight \tA Fighter \tdef. \tB Fighter \tSub (choke) \t2 \t1:10\r\n" +
+		"Heavyweight \tC Fighter \tdef. \tD Fighter \tDecision (unanimous) \t3 \t5:00\r\n"
+	card.Result = &posted
+	e.listing.mu.Lock()
+	e.listing.events[card.ID] = card
+	e.listing.mu.Unlock()
+	e.pass()
+	e.pass()
+
+	assert.ElementsMatch(t, []string{
+		"PFL 12 | A Fighter def. B Fighter · Sub (choke) R2 1:10",
+		"PFL 12 | C Fighter def. D Fighter · Decision (unanimous) R3 5:00",
+	}, e.rec.bodies())
+}
+
+// SPT-014: the worker drops pins a week past their day.
+func TestPinsArePrunedAWeekAfterTheirDay(t *testing.T) {
+	e := newAlertEnv(t)
+	u := e.user(true)
+	old := match("800", 0, 0, StatusFinished, "")
+	old.Day = "2026-12-01"
+	e.pin(u, old)
+	e.pin(u, match("900", 0, 0, StatusScheduled, ""))
+	e.pass()
+	rows, err := e.q.SportPins(e.ctx, u)
+	require.NoError(t, err)
+	require.Len(t, rows, 1)
+	assert.Equal(t, "900", rows[0].EventID)
+}

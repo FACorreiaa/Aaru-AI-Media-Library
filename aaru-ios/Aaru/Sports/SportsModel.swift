@@ -80,8 +80,11 @@ final class SportsModel {
     private(set) var unavailable = false
     /// Follows being written, by `followKey`.
     private(set) var changing: Set<String> = []
-    /// Bumped when a follow changes, so the screen fetches what it shows again.
-    private(set) var followRevision = 0
+    /// Bumped when a follow or a star changes, so the screen fetches what it shows again.
+    var followRevision = 0
+    /// SPT-014: stars drawn before the server answers, by event id, and the ones in flight.
+    var pinOverrides: [String: Bool] = [:]
+    var pinning: Set<String> = []
     var problem: String?
     /// A follow the Sports switch would alert for, waiting for the sheet on top to close before
     /// the switch is offered (`SportsAlertOffer`).

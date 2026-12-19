@@ -41,6 +41,7 @@ import kotlinx.serialization.Contextual
  * @param venue 
  * @param round 
  * @param imageUrl 
+ * @param isPinned The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public.
  */
 @Serializable
 
@@ -96,7 +97,11 @@ public data class SportEvent (
     val round: kotlin.String? = null,
 
     @SerialName(value = "imageUrl")
-    val imageUrl: kotlin.String? = null
+    val imageUrl: kotlin.String? = null,
+
+    /* The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public. */
+    @SerialName(value = "isPinned")
+    val isPinned: kotlin.Boolean? = null
 
 ) {
 

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -714,4 +715,68 @@ func TestSportAlertsSwitch(t *testing.T) {
 	settings = decode[map[string]any](t, h.do(http.MethodPut, "/v1/me/notifications", bearer, map[string]any{"sports": true}))
 	assert.Equal(t, true, settings["sports"])
 	assert.Equal(t, true, settings["airing"], "a switch left out keeps its value")
+}
+
+// SPT-014: a pinned match shows in Favorites on its day even in a league nobody follows, is
+// marked on every signed-in view of it, and goes with an unpin. Pins stop at 50.
+func TestSportPins(t *testing.T) {
+	fake := sportsProvider()
+	match := sampleMatch("2001", "41", "42", "4999", "2026-12-20T15:00:00Z", "", nil, nil)
+	fake.events["2001"] = match
+	for i := range sports.PinLimit {
+		id := strconv.Itoa(3000 + i)
+		fake.events[id] = sampleMatch(id, "51", "52", "4999", "2027-01-05T15:00:00Z", "", nil, nil)
+	}
+	fake.events["4000"] = sampleMatch("4000", "51", "52", "4999", "2027-01-06T15:00:00Z", "", nil, nil)
+	clock := *instant("2026-12-19T10:00:00Z")
+	h := newHarness(t, withSportsAt(fake, &clock))
+	_, bearer := h.signIn()
+
+	pinned := h.do(http.MethodPut, "/v1/me/sport-pins/2001", bearer, nil)
+	require.Equal(t, http.StatusOK, pinned.Code, pinned.Body.String())
+	pin := decode[map[string]any](t, pinned)
+	assert.Equal(t, "Team 41 vs Team 42", pin["name"])
+	assert.Equal(t, "2026-12-20", pin["day"])
+	assert.Equal(t, true, pin["hasSides"])
+	assert.Equal(t, http.StatusOK, h.do(http.MethodPut, "/v1/me/sport-pins/2001", bearer, nil).Code, "idempotent")
+
+	day := decode[map[string]any](t, h.do(http.MethodGet,
+		"/v1/sports/schedule?date=2026-12-20&tz=UTC&scope=favorites", bearer, nil))
+	groups := day["groups"].([]any)
+	require.Len(t, groups, 1, "a user with no follows still sees the match they starred")
+	event := groups[0].(map[string]any)["events"].([]any)[0].(map[string]any)
+	assert.Equal(t, "2001", event["id"])
+	assert.Equal(t, true, event["isPinned"])
+	assert.Equal(t, false, event["isFavorite"])
+
+	detail := decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/events/2001", bearer, nil))
+	assert.Equal(t, true, detail["event"].(map[string]any)["isPinned"])
+
+	list := decode[map[string]any](t, h.do(http.MethodGet, "/v1/me/sport-pins", bearer, nil))
+	assert.Len(t, list["items"], 1)
+
+	export := decode[map[string]any](t, h.do(http.MethodGet, "/v1/me/export?format=json", bearer, nil))
+	assert.Len(t, export["sports"].(map[string]any)["pins"], 1, "the export carries pins")
+
+	assert.Equal(t, http.StatusNotFound, h.do(http.MethodPut, "/v1/me/sport-pins/9999", bearer, nil).Code)
+	assert.Equal(t, http.StatusNotFound, h.do(http.MethodPut, "/v1/me/sport-pins/abc", bearer, nil).Code)
+
+	// Fill to the limit (one is already pinned), then one more is refused.
+	for i := range sports.PinLimit - 1 {
+		res := h.do(http.MethodPut, "/v1/me/sport-pins/"+strconv.Itoa(3000+i), bearer, nil)
+		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
+		clock = clock.Add(2 * time.Second) // the per-user event limit
+	}
+	over := h.do(http.MethodPut, "/v1/me/sport-pins/4000", bearer, nil)
+	assert.Equal(t, http.StatusConflict, over.Code)
+	assert.Contains(t, over.Body.String(), "too_many_pins")
+
+	assert.Equal(t, http.StatusNoContent, h.do(http.MethodDelete, "/v1/me/sport-pins/2001", bearer, nil).Code)
+	detail = decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/events/2001", bearer, nil))
+	assert.Equal(t, false, detail["event"].(map[string]any)["isPinned"])
+
+	// A week after its day a pin is gone, before the prune runs.
+	clock = *instant("2027-01-14T10:00:00Z")
+	list = decode[map[string]any](t, h.do(http.MethodGet, "/v1/me/sport-pins", bearer, nil))
+	assert.Empty(t, list["items"])
 }

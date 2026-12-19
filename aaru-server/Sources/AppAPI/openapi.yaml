@@ -2456,6 +2456,53 @@ paths:
           description: Not followed any more, or never was.
         default:
           $ref: '#/components/responses/Error'
+  /v1/me/sport-pins:
+    get:
+      operationId: listSportPins
+      summary: The matches and cards the user starred (SPT-014), soonest first.
+      description: >-
+        Each is the snapshot the server took when it was pinned. A pin goes 7 days after its event.
+      responses:
+        '200':
+          description: The pins.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: '#/components/schemas/SportPin'}
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/me/sport-pins/{eventId}:
+    parameters:
+      - {name: eventId, in: path, required: true, schema: {type: string}}
+    put:
+      operationId: pinSportEvent
+      summary: Stars one match or card by the sports provider's event id (SPT-014). Idempotent.
+      description: >-
+        The server looks the event up and keeps its own snapshot. It shows in Favorites on its day
+        and alerts like a followed team's match with sports alerts on. Never a library write,
+        never journaled, never shown to friends. 404 when the provider does not know the id, 409
+        `too_many_pins` past 50, 503 when Sports are off.
+      responses:
+        '200':
+          description: Pinned.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SportPin'}
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: unpinSportEvent
+      summary: Removes the star. Idempotent.
+      responses:
+        '204':
+          description: Not pinned any more, or never was.
+        default:
+          $ref: '#/components/responses/Error'
   /v1/me/sport-settings:
     get:
       operationId: getSportSettings
@@ -6045,6 +6092,11 @@ components:
         round: {type: string}
         imageUrl: {type: string}
         isFavorite: {type: boolean, description: A followed team or player's team plays in it.}
+        isPinned:
+          type: boolean
+          description: >-
+            The signed-in user starred it (SPT-014). Absent on a share link's preview, which is
+            public.
     SportFavorite:
       type: object
       required: [entity, live, pending]
@@ -6205,6 +6257,19 @@ components:
         watchCountryCode:
           type: [string, 'null']
           description: ISO 3166-1 alpha-2; null or absent clears it.
+    SportPin:
+      type: object
+      required: [eventId, name, sport, hasSides, day, createdAt]
+      properties:
+        eventId: {type: string}
+        name: {type: string}
+        sport: {type: string}
+        leagueId: {type: string}
+        league: {type: string}
+        hasSides: {type: boolean, description: A match (home and away); false for a card.}
+        startsAt: {type: string, format: date-time}
+        day: {type: string, format: date, description: The event's UTC day.}
+        createdAt: {type: string, format: date-time}
     SportsExport:
       type: object
       required: [follows]
@@ -6212,6 +6277,9 @@ components:
         follows:
           type: array
           items: {$ref: '#/components/schemas/SportEntity'}
+        pins:
+          type: array
+          items: {$ref: '#/components/schemas/SportPin'}
         watchCountryCode: {type: string}
     ConcertPlace:
       type: object
