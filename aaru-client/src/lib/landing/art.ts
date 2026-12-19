@@ -135,7 +135,7 @@ export const KIND_CARDS: KindCard[] = [
     id: 'sports',
     name: 'Sports',
     pitch:
-      'The seasons, races and matches you follow, next to everything else.',
+      'The seasons, races and matches you follow, with an alert when your team scores.',
     shape: 'poster',
     covers: [
       { title: 'F1', caption: 'Season' },

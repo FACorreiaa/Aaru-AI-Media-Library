@@ -6,6 +6,7 @@ import { ImportSources } from '../components/ImportSources'
 import { KindCard } from '../components/KindCard'
 import { LegalLinks } from '../components/LegalPage'
 import { PosterFan } from '../components/PosterFan'
+import { SportsLive } from '../components/SportsLive'
 import { StoreButtons } from '../components/StoreButtons'
 import { cardClass } from '~/components/ui'
 // No `cn` here: it brings tailwind-merge, and the landing page joins no conflicting classes.
@@ -50,6 +51,10 @@ const faqs: Array<[string, string]> = [
   [
     'Where can I import from?',
     'Trakt, Stremio, IMDb, Letterboxd, Goodreads, Netflix, TV Time, MyAnimeList, AniList and a Pogdesign CAT show list. Any other CSV is read by its column names.',
+  ],
+  [
+    'Can I bring my Kindle books?',
+    'Yes, through Goodreads. Link your Amazon account in Goodreads, export your Goodreads library, and import that file into Aaru. Kindle has no export Aaru can read on its own.',
   ],
   [
     'Does it handle anime properly?',
@@ -194,6 +199,8 @@ function Landing() {
             <For each={KIND_CARDS}>{(kind) => <KindCard kind={kind} />}</For>
           </div>
         </section>
+
+        <SportsLive />
 
         <section id="how" class="scroll-mt-6 bg-surface">
           <div class="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-24">

@@ -21,7 +21,7 @@ Ask in your own words, typed or spoken, from the owl or straight from Search: wh
 
 MORE THAN THE SCREEN
 - Music: your albums, and the listening history your scrobbler sends, with concerts near you or by the artists you keep
-- Sports: follow leagues, teams and players, with fixtures, live scores and where a match is on
+- Sports: follow leagues, teams, players and fighters, with fixtures, live scores, league tables and where a match is on; alerts for kick-off, goals and full time, the match on your lock screen, and UFC and boxing results fight by fight
 - Your month and year as a Recap, streaks and badges for the days you keep going
 
 PRIVATE BY DEFAULT
@@ -34,6 +34,8 @@ WITH FRIENDS, IF YOU WANT
 
 ON EVERY SCREEN
 iPhone, iPad and Mac, and the web at aaruapp.com. Export everything you keep, or delete your account, from Settings at any time.
+
+Connect Aaru to MCP-compatible AI assistants to ask questions about your own data. Optional; you control access and can revoke it anytime.
 
 Aaru uses the TMDB API but is not endorsed or certified by TMDB. Aaru uses Trakt but is not endorsed or certified by Trakt. Catalog data also comes from AniList, Open Library, MusicBrainz, TVmaze and JustWatch.
 
