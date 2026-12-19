@@ -115,12 +115,7 @@ func (s *Service) favorite(entity Entity, src *source, live map[string]Event, no
 	for _, e := range append(slices.Clone(upcoming), past...) {
 		listed = append(listed, Normalized(e, live, now))
 	}
-	concerns := func(e Event) bool {
-		if src.kind == KindTeam {
-			return e.Involves(src.id)
-		}
-		return e.LeagueID != nil && *e.LeagueID == src.id
-	}
+	concerns := src.concerns
 	// The listed copy carries badges and the round; the feed adds games the list missed.
 	playing := []Event{}
 	listedIDs := map[string]bool{}
@@ -148,6 +143,93 @@ func (s *Service) favorite(entity Entity, src *source, live map[string]Event, no
 	}
 	sort.SliceStable(playing, func(a, b int) bool { return sortKey(playing[a]) < sortKey(playing[b]) })
 	return Favorite{Entity: entity, Live: playing, Next: next, Last: last, Pending: !hasNext || !hasPrevious}
+}
+
+// MARK: Entity
+
+// EntityPage is SPT-013 · one league, team or player: whether the user follows it, what is live,
+// its next fixtures (soonest first) and its results (latest first). A player's are their team's,
+// a fighter's their promotion's cards.
+type EntityPage struct {
+	Entity    Entity
+	Following bool
+	Live      []Event
+	Next      []Event
+	Previous  []Event
+	// Pending is still being fetched; ask again in a few seconds.
+	Pending bool
+}
+
+// EntityPage is the page of one league, team or player; nil when the provider does not know it.
+// A followed one is its snapshot, so it shows while the provider is down.
+func (s *Service) EntityPage(ctx context.Context, kind EntityKind, id string, userID uuid.UUID) (*EntityPage, error) {
+	if s.Listing == nil {
+		return nil, ErrSportsOff
+	}
+	follows, err := s.Follows(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	now := s.now()
+	page := &EntityPage{Live: []Event{}, Next: []Event{}, Previous: []Event{}}
+	for _, f := range follows {
+		if f.Kind == kind && f.ID == id {
+			page.Entity, page.Following = f, true
+		}
+	}
+	if !page.Following {
+		found := s.lookup(ctx, kind, id, now)
+		if found == nil {
+			return nil, nil //nolint:nilnil // none: the handler answers 404
+		}
+		page.Entity = s.resolved(ctx, *found, now)
+	}
+	src := sourceOf(page.Entity)
+	if src == nil {
+		return page, nil
+	}
+	s.primeLive(ctx, now)
+	keys := s.primeSchedules(ctx, src.kind, src.id, now)
+	s.cache.Settle(ctx, append(slices.Clone(keys), liveKey), s.Patience)
+	live := s.liveByID()
+	concerns := src.concerns
+	seen := map[string]bool{}
+	for i, key := range keys {
+		if !s.cache.Has(key) {
+			page.Pending = true
+			continue
+		}
+		listed, _ := Cached[[]Event](s.cache, key)
+		for _, raw := range listed {
+			e := Normalized(raw, live, now)
+			if seen[e.ID] || !concerns(e) {
+				continue
+			}
+			seen[e.ID] = true
+			switch {
+			case e.Status == StatusLive:
+				page.Live = append(page.Live, e)
+			case i == 0 && e.Status != StatusFinished:
+				page.Next = append(page.Next, e)
+			default:
+				page.Previous = append(page.Previous, e)
+			}
+		}
+	}
+	// The feed adds a game the lists missed.
+	for _, e := range live {
+		if !seen[e.ID] && concerns(e) {
+			seen[e.ID] = true
+			page.Live = append(page.Live, e)
+		}
+	}
+	byStart := func(list []Event) {
+		sort.SliceStable(list, func(a, b int) bool { return sortKey(list[a]) < sortKey(list[b]) })
+	}
+	byStart(page.Live)
+	byStart(page.Next)
+	sort.SliceStable(page.Previous, func(a, b int) bool { return sortKey(page.Previous[a]) > sortKey(page.Previous[b]) })
+	return page, nil
 }
 
 // MARK: Schedule

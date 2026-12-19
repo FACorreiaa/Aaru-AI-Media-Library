@@ -11324,6 +11324,86 @@ public struct Client: APIProtocol {
             }
         )
     }
+    /// One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player's are their team's, or a fighter's their promotion's cards.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/entities/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//v1/sports/entities/{kind}/{id}/get(getSportEntity)`.
+    public func getSportEntity(_ input: Operations.GetSportEntity.Input) async throws -> Operations.GetSportEntity.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.GetSportEntity.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/v1/sports/entities/{}/{}",
+                    parameters: [
+                        input.path.kind,
+                        input.path.id
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetSportEntity.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.SportEntityPage.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                default:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Components.Responses._Error.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorResponse.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .`default`(
+                        statusCode: response.status.code,
+                        .init(body: body)
+                    )
+                }
+            }
+        )
+    }
     /// The leagues, teams and players the user follows in Sports, oldest first.
     ///
     /// - Remark: HTTP `GET /v1/me/sport-follows`.

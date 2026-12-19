@@ -159,6 +159,46 @@ func (s *Server) GetSportEvent(ctx context.Context, req api.GetSportEventRequest
 	}, nil
 }
 
+// GetSportEntity is one league, team or player's page (SPT-013).
+func (s *Server) GetSportEntity(ctx context.Context, req api.GetSportEntityRequestObject) (api.GetSportEntityResponseObject, error) {
+	userID, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	kind := sports.EntityKind(req.Kind)
+	if !kind.Valid() || !isSportsProviderID(req.Id) {
+		return nil, apperr.NotFound()
+	}
+	if err := s.Sports.AllowEvent(userID); err != nil {
+		return nil, err
+	}
+	page, err := s.Sports.EntityPage(ctx, kind, req.Id, userID)
+	if errors.Is(err, sports.ErrSportsOff) {
+		return api.GetSportEntity200JSONResponse{
+			Entity: api.SportEntity{Kind: req.Kind, Id: req.Id}, Live: []api.SportEvent{}, Next: []api.SportEvent{},
+			Previous: []api.SportEvent{}, Unavailable: true,
+		}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if page == nil {
+		return nil, apperr.NotFound("No such league, team or player.")
+	}
+	following := map[string]bool{sportFollowKey(page.Entity): page.Following}
+	events := func(list []sports.Event) []api.SportEvent {
+		out := make([]api.SportEvent, 0, len(list))
+		for _, e := range list {
+			out = append(out, sportEventDTO(e, false))
+		}
+		return out
+	}
+	return api.GetSportEntity200JSONResponse{
+		Entity: sportEntityDTO(page.Entity, following), Live: events(page.Live), Next: events(page.Next),
+		Previous: events(page.Previous), Pending: page.Pending,
+	}, nil
+}
+
 // GetSportStandingsList is the Tables tab: the user's leagues' tables (SPT-006).
 func (s *Server) GetSportStandingsList(ctx context.Context, _ api.GetSportStandingsListRequestObject) (api.GetSportStandingsListResponseObject, error) {
 	userID, err := currentUser(ctx)

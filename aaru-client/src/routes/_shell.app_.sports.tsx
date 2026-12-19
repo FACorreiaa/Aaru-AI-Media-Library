@@ -4,9 +4,11 @@ import {
   Index,
   Match,
   Show,
+  Suspense,
   Switch,
   createEffect,
   createSignal,
+  lazy,
   onMount,
 } from 'solid-js'
 import { Alert, AlertDescription, Button, Skeleton } from '~/components/ui'
@@ -26,12 +28,20 @@ import { ALERT_OFFER_SHOWN_KEY, offersAlerts } from '../lib/sports/alert-offer'
 import { followKey, inWindow } from '../lib/sports/model'
 import type {
   SportEntity,
+  SportEntityRef,
   SportEvent,
   SportSettings,
 } from '../lib/sports/model'
 import { sportSettingsQuery } from '../lib/sports/query'
 import { followSport, getSportEvent, unfollowSport } from '../lib/sports/server'
 import { viewerTimeZone } from '../lib/timezone'
+
+// SPT-013: a team, player or league sheet loads on its first open.
+const EntitySheet = lazy(() =>
+  import('../components/sports/EntitySheet').then((m) => ({
+    default: m.EntitySheet,
+  })),
+)
 
 const SPORTS_DB = 'https://www.thesportsdb.com'
 
@@ -75,6 +85,23 @@ function SportsPage() {
   const searched = lastShown(() => (searching() ? true : null))
   const [event, setEvent] = createSignal<SportEvent | null>(null)
   const shownEvent = lastShown(event)
+  // SPT-013: one league, team or player's sheet. Only one sheet is open at a time.
+  const [openedEntity, setEntity] = createSignal<SportEntityRef | null>(null)
+  const shownEntity = lastShown(openedEntity)
+  const openEntity = (ref: SportEntityRef) => {
+    setEvent(null)
+    setSearching(false)
+    setEntity({
+      kind: ref.kind,
+      id: ref.id,
+      name: ref.name,
+      badgeUrl: ref.badgeUrl,
+    })
+  }
+  const openEvent = (next: SportEvent) => {
+    setEntity(null)
+    setEvent(next)
+  }
   const [overrides, setOverrides] = createSignal(new Map<string, boolean>())
   const [busy, setBusy] = createSignal(new Set<string>())
   const [version, setVersion] = createSignal(0)
@@ -270,7 +297,7 @@ function SportsPage() {
                       timeZone={timeZone()}
                       scope="favorites"
                       version={version()}
-                      onOpenEvent={setEvent}
+                      onOpenEvent={openEvent}
                       onSearch={() => setSearching(true)}
                     />
                     <Show when={date(day()) === day()}>
@@ -284,7 +311,8 @@ function SportsPage() {
                         isFollowing={isFollowing}
                         isBusy={isBusy}
                         onToggle={(entity) => void toggle(entity)}
-                        onOpenEvent={setEvent}
+                        onOpenEvent={openEvent}
+                        onOpenEntity={openEntity}
                         onSearch={() => setSearching(true)}
                       />
                     </Show>
@@ -296,7 +324,7 @@ function SportsPage() {
                       timeZone={timeZone()}
                       scope="all"
                       version={version()}
-                      onOpenEvent={setEvent}
+                      onOpenEvent={openEvent}
                       onSearch={() => setSearching(true)}
                     />
                   </Match>
@@ -327,6 +355,7 @@ function SportsPage() {
           isFollowing={isFollowing}
           isBusy={isBusy}
           onToggle={(entity) => void toggle(entity)}
+          onOpenEntity={openEntity}
           toggleProblem={problem()}
           onClose={() => setSearching(false)}
         />
@@ -347,8 +376,26 @@ function SportsPage() {
             open={event() !== null}
             timeZone={timeZone()}
             today={today() ?? localDayKey(new Date())}
+            onOpenEntity={openEntity}
             onClose={() => setEvent(null)}
           />
+        )}
+      </Show>
+      <Show when={shownEntity()}>
+        {(shown) => (
+          <Suspense>
+            <EntitySheet
+              entity={shown()}
+              open={openedEntity() !== null}
+              timeZone={timeZone()}
+              today={today() ?? localDayKey(new Date())}
+              isFollowing={isFollowing}
+              isBusy={isBusy}
+              onToggle={(entity) => void toggle(entity)}
+              onOpenEvent={openEvent}
+              onClose={() => setEntity(null)}
+            />
+          </Suspense>
         )}
       </Show>
     </div>

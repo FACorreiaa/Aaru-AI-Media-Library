@@ -695,6 +695,11 @@ colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-
   grouped by league under the league badge; leagues with a favorite first. A row is time or
   clock, the two sides with badges, the score; a followed team's row, and a followed fighter's or
   promotion's card, carries the amber accent.
+- **Team, player and league pages** (SPT-013, owner 2026-12-19). A follow card's badge and
+  name, an event's side and a search hit open a sheet for that one: badge, name, what it is and
+  Follow, then Live, Next (soonest first) and Results (latest first), a few each way as the
+  provider lists them, each row opening its event. A fighter's are their promotion's cards. "No
+  fixtures listed" when the provider has none.
 - **Tables** (SPT-006, owner 2026-12-14). One card per league the user follows, then their
   followed teams' leagues, at most ten: badge, name, season, then the table: rank, team with
   badge, P, W, D, L, GD, Pts and form. A followed team's row carries the amber edge; the

@@ -2122,6 +2122,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/sports/entities/{kind}/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player's are their team's, or a fighter's their promotion's cards. */
+    get: operations['getSportEntity']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/me/sport-follows': {
     parameters: {
       query?: never
@@ -4957,6 +4974,17 @@ export interface components {
       last?: components['schemas']['SportEvent']
       /** @description Still being fetched; ask again in a few seconds. */
       pending: boolean
+    }
+    /** @description SPT-013: one league, team or player. `next` is soonest first, `previous` latest first; the provider lists a few each way. */
+    SportEntityPage: {
+      entity: components['schemas']['SportEntity']
+      live: components['schemas']['SportEvent'][]
+      next: components['schemas']['SportEvent'][]
+      previous: components['schemas']['SportEvent'][]
+      /** @description Still being fetched; ask again in a few seconds. */
+      pending: boolean
+      /** @description Sports are off on this server. */
+      unavailable: boolean
     }
     SportFavorites: {
       items: components['schemas']['SportFavorite'][]
@@ -9700,6 +9728,30 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['SportEventDetail']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  getSportEntity: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        kind: components['schemas']['SportEntityKind']
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The entity and its fixtures. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SportEntityPage']
         }
       }
       default: components['responses']['Error']

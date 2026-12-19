@@ -4,6 +4,8 @@ import SwiftUI
 /// kind, and follow or unfollow from the row. Before anything is typed, the fixed picks.
 struct SportsSearchView: View {
     let model: SportsModel
+    /// SPT-013: a hit's own page.
+    @State private var openEntity: SportEntityLink?
 
     /// The search scope: everything, or one kind.
     private enum Scope: String, CaseIterable, Identifiable {
@@ -57,7 +59,7 @@ struct SportsSearchView: View {
                 if query.text.count < Self.minimum {
                     Section {
                         ForEach(model.suggestions, id: \.followKey) { entity in
-                            SportEntityRow(entity: entity, model: model)
+                            SportEntityRow(entity: entity, model: model) { openEntity = SportEntityLink(entity) }
                         }
                     } header: {
                         if !model.suggestions.isEmpty {
@@ -66,7 +68,7 @@ struct SportsSearchView: View {
                     }
                 } else {
                     ForEach(results, id: \.followKey) { entity in
-                        SportEntityRow(entity: entity, model: model)
+                        SportEntityRow(entity: entity, model: model) { openEntity = SportEntityLink(entity) }
                     }
                 }
             }
@@ -89,6 +91,9 @@ struct SportsSearchView: View {
                 .task { await model.loadSuggestions() }
                 .task(id: query) { await search(query) }
                 .navigationTitle("Find in Sports")
+                .sheet(item: $openEntity) { link in
+                    SportEntityView(model: model, link: link)
+                }
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { dismiss() }
@@ -154,20 +159,30 @@ struct SportsSearchView: View {
 private struct SportEntityRow: View {
     let entity: SportEntity
     let model: SportsModel
+    let onOpen: () -> Void
 
     var body: some View {
         let following = model.isFollowing(entity)
         HStack(spacing: 12) {
-            SportBadge(url: entity.badgeUrl, sport: entity.sport, size: 32)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entity.name)
-                    .foregroundStyle(Color(.ink))
-                Text(entity.detail)
-                    .font(.subheadline)
-                    .foregroundStyle(Color(.muted))
-                    .lineLimit(1)
+            // SPT-013: the badge and name open its page.
+            Button(action: onOpen) {
+                HStack(spacing: 12) {
+                    SportBadge(url: entity.badgeUrl, sport: entity.sport, size: 32)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(entity.name)
+                            .foregroundStyle(Color(.ink))
+                        Text(entity.detail)
+                            .font(.subheadline)
+                            .foregroundStyle(Color(.muted))
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
+            .accessibilityHint("Opens its fixtures and results")
             Spacer(minLength: 8)
             if model.changing.contains(entity.followKey) {
                 ProgressView().controlSize(.small)

@@ -230,19 +230,7 @@ func (s *Service) Follow(ctx context.Context, kind EntityKind, id string, userID
 	if found == nil {
 		return Entity{}, ErrUnknownEntity
 	}
-	entity := *found
-	if kind == KindPlayer && entity.TeamID != nil {
-		// A player's fixtures come from their team, or (a fighter) the team's league.
-		team := s.lookup(ctx, KindTeam, *entity.TeamID, now)
-		entity.LeagueID = nil
-		if team != nil {
-			entity.LeagueID = team.LeagueID
-			if entity.TeamName == nil {
-				name := team.Name
-				entity.TeamName = &name
-			}
-		}
-	}
+	entity := s.resolved(ctx, *found, now)
 	ok, err := s.Store.Follow(ctx, entity, userID, FollowLimit, now)
 	if err != nil {
 		return Entity{}, err
@@ -251,6 +239,24 @@ func (s *Service) Follow(ctx context.Context, kind EntityKind, id string, userID
 		return Entity{}, ErrTooManyFollows
 	}
 	return entity, nil
+}
+
+// resolved fills in where a player's fixtures come from: their team, or (a fighter) the team's
+// league, which is their promotion.
+func (s *Service) resolved(ctx context.Context, entity Entity, now time.Time) Entity {
+	if entity.Kind != KindPlayer || entity.TeamID == nil {
+		return entity
+	}
+	team := s.lookup(ctx, KindTeam, *entity.TeamID, now)
+	entity.LeagueID = nil
+	if team != nil {
+		entity.LeagueID = team.LeagueID
+		if entity.TeamName == nil {
+			name := team.Name
+			entity.TeamName = &name
+		}
+	}
+	return entity
 }
 
 // Unfollow forgets a follow.

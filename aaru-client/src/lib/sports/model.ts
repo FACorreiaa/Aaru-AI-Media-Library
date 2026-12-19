@@ -7,7 +7,15 @@ import type { components } from '../api/schema'
 export type SportEntity = components['schemas']['SportEntity']
 export type SportEntityKind = components['schemas']['SportEntityKind']
 export type SportEntityList = components['schemas']['SportEntityList']
+export type SportEntityPage = components['schemas']['SportEntityPage']
 export type SportEvent = components['schemas']['SportEvent']
+/** What opens an entity's sheet (SPT-013): enough to draw its header before it loads. */
+export type SportEntityRef = {
+  kind: SportEntityKind
+  id: string
+  name: string
+  badgeUrl?: string | null
+}
 export type SportSide = components['schemas']['SportSide']
 export type SportFavorite = components['schemas']['SportFavorite']
 export type SportFavorites = components['schemas']['SportFavorites']
