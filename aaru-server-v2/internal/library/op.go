@@ -184,7 +184,9 @@ func SetEpisodes(id uuid.UUID, watch, unwatch []core.EpisodeKey) Op {
 }
 
 // InsertRun creates a rewatch or reread run from a snapshot.
-func InsertRun(s RunSnapshot) Op { return Op{Kind: OpInsertRun, Item: s.ItemID, Run: s.ID, RunSnapshot: &s} }
+func InsertRun(s RunSnapshot) Op {
+	return Op{Kind: OpInsertRun, Item: s.ItemID, Run: s.ID, RunSnapshot: &s}
+}
 
 // DeleteRun removes a rewatch or reread run.
 func DeleteRun(itemID, runID uuid.UUID) Op { return Op{Kind: OpDeleteRun, Item: itemID, Run: runID} }

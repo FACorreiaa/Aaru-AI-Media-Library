@@ -171,6 +171,14 @@ list. Nothing is written until one is tapped; once added, the Title room takes t
 The web addresses it by one provider id (`/app/catalog/show/tmdb/1399`); a title already in the
 library redirects to its room.
 
+**Again (LIB-008, owner 2026-12-19).** A finished title (not an album) offers Start rewatch /
+Start reread (not for a film) and Log a rewatch / reread, with the count beside them ("Watched
+3×"). An open run shows when it began and its progress, a reread's page or chapter, Finish and
+Stop; on a show the season map and the next-episode button tick the rewatch ("Mark S1 · E2
+rewatched"), and "Show first watch" brings the original ticks back. Finished runs are listed under
+it, each removable. Every write has the undo toast. Now lists an open run as "Rewatching" or
+"Rereading".
+
 - Left or top: poster, status chips, `isOwned`, rating.
 - Center: **season map** — a heat grid of episodes (Serializd energy, calmer). The agent can
   paint a season in one move, then you tap to correct two episodes.

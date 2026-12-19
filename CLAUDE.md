@@ -230,6 +230,10 @@ Use these words in code, APIs, and UI:
   book, album), any catalog title. Profile data shown on the profile: not a library write, not
   journaled, not a List
 - **Progress** — episode ticks for TV; page/percentage optional for books
+- **Run** — one rewatch or reread of a finished title (LIB-008, owner 2026-12-19): started and
+  ticked over days, or logged in one tap. Never a status: the item stays `finished`, and its first
+  watch's ticks and position never change. A show's rewatch ticks its own episodes. The UI says
+  "Rewatch" (films, shows, anime) or "Reread" (books, manga); albums have none
 - **List** — user-curated collection of library items, stored as membership rows. A list the owl
   planned in stages carries *steps* (a roadmap, GRAPH-003, `list_roadmaps`): a heading and note per
   step, a note, Optional and a side-by-side pair per title, and the titles Aaru could not find as

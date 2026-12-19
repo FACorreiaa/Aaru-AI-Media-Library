@@ -16,43 +16,13 @@ struct NowItem: Identifiable {
     }
 
     init(_ entry: LibraryEntry) {
-        self.entry = entry
-        kind = MediaKind(type: entry.title._type, isAnime: entry.title.isAnime)
+        let kind = MediaKind(type: entry.title._type, isAnime: entry.title.isAnime)
         if let active = entry.activeRun {
-            if let progress = active.progress, progress.airedCount > 0 {
-                done = min(1, Double(progress.watchedCount) / Double(progress.airedCount))
-                label = String(
-                    localized: "Rewatching · \(String(progress.watchedCount)) of \(String(progress.airedCount)) episodes"
-                )
-                next = progress.nextEpisode
-            } else if kind == .manga {
-                let chapter = active.mangaProgress?.chapter
-                done = chapter.flatMap { read in entry.title.chapterCount.map { min(1, Double(read) / Double($0)) } }
-                if let chapter {
-                    label = entry.title.chapterCount.map {
-                        String(localized: "Rereading · Ch \(String(chapter)) of \(String($0))")
-                    } ?? String(localized: "Rereading · Ch \(String(chapter))")
-                } else {
-                    label = String(localized: "Rereading")
-                }
-                next = nil
-            } else if let percent = active.bookProgress?.percent {
-                done = min(1, percent / 100)
-                label = String(localized: "Rereading · \(Int(percent.rounded()))%")
-                next = nil
-            } else if let page = active.bookProgress?.page {
-                let pages = entry.title.pageCount
-                done = pages.map { min(1, Double(page) / Double($0)) }
-                label = pages.map { String(localized: "Rereading · Page \(String(page)) of \(String($0))") }
-                    ?? String(localized: "Rereading · Page \(String(page))")
-                next = nil
-            } else {
-                done = nil
-                label = kind == .book ? String(localized: "Rereading") : String(localized: "Rewatching")
-                next = nil
-            }
+            self = Self.revisiting(entry, active, kind: kind)
             return
         }
+        self.entry = entry
+        self.kind = kind
         if let progress = entry.progress, progress.airedCount > 0 {
             done = min(1, Double(progress.watchedCount) / Double(progress.airedCount))
             label = String(localized: "\(String(progress.watchedCount)) of \(String(progress.airedCount)) episodes")
@@ -83,6 +53,90 @@ struct NowItem: Identifiable {
             }
             next = nil
         }
+    }
+
+    /// An open rewatch or reread (LIB-008): read from the run, never the first watch.
+    private static func revisiting(
+        _ entry: LibraryEntry,
+        _ run: Components.Schemas.LibraryRunSummary,
+        kind: MediaKind
+    ) -> NowItem {
+        if let progress = run.progress, progress.airedCount > 0 {
+            let watched = String(progress.watchedCount)
+            let aired = String(progress.airedCount)
+            return NowItem(
+                entry: entry, kind: kind,
+                done: min(1, Double(progress.watchedCount) / Double(progress.airedCount)),
+                label: String(localized: "Rewatching · \(watched) of \(aired) episodes"),
+                next: progress.nextEpisode
+            )
+        }
+        if kind == .book || kind == .manga {
+            return rereading(entry, run, kind: kind)
+        }
+        return NowItem(entry: entry, kind: kind, done: nil, label: String(localized: "Rewatching"), next: nil)
+    }
+
+    /// A reread's page, percent or chapter.
+    private static func rereading(
+        _ entry: LibraryEntry,
+        _ run: Components.Schemas.LibraryRunSummary,
+        kind: MediaKind
+    ) -> NowItem {
+        if kind == .manga, let chapter = run.mangaProgress?.chapter {
+            guard let total = entry.title.chapterCount else {
+                return NowItem(
+                    entry: entry,
+                    kind: kind,
+                    done: nil,
+                    label: String(localized: "Rereading · Ch \(String(chapter))"),
+                    next: nil
+                )
+            }
+            return NowItem(
+                entry: entry, kind: kind,
+                done: min(1, Double(chapter) / Double(total)),
+                label: String(localized: "Rereading · Ch \(String(chapter)) of \(String(total))"),
+                next: nil
+            )
+        }
+        if let percent = run.bookProgress?.percent {
+            return NowItem(
+                entry: entry,
+                kind: kind,
+                done: min(1, percent / 100),
+                label: String(localized: "Rereading · \(Int(percent.rounded()))%"),
+                next: nil
+            )
+        }
+        if let page = run.bookProgress?.page {
+            guard let pages = entry.title.pageCount else {
+                return NowItem(
+                    entry: entry,
+                    kind: kind,
+                    done: nil,
+                    label: String(localized: "Rereading · Page \(String(page))"),
+                    next: nil
+                )
+            }
+            return NowItem(
+                entry: entry, kind: kind,
+                done: min(1, Double(page) / Double(pages)),
+                label: String(localized: "Rereading · Page \(String(page)) of \(String(pages))"),
+                next: nil
+            )
+        }
+        return NowItem(entry: entry, kind: kind, done: nil, label: String(localized: "Rereading"), next: nil)
+    }
+
+    private init(
+        entry: LibraryEntry, kind: MediaKind, done: Double?, label: String, next: Components.Schemas.EpisodeRef?
+    ) {
+        self.entry = entry
+        self.kind = kind
+        self.done = done
+        self.label = label
+        self.next = next
     }
 }
 
@@ -157,8 +211,7 @@ extension LibraryEntry {
 extension LibraryModel {
     /// In-progress items and active rewatches/rereads of a kind (or all), newest activity first.
     private func nowItems(kind: MediaKind?) -> [NowItem] {
-        entries.values
-            .filter { $0.status == .inProgress || $0.activeRun != nil }
+        inProgressOrRevisiting
             .sorted { $0.recentAt > $1.recentAt }
             .map(NowItem.init)
             .filter { kind == nil || $0.kind == kind }

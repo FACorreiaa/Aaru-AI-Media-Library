@@ -17,6 +17,7 @@ import (
 // RunClearable names the optional run fields a patch may clear.
 type RunClearable string
 
+// The run fields a patch may clear.
 const (
 	RunClearNotes         RunClearable = "notes"
 	RunClearBookProgress  RunClearable = "bookProgress"
@@ -25,14 +26,14 @@ const (
 
 // RunPatch is an update to a rewatch or reread run.
 type RunPatch struct {
-	Finished        *bool
-	FinishedAt      *time.Time
-	BookPage        *int
-	BookPercent     *float64
-	MangaChapter    *int
-	MangaVolume     *int
-	Notes           *string
-	Clear           map[RunClearable]bool
+	Finished     *bool
+	FinishedAt   *time.Time
+	BookPage     *int
+	BookPercent  *float64
+	MangaChapter *int
+	MangaVolume  *int
+	Notes        *string
+	Clear        map[RunClearable]bool
 }
 
 // StartRunRequest starts an active rewatch/reread run or immediately logs a completed one.
@@ -240,7 +241,7 @@ func (s *Service) SetRunEpisode(ctx context.Context, itemID, runID, user uuid.UU
 	} else {
 		unwatch = []core.EpisodeKey{key}
 	}
-	write, err := s.prepareRunProgress(ctx, watch, unwatch, show, *run, "run_episode",
+	write, err := s.prepareRunProgress(watch, unwatch, show, *run, "run_episode",
 		"Marked "+key.String()+" of "+show.Entry.Title.Title+" "+verb)
 	if err != nil {
 		return ProgressWrite{}, err
@@ -274,7 +275,7 @@ func (s *Service) MarkRunSeasonWatched(ctx context.Context, itemID, runID, user 
 		return ProgressWrite{}, validation("season", "No aired episodes in season "+strconv.Itoa(season)+".")
 	}
 	summary := "Marked season " + strconv.Itoa(season) + " of " + show.Entry.Title.Title + " rewatched"
-	write, err := s.prepareRunProgress(ctx, keys, nil, show, *run, "run_season", summary)
+	write, err := s.prepareRunProgress(keys, nil, show, *run, "run_season", summary)
 	if err != nil {
 		return ProgressWrite{}, err
 	}
@@ -340,7 +341,7 @@ func (s *Service) MarkRunShowWatched(ctx context.Context, itemID, runID, user uu
 	return RunShowWatched{Entry: entry, Action: &action, Episodes: len(unwatched)}, nil
 }
 
-func (s *Service) prepareRunProgress(ctx context.Context, watch, unwatch []core.EpisodeKey, show ShowContext, run Run, kind, summary string) (PreparedWrite, error) {
+func (s *Service) prepareRunProgress(watch, unwatch []core.EpisodeKey, show ShowContext, run Run, kind, summary string) (PreparedWrite, error) {
 	itemID := show.Entry.Item.ID
 	watched := map[core.EpisodeKey]bool{}
 	for _, k := range run.Watched {
