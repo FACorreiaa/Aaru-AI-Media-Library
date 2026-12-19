@@ -2058,7 +2058,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** One day of events for the leagues the user follows, favorites highlighted (SPT-002). */
+    /** One day of events for the leagues the user follows, favorites highlighted (SPT-002, SPT-010). */
     get: operations['getSportSchedule']
     put?: never
     post?: never
@@ -4880,6 +4880,8 @@ export interface components {
       badgeUrl?: string
       events: components['schemas']['SportEvent'][]
     }
+    /** @enum {string} */
+    SportScheduleScope: 'all' | 'favorites'
     SportSchedule: {
       date: string
       /** @description Leagues with a favorite first, then by name. */
@@ -9463,10 +9465,12 @@ export interface operations {
   getSportSchedule: {
     parameters: {
       query: {
-        /** @description The local day, YYYY-MM-DD. */
+        /** @description The local day, YYYY-MM-DD, at most 366 days from today (422 otherwise). */
         date: string
         /** @description The IANA time zone the day is in. Default UTC. */
         tz?: string
+        /** @description `all` (default) is every event of the followed leagues and of the leagues of followed teams and players. `favorites` keeps only the day's events of a followed league, team, player's team or fighter's promotion (SPT-010). */
+        scope?: components['schemas']['SportScheduleScope']
       }
       header?: never
       path?: never

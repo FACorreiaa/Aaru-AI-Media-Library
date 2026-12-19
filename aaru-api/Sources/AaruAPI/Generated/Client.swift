@@ -10989,7 +10989,7 @@ public struct Client: APIProtocol {
             }
         )
     }
-    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002).
+    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002, SPT-010).
     ///
     /// - Remark: HTTP `GET /v1/sports/schedule`.
     /// - Remark: Generated from `#/paths//v1/sports/schedule/get(getSportSchedule)`.
@@ -11020,6 +11020,13 @@ public struct Client: APIProtocol {
                     explode: true,
                     name: "tz",
                     value: input.query.tz
+                )
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "scope",
+                    value: input.query.scope
                 )
                 converter.setAcceptHeader(
                     in: &request.headerFields,

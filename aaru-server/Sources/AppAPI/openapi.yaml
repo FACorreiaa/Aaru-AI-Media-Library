@@ -2331,18 +2331,26 @@ paths:
   /v1/sports/schedule:
     get:
       operationId: getSportSchedule
-      summary: One day of events for the leagues the user follows, favorites highlighted (SPT-002).
+      summary: One day of events for the leagues the user follows, favorites highlighted (SPT-002, SPT-010).
       parameters:
         - name: date
           in: query
           required: true
-          description: The local day, YYYY-MM-DD.
+          description: The local day, YYYY-MM-DD, at most 366 days from today (422 otherwise).
           schema: {type: string}
         - name: tz
           in: query
           required: false
           description: The IANA time zone the day is in. Default UTC.
           schema: {type: string}
+        - name: scope
+          in: query
+          required: false
+          description: >-
+            `all` (default) is every event of the followed leagues and of the leagues of followed
+            teams and players. `favorites` keeps only the day's events of a followed league, team,
+            player's team or fighter's promotion (SPT-010).
+          schema: {$ref: '#/components/schemas/SportScheduleScope'}
       responses:
         '200':
           description: The day, grouped by league.
@@ -5914,6 +5922,9 @@ components:
         events:
           type: array
           items: {$ref: '#/components/schemas/SportEvent'}
+    SportScheduleScope:
+      type: string
+      enum: [all, favorites]
     SportSchedule:
       type: object
       required: [date, groups, pending, unavailable]

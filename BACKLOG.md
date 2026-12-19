@@ -426,6 +426,16 @@ Friends and groups (design: `docs/superpowers/specs/2026-10-27-friends-groups-de
   Watching page. Derived on the server (`LibraryEntry.inBacklog`), never stored; the first live
   tick or a status set by hand brings it out for good. Imported TV and films never go there.
   Apple matches the web: six cards a group and "Show all N".
+- **Sports by any day, dated favorites and pinned events (owner, 2026-12-19).** One day bar over
+  Favorites, All and Tables: a strip a month either way, a calendar to any day within a year, and
+  Today. Favorites becomes that day's events of what the user follows (a followed team's games, a
+  followed fighter's or promotion's cards, a followed league's events), with the follow cards
+  (live, next, last) under it on today. A team, player or league opens a page of its own with its
+  next fixtures and results. Users can also pin (star) one event, a match or a card: a **Sport
+  pin**, kept as the event's id and a small snapshot until 7 days after it, then deleted; a pin
+  alerts like a followed team's match. This amends "an event is kept no longer than the cache"
+  for pins only. League-days share one fetch budget so any day within a year cannot starve the
+  provider. SPT-010…015.
 - **Sports alerts, tables and fight results (owner, 2026-12-14).** Standings (SPT-006); push for
   followed teams' matches: kick-off, goals, full time (SPT-007); a match Live Activity on iPhone
   (SPT-008); and UFC, MMA and boxing results, fight by fight, at the provider's pace (SPT-009).
@@ -3365,6 +3375,49 @@ acceptable; no paid feed).
 
 **Done when:** a card's results show on the sheet as fights, and a followed promotion's results
 arrive as alerts while the card runs or soon after.
+
+### SPT-010 · Any day and a favorites scope · M · owner, 2026-12-19
+**Needs:** SPT-002.
+`GET /v1/sports/schedule` takes any day within 366 days of today (422 past that) and
+`scope=all|favorites`. `favorites` keeps the day's events of a followed team (or a player's team),
+a followed fighter's promotion or followed promotion (its cards), and a followed league; the amber
+`isFavorite` now marks cards too. League-days share one budget, 40 fetches a minute for everyone
+together: past it a day not yet held is `pending`, and the clients ask again. A day that ended
+two days ago is held a day instead of 15 minutes.
+
+**Done when:** a day a month back and a day a month ahead load with their results and fixtures,
+and the Favorites scope of a day shows only followed things.
+
+### SPT-011 · Web day bar and dated Favorites · M
+**Needs:** SPT-010.
+One day bar over Favorites and All (`view=schedule` keeps meaning All): a month either way around
+the chosen day, a calendar to any day within a year, and Today when another day is chosen.
+Favorites shows the chosen day's favorites by league, and on today the follow cards under
+"Following". Tables has no day bar.
+
+### SPT-012 · iOS and Mac day bar and dated Favorites · M
+**Needs:** SPT-010.
+SPT-011 in SwiftUI: the strip moves above Favorites and All, a calendar (a popover on Mac and
+iPad, a sheet on iPhone), Today, and a swipe across the list to the next or previous day.
+
+### SPT-013 · Team, player and league pages · M
+**Needs:** SPT-010.
+A followed card, an event's side or a search hit opens the entity: badge, name, Follow, its next
+fixtures and its results (TheSportsDB's next and previous lists, so a few each way), and a
+league's table. A fighter's are their promotion's cards.
+
+### SPT-014 · Sport pins · M · owner, 2026-12-19
+**Needs:** SPT-010.
+`sport_event_pins` (user, event id, league, sport, title, start), at most 50 a user, deleted 7 days
+after the event. `PUT`/`DELETE /v1/me/sport-pins/{eventId}` (the server reads the event itself)
+and `GET /v1/me/sport-pins`. A pinned event is in the Favorites scope of its day and carries
+`isPinned`; a star on the row and the event sheet. In the export; gone with the account.
+`docs/privacy.md` first.
+
+### SPT-015 · Pin alerts · S · owner, 2026-12-19
+**Needs:** SPT-014, SPT-007.
+A pinned match alerts like a followed team's (kick-off, scores, full time) and a pinned card sends
+every fight's result, with the `sports` switch on. A match both followed and pinned alerts once.
 
 ## P2 · Navigation by kind (owner, 2026-10-25)
 

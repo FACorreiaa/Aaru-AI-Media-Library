@@ -3,11 +3,13 @@ package httpapi
 import (
 	"aaru-go-api/internal/db/sqlc"
 	"aaru-go-api/internal/provider"
+	"aaru-go-api/internal/ratelimit"
 	"aaru-go-api/internal/sports"
 	"context"
 	"fmt"
 	"net/http"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -157,6 +159,18 @@ func sportsProvider() *fakeSports {
 func withSports(fake *fakeSports) func(*Deps) {
 	return func(d *Deps) {
 		d.Sports = sports.NewService(&sports.Store{Q: sqlc.New(d.Pool), Pool: d.Pool}, fake)
+	}
+}
+
+// withSportsAt is withSports on a clock the test moves.
+func withSportsAt(fake *fakeSports, clock *time.Time, tweak ...func(*sports.Service)) func(*Deps) {
+	return func(d *Deps) {
+		svc := sports.NewService(&sports.Store{Q: sqlc.New(d.Pool), Pool: d.Pool}, fake)
+		svc.Now = func() time.Time { return *clock }
+		for _, t := range tweak {
+			t(svc)
+		}
+		d.Sports = svc
 	}
 }
 
@@ -348,7 +362,8 @@ func TestSportScheduleOneLocalDay(t *testing.T) {
 		StartsAt: instant("2026-10-24T01:00:00Z"), Day: "2026-10-24", Status: sports.StatusScheduled,
 	}}
 	fake.schedules["next:team:133604"] = []sports.Event{sampleMatch("cup", "133604", "3", "4480", "2026-10-24T19:00:00Z", "", nil, nil)}
-	h := newHarness(t, withSports(fake))
+	clock := *instant("2026-10-24T10:00:00Z")
+	h := newHarness(t, withSportsAt(fake, &clock))
 	_, bearer := h.signIn()
 	h.do(http.MethodPut, "/v1/me/sport-follows/team/133604", bearer, nil)
 	h.do(http.MethodPut, "/v1/me/sport-follows/league/4387", bearer, nil)
@@ -372,6 +387,101 @@ func TestSportScheduleOneLocalDay(t *testing.T) {
 
 	assert.Equal(t, http.StatusUnprocessableEntity, h.do(http.MethodGet, "/v1/sports/schedule?date=2026-02-30", bearer, nil).Code)
 	assert.Equal(t, http.StatusUnprocessableEntity, h.do(http.MethodGet, "/v1/sports/schedule?date=2026-10-24&tz=Mars/Base", bearer, nil).Code)
+}
+
+// SPT-010: the Favorites scope keeps a followed team's games, a followed fighter's promotion's
+// cards and a followed league's events, and nothing else of the leagues fetched.
+func TestSportScheduleFavoritesScope(t *testing.T) {
+	fake := sportsProvider()
+	fake.days["4328:2026-12-19"] = []sports.Event{
+		sampleMatch("ours", "133604", "5", "", "2026-12-19T15:00:00Z", "", nil, nil),
+		sampleMatch("theirs", "6", "7", "", "2026-12-19T17:30:00Z", "", nil, nil),
+	}
+	fake.days["4443:2026-12-19"] = []sports.Event{{
+		ID: "ufc", Sport: "Fighting", Name: "UFC 999", LeagueID: sp("4443"), League: sp("UFC"),
+		StartsAt: instant("2026-12-19T22:00:00Z"), Day: "2026-12-19", Status: sports.StatusScheduled,
+	}}
+	fake.days["4387:2026-12-19"] = []sports.Event{{
+		ID: "nba1", Sport: "Basketball", Name: "Lakers vs Celtics", LeagueID: sp("4387"), League: sp("NBA"),
+		Home: &sports.Side{ID: sp("1"), Name: "Lakers"}, Away: &sports.Side{ID: sp("2"), Name: "Celtics"},
+		StartsAt: instant("2026-12-19T20:00:00Z"), Day: "2026-12-19", Status: sports.StatusScheduled,
+	}}
+	clock := *instant("2026-12-19T10:00:00Z")
+	h := newHarness(t, withSportsAt(fake, &clock))
+	_, bearer := h.signIn()
+	for _, path := range []string{"team/133604", "player/34215679", "league/4387"} {
+		require.Equal(t, http.StatusOK, h.do(http.MethodPut, "/v1/me/sport-follows/"+path, bearer, nil).Code, path)
+	}
+	marks := func(scope string) map[string]bool {
+		day := decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/schedule?date=2026-12-19&tz=UTC"+scope, bearer, nil))
+		out := map[string]bool{}
+		for _, g := range day["groups"].([]any) {
+			for _, e := range g.(map[string]any)["events"].([]any) {
+				event := e.(map[string]any)
+				out[event["id"].(string)] = event["isFavorite"].(bool)
+			}
+		}
+		return out
+	}
+	assert.Equal(t, map[string]bool{"ours": true, "theirs": false, "ufc": true, "nba1": false}, marks(""),
+		"all: the fighter's promotion's card is marked as a team's game is")
+	assert.Equal(t, map[string]bool{"ours": true, "ufc": true, "nba1": false}, marks("&scope=favorites"),
+		"favorites: the followed league stays, unmarked; another team's game goes")
+	assert.Equal(t, http.StatusBadRequest, h.do(http.MethodGet, "/v1/sports/schedule?date=2026-12-19&scope=mine", bearer, nil).Code)
+}
+
+// SPT-010: any day within a year either way, and nothing past it.
+func TestSportScheduleWindowIsAYear(t *testing.T) {
+	clock := *instant("2026-12-19T10:00:00Z")
+	h := newHarness(t, withSportsAt(sportsProvider(), &clock))
+	_, bearer := h.signIn()
+	for date, want := range map[string]int{
+		"2027-12-20": http.StatusOK, "2025-12-18": http.StatusOK,
+		"2027-12-21": http.StatusUnprocessableEntity, "2025-12-17": http.StatusUnprocessableEntity,
+	} {
+		assert.Equal(t, want, h.do(http.MethodGet, "/v1/sports/schedule?date="+date+"&tz=UTC", bearer, nil).Code, date)
+	}
+}
+
+// SPT-010: league-days share one budget. Past it a day is pending, not fetched; a settled day
+// is kept a day, a recent one a quarter of an hour.
+func TestSportScheduleDaysShareABudgetAndSettledDaysKeep(t *testing.T) {
+	fake := sportsProvider()
+	clock := *instant("2026-12-19T10:00:00Z")
+	h := newHarness(t, withSportsAt(fake, &clock, func(s *sports.Service) {
+		s.DayFetches = ratelimit.New(2, time.Minute)
+	}))
+	_, bearer := h.signIn()
+	h.do(http.MethodPut, "/v1/me/sport-follows/team/133604", bearer, nil)
+	h.do(http.MethodPut, "/v1/me/sport-follows/league/4387", bearer, nil)
+	dayCalls := func() int {
+		n := 0
+		for _, c := range fake.asked() {
+			if strings.HasPrefix(c, "day:") {
+				n++
+			}
+		}
+		return n
+	}
+	ask := func(date string) map[string]any {
+		return decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/schedule?date="+date+"&tz=UTC", bearer, nil))
+	}
+	assert.Equal(t, false, ask("2026-12-01")["pending"], "two leagues, one UTC day: two fetches, within budget")
+	assert.Equal(t, 2, dayCalls())
+	assert.Equal(t, true, ask("2026-12-02")["pending"], "the budget is spent")
+	assert.Equal(t, 2, dayCalls())
+
+	clock = clock.Add(time.Hour)
+	ask("2026-12-01")
+	assert.Equal(t, 2, dayCalls(), "a settled day is held a day")
+	assert.Equal(t, false, ask("2026-12-02")["pending"], "a new minute, a new budget")
+	assert.Equal(t, 4, dayCalls())
+	clock = clock.Add(time.Minute)
+	ask("2026-12-19")
+	assert.Equal(t, 6, dayCalls())
+	clock = clock.Add(20 * time.Minute)
+	ask("2026-12-19")
+	assert.Equal(t, 8, dayCalls(), "today is fetched again after a quarter of an hour")
 }
 
 func TestSportEventWhereToWatch(t *testing.T) {

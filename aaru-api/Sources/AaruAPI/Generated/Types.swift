@@ -715,7 +715,7 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/sports/favorites`.
     /// - Remark: Generated from `#/paths//v1/sports/favorites/get(getSportFavorites)`.
     func getSportFavorites(_ input: Operations.GetSportFavorites.Input) async throws -> Operations.GetSportFavorites.Output
-    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002).
+    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002, SPT-010).
     ///
     /// - Remark: HTTP `GET /v1/sports/schedule`.
     /// - Remark: Generated from `#/paths//v1/sports/schedule/get(getSportSchedule)`.
@@ -2810,7 +2810,7 @@ extension APIProtocol {
     public func getSportFavorites(headers: Operations.GetSportFavorites.Input.Headers = .init()) async throws -> Operations.GetSportFavorites.Output {
         try await getSportFavorites(Operations.GetSportFavorites.Input(headers: headers))
     }
-    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002).
+    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002, SPT-010).
     ///
     /// - Remark: HTTP `GET /v1/sports/schedule`.
     /// - Remark: Generated from `#/paths//v1/sports/schedule/get(getSportSchedule)`.
@@ -10788,6 +10788,11 @@ public enum Components {
                 case badgeUrl
                 case events
             }
+        }
+        /// - Remark: Generated from `#/components/schemas/SportScheduleScope`.
+        @frozen public enum SportScheduleScope: String, Codable, Hashable, Sendable, CaseIterable {
+            case all = "all"
+            case favorites = "favorites"
         }
         /// - Remark: Generated from `#/components/schemas/SportSchedule`.
         public struct SportSchedule: Codable, Hashable, Sendable {
@@ -36378,7 +36383,7 @@ public enum Operations {
             }
         }
     }
-    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002).
+    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002, SPT-010).
     ///
     /// - Remark: HTTP `GET /v1/sports/schedule`.
     /// - Remark: Generated from `#/paths//v1/sports/schedule/get(getSportSchedule)`.
@@ -36387,7 +36392,7 @@ public enum Operations {
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/v1/sports/schedule/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// The local day, YYYY-MM-DD.
+                /// The local day, YYYY-MM-DD, at most 366 days from today (422 otherwise).
                 ///
                 /// - Remark: Generated from `#/paths/v1/sports/schedule/GET/query/date`.
                 public var date: Swift.String
@@ -36395,17 +36400,24 @@ public enum Operations {
                 ///
                 /// - Remark: Generated from `#/paths/v1/sports/schedule/GET/query/tz`.
                 public var tz: Swift.String?
+                /// `all` (default) is every event of the followed leagues and of the leagues of followed teams and players. `favorites` keeps only the day's events of a followed league, team, player's team or fighter's promotion (SPT-010).
+                ///
+                /// - Remark: Generated from `#/paths/v1/sports/schedule/GET/query/scope`.
+                public var scope: Components.Schemas.SportScheduleScope?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
-                ///   - date: The local day, YYYY-MM-DD.
+                ///   - date: The local day, YYYY-MM-DD, at most 366 days from today (422 otherwise).
                 ///   - tz: The IANA time zone the day is in. Default UTC.
+                ///   - scope: `all` (default) is every event of the followed leagues and of the leagues of followed teams and players. `favorites` keeps only the day's events of a followed league, team, player's team or fighter's promotion (SPT-010).
                 public init(
                     date: Swift.String,
-                    tz: Swift.String? = nil
+                    tz: Swift.String? = nil,
+                    scope: Components.Schemas.SportScheduleScope? = nil
                 ) {
                     self.date = date
                     self.tz = tz
+                    self.scope = scope
                 }
             }
             public var query: Operations.GetSportSchedule.Input.Query
