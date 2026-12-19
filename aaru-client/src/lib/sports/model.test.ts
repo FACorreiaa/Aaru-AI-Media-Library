@@ -15,7 +15,8 @@ import {
   favoritesState,
   groupBroadcasts,
   hasScore,
-  inStrip,
+  inWindow,
+  daysBetween,
   isCard,
   placeLine,
   refreshDelay,
@@ -66,38 +67,58 @@ describe('day math', () => {
 describe('date strip', () => {
   const strip = dayStrip('2026-10-24')
 
-  it('runs three days back to a week ahead, Today marked', () => {
-    expect(strip).toHaveLength(11)
-    expect(strip[0].key).toBe('2026-10-21')
-    expect(strip[10].key).toBe('2026-10-31')
+  it('runs a month either side of the chosen day, Today marked', () => {
+    expect(strip).toHaveLength(61)
+    expect(strip[0].key).toBe('2026-09-24')
+    expect(strip.at(-1)?.key).toBe('2026-11-23')
     expect(strip.filter((d) => d.isToday).map((d) => d.key)).toEqual([
       '2026-10-24',
     ])
   })
 
   it('names the days around today and the weekday for the rest', () => {
-    expect(strip.map((d) => d.name).slice(0, 6)).toEqual([
-      'Wed',
+    const around = strip.slice(28, 34)
+    expect(around.map((d) => d.name)).toEqual([
       'Thu',
       'Yesterday',
       'Today',
       'Tomorrow',
       'Mon',
+      'Tue',
     ])
-    expect(strip[3].date).toBe('24 Oct')
-    expect(strip[3].label).toBe('Today, Saturday 24 October')
-    expect(strip[0].label).toBe('Wednesday 21 October')
+    expect(strip[30].date).toBe('24 Oct')
+    expect(strip[30].label).toBe('Today, Saturday 24 October')
+    expect(strip[27].label).toBe('Wednesday 21 October')
   })
 
-  it('crosses a month', () => {
-    expect(dayStrip('2026-10-30').at(-1)?.date).toBe('6 Nov')
+  it('centres on the chosen day and still names today', () => {
+    const later = dayStrip('2026-10-24', '2026-11-20')
+    expect(later[30].key).toBe('2026-11-20')
+    expect(later[0].key).toBe('2026-10-21')
+    expect(later[2].name).toBe('Yesterday')
+    expect(later.find((d) => d.isToday)?.key).toBe('2026-10-24')
   })
 
-  it('knows which days are on it', () => {
-    expect(inStrip('2026-10-21', '2026-10-24')).toBe(true)
-    expect(inStrip('2026-10-20', '2026-10-24')).toBe(false)
-    expect(inStrip('2026-10-31', '2026-10-24')).toBe(true)
-    expect(inStrip('2026-11-01', '2026-10-24')).toBe(false)
+  it('says another year to a screen reader', () => {
+    const next = dayStrip('2026-12-30', '2027-01-02')
+    expect(next.find((d) => d.key === '2027-01-02')?.label).toBe(
+      'Saturday 2 January 2027',
+    )
+  })
+
+  it('stops at the window', () => {
+    const edge = dayStrip('2026-10-24', '2027-10-25')
+    expect(edge.at(-1)?.key).toBe('2027-10-25')
+    expect(inWindow('2027-10-25', '2026-10-24')).toBe(true)
+    expect(inWindow('2027-10-26', '2026-10-24')).toBe(false)
+    expect(inWindow('2025-10-23', '2026-10-24')).toBe(true)
+    expect(inWindow('2025-10-22', '2026-10-24')).toBe(false)
+    expect(inWindow('2026-02-30', '2026-10-24')).toBe(false)
+  })
+
+  it('counts days across a month', () => {
+    expect(daysBetween('2026-10-30', '2026-11-06')).toBe(7)
+    expect(daysBetween('2026-11-06', '2026-10-30')).toBe(-7)
   })
 })
 
