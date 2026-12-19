@@ -368,3 +368,29 @@ SELECT
 SELECT DISTINCT to_char(local_date, 'YYYY-MM-DD')::text AS local_date FROM points_events e
 WHERE e.user_id = $1 AND e.kind = 'book_progress' AND e.reverses IS NULL
   AND NOT EXISTS (SELECT 1 FROM points_events r WHERE r.reverses = e.id);
+
+-- name: GamificationRevisitFacts :one
+-- Completed rewatch and reread runs, plus rewatched episodes.
+SELECT
+    (count(*) FILTER (WHERE t.type = 'movie' AND r.finished_at IS NOT NULL))::int AS film_rewatches,
+    COALESCE((
+        SELECT max(c.n) FROM (
+            SELECT count(*)::int AS n
+            FROM library_runs lr
+            JOIN library_items li2 ON li2.id = lr.library_item_id
+            JOIN titles t2 ON t2.id = li2.title_id
+            WHERE lr.user_id = sqlc.arg(user_id)::uuid
+              AND lr.finished_at IS NOT NULL
+              AND t2.type = 'movie'
+            GROUP BY lr.library_item_id
+        ) c
+    ), 0)::int AS max_single_film_rewatches,
+    (count(*) FILTER (WHERE t.type = 'show' AND r.finished_at IS NOT NULL))::int AS show_rewatches,
+    (count(*) FILTER (WHERE t.type IN ('book', 'manga') AND r.finished_at IS NOT NULL))::int AS book_rereads,
+    (SELECT count(*)::int FROM library_run_episodes re
+     JOIN library_runs lr ON lr.id = re.run_id
+     WHERE lr.user_id = sqlc.arg(user_id)::uuid)::int AS rewatch_episodes
+FROM library_runs r
+JOIN library_items li ON li.id = r.library_item_id
+JOIN titles t ON t.id = li.title_id
+WHERE r.user_id = sqlc.arg(user_id)::uuid;

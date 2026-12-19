@@ -35,12 +35,17 @@ const (
 	KindFriendAdded     Kind = "friend_added"
 	KindImportFirst     Kind = "import_first"
 	KindStreakMilestone Kind = "streak_milestone"
+	KindRewatchEpisode  Kind = "rewatch_episode"
+	KindRewatchFinished Kind = "rewatch_finished"
+	KindRereadFinished  Kind = "reread_finished"
+	KindRereadProgress  Kind = "reread_progress"
 )
 
 // AllKinds in declaration order (CaseIterable).
 var AllKinds = []Kind{
 	KindEpisode, KindMovieFinished, KindBookFinished, KindAlbumFinished, KindSeasonBonus, KindScrobbleBonus,
 	KindBookProgress, KindListen, KindRoomAttended, KindFriendAdded, KindImportFirst, KindStreakMilestone,
+	KindRewatchEpisode, KindRewatchFinished, KindRereadFinished, KindRereadProgress,
 }
 
 // Points is the award for one event of the kind.
@@ -68,6 +73,14 @@ func (k Kind) Points() int {
 		return 20
 	case KindImportFirst:
 		return 50
+	case KindRewatchEpisode:
+		return 5
+	case KindRewatchFinished:
+		return 15
+	case KindRereadFinished:
+		return 30
+	case KindRereadProgress:
+		return 5
 	}
 	return 0
 }
@@ -96,6 +109,14 @@ func (k Kind) DailyCap() (int, bool) {
 		return 45, true
 	case KindFriendAdded:
 		return 60, true
+	case KindRewatchEpisode:
+		return 150, true
+	case KindRewatchFinished:
+		return 60, true
+	case KindRereadFinished:
+		return 90, true
+	case KindRereadProgress:
+		return 15, true
 	}
 	return 0, false
 }
@@ -119,7 +140,8 @@ func (k Kind) OncePerRoot() bool {
 // MarksStreakDay kinds make a day a streak day.
 func (k Kind) MarksStreakDay() bool {
 	switch k {
-	case KindEpisode, KindMovieFinished, KindBookFinished, KindAlbumFinished, KindBookProgress:
+	case KindEpisode, KindMovieFinished, KindBookFinished, KindAlbumFinished, KindBookProgress,
+		KindRewatchEpisode, KindRewatchFinished, KindRereadFinished, KindRereadProgress:
 		return true
 	}
 	return false
@@ -246,6 +268,21 @@ func StreakRoot(runStart string, days int) string {
 	return fmt.Sprintf("streak:%s:%d", runStart, days)
 }
 
+// RewatchEpisodeRoot is one episode ticked inside a rewatch run.
+func RewatchEpisodeRoot(runID uuid.UUID, key core.EpisodeKey) string {
+	return fmt.Sprintf("rewatch_ep:%s:%d:%d", upper(runID), key.Season, key.Episode)
+}
+
+// RevisitFinishRoot is a completed rewatch or reread run.
+func RevisitFinishRoot(runID uuid.UUID) string {
+	return "revisit_finish:" + upper(runID)
+}
+
+// RereadDayRoot is one day's reread progress on one run.
+func RereadDayRoot(runID uuid.UUID, date string) string {
+	return fmt.Sprintf("reread:%s:%s", upper(runID), date)
+}
+
 // LevelThreshold is the points to reach level L: `50·L·(L−1)` (GAM-002).
 func LevelThreshold(level int) int {
 	return 50 * level * (level - 1)
@@ -277,6 +314,17 @@ func finishKind(t core.MediaType) (Kind, bool) {
 		return KindBookFinished, true
 	case core.MediaAlbum:
 		return KindAlbumFinished, true
+	}
+	return "", false
+}
+
+// revisitFinishKind is the kind a completed rewatch or reread run earns; false for albums.
+func revisitFinishKind(t core.MediaType) (Kind, bool) {
+	switch t {
+	case core.MediaMovie, core.MediaShow:
+		return KindRewatchFinished, true
+	case core.MediaBook, core.MediaManga:
+		return KindRereadFinished, true
 	}
 	return "", false
 }

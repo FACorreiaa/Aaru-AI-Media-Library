@@ -469,6 +469,13 @@ Friends and groups (design: `docs/superpowers/specs/2026-10-27-friends-groups-de
   gets a filter that searches every item the screen holds, not only the page in view, and shows
   20 at a time: numbered pages on the web (page in the URL), 20 more on scroll on Apple. The
   filter runs on the client over what is already loaded; catalog search stays the shell's Search.
+- **Rewatch and reread (owner, 2026-12-19, LIB-008).** A finished film, show, anime, book or
+  manga can be watched or read again: one *run* each, kept in its own table so status, the first
+  watch's ticks and position, `finish` points and old badges never move. A show's rewatch ticks its
+  own episodes and finishes on the last aired one; Log records a past one in one tap. Points
+  (`rewatch_episode` 5, `rewatch_finished` 15, `reread_finished` 30, `reread_progress` 5, each
+  capped daily) and eight badges in the films, shows and books families. Albums keep listens.
+  Recap, Insights and scrobbles do not read runs yet.
 - **On hold, a fifth status (owner, 2026-10-25, LIB-007).** MyAnimeList-style: `on_hold` is
   paused on purpose, "On hold" for every kind. Every import used to read MAL's on hold as in
   progress, so ~117 paused anime filled Watching. Ranks with in progress for imports; hidden from
@@ -1052,6 +1059,7 @@ account or a stranger that has not happened yet.
 | LIB-004 | Done | LibraryTests "LIB-004: a delete on one device…" | |
 | LIB-005 | Built, unverified | `lib/paging.test.ts`; `components/Paged.tsx`, `Design/Paging.swift` | Client-only (owner, 2026-10-24); not yet run on TestFlight |
 | LIB-006 | Built, unverified | TitlePreviewTests; `lib/title/preview.test.ts`; `TitlePreviewView.swift` | Needs the API promoted before clients can open it; not yet run on TestFlight |
+| LIB-008 | Built, unverified | `httpapi/runs_test.go`, `gamification/rules_test.go` | Server, API and clients: Rewatch / Reread on the Title room (web `RevisitPanel`, Apple `TitleRevisit`), runs in Now. Not seen signed in on either client |
 | LIB-007 | Built, unverified | ImportMergeTests, ScheduleTests, MALTests, AnimeListImportTests "LIB-007…"; `lib/library/model.test.ts` "status tabs", `lib/home/model.test.ts` | Server, API, backfill, and clients: On hold in every status picker, Library status tabs with counts (web `Segmented` strip, Apple `StatusTabs`). Not seen signed in on either client. Promote only after a TestFlight build that decodes `on_hold` |
 | AUD-001 | Done | #2; `actions` journal, LibraryService.swift | |
 | AUD-002 | Done | #2; `/v1/actions/{id}/undo`, 409 tests | Clients undo through PROG-005's toast only; no undo ribbon |
@@ -1933,6 +1941,29 @@ buttons, nothing written until tapped. Search hits, Discover cards and list memb
 
 **Done when:** opening a hit not in the library shows its page and leaves the library unchanged
 until Add; opening one in the library shows the usual page.
+
+### LIB-008 · Rewatch and reread · M · owner, 2026-12-19
+**Needs:** LIB-001, PROG-005, GAM-001…005.
+A *run* is one rewatch or reread of a finished title (`library_runs`; a show's ticks in
+`library_run_episodes`). At most one is open per item. `POST /v1/library/items/{id}/runs` starts
+one (`mode=start`) or logs a finished one (`mode=log`); `PATCH`/`DELETE …/runs/{runId}` finish,
+reopen, set a reread's page or chapter, cancel or remove; `PUT …/episodes/{s}/{e}`,
+`POST …/seasons/{s}/watched` and `POST …/watched` tick a show's rewatch, and the last aired regular
+episode finishes it in the same action. Every write is one journaled `Action` the toast undoes,
+with its points and badges. The item's `status`, `episode_progress` and book or manga position are
+the first watch and never change. `LibraryEntry` gains `revisitCount` and `activeRun` (lists and
+sync) and `runs` (single-item answers). Albums are refused: they have listens. Points: see the
+decision above. Badges: Encore, Comfort Film, By Heart (hidden), Second Viewing, Rewatch Club, Deja
+View, Dog-Eared, Worn Spine.
+
+**Clients.** The Title room shows Start (not for a film) and Log for a finished title, with the
+count ("Watched 3×"); an open run shows its progress, a reread's page or chapter, Finish and Stop,
+and a show's season map ticks the rewatch, with a switch back to the first watch's ticks. Finished
+runs are listed, each removable. Now lists an open run beside items in progress.
+
+**Done when:** a film logged as rewatched shows "Watched 2×" and earns Encore, and undo takes
+both back; a show rewatched episode by episode finishes on its last aired episode, and its first
+watch's ticks are unchanged.
 
 ### LIB-007 · On hold as a fifth status · M · owner, 2026-10-25
 **Needs:** LIB-001, IMP-004, SCR-005, SCR-010.

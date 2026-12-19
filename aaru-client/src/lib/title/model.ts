@@ -5,6 +5,9 @@ export type Season = components['schemas']['Season']
 export type Episode = components['schemas']['Episode']
 export type LibraryItemPatch = components['schemas']['LibraryItemPatch']
 export type ShowWatched = components['schemas']['ShowWatched']
+export type LibraryRun = components['schemas']['LibraryRun']
+export type LibraryRunSummary = components['schemas']['LibraryRunSummary']
+export type LibraryRunPatch = components['schemas']['LibraryRunPatch']
 
 const SHOW_STATUS: Record<NonNullable<TitleDetail['status']>, string> = {
   upcoming: 'Upcoming',

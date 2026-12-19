@@ -36,6 +36,12 @@ type Facts struct {
 	Genres             int
 	Decades            int
 	Networks           int
+	// Rewatches & rereads (imports count once supported)
+	FilmRewatches          int
+	MaxSingleFilmRewatches int
+	ShowRewatches          int
+	BookRereads            int
+	RewatchEpisodes        int
 	// Music
 	Listens int
 	Artists int
@@ -233,6 +239,12 @@ func filmBadges() []Definition {
 			func(f Facts) int { return f.FilmsBefore1960 }, hidden()),
 		badge("double_feature", FamilyFilms, "Double Feature", fixed("Finish two films in one day"),
 			func(f Facts) int { return f.DoubleFeatureDays }),
+		badge("first_rewatch_film", FamilyFilms, "Encore", fixed("Rewatch a film"),
+			func(f Facts) int { return f.FilmRewatches }),
+		badge("film_rewatches", FamilyFilms, "Comfort Film", func(n int) string { return "Rewatch " + Plural(n, "film", "films") },
+			func(f Facts) int { return f.FilmRewatches }, tiers(5, 15, 50)),
+		badge("same_film_thrice", FamilyFilms, "By Heart", fixed("Rewatch the same film three times"),
+			func(f Facts) int { return f.MaxSingleFilmRewatches }, tiers(3), hidden()),
 	}
 }
 
@@ -260,6 +272,14 @@ func showBadges() []Definition {
 			func(f Facts) int { return f.DayOneEpisodes }, tiers(1, 10, 50)),
 		badge("finale_night", FamilyShows, "Finale Night", fixed("Watch a season finale the day it airs"),
 			func(f Facts) int { return f.FinaleNights }, hidden()),
+		badge("first_rewatch_show", FamilyShows, "Second Viewing", fixed("Finish rewatching a show or anime"),
+			func(f Facts) int { return f.ShowRewatches }),
+		badge("show_rewatches", FamilyShows, "Rewatch Club",
+			func(n int) string { return "Finish rewatching " + Plural(n, "show or anime", "shows or anime") },
+			func(f Facts) int { return f.ShowRewatches }, tiers(3, 10, 25)),
+		badge("rewatch_episodes", FamilyShows, "Deja View",
+			func(n int) string { return "Rewatch " + Plural(n, "episode", "episodes") },
+			func(f Facts) int { return f.RewatchEpisodes }, tiers(50, 250, 1000)),
 	}
 }
 
@@ -285,6 +305,11 @@ func bookBadges() []Definition {
 			func(f Facts) int { return f.LongBooksFinished }, hidden()),
 		badge("chapter_a_day", FamilyBooks, "Chapter a Day", fixed("Read on seven days in a row"),
 			func(f Facts) int { return f.LongestBookRun }, tiers(7)),
+		badge("first_reread_book", FamilyBooks, "Dog-Eared", fixed("Reread a book or manga"),
+			func(f Facts) int { return f.BookRereads }),
+		badge("book_rereads", FamilyBooks, "Worn Spine",
+			func(n int) string { return "Reread " + Plural(n, "book or manga", "books or manga") },
+			func(f Facts) int { return f.BookRereads }, tiers(5, 15, 50)),
 	}
 }
 

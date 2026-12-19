@@ -59,6 +59,7 @@ func RecordLibraryWrite(ctx context.Context, db sqlc.DBTX, w LibraryWrite) error
 		return err
 	}
 	awards = append(awards, finishAwards(facts, items, w.Scrobbled, &action, date)...)
+	awards = append(awards, runAwards(facts, items, &action, date)...)
 	if revokes := revokedRoots(facts, items); len(revokes) > 0 {
 		if _, err := s.revoke(ctx, revokes, w.UserID); err != nil {
 			return err
@@ -174,7 +175,34 @@ func finishAwards(facts *WriteFacts, items map[uuid.UUID]itemTitle, scrobbled bo
 	return awards
 }
 
-// revokedRoots are unticked episodes and their seasons, and finishes taken back.
+// runAwards are rewatch episodes, finished rewatch/reread runs, and daily reread progress.
+func runAwards(facts *WriteFacts, items map[uuid.UUID]itemTitle, action *uuid.UUID, date string) []Award {
+	var awards []Award
+	for _, ref := range facts.runOrder {
+		title, ok := items[ref.ItemID]
+		if !ok {
+			continue
+		}
+		titleID := title.id
+		if keys, ok := facts.RunTicked[ref]; ok {
+			for _, key := range keys {
+				awards = append(awards, NewAward(KindRewatchEpisode, RewatchEpisodeRoot(ref.RunID, key), &titleID, action))
+			}
+		}
+		if facts.RunFinished[ref] {
+			if kind, ok := revisitFinishKind(title.typ); ok {
+				awards = append(awards, NewAward(kind, RevisitFinishRoot(ref.RunID), &titleID, action))
+			}
+		}
+		if facts.RereadForward[ref] && (title.typ == core.MediaBook || title.typ == core.MediaManga) {
+			awards = append(awards, NewAward(KindRereadProgress, RereadDayRoot(ref.RunID, date), &titleID, action))
+		}
+	}
+	return awards
+}
+
+// revokedRoots are unticked episodes and their seasons, finishes taken back, and undone/deleted
+// rewatch/reread awards.
 func revokedRoots(facts *WriteFacts, items map[uuid.UUID]itemTitle) []string {
 	var revokes []string
 	for _, item := range facts.order {
@@ -203,6 +231,16 @@ func revokedRoots(facts *WriteFacts, items map[uuid.UUID]itemTitle) []string {
 		}
 		if title, ok := items[item]; ok {
 			revokes = append(revokes, FinishRoot(title.id), ScrobbleFinishRoot(title.id))
+		}
+	}
+	for _, ref := range facts.runOrder {
+		if keys, ok := facts.RunUnticked[ref]; ok {
+			for _, key := range keys {
+				revokes = append(revokes, RewatchEpisodeRoot(ref.RunID, key))
+			}
+		}
+		if facts.RunUnfinished[ref] {
+			revokes = append(revokes, RevisitFinishRoot(ref.RunID))
 		}
 	}
 	return revokes

@@ -902,6 +902,54 @@ func (q *Queries) GamificationOtherFacts(ctx context.Context, userID uuid.UUID) 
 	return i, err
 }
 
+const gamificationRevisitFacts = `-- name: GamificationRevisitFacts :one
+SELECT
+    (count(*) FILTER (WHERE t.type = 'movie' AND r.finished_at IS NOT NULL))::int AS film_rewatches,
+    COALESCE((
+        SELECT max(c.n) FROM (
+            SELECT count(*)::int AS n
+            FROM library_runs lr
+            JOIN library_items li2 ON li2.id = lr.library_item_id
+            JOIN titles t2 ON t2.id = li2.title_id
+            WHERE lr.user_id = $1::uuid
+              AND lr.finished_at IS NOT NULL
+              AND t2.type = 'movie'
+            GROUP BY lr.library_item_id
+        ) c
+    ), 0)::int AS max_single_film_rewatches,
+    (count(*) FILTER (WHERE t.type = 'show' AND r.finished_at IS NOT NULL))::int AS show_rewatches,
+    (count(*) FILTER (WHERE t.type IN ('book', 'manga') AND r.finished_at IS NOT NULL))::int AS book_rereads,
+    (SELECT count(*)::int FROM library_run_episodes re
+     JOIN library_runs lr ON lr.id = re.run_id
+     WHERE lr.user_id = $1::uuid)::int AS rewatch_episodes
+FROM library_runs r
+JOIN library_items li ON li.id = r.library_item_id
+JOIN titles t ON t.id = li.title_id
+WHERE r.user_id = $1::uuid
+`
+
+type GamificationRevisitFactsRow struct {
+	FilmRewatches          int32
+	MaxSingleFilmRewatches int32
+	ShowRewatches          int32
+	BookRereads            int32
+	RewatchEpisodes        int32
+}
+
+// Completed rewatch and reread runs, plus rewatched episodes.
+func (q *Queries) GamificationRevisitFacts(ctx context.Context, userID uuid.UUID) (GamificationRevisitFactsRow, error) {
+	row := q.db.QueryRow(ctx, gamificationRevisitFacts, userID)
+	var i GamificationRevisitFactsRow
+	err := row.Scan(
+		&i.FilmRewatches,
+		&i.MaxSingleFilmRewatches,
+		&i.ShowRewatches,
+		&i.BookRereads,
+		&i.RewatchEpisodes,
+	)
+	return i, err
+}
+
 const gamificationRevoke = `-- name: GamificationRevoke :many
 INSERT INTO points_events (id, user_id, kind, points, dedupe_root, seq, dedupe_key, reverses, title_id,
     local_date, time_zone)
