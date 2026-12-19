@@ -6,7 +6,7 @@ struct SportDay: Hashable, Identifiable {
     let date: Date
     /// "2026-10-24": the local day, as the schedule asks for it.
     let key: String
-    /// Days from today: -3 … 7.
+    /// Days from today: -366 … 366.
     let offset: Int
     let timeZone: TimeZone
 
@@ -32,23 +32,52 @@ struct SportDay: Hashable, Identifiable {
         date.formatted(style.day())
     }
 
-    /// "Today, Saturday 24 October", for VoiceOver.
+    /// "Today, Saturday 24 October", for VoiceOver; a day in another year says its year.
     var spoken: String {
-        let full = date.formatted(style.weekday(.wide).day().month(.wide))
+        let sameYear = Calendar.current.component(.year, from: date) == Calendar.current.component(.year, from: .now)
+        let full = sameYear
+            ? date.formatted(style.weekday(.wide).day().month(.wide))
+            : date.formatted(style.weekday(.wide).day().month(.wide).year())
         return isToday ? String(localized: "Today, \(full)") : full
     }
 
-    /// `back` days before today to `ahead` days after it, in `calendar`'s zone.
+    /// "Saturday 19 December", with the year when it is not this one: the day bar's title.
+    var title: String {
+        let sameYear = Calendar.current.component(.year, from: date) == Calendar.current.component(.year, from: .now)
+        return sameYear
+            ? date.formatted(style.weekday(.wide).day().month(.wide))
+            : date.formatted(style.weekday(.wide).day().month(.wide).year())
+    }
+
+    /// The furthest day from today the schedule answers, either way (SPT-010).
+    static let window = 366
+    /// The strip's days either side of the chosen one (SPT-012).
+    static let span = 30
+
+    /// `span` days either side of `center` (today when nil), never past `window` days from today,
+    /// in `calendar`'s zone.
     static func strip(
-        around now: Date, calendar: Calendar = .current, back: Int = 3, ahead: Int = 7
+        around now: Date, center: Date? = nil, calendar: Calendar = .current, span: Int = SportDay.span
     ) -> [SportDay] {
         let today = calendar.startOfDay(for: now)
-        return (-back ... ahead).compactMap { offset in
-            guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { return nil }
+        let middle = calendar.startOfDay(for: center ?? now)
+        return (-span ... span).compactMap { step in
+            guard let date = calendar.date(byAdding: .day, value: step, to: middle),
+                  let offset = calendar.dateComponents([.day], from: today, to: date).day,
+                  abs(offset) <= window
+            else { return nil }
             return SportDay(
                 date: date, key: key(for: date, calendar: calendar), offset: offset, timeZone: calendar.timeZone
             )
         }
+    }
+
+    /// The first and last days the schedule answers, for a date picker's range.
+    static func range(now: Date, calendar: Calendar = .current) -> ClosedRange<Date> {
+        let today = calendar.startOfDay(for: now)
+        let first = calendar.date(byAdding: .day, value: -window, to: today) ?? today
+        let last = calendar.date(byAdding: .day, value: window, to: today) ?? today
+        return first ... last
     }
 
     /// "2026-10-24": the day `date` falls on in `calendar`.
@@ -200,6 +229,15 @@ struct SportsRefresh {
         init(_ schedule: SportSchedule, now: Date = .now) {
             pending = schedule.pending
             live = schedule.groups.contains { $0.events.contains { $0.isLiveOrDue(now: now) } }
+        }
+
+        /// Two answers on one screen: pending or live if either is; nil when both failed.
+        static func merged(_ first: Snapshot?, _ second: Snapshot?) -> Snapshot? {
+            guard first != nil || second != nil else { return nil }
+            return Snapshot(
+                pending: first?.pending == true || second?.pending == true,
+                live: first?.live == true || second?.live == true
+            )
         }
     }
 

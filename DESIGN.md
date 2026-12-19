@@ -666,17 +666,27 @@ side; a phone switches Recent | Top. An album row is a link only where it leads 
 
 A tab of its own, and the only place sports appear: nothing on the Field, in the library, the
 calendar, Insights or a friend's profile. SofaScore is the reference for density, not for
-colour. A segmented control switches **Favorites**, **Schedule** and **Tables** (SPT-006).
+colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-006).
 
-- **Favorites.** One card per follow, in follow order: badge, name, sport. Under it, a live
+- **Day bar** (SPT-011…012, owner 2026-12-19). Over Favorites and All, never Tables: a strip a
+  month either side of the chosen day (weekday over the day's number, Today in the accent, the
+  chosen day filled, scrolled to it), a calendar button for any day within a year of today (a
+  popover; a sheet on iPhone), and Today while another day is chosen. On iPhone the chosen day's
+  name sits above the strip, and a sideways swipe across the list moves one day. The web keeps
+  the day in `?date=` across Favorites and All.
+- **Favorites.** The chosen day's events of what the user follows, grouped by league as in All:
+  a followed team's games, a followed fighter's or promotion's cards, a followed league's events.
+  A quiet line when nothing followed plays that day. On today, under **Following**, one card per
+  follow, in follow order: badge, name, sport. Under it, a live
   game first (both sides, the score large in the display face, the clock beside a live dot),
   else the next fixture (local day and time), then the last result in muted. A UFC or WWE card
   has no sides: its name and poster. A follow still being fetched shows a placeholder at the real
   size, then fills in on its own. After the last card, "Find leagues and teams" opens Follow, so
   adding more never depends on the toolbar.
-- **Schedule.** A date strip, three days back to a week ahead, Today marked. The day's events
-  grouped by league under the league badge; leagues with a followed team first. A row is time or
-  clock, the two sides with badges, the score; a followed team's row carries the amber accent.
+- **All.** The chosen day's events of the followed leagues and the followed teams' other games,
+  grouped by league under the league badge; leagues with a favorite first. A row is time or
+  clock, the two sides with badges, the score; a followed team's row, and a followed fighter's or
+  promotion's card, carries the amber accent.
 - **Tables** (SPT-006, owner 2026-12-14). One card per league the user follows, then their
   followed teams' leagues, at most ten: badge, name, season, then the table: rank, team with
   badge, P, W, D, L, GD, Pts and form. A followed team's row carries the amber edge; the

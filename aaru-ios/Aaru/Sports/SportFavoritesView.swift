@@ -1,34 +1,79 @@
 import SwiftUI
 
-/// Sports → Favorites: one card per followed league, team or player, with what is live now
-/// (score and clock), else the next fixture in local time, and the last result. With nothing
+/// Sports → Favorites (SPT-012): the day bar's day of what the user follows (a followed team's
+/// games, a followed fighter's or promotion's cards, a followed league's events), and on today
+/// each follow with what is live now, else its next fixture, and its last result. With nothing
 /// followed yet, the fixed picks to start from.
 struct SportFavoritesView: View {
     let model: SportsModel
     let onFind: () -> Void
     let onOpen: (SportEvent) -> Void
 
+    private var followsNothing: Bool {
+        model.favorites?.items.isEmpty == true
+    }
+
     var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 16, pinnedViews: .sectionHeaders) {
+                if !(followsNothing && model.day.isToday) {
+                    dayEvents
+                }
+                if model.day.isToday {
+                    following
+                }
+                SportsCredit()
+                    .padding(.top, 8)
+            }
+            .frame(maxWidth: 720, alignment: .leading)
+            .frame(maxWidth: .infinity)
+            .padding(16)
+        }
+    }
+
+    @ViewBuilder private var dayEvents: some View {
+        if let schedule = model.favoritesDay {
+            if !schedule.groups.isEmpty {
+                SportScheduleGroups(schedule: schedule, onOpen: onOpen)
+            } else if schedule.pending {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    QuietNote(String(localized: "Fetching your fixtures…"))
+                }
+            } else {
+                QuietNote(
+                    model.day.isToday
+                        ? String(localized: "Nothing you follow plays today.")
+                        : String(localized: "Nothing you follow on \(model.day.spoken).")
+                )
+            }
+        } else if model.failed(.favorites) {
+            LoadFailedView(
+                title: String(localized: "Couldn't load this day"),
+                message: String(localized: "What you follow on this day didn't load.")
+            ) { await model.loadSchedule(model.day, scope: .favorites) }
+        } else {
+            ProgressView().frame(maxWidth: .infinity)
+        }
+    }
+
+    @ViewBuilder private var following: some View {
         if let favorites = model.favorites {
             if favorites.items.isEmpty {
                 FirstFollows(model: model, onFind: onFind)
             } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 16) {
-                        ForEach(favorites.items, id: \.entity.followKey) { item in
-                            FavoriteCard(item: item, model: model, onOpen: onOpen)
-                        }
-                        // The picks leave with the first follow; more are found from here.
-                        Button("Find leagues and teams", systemImage: "plus", action: onFind)
-                            .buttonStyle(.bordered)
-                            .frame(maxWidth: .infinity)
-                        SportsCredit()
-                            .padding(.top, 8)
-                    }
-                    .frame(maxWidth: 720, alignment: .leading)
-                    .frame(maxWidth: .infinity)
-                    .padding(16)
+                Text("Following")
+                    .font(.aaruDisplay(.title3, weight: .semibold))
+                    .foregroundStyle(Color(.ink))
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 12)
+                ForEach(favorites.items, id: \.entity.followKey) { item in
+                    FavoriteCard(item: item, model: model, onOpen: onOpen)
                 }
+                // The picks leave with the first follow; more are found from here.
+                Button("Find leagues and teams", systemImage: "plus", action: onFind)
+                    .buttonStyle(.bordered)
+                    .frame(maxWidth: .infinity)
             }
         } else if model.favoritesFailed {
             LoadFailedView(
@@ -36,7 +81,7 @@ struct SportFavoritesView: View {
                 message: String(localized: "Your leagues and teams didn't load.")
             ) { await model.loadFavorites() }
         } else {
-            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            ProgressView().frame(maxWidth: .infinity)
         }
     }
 }
@@ -136,22 +181,17 @@ private struct FirstFollows: View {
     let onFind: () -> Void
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 24) {
-                OwlUnavailableView(
-                    title: "Follow a league or a team",
-                    message: "Their live scores, next fixtures and results show here."
-                ) {
-                    Button("Find leagues and teams", action: onFind)
-                        .buttonStyle(.borderedProminent)
-                }
-                SportSuggestions(model: model)
-                SportsCredit()
+        VStack(spacing: 24) {
+            OwlUnavailableView(
+                title: "Follow a league or a team",
+                message: "Their live scores, next fixtures and results show here."
+            ) {
+                Button("Find leagues and teams", action: onFind)
+                    .buttonStyle(.borderedProminent)
             }
-            .frame(maxWidth: 720)
-            .frame(maxWidth: .infinity)
-            .padding(16)
+            SportSuggestions(model: model)
         }
+        .frame(maxWidth: .infinity)
     }
 }
 
