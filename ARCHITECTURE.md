@@ -135,7 +135,7 @@ Phases 0–2 do not need continuous scrobble positions. Scrobbles arrive in Phas
 ### Import job
 
 - `id`, `userId`
-- `source` — `trakt` | `imdb_csv` | `letterboxd_csv` | `goodreads_csv` | `cat_list` | `cat_ics`
+- `source` — `trakt` | `imdb_csv` | `letterboxd_csv` | `goodreads_csv` | `kindle_clippings` | `cat_list` | `cat_ics`
 - `state` — `queued` | `running` | `planned` | `succeeded` | `failed` | `partial` (`planned` waits
   for the user's approval; nothing is written before it)
 - `stats` — created / updated / skipped / unmatched
@@ -206,7 +206,7 @@ what any user watched or read.
 
 Shape:
 
-- `source` — import source (`trakt`, `imdb_csv`, `letterboxd_csv`, `goodreads_csv`, `cat_list`, `cat_ics`)
+- `source` — import source (`trakt`, `imdb_csv`, `letterboxd_csv`, `goodreads_csv`, `kindle_clippings`, `cat_list`, `cat_ics`)
 - `source_key` — the normalized row identity from that source (Letterboxd URI, Goodreads
   book id, normalized title + year for sources with no stable id)
 - `external_id` — the resolved `ExternalID` (`tmdb`, `imdb`, `trakt`, `tvdb`, `isbn`)
@@ -819,6 +819,12 @@ Parse known column layouts:
 - IMDb: title, year, title type, IMDb id (`tconst`), rating, date
 - Letterboxd: Name, Year, Letterboxd URI, Rating, Watched Date (URI may yield a slug; resolve via TMDB search + year)
 - Goodreads: Title, Author, ISBN, My Rating, Exclusive Shelf, Date Read
+- Kindle (BOOK-004, `kindle.go`): not a CSV. `My Clippings.txt` from the device, blocks closed by
+  `==========`: a "Title (Author)" line, then the type line (`- Your Highlight on page 12 | …`).
+  One `in_progress` book row per highlighted or annotated book, by title + author; the author is
+  the last bracket ("Last, First" turned around), a series or edition bracket leaves the title.
+  Bookmarks alone and author-less documents are skipped. The highlighted text is never read into a
+  row. English type lines only; another language is refused with a reason
 - Netflix (IMP-018): `Title`, `Date` from one profile's Viewing activity download. A title with
   a season segment (`Show: Season 1: Episode`, `Limited Series`, `Part 2`, `<Show> 4`) is a show
   whose episodes come by name; anything else is a film. Rows are `nameOnly` with `notAfter` (the
@@ -895,12 +901,13 @@ Merge when the same user imports several sources, in order:
 3. IMDb CSV  
 4. Letterboxd CSV  
 5. Goodreads CSV  
-6. CAT  
-7. Netflix viewing activity  
-8. TV Time export  
-9. MyAnimeList XML (anime and manga)  
-10. AniList list (anime and manga)  
-11. Any other CSV (fills gaps only)  
+6. Kindle highlights (`My Clippings.txt`)  
+7. CAT  
+8. Netflix viewing activity  
+9. TV Time export  
+10. MyAnimeList XML (anime and manga)  
+11. AniList list (anime and manga)  
+12. Any other CSV (fills gaps only)  
 
 Later sources fill empty fields; they do not overwrite a non-empty rating, status, or progress from an earlier source unless the incoming event is newer *and* the source is explicitly marked authoritative. v1 can skip “newer” and use fill-empty-only. That is enough.
 

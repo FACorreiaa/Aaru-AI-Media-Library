@@ -49,7 +49,8 @@ weighs them down. They are built from your own library only and nobody else sees
 
 **Imports.** When you import a file (IMDb, Letterboxd, Goodreads, and others), Aaru reads it and
 keeps the rows it found with that import so you can review the plan before anything changes.
-The uploaded file itself is not kept. If you connect Trakt, Aaru stores Trakt's access tokens
+The uploaded file itself is not kept. From a Kindle's highlights file Aaru keeps only which books
+you highlighted, never the highlights or notes. If you connect Trakt, Aaru stores Trakt's access tokens
 encrypted and uses them only to import your history when you ask; disconnecting revokes them on
 Trakt and deletes them here. Aaru uses Trakt but is not endorsed or certified by Trakt.
 
