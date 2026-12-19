@@ -146,8 +146,8 @@ enum HistorySource: Hashable, Identifiable {
     case listenBrainz
 
     static let ordered: [HistorySource] = [
-        .stremio, .file(.imdb), .file(.letterboxd), .file(.goodreads), .file(.kindle), .cat, .file(.netflix), .file(.tvtime),
-        .file(.mal), .aniList, .file(.auto),
+        .stremio, .file(.imdb), .file(.letterboxd), .file(.goodreads), .file(.kindle), .cat, .file(.netflix),
+        .file(.tvtime), .file(.mal), .aniList, .file(.auto),
     ]
 
     /// "Music history": past listening, into the listening log (MUS-004).
