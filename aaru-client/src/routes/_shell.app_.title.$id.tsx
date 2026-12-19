@@ -23,6 +23,7 @@ import {
   ActiveRunBanner,
   RevisitActions,
   RevisitHistory,
+  revisitNoun,
 } from '../components/RevisitPanel'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { AlbumHeader, Tracklist } from '../components/AlbumParts'
@@ -99,7 +100,6 @@ import {
   nextEpisode,
   orderedSeasons,
   ratingLabel,
-  revisitNoun,
   showStatusLabel,
 } from '../lib/title/model'
 import { useAssistantTitle } from '../components/shell/context'

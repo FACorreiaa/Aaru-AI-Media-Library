@@ -7,11 +7,26 @@ import {
   TextFieldLabel,
 } from '~/components/ui'
 import type { LibraryEntry } from '../lib/library/model'
-import { revisitCountLabel, revisitNoun } from '../lib/title/model'
+import type { components } from '../lib/api/schema'
 import type { LibraryRun } from '../lib/title/model'
 
 // Rewatch & reread controls and history panel for the Title room (movies, shows, anime, books,
 // manga). Uses only ~/components/ui components per repo rules.
+
+/** "Watched 2×" / "Read 3×" for titles with completed rewatch or reread runs. */
+export function revisitCountLabel(
+  type: components['schemas']['MediaType'],
+  revisitCount: number | undefined,
+): string | undefined {
+  if (!revisitCount || revisitCount <= 0) return undefined
+  const verb = type === 'book' || type === 'manga' ? 'Read' : 'Watched'
+  return `${verb} ${revisitCount + 1}×`
+}
+
+/** "rewatch" for movies/shows/anime, "reread" for books/manga. */
+export function revisitNoun(type: components['schemas']['MediaType']): string {
+  return type === 'book' || type === 'manga' ? 'reread' : 'rewatch'
+}
 
 function formatRunDate(iso: string): string {
   const date = new Date(iso)

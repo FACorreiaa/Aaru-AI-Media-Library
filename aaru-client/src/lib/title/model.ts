@@ -9,21 +9,6 @@ export type LibraryRun = components['schemas']['LibraryRun']
 export type LibraryRunSummary = components['schemas']['LibraryRunSummary']
 export type LibraryRunPatch = components['schemas']['LibraryRunPatch']
 
-/** "Watched 2×" / "Read 3×" for titles with completed rewatch or reread runs. */
-export function revisitCountLabel(
-  type: components['schemas']['MediaType'],
-  revisitCount: number | undefined,
-): string | undefined {
-  if (!revisitCount || revisitCount <= 0) return undefined
-  const verb = type === 'book' || type === 'manga' ? 'Read' : 'Watched'
-  return `${verb} ${revisitCount + 1}×`
-}
-
-/** "rewatch" for movies/shows/anime, "reread" for books/manga. */
-export function revisitNoun(type: components['schemas']['MediaType']): string {
-  return type === 'book' || type === 'manga' ? 'reread' : 'rewatch'
-}
-
 const SHOW_STATUS: Record<NonNullable<TitleDetail['status']>, string> = {
   upcoming: 'Upcoming',
   returning: 'Returning',
