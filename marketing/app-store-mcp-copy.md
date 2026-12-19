@@ -1,6 +1,6 @@
-# App Store copy: connect your AI assistant (draft, not submitted)
+# App Store copy: connect your AI assistant (in the 1.4 copy)
 
-Draft text for the next store release that carries "Connect your AI assistant" in Settings
+Applied in the 1.4 store copy (2026-12-19). Draft text for the store release that carries "Connect your AI assistant" in Settings
 (OUT-004 with Muse, 2026-12-17). Nothing here has been entered in App Store Connect. Following
 Fable's advice: one generic line, no assistant names, nothing in the title, subtitle, keywords
 or screenshots, and nothing in onboarding.
