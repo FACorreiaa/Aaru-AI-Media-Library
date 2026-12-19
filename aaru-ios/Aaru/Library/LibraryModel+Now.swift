@@ -18,6 +18,41 @@ struct NowItem: Identifiable {
     init(_ entry: LibraryEntry) {
         self.entry = entry
         kind = MediaKind(type: entry.title._type, isAnime: entry.title.isAnime)
+        if let active = entry.activeRun {
+            if let progress = active.progress, progress.airedCount > 0 {
+                done = min(1, Double(progress.watchedCount) / Double(progress.airedCount))
+                label = String(
+                    localized: "Rewatching · \(String(progress.watchedCount)) of \(String(progress.airedCount)) episodes"
+                )
+                next = progress.nextEpisode
+            } else if kind == .manga {
+                let chapter = active.mangaProgress?.chapter
+                done = chapter.flatMap { read in entry.title.chapterCount.map { min(1, Double(read) / Double($0)) } }
+                if let chapter {
+                    label = entry.title.chapterCount.map {
+                        String(localized: "Rereading · Ch \(String(chapter)) of \(String($0))")
+                    } ?? String(localized: "Rereading · Ch \(String(chapter))")
+                } else {
+                    label = String(localized: "Rereading")
+                }
+                next = nil
+            } else if let percent = active.bookProgress?.percent {
+                done = min(1, percent / 100)
+                label = String(localized: "Rereading · \(Int(percent.rounded()))%")
+                next = nil
+            } else if let page = active.bookProgress?.page {
+                let pages = entry.title.pageCount
+                done = pages.map { min(1, Double(page) / Double($0)) }
+                label = pages.map { String(localized: "Rereading · Page \(String(page)) of \(String($0))") }
+                    ?? String(localized: "Rereading · Page \(String(page))")
+                next = nil
+            } else {
+                done = nil
+                label = kind == .book ? String(localized: "Rereading") : String(localized: "Rewatching")
+                next = nil
+            }
+            return
+        }
         if let progress = entry.progress, progress.airedCount > 0 {
             done = min(1, Double(progress.watchedCount) / Double(progress.airedCount))
             label = String(localized: "\(String(progress.watchedCount)) of \(String(progress.airedCount)) episodes")
@@ -120,9 +155,11 @@ extension LibraryEntry {
 }
 
 extension LibraryModel {
-    /// In-progress items of a kind (or all), newest activity first.
+    /// In-progress items and active rewatches/rereads of a kind (or all), newest activity first.
     private func nowItems(kind: MediaKind?) -> [NowItem] {
-        inProgress.sorted { $0.recentAt > $1.recentAt }
+        entries.values
+            .filter { $0.status == .inProgress || $0.activeRun != nil }
+            .sorted { $0.recentAt > $1.recentAt }
             .map(NowItem.init)
             .filter { kind == nil || $0.kind == kind }
     }
@@ -156,9 +193,21 @@ extension LibraryModel {
         }
     }
 
-    /// Ticks the next episode.
+    /// Ticks the next episode (into the active rewatch run when rewatching).
     func tickNext(_ item: NowItem, api: Client?) async -> NowWrite {
         guard let next = item.next else { return NowWrite() }
+        if let active = item.entry.activeRun {
+            return await write(item, api: api) { client in
+                switch try await client.setRunEpisodeWatched(
+                    path: .init(id: item.entry.id, runId: active.id, season: next.season, episode: next.number),
+                    body: .json(.init(watched: true))
+                ) {
+                case let .ok(response): return try .success(response.body.json, action: response.headers.aaruAction)
+                case let .default(_, error):
+                    return .failure((try? error.body.json.message) ?? String(localized: "That episode was not saved."))
+                }
+            }
+        }
         return await write(item, api: api) { client in
             switch try await client.setEpisodeWatched(
                 path: .init(id: item.entry.id, season: next.season, episode: next.number),
@@ -174,15 +223,42 @@ extension LibraryModel {
     }
 
     func setPage(_ page: Int, of item: NowItem, api: Client?) async -> NowWrite {
-        await patch(item, .init(bookPage: page), api: api)
+        if let active = item.entry.activeRun {
+            return await patchRun(item, runID: active.id, .init(bookPage: page), api: api)
+        }
+        return await patch(item, .init(bookPage: page), api: api)
     }
 
     func setChapter(_ chapter: Int, of item: NowItem, api: Client?) async -> NowWrite {
-        await patch(item, .init(mangaChapter: chapter), api: api)
+        if let active = item.entry.activeRun {
+            return await patchRun(item, runID: active.id, .init(mangaChapter: chapter), api: api)
+        }
+        return await patch(item, .init(mangaChapter: chapter), api: api)
     }
 
     func finish(_ item: NowItem, api: Client?) async -> NowWrite {
-        await patch(item, .init(status: .finished), api: api)
+        if let active = item.entry.activeRun {
+            return await patchRun(item, runID: active.id, .init(finished: true), api: api)
+        }
+        return await patch(item, .init(status: .finished), api: api)
+    }
+
+    private func patchRun(
+        _ item: NowItem,
+        runID: String,
+        _ body: Components.Schemas.LibraryRunPatch,
+        api: Client?
+    ) async -> NowWrite {
+        await write(item, api: api) { client in
+            switch try await client.updateLibraryRun(
+                path: .init(id: item.entry.id, runId: runID),
+                body: .json(body)
+            ) {
+            case let .ok(response): return try .success(response.body.json, action: response.headers.aaruAction)
+            case let .default(_, error):
+                return .failure((try? error.body.json.message) ?? String(localized: "That change was not saved."))
+            }
+        }
     }
 
     private func patch(

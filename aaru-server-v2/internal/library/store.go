@@ -50,11 +50,11 @@ func (s *Store) now() time.Time {
 // UndatedKinds are writes whose ticks were not watched today: an import, a season marked watched
 // (a catch-up, owner 2026-10-25), the whole show marked watched (PROG-005), and the titles picked
 // while setting up (ONB-001).
-var UndatedKinds = map[string]bool{"import": true, "season": true, "show": true, OnboardingKind: true}
+var UndatedKinds = map[string]bool{"import": true, "season": true, "show": true, "run_season": true, "run_show": true, OnboardingKind: true}
 
 // ProgressKinds are kinds that are progress on an item: episode, season and whole-show ticks, and
 // field edits (status, pages). A committed one accepts a Tonight pick (AG-005).
-var ProgressKinds = map[string]bool{"episode": true, "season": true, "show": true, "update": true}
+var ProgressKinds = map[string]bool{"episode": true, "season": true, "show": true, "update": true, "run": true, "run_episode": true, "run_season": true, "run_show": true}
 
 // isConstraintFailure is Fluent's `isConstraintFailure`: any integrity constraint violation.
 func isConstraintFailure(err error) bool {
@@ -108,6 +108,9 @@ func (s *Store) applyTx(ctx context.Context, tx pgx.Tx, op Op, user uuid.UUID, c
 			if err := q.LibraryMarkUndatedTicks(ctx, ids); err != nil {
 				return ActionRecord{}, fmt.Errorf("mark undated ticks: %w", err)
 			}
+		}
+		if err := markUndatedRunTicks(ctx, q, op); err != nil {
+			return ActionRecord{}, fmt.Errorf("mark undated run ticks: %w", err)
 		}
 	}
 	action, err := journal(ctx, q, journalEntry{
@@ -218,6 +221,23 @@ func collectFacts(f *gamification.WriteFacts, op, inverse Op) {
 		f.Fields(op.Item, progressFields(*op.Fields), progressFields(*inverse.Fields))
 	case op.Kind == OpInsertItem:
 		f.Inserted(op.Snapshot.ID, op.Snapshot.Fields.Status)
+	case op.Kind == OpInsertRun && inverse.Kind == OpDeleteRun:
+		s := op.RunSnapshot
+		f.RunInserted(gamification.RunRef{ItemID: s.ItemID, RunID: s.ID}, s.Fields.FinishedAt != nil, s.Watched)
+	case op.Kind == OpDeleteRun && inverse.Kind == OpInsertRun:
+		s := inverse.RunSnapshot
+		f.RunDeleted(gamification.RunRef{ItemID: s.ItemID, RunID: s.ID}, s.Fields.FinishedAt != nil, s.Watched)
+	case op.Kind == OpSetRunFields && inverse.Kind == OpSetRunFields:
+		f.RunFields(gamification.RunRef{ItemID: op.Item, RunID: op.Run}, runProgressFields(*op.RunFields), runProgressFields(*inverse.RunFields))
+	case op.Kind == OpSetRunEpisodes && inverse.Kind == OpSetRunEpisodes:
+		f.RunEpisodes(gamification.RunRef{ItemID: op.Item, RunID: op.Run}, inverse.Unwatch, inverse.Watch)
+	}
+}
+
+func runProgressFields(f RunFields) gamification.RunProgressFields {
+	return gamification.RunProgressFields{
+		Finished: f.FinishedAt != nil, ProgressPage: f.ProgressPage, ProgressPercent: f.ProgressPercent,
+		ProgressChapter: f.ProgressChapter, ProgressVolume: f.ProgressVolume,
 	}
 }
 
@@ -292,6 +312,14 @@ func run(ctx context.Context, q *sqlc.Queries, op Op, user uuid.UUID) (Op, error
 		return SetFields(op.Item, previous), nil
 	case OpSetEpisodes:
 		return setEpisodes(ctx, q, op.Item, op.Watch, op.Unwatch, user)
+	case OpInsertRun:
+		return insertRun(ctx, q, *op.RunSnapshot, user)
+	case OpDeleteRun:
+		return deleteRun(ctx, q, op.Item, op.Run, user)
+	case OpSetRunFields:
+		return setRunFields(ctx, q, op.Item, op.Run, *op.RunFields, user)
+	case OpSetRunEpisodes:
+		return setRunEpisodes(ctx, q, op.Item, op.Run, op.Watch, op.Unwatch, user)
 	}
 	return Op{}, fmt.Errorf("library op: unknown kind %q", op.Kind)
 }

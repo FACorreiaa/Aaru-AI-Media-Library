@@ -90,6 +90,35 @@ type ListSnapshot struct {
 	Members   []uuid.UUID
 }
 
+// RunFields are the editable fields of a rewatch or reread run.
+type RunFields struct {
+	FinishedAt      *time.Time
+	FinishedAtKnown bool
+	ProgressPage    *int
+	ProgressPercent *float64
+	ProgressChapter *int
+	ProgressVolume  *int
+	Notes           *string
+}
+
+// Equal compares every field of a run.
+func (f RunFields) Equal(o RunFields) bool {
+	return eqTime(f.FinishedAt, o.FinishedAt) && f.FinishedAtKnown == o.FinishedAtKnown &&
+		eqPtr(f.ProgressPage, o.ProgressPage) && eqPtr(f.ProgressPercent, o.ProgressPercent) &&
+		eqPtr(f.ProgressChapter, o.ProgressChapter) && eqPtr(f.ProgressVolume, o.ProgressVolume) &&
+		eqPtr(f.Notes, o.Notes)
+}
+
+// RunSnapshot is everything needed to recreate a deleted rewatch or reread run, including its ticks.
+type RunSnapshot struct {
+	ID        uuid.UUID
+	ItemID    uuid.UUID
+	StartedAt time.Time
+	Fields    RunFields
+	Source    string
+	Watched   []core.EpisodeKey
+}
+
 // OpKind names one primitive library write.
 type OpKind string
 
@@ -99,6 +128,10 @@ const (
 	OpDeleteItem     OpKind = "deleteItem"
 	OpSetFields      OpKind = "setFields"
 	OpSetEpisodes    OpKind = "setEpisodes"
+	OpInsertRun      OpKind = "insertRun"
+	OpDeleteRun      OpKind = "deleteRun"
+	OpSetRunFields   OpKind = "setRunFields"
+	OpSetRunEpisodes OpKind = "setRunEpisodes"
 	OpInsertList     OpKind = "insertList"
 	OpDeleteList     OpKind = "deleteList"
 	OpRenameList     OpKind = "renameList"
@@ -110,13 +143,19 @@ const (
 // of its kind are set.
 type Op struct {
 	Kind OpKind
-	// Item is the item of deleteItem, setFields and setEpisodes.
+	// Item is the item of deleteItem, setFields, setEpisodes, and all run ops.
 	Item uuid.UUID
 	// Snapshot is insertItem's.
 	Snapshot *ItemSnapshot
 	// Fields is setFields'.
 	Fields *ItemFields
-	// Watch and Unwatch are setEpisodes'.
+	// Run is the run id of deleteRun, setRunFields and setRunEpisodes.
+	Run uuid.UUID
+	// RunSnapshot is insertRun's.
+	RunSnapshot *RunSnapshot
+	// RunFields is setRunFields'.
+	RunFields *RunFields
+	// Watch and Unwatch are setEpisodes' and setRunEpisodes'.
 	Watch, Unwatch []core.EpisodeKey
 	// List is the list of deleteList, renameList and setListMembers.
 	List uuid.UUID
@@ -142,6 +181,22 @@ func SetFields(id uuid.UUID, f ItemFields) Op { return Op{Kind: OpSetFields, Ite
 // SetEpisodes ticks and unticks episodes of an item.
 func SetEpisodes(id uuid.UUID, watch, unwatch []core.EpisodeKey) Op {
 	return Op{Kind: OpSetEpisodes, Item: id, Watch: nonNilKeys(watch), Unwatch: nonNilKeys(unwatch)}
+}
+
+// InsertRun creates a rewatch or reread run from a snapshot.
+func InsertRun(s RunSnapshot) Op { return Op{Kind: OpInsertRun, Item: s.ItemID, Run: s.ID, RunSnapshot: &s} }
+
+// DeleteRun removes a rewatch or reread run.
+func DeleteRun(itemID, runID uuid.UUID) Op { return Op{Kind: OpDeleteRun, Item: itemID, Run: runID} }
+
+// SetRunFields replaces a run's editable fields.
+func SetRunFields(itemID, runID uuid.UUID, f RunFields) Op {
+	return Op{Kind: OpSetRunFields, Item: itemID, Run: runID, RunFields: &f}
+}
+
+// SetRunEpisodes ticks and unticks episodes inside a show/anime rewatch run.
+func SetRunEpisodes(itemID, runID uuid.UUID, watch, unwatch []core.EpisodeKey) Op {
+	return Op{Kind: OpSetRunEpisodes, Item: itemID, Run: runID, Watch: nonNilKeys(watch), Unwatch: nonNilKeys(unwatch)}
 }
 
 // InsertList creates a list from a snapshot.
@@ -181,7 +236,9 @@ func (o Op) ItemIDs() []uuid.UUID {
 	switch o.Kind {
 	case OpInsertItem:
 		return []uuid.UUID{o.Snapshot.ID}
-	case OpDeleteItem, OpSetFields, OpSetEpisodes:
+	case OpInsertRun:
+		return []uuid.UUID{o.RunSnapshot.ItemID}
+	case OpDeleteItem, OpSetFields, OpSetEpisodes, OpDeleteRun, OpSetRunFields, OpSetRunEpisodes:
 		return []uuid.UUID{o.Item}
 	case OpBatch:
 		seen := map[uuid.UUID]bool{}
@@ -347,6 +404,41 @@ type listSnapshotJSON struct {
 	Members   []swiftUUID `json:"members"`
 }
 
+type runFieldsJSON struct {
+	FinishedAt      *swiftDate `json:"finishedAt,omitempty"`
+	FinishedAtKnown bool       `json:"finishedAtKnown"`
+	ProgressPage    *int       `json:"progressPage,omitempty"`
+	ProgressPercent *float64   `json:"progressPercent,omitempty"`
+	ProgressChapter *int       `json:"progressChapter,omitempty"`
+	ProgressVolume  *int       `json:"progressVolume,omitempty"`
+	Notes           *string    `json:"notes,omitempty"`
+}
+
+func (f RunFields) toJSON() runFieldsJSON {
+	return runFieldsJSON{
+		FinishedAt: datePtr(f.FinishedAt), FinishedAtKnown: f.FinishedAtKnown,
+		ProgressPage: f.ProgressPage, ProgressPercent: f.ProgressPercent,
+		ProgressChapter: f.ProgressChapter, ProgressVolume: f.ProgressVolume, Notes: f.Notes,
+	}
+}
+
+func (j runFieldsJSON) toFields() RunFields {
+	return RunFields{
+		FinishedAt: timePtr(j.FinishedAt), FinishedAtKnown: j.FinishedAtKnown,
+		ProgressPage: j.ProgressPage, ProgressPercent: j.ProgressPercent,
+		ProgressChapter: j.ProgressChapter, ProgressVolume: j.ProgressVolume, Notes: j.Notes,
+	}
+}
+
+type runSnapshotJSON struct {
+	ID        swiftUUID         `json:"id"`
+	ItemID    swiftUUID         `json:"itemID"`
+	StartedAt swiftDate         `json:"startedAt"`
+	Fields    runFieldsJSON     `json:"fields"`
+	Source    string            `json:"source"`
+	Watched   []core.EpisodeKey `json:"watched"`
+}
+
 // MarshalJSON writes `{"<case>": {"_0": …, "_1": …}}` as Swift's synthesized Codable does; the
 // labeled setEpisodes payload uses its labels (`watch`, `unwatch`).
 func (o Op) MarshalJSON() ([]byte, error) {
@@ -364,6 +456,21 @@ func (o Op) MarshalJSON() ([]byte, error) {
 		payload = map[string]any{"_0": swiftUUID(o.Item), "_1": *o.Fields}
 	case OpSetEpisodes:
 		payload = map[string]any{"_0": swiftUUID(o.Item), "watch": nonNilKeys(o.Watch), "unwatch": nonNilKeys(o.Unwatch)}
+	case OpInsertRun:
+		s := o.RunSnapshot
+		payload = map[string]any{"_0": runSnapshotJSON{
+			ID: swiftUUID(s.ID), ItemID: swiftUUID(s.ItemID), StartedAt: swiftDate(s.StartedAt),
+			Fields: s.Fields.toJSON(), Source: s.Source, Watched: nonNilKeys(s.Watched),
+		}}
+	case OpDeleteRun:
+		payload = map[string]any{"_0": swiftUUID(o.Item), "_1": swiftUUID(o.Run)}
+	case OpSetRunFields:
+		payload = map[string]any{"_0": swiftUUID(o.Item), "_1": swiftUUID(o.Run), "_2": o.RunFields.toJSON()}
+	case OpSetRunEpisodes:
+		payload = map[string]any{
+			"_0": swiftUUID(o.Item), "_1": swiftUUID(o.Run),
+			"watch": nonNilKeys(o.Watch), "unwatch": nonNilKeys(o.Unwatch),
+		}
 	case OpInsertList:
 		s := o.ListSnapshot
 		payload = map[string]any{"_0": listSnapshotJSON{
@@ -464,6 +571,57 @@ func decodeOp(kind OpKind, p map[string]json.RawMessage) (Op, error) {
 			return Op{}, err
 		}
 		return SetEpisodes(uuid.UUID(id), watch, unwatch), nil
+	case OpInsertRun:
+		s, err := field[runSnapshotJSON](p, "_0")
+		if err != nil {
+			return Op{}, err
+		}
+		return InsertRun(RunSnapshot{
+			ID: uuid.UUID(s.ID), ItemID: uuid.UUID(s.ItemID), StartedAt: time.Time(s.StartedAt).UTC(),
+			Fields: s.Fields.toFields(), Source: s.Source, Watched: nonNilKeys(s.Watched),
+		}), nil
+	case OpDeleteRun:
+		itemID, err := field[swiftUUID](p, "_0")
+		if err != nil {
+			return Op{}, err
+		}
+		runID, err := field[swiftUUID](p, "_1")
+		if err != nil {
+			return Op{}, err
+		}
+		return DeleteRun(uuid.UUID(itemID), uuid.UUID(runID)), nil
+	case OpSetRunFields:
+		itemID, err := field[swiftUUID](p, "_0")
+		if err != nil {
+			return Op{}, err
+		}
+		runID, err := field[swiftUUID](p, "_1")
+		if err != nil {
+			return Op{}, err
+		}
+		f, err := field[runFieldsJSON](p, "_2")
+		if err != nil {
+			return Op{}, err
+		}
+		return SetRunFields(uuid.UUID(itemID), uuid.UUID(runID), f.toFields()), nil
+	case OpSetRunEpisodes:
+		itemID, err := field[swiftUUID](p, "_0")
+		if err != nil {
+			return Op{}, err
+		}
+		runID, err := field[swiftUUID](p, "_1")
+		if err != nil {
+			return Op{}, err
+		}
+		watch, err := field[[]core.EpisodeKey](p, "watch")
+		if err != nil {
+			return Op{}, err
+		}
+		unwatch, err := field[[]core.EpisodeKey](p, "unwatch")
+		if err != nil {
+			return Op{}, err
+		}
+		return SetRunEpisodes(uuid.UUID(itemID), uuid.UUID(runID), watch, unwatch), nil
 	case OpInsertList:
 		s, err := field[listSnapshotJSON](p, "_0")
 		if err != nil {

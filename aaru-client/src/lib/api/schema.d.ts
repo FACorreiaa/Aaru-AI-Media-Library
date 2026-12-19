@@ -2440,6 +2440,95 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/library/items/{id}/runs': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409. */
+    post: operations['startLibraryRun']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/library/items/{id}/runs/{runId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        runId: string
+      }
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Cancel an active run or delete a logged rewatch or reread run. */
+    delete: operations['deleteLibraryRun']
+    options?: never
+    head?: never
+    /** Finish, reopen, or update progress or notes on a rewatch or reread run. */
+    patch: operations['updateLibraryRun']
+    trace?: never
+  }
+  '/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Tick or untick an episode inside a show or anime rewatch run. Ticking the last aired regular episode finishes the run in the same undoable action. */
+    put: operations['setRunEpisodeWatched']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Mark every aired episode of a season rewatched in this run as one undoable action. Auto-finishes the run if every aired regular episode of the show is now ticked. */
+    post: operations['markRunSeasonWatched']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/library/items/{id}/runs/{runId}/watched': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Mark every aired regular episode rewatched in this run and finish the run, as one undoable action with watch dates unknown. */
+    post: operations['markRunShowWatched']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/library/sync': {
     parameters: {
       query?: never
@@ -4076,7 +4165,7 @@ export interface components {
     PointsEventItem: {
       /** Format: uuid */
       id: string
-      /** @description episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone */
+      /** @description episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone, rewatch_episode, rewatch_finished, reread_finished, reread_progress */
       kind: string
       points: number
       title?: components['schemas']['TitleSummary']
@@ -5422,6 +5511,11 @@ export interface components {
        *     and episode and season writes); lists and sync leave it out.
        */
       watchedEpisodes?: components['schemas']['EpisodeRef'][]
+      /** @description Completed rewatch or reread runs after the first watch or read. */
+      revisitCount?: number
+      activeRun?: components['schemas']['LibraryRunSummary']
+      /** @description All rewatch or reread runs, newest first. Only on single-item responses (the item, and run writes); lists and sync leave it out. */
+      runs?: components['schemas']['LibraryRun'][]
     }
     ChatCreated: {
       /** Format: uuid */
@@ -5939,6 +6033,60 @@ export interface components {
       action?: components['schemas']['Action']
       /** @description Episodes this ticked. */
       episodes: number
+    }
+    /** @enum {string} */
+    LibraryRunSource: 'live' | 'import'
+    /** @description The currently active rewatch or reread run, summarized for lists and Now. */
+    LibraryRunSummary: {
+      /** Format: uuid */
+      id: string
+      /** Format: date-time */
+      startedAt: string
+      progress?: components['schemas']['ShowProgress']
+      bookProgress?: components['schemas']['BookProgress']
+      mangaProgress?: components['schemas']['MangaProgress']
+      notes?: string
+    }
+    /** @description One rewatch or reread run after the original watch or read. */
+    LibraryRun: {
+      /** Format: uuid */
+      id: string
+      /** Format: uuid */
+      libraryItemId: string
+      /** Format: date-time */
+      startedAt: string
+      /** Format: date-time */
+      finishedAt?: string
+      progress?: components['schemas']['ShowProgress']
+      bookProgress?: components['schemas']['BookProgress']
+      mangaProgress?: components['schemas']['MangaProgress']
+      notes?: string
+      source: components['schemas']['LibraryRunSource']
+      /** @description Episodes ticked in this run (shows and anime only). */
+      watchedEpisodes?: components['schemas']['EpisodeRef'][]
+    }
+    StartLibraryRunRequest: {
+      /**
+       * @description `start` opens an active rewatch/reread (default); `log` immediately records a completed one.
+       * @enum {string}
+       */
+      mode?: 'start' | 'log'
+      /** Format: date-time */
+      startedAt?: string
+      /** Format: date-time */
+      finishedAt?: string
+      notes?: string
+    }
+    LibraryRunPatch: {
+      finished?: boolean
+      /** Format: date-time */
+      finishedAt?: string
+      bookPage?: number
+      bookPercent?: number
+      mangaChapter?: number
+      mangaVolume?: number
+      notes?: string
+      clear?: ('notes' | 'bookProgress' | 'mangaProgress')[]
     }
     ProfileStats: {
       /** Format: date-time */
@@ -10100,6 +10248,174 @@ export interface operations {
       header?: never
       path: {
         id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The item, the action to undo it with, and how many episodes it ticked. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ShowWatched']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  startLibraryRun: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StartLibraryRunRequest']
+      }
+    }
+    responses: {
+      /** @description The updated item, including its runs. */
+      200: {
+        headers: {
+          /** @description The journaled action this write made, for `POST /v1/actions/{id}/undo`. */
+          'Aaru-Action'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LibraryEntry']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  deleteLibraryRun: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        runId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The updated item, including its remaining runs. */
+      200: {
+        headers: {
+          /** @description The journaled action this write made, for `POST /v1/actions/{id}/undo`. */
+          'Aaru-Action'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LibraryEntry']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  updateLibraryRun: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        runId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LibraryRunPatch']
+      }
+    }
+    responses: {
+      /** @description The updated item, including its runs. */
+      200: {
+        headers: {
+          /** @description The journaled action this write made, for `POST /v1/actions/{id}/undo`. Absent when the patch changed nothing. */
+          'Aaru-Action'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LibraryEntry']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  setRunEpisodeWatched: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        runId: string
+        season: number
+        episode: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EpisodeWatched']
+      }
+    }
+    responses: {
+      /** @description The updated item, including its runs and active run episode ticks. */
+      200: {
+        headers: {
+          /** @description The journaled action this write made, for `POST /v1/actions/{id}/undo`. */
+          'Aaru-Action'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LibraryEntry']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  markRunSeasonWatched: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        runId: string
+        season: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The updated item, including its runs and active run episode ticks. */
+      200: {
+        headers: {
+          /** @description The journaled action this write made, for `POST /v1/actions/{id}/undo`. */
+          'Aaru-Action'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LibraryEntry']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  markRunShowWatched: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        runId: string
       }
       cookie?: never
     }
