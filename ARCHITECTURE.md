@@ -120,7 +120,9 @@ Recommended: `status` is consumption only; ownership is `isOwned: Bool`.
 ### Progress
 
 - Show: map of watched episode ids or `(season, episode)` pairs; plus optional `currentSeason` / `currentEpisode`
-- Movie: watched boolean is implied by `finished`; optional rewatch count later
+- Movie: watched boolean is implied by `finished`
+- Rewatch / reread (LIB-008): `library_runs`, one row per run after the first watch or read, with
+  a show's rewatch ticks in `library_run_episodes`. The item's own progress stays the first watch
 - Book: optional `page` / `percent`
 - Manga: optional `chapter` / `volume` (MNG-001), the last ones read. An import moves them forward only
 

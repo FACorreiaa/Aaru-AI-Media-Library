@@ -14,20 +14,30 @@ import (
 func setters() map[string]func(*Facts, int) {
 	m := map[string]func(*Facts, int){
 		"first_film": func(f *Facts, v int) { f.FilmsFinished = v }, "films": func(f *Facts, v int) { f.FilmsFinished = v },
-		"silver_screen":  func(f *Facts, v int) { f.FilmsBefore1960 = v },
-		"double_feature": func(f *Facts, v int) { f.DoubleFeatureDays = v },
-		"first_episode":  func(f *Facts, v int) { f.EpisodesTicked = v }, "episodes": func(f *Facts, v int) { f.EpisodesTicked = v },
+		"silver_screen":      func(f *Facts, v int) { f.FilmsBefore1960 = v },
+		"double_feature":     func(f *Facts, v int) { f.DoubleFeatureDays = v },
+		"first_rewatch_film": func(f *Facts, v int) { f.FilmRewatches = v },
+		"film_rewatches":     func(f *Facts, v int) { f.FilmRewatches = v },
+		"same_film_thrice":   func(f *Facts, v int) { f.MaxSingleFilmRewatches = v },
+		"first_episode":      func(f *Facts, v int) { f.EpisodesTicked = v }, "episodes": func(f *Facts, v int) { f.EpisodesTicked = v },
 		"shows": func(f *Facts, v int) { f.ShowsFinished = v }, "seasons": func(f *Facts, v int) { f.SeasonsComplete = v },
 		"completionist": func(f *Facts, v int) { f.EndedShowsComplete = v },
 		"long_haul":     func(f *Facts, v int) { f.LongShowsComplete = v },
 		"binge":         func(f *Facts, v int) { f.BingedSeasons = v }, "marathon": func(f *Facts, v int) { f.MarathonDays = v },
-		"day_one": func(f *Facts, v int) { f.DayOneEpisodes = v }, "finale_night": func(f *Facts, v int) { f.FinaleNights = v },
-		"first_anime": func(f *Facts, v int) { f.AnimeFinished = v }, "anime": func(f *Facts, v int) { f.AnimeFinished = v },
+		"day_one":            func(f *Facts, v int) { f.DayOneEpisodes = v },
+		"finale_night":       func(f *Facts, v int) { f.FinaleNights = v },
+		"first_rewatch_show": func(f *Facts, v int) { f.ShowRewatches = v },
+		"show_rewatches":     func(f *Facts, v int) { f.ShowRewatches = v },
+		"rewatch_episodes":   func(f *Facts, v int) { f.RewatchEpisodes = v },
+		"first_anime":        func(f *Facts, v int) { f.AnimeFinished = v }, "anime": func(f *Facts, v int) { f.AnimeFinished = v },
 		"anime_episodes": func(f *Facts, v int) { f.AnimeEpisodes = v },
 		"first_book":     func(f *Facts, v int) { f.BooksFinished = v }, "books": func(f *Facts, v int) { f.BooksFinished = v },
-		"pages": func(f *Facts, v int) { f.PagesRead = v }, "doorstopper": func(f *Facts, v int) { f.LongBooksFinished = v },
-		"chapter_a_day": func(f *Facts, v int) { f.LongestBookRun = v },
-		"first_listen":  func(f *Facts, v int) { f.Listens = v }, "listens": func(f *Facts, v int) { f.Listens = v },
+		"pages":             func(f *Facts, v int) { f.PagesRead = v },
+		"doorstopper":       func(f *Facts, v int) { f.LongBooksFinished = v },
+		"chapter_a_day":     func(f *Facts, v int) { f.LongestBookRun = v },
+		"first_reread_book": func(f *Facts, v int) { f.BookRereads = v },
+		"book_rereads":      func(f *Facts, v int) { f.BookRereads = v },
+		"first_listen":      func(f *Facts, v int) { f.Listens = v }, "listens": func(f *Facts, v int) { f.Listens = v },
 		"artists": func(f *Facts, v int) { f.Artists = v }, "albums": func(f *Facts, v int) { f.AlbumsFinished = v },
 		"first_rating": func(f *Facts, v int) { f.Ratings = v }, "ratings": func(f *Facts, v int) { f.Ratings = v },
 		"perfect_ten": func(f *Facts, v int) { f.PerfectTens = v }, "notes": func(f *Facts, v int) { f.Notes = v },
@@ -87,8 +97,8 @@ func TestEveryBadgeHasARuleTest(t *testing.T) {
 			hidden++
 		}
 	}
-	assert.Len(t, Catalog, 62)
-	assert.Equal(t, 9, hidden)
+	assert.Len(t, Catalog, 70)
+	assert.Equal(t, 10, hidden)
 	assert.Less(t, float64(hidden)/float64(len(Catalog)), 0.2, "about 15% hidden")
 }
 

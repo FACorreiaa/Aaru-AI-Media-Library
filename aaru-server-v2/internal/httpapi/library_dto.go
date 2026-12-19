@@ -56,11 +56,31 @@ func LibraryEntryDTO(e library.Entry) api.LibraryEntry {
 	if m := e.MangaProgress; m != nil && (m.Chapter != nil || m.Volume != nil) {
 		out.MangaProgress = &api.MangaProgress{Chapter: m.Chapter, Volume: m.Volume}
 	}
+	revisit := e.RevisitCount
+	out.RevisitCount = &revisit
+	if ar := e.ActiveRun; ar != nil {
+		summary := api.LibraryRunSummary{
+			Id: apiid.From(ar.ID), StartedAt: apitime.From(ar.StartedAt), Notes: ar.Notes,
+		}
+		if ar.Progress != nil {
+			summary.Progress = &api.ShowProgress{WatchedCount: ar.Progress.WatchedCount, AiredCount: ar.Progress.AiredCount}
+			if ar.Progress.NextEpisode != nil {
+				summary.Progress.NextEpisode = &api.EpisodeRef{Season: ar.Progress.NextEpisode.Season, Number: ar.Progress.NextEpisode.Episode}
+			}
+		}
+		if ar.BookProgress != nil && (ar.BookProgress.Page != nil || ar.BookProgress.Percent != nil) {
+			summary.BookProgress = &api.BookProgress{Page: ar.BookProgress.Page, Percent: ar.BookProgress.Percent}
+		}
+		if ar.MangaProgress != nil && (ar.MangaProgress.Chapter != nil || ar.MangaProgress.Volume != nil) {
+			summary.MangaProgress = &api.MangaProgress{Chapter: ar.MangaProgress.Chapter, Volume: ar.MangaProgress.Volume}
+		}
+		out.ActiveRun = &summary
+	}
 	return out
 }
 
 // LibraryEntryWithWatchedDTO is a single-item response: the entry plus every watched episode of a
-// show, in order, so a client can draw ticks.
+// show, in order, and all rewatch/reread runs, newest first.
 func LibraryEntryWithWatchedDTO(ctx context.Context, store *library.Store, e library.Entry) (api.LibraryEntry, error) {
 	out := LibraryEntryDTO(e)
 	if e.Title.Type == core.MediaShow {
@@ -70,6 +90,51 @@ func LibraryEntryWithWatchedDTO(ctx context.Context, store *library.Store, e lib
 		}
 		refs := EpisodeRefsDTO(keys)
 		out.WatchedEpisodes = &refs
+	}
+	runs, err := store.Runs(ctx, e.Item.ID, e.Item.UserID)
+	if err != nil {
+		return api.LibraryEntry{}, err
+	}
+	if len(runs) > 0 {
+		dtos := make([]api.LibraryRun, len(runs))
+		for i, r := range runs {
+			dto := api.LibraryRun{
+				Id: apiid.From(r.ID), LibraryItemId: apiid.From(r.ItemID),
+				StartedAt: apitime.From(r.StartedAt), Notes: r.Notes,
+				Source: api.LibraryRunSource(r.Source),
+			}
+			if r.FinishedAt != nil {
+				t := apitime.From(*r.FinishedAt)
+				dto.FinishedAt = &t
+			}
+			if r.BookProgress != nil && (r.BookProgress.Page != nil || r.BookProgress.Percent != nil) {
+				dto.BookProgress = &api.BookProgress{Page: r.BookProgress.Page, Percent: r.BookProgress.Percent}
+			}
+			if r.MangaProgress != nil && (r.MangaProgress.Chapter != nil || r.MangaProgress.Volume != nil) {
+				dto.MangaProgress = &api.MangaProgress{Chapter: r.MangaProgress.Chapter, Volume: r.MangaProgress.Volume}
+			}
+			if e.Title.Type == core.MediaShow {
+				refs := EpisodeRefsDTO(r.Watched)
+				dto.WatchedEpisodes = &refs
+				if e.ActiveRun != nil && e.ActiveRun.ID == r.ID && e.ActiveRun.Progress != nil {
+					p := e.ActiveRun.Progress
+					dto.Progress = &api.ShowProgress{WatchedCount: p.WatchedCount, AiredCount: p.AiredCount}
+					if p.NextEpisode != nil {
+						dto.Progress.NextEpisode = &api.EpisodeRef{Season: p.NextEpisode.Season, Number: p.NextEpisode.Episode}
+					}
+				} else if e.Progress != nil {
+					watchedRegular := 0
+					for _, k := range r.Watched {
+						if k.Season > 0 {
+							watchedRegular++
+						}
+					}
+					dto.Progress = &api.ShowProgress{WatchedCount: watchedRegular, AiredCount: e.Progress.AiredCount}
+				}
+			}
+			dtos[i] = dto
+		}
+		out.Runs = &dtos
 	}
 	return out, nil
 }
