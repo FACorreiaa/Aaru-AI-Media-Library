@@ -644,7 +644,8 @@ type ImportQueued struct {
 // namedSources are the file sources the tool names directly.
 var namedSources = map[string]core.ImportSource{
 	"imdb": core.SourceIMDbCSV, "letterboxd": core.SourceLetterboxdCSV, "netflix": core.SourceNetflixCSV,
-	"tvtime": core.SourceTVTimeCSV, "goodreads": core.SourceGoodreadsCSV, "mal": core.SourceMALXML,
+	"tvtime": core.SourceTVTimeCSV, "goodreads": core.SourceGoodreadsCSV, "kindle": core.SourceKindleClippings,
+	"mal": core.SourceMALXML,
 	"csv": core.SourceGenericCSV,
 }
 

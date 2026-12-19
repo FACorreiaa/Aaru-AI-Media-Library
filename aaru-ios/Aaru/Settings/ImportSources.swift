@@ -24,6 +24,7 @@ extension ImportFileSource: @retroactive Identifiable {
         case .netflix: "Netflix"
         case .tvtime: "TV Time"
         case .goodreads: "Goodreads"
+        case .kindle: String(localized: "Kindle highlights")
         case .mal: "MyAnimeList"
         case .spotify: "Spotify"
         case .youtube: "YouTube"
@@ -53,6 +54,11 @@ extension ImportFileSource: @retroactive Identifiable {
             On Goodreads: My Books → Import and export → Export Library, then upload the CSV. \
             Goodreads closed its API, so there is no connect option. Custom shelves become lists.
             """)
+        case .kindle:
+            String(localized: """
+            Connect your Kindle by USB and upload documents/My Clippings.txt. The books you highlighted \
+            come in as Reading, matched by title and author. The highlights themselves are not kept.
+            """)
         case .mal: String(
                 localized: "On MyAnimeList: Profile → Export → Anime list or Manga list. The .xml or .xml.gz file."
             )
@@ -76,6 +82,7 @@ extension ImportJob {
         case .imdbCsv: "IMDb"
         case .letterboxdCsv: "Letterboxd"
         case .goodreadsCsv: "Goodreads"
+        case .kindleClippings: "Kindle"
         case .trakt: "Trakt"
         case .stremio: "Stremio"
         case .catList, .catIcs: "Pogdesign CAT"
@@ -137,7 +144,7 @@ enum HistorySource: Hashable, Identifiable {
     case listenBrainz
 
     static let ordered: [HistorySource] = [
-        .stremio, .file(.imdb), .file(.letterboxd), .file(.goodreads), .cat, .file(.netflix), .file(.tvtime),
+        .stremio, .file(.imdb), .file(.letterboxd), .file(.goodreads), .file(.kindle), .cat, .file(.netflix), .file(.tvtime),
         .file(.mal), .aniList, .file(.auto),
     ]
 

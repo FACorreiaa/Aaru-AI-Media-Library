@@ -93,6 +93,7 @@ public data class ImportJob (
         @SerialName(value = "imdb_csv") imdbCsv("imdb_csv"),
         @SerialName(value = "letterboxd_csv") letterboxdCsv("letterboxd_csv"),
         @SerialName(value = "goodreads_csv") goodreadsCsv("goodreads_csv"),
+        @SerialName(value = "kindle_clippings") kindleClippings("kindle_clippings"),
         @SerialName(value = "cat_list") catList("cat_list"),
         @SerialName(value = "cat_ics") catIcs("cat_ics"),
         @SerialName(value = "netflix_csv") netflixCsv("netflix_csv"),

@@ -513,6 +513,7 @@ public interface DefaultApi {
         @SerialName(value = "netflix") netflix("netflix"),
         @SerialName(value = "tvtime") tvtime("tvtime"),
         @SerialName(value = "goodreads") goodreads("goodreads"),
+        @SerialName(value = "kindle") kindle("kindle"),
         @SerialName(value = "mal") mal("mal"),
         @SerialName(value = "csv") csv("csv"),
         @SerialName(value = "spotify") spotify("spotify"),

@@ -105,6 +105,8 @@ func SourceLabel(source *core.ImportSource) string {
 		return "a Letterboxd export"
 	case core.SourceGoodreadsCSV:
 		return "a Goodreads export"
+	case core.SourceKindleClippings:
+		return "a Kindle's My Clippings.txt"
 	case core.SourceNetflixCSV:
 		return "a Netflix viewing activity export"
 	case core.SourceTVTimeCSV:

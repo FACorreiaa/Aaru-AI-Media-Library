@@ -300,6 +300,8 @@ func fileSource(asked, text string) (core.ImportSource, error) {
 		return core.SourceTVTimeCSV, nil
 	case "goodreads":
 		return core.SourceGoodreadsCSV, nil
+	case "kindle":
+		return core.SourceKindleClippings, nil
 	case "mal":
 		return core.SourceMALXML, nil
 	case "csv":

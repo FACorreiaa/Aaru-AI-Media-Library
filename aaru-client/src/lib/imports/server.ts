@@ -73,6 +73,7 @@ export const uploadImport = createServerFn({ method: 'POST' })
         'netflix',
         'tvtime',
         'goodreads',
+        'kindle',
         'mal',
       ]),
       filename: z.string().max(255),

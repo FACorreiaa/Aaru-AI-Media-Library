@@ -506,6 +506,8 @@ func SourceName(source core.ImportSource) string {
 		return "Letterboxd"
 	case core.SourceGoodreadsCSV:
 		return "Goodreads"
+	case core.SourceKindleClippings:
+		return "Kindle"
 	case core.SourceTrakt:
 		return "Trakt"
 	case core.SourceStremio:
