@@ -7,6 +7,7 @@ import { validTimeZone } from '../timezone'
 import type {
   SportEntity,
   SportEntityList,
+  SportEntityPage,
   SportEventDetail,
   SportFavorites,
   SportSchedule,
@@ -96,6 +97,18 @@ export const getSportSchedule = createServerFn({ method: 'GET' })
         params: { query: { date: data.date, tz: data.tz, scope: data.scope } },
       }),
       'The schedule could not be loaded.',
+    ),
+  )
+
+// SPT-013: one league, team or player, with what is live, next and its results.
+export const getSportEntity = createServerFn({ method: 'GET' })
+  .validator(z.object({ kind, id: providerId }))
+  .handler(async ({ data }): Promise<SportEntityPage> =>
+    check(
+      await api(sessionToken()).GET('/v1/sports/entities/{kind}/{id}', {
+        params: { path: { kind: data.kind, id: data.id } },
+      }),
+      'That could not be loaded.',
     ),
   )
 

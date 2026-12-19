@@ -8,6 +8,8 @@ struct SportFavoritesView: View {
     let model: SportsModel
     let onFind: () -> Void
     let onOpen: (SportEvent) -> Void
+    /// SPT-013: a follow's own page.
+    @State private var openEntity: SportEntityLink?
 
     private var followsNothing: Bool {
         model.favorites?.items.isEmpty == true
@@ -28,6 +30,9 @@ struct SportFavoritesView: View {
             .frame(maxWidth: 720, alignment: .leading)
             .frame(maxWidth: .infinity)
             .padding(16)
+        }
+        .sheet(item: $openEntity) { link in
+            SportEntityView(model: model, link: link)
         }
     }
 
@@ -68,7 +73,9 @@ struct SportFavoritesView: View {
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 12)
                 ForEach(favorites.items, id: \.entity.followKey) { item in
-                    FavoriteCard(item: item, model: model, onOpen: onOpen)
+                    FavoriteCard(item: item, model: model, onOpen: onOpen) {
+                        openEntity = SportEntityLink(item.entity)
+                    }
                 }
                 // The picks leave with the first follow; more are found from here.
                 Button("Find leagues and teams", systemImage: "plus", action: onFind)
@@ -91,6 +98,7 @@ private struct FavoriteCard: View {
     let item: SportFavorite
     let model: SportsModel
     let onOpen: (SportEvent) -> Void
+    let onOpenEntity: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -129,19 +137,27 @@ private struct FavoriteCard: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            SportBadge(url: item.entity.badgeUrl, sport: item.entity.sport, size: 36)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.entity.name)
-                    .font(.aaruDisplay(.headline, weight: .semibold))
-                    .foregroundStyle(Color(.ink))
-                Text(item.entity.detail)
-                    .font(.subheadline)
-                    .foregroundStyle(Color(.muted))
-                    .lineLimit(1)
+            // SPT-013: the badge and name open the follow's own page.
+            Button(action: onOpenEntity) {
+                HStack(spacing: 12) {
+                    SportBadge(url: item.entity.badgeUrl, sport: item.entity.sport, size: 36)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.entity.name)
+                            .font(.aaruDisplay(.headline, weight: .semibold))
+                            .foregroundStyle(Color(.ink))
+                        Text(item.entity.detail)
+                            .font(.subheadline)
+                            .foregroundStyle(Color(.muted))
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
+            .accessibilityHint("Opens its fixtures and results")
             if !item.live.isEmpty {
                 Text("LIVE")
                     .font(.caption2.weight(.bold))

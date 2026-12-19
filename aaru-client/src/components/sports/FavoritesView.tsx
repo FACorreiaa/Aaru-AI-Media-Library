@@ -56,6 +56,8 @@ export function FavoritesView(props: {
   isBusy: (entity: SportEntity) => boolean
   onToggle: (entity: SportEntity) => void
   onOpenEvent: (event: SportEvent) => void
+  /** SPT-013: the follow's own sheet. */
+  onOpenEntity: (entity: SportEntity) => void
   onSearch: () => void
 }) {
   const [favorites, setFavorites] = createSignal<SportFavorites | null>(null)
@@ -139,6 +141,7 @@ export function FavoritesView(props: {
                     busy={props.isBusy(favorite.entity)}
                     onUnfollow={() => props.onToggle(favorite.entity)}
                     onOpenEvent={props.onOpenEvent}
+                    onOpenEntity={() => props.onOpenEntity(favorite.entity)}
                   />
                 </li>
               )}
@@ -165,6 +168,7 @@ function FavoriteCard(props: {
   busy: boolean
   onUnfollow: () => void
   onOpenEvent: (event: SportEvent) => void
+  onOpenEntity: () => void
 }) {
   const entity = () => props.favorite.entity
   const empty = () =>
@@ -177,22 +181,30 @@ function FavoriteCard(props: {
       aria-labelledby={`sport-${followKey(entity()).replace(':', '-')}`}
     >
       <div class="flex items-center gap-3 px-4">
-        <SportBadge
-          url={entity().badgeUrl}
-          name={entity().name}
-          class="size-9"
-        />
-        <div class="min-w-0 flex-1">
-          <h2
-            id={`sport-${followKey(entity()).replace(':', '-')}`}
-            class="truncate font-display text-lg leading-tight font-medium"
-          >
-            {entity().name}
-          </h2>
-          <p class="truncate text-xs text-muted">
-            {KIND_LABEL[entity().kind]} · {entityLine(entity())}
-          </p>
-        </div>
+        {/* SPT-013: the badge and name open the follow's own sheet. */}
+        <Button
+          variant="ghost"
+          class="h-auto min-w-0 flex-1 justify-start gap-3 p-0 text-left text-ink"
+          aria-label={`Open ${entity().name}`}
+          onClick={() => props.onOpenEntity()}
+        >
+          <SportBadge
+            url={entity().badgeUrl}
+            name={entity().name}
+            class="size-9"
+          />
+          <span class="min-w-0 flex-1">
+            <span
+              id={`sport-${followKey(entity()).replace(':', '-')}`}
+              class="block truncate font-display text-lg leading-tight font-medium"
+            >
+              {entity().name}
+            </span>
+            <span class="block truncate text-xs font-normal text-muted">
+              {KIND_LABEL[entity().kind]} · {entityLine(entity())}
+            </span>
+          </span>
+        </Button>
         <Button
           variant="ghost"
           size="xs"
