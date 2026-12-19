@@ -90,18 +90,38 @@ struct SportsView: View {
             }
             .refreshable { await model.reload() }
             .refreshesOnCommand(.sports) { await model.reload() }
-            .sheet(isPresented: $showsSearch) {
+            .sheet(isPresented: $showsSearch, onDismiss: { model.revealAlertOffer() }, content: {
                 SportsSearchView(model: model)
                     .closesOnSheetsRequest()
-            }
+            })
             .sheet(item: $openEvent) { link in
                 SportEventDetailView(model: model, id: link.id)
                     .closesOnSheetsRequest()
+            }
+            .onChange(of: model.pendingAlertOffer?.followKey) {
+                if !showsSearch, openEvent == nil { model.revealAlertOffer() }
+            }
+            .alert(
+                model.alertOffer.map(SportsAlertOffer.title(for:)) ?? "",
+                isPresented: alertOfferShown,
+                presenting: model.alertOffer
+            ) { _ in
+                Button("Turn on") { Task { await model.turnOnSportsAlerts() } }
+                Button("Not now", role: .cancel) {}
+            } message: { entity in
+                Text(SportsAlertOffer.message(for: entity))
             }
             .safeAreaInset(edge: .bottom) {
                 ProblemBanner(message: model.problem) { model.problem = nil }
             }
             .background(Color(.paper))
+    }
+
+    private var alertOfferShown: Binding<Bool> {
+        Binding(
+            get: { model.alertOffer != nil },
+            set: { if !$0 { model.alertOffer = nil } }
+        )
     }
 
     private func open(_ event: SportEvent) {

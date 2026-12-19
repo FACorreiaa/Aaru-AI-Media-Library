@@ -52,7 +52,7 @@ export function NotificationsStep(props: {
   return (
     <StepFrame
       title="Never miss a new episode"
-      body="Aaru tells you when a show you are watching airs its next one. Nothing else unless you ask."
+      body="Aaru tells you when a show you are watching airs its next one. Follow a team in Sports and it can tell you when they score, too. Nothing else unless you ask."
       footer={
         <>
           <Show when={problem()}>

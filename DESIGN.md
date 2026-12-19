@@ -695,7 +695,12 @@ colour. A segmented control switches **Favorites**, **Schedule** and **Tables** 
 - **Settings.** A Sports section holds the "Where to watch" country. Notifications has a
   **Sports** switch (SPT-007…009): kick-off, goals and full time for followed teams, fight results
   for followed promotions and fighters, and on iPhone the match Live Activity. A sports alert opens
-  the event's sheet (web `?event=`).
+  the event's sheet (web `?event=`). The switch is offered once per device (owner, 2026-12-19):
+  after the first follow it would alert for (a team, a player, or a fighting promotion; never a
+  league alone) while it is off, as an alert ("Get alerts for Arsenal?" · Turn on / Not now) over
+  Sports once the search sheet closes. Turn on takes the Settings path: the system's permission
+  first, and on the web this browser's sign-up. iPhone and web; the Mac takes no push. The first
+  run's alerts screen says a followed team's goals can alert too.
 - **Where.** In More (§18) on every client: the More tab on iPhone, the More section of the
   sidebar on iPad, Mac and the web. Hidden everywhere while the server has no sports provider.
 
