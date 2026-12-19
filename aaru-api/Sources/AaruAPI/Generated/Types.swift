@@ -737,6 +737,11 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/sports/events/{id}`.
     /// - Remark: Generated from `#/paths//v1/sports/events/{id}/get(getSportEvent)`.
     func getSportEvent(_ input: Operations.GetSportEvent.Input) async throws -> Operations.GetSportEvent.Output
+    /// One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player's are their team's, or a fighter's their promotion's cards.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/entities/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//v1/sports/entities/{kind}/{id}/get(getSportEntity)`.
+    func getSportEntity(_ input: Operations.GetSportEntity.Input) async throws -> Operations.GetSportEntity.Output
     /// The leagues, teams and players the user follows in Sports, oldest first.
     ///
     /// - Remark: HTTP `GET /v1/me/sport-follows`.
@@ -2854,6 +2859,19 @@ extension APIProtocol {
         headers: Operations.GetSportEvent.Input.Headers = .init()
     ) async throws -> Operations.GetSportEvent.Output {
         try await getSportEvent(Operations.GetSportEvent.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player's are their team's, or a fighter's their promotion's cards.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/entities/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//v1/sports/entities/{kind}/{id}/get(getSportEntity)`.
+    public func getSportEntity(
+        path: Operations.GetSportEntity.Input.Path,
+        headers: Operations.GetSportEntity.Input.Headers = .init()
+    ) async throws -> Operations.GetSportEntity.Output {
+        try await getSportEntity(Operations.GetSportEntity.Input(
             path: path,
             headers: headers
         ))
@@ -10723,6 +10741,59 @@ public enum Components {
                 case next
                 case last
                 case pending
+            }
+        }
+        /// SPT-013: one league, team or player. `next` is soonest first, `previous` latest first; the provider lists a few each way.
+        ///
+        /// - Remark: Generated from `#/components/schemas/SportEntityPage`.
+        public struct SportEntityPage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SportEntityPage/entity`.
+            public var entity: Components.Schemas.SportEntity
+            /// - Remark: Generated from `#/components/schemas/SportEntityPage/live`.
+            public var live: [Components.Schemas.SportEvent]
+            /// - Remark: Generated from `#/components/schemas/SportEntityPage/next`.
+            public var next: [Components.Schemas.SportEvent]
+            /// - Remark: Generated from `#/components/schemas/SportEntityPage/previous`.
+            public var previous: [Components.Schemas.SportEvent]
+            /// Still being fetched; ask again in a few seconds.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportEntityPage/pending`.
+            public var pending: Swift.Bool
+            /// Sports are off on this server.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportEntityPage/unavailable`.
+            public var unavailable: Swift.Bool
+            /// Creates a new `SportEntityPage`.
+            ///
+            /// - Parameters:
+            ///   - entity:
+            ///   - live:
+            ///   - next:
+            ///   - previous:
+            ///   - pending: Still being fetched; ask again in a few seconds.
+            ///   - unavailable: Sports are off on this server.
+            public init(
+                entity: Components.Schemas.SportEntity,
+                live: [Components.Schemas.SportEvent],
+                next: [Components.Schemas.SportEvent],
+                previous: [Components.Schemas.SportEvent],
+                pending: Swift.Bool,
+                unavailable: Swift.Bool
+            ) {
+                self.entity = entity
+                self.live = live
+                self.next = next
+                self.previous = previous
+                self.pending = pending
+                self.unavailable = unavailable
+            }
+            public enum CodingKeys: String, CodingKey {
+                case entity
+                case live
+                case next
+                case previous
+                case pending
+                case unavailable
             }
         }
         /// - Remark: Generated from `#/components/schemas/SportFavorites`.
@@ -36926,6 +36997,160 @@ public enum Operations {
             /// Any error, in the shared shape.
             ///
             /// - Remark: Generated from `#/paths//v1/sports/events/{id}/get(getSportEvent)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player's are their team's, or a fighter's their promotion's cards.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/entities/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//v1/sports/entities/{kind}/{id}/get(getSportEntity)`.
+    public enum GetSportEntity {
+        public static let id: Swift.String = "getSportEntity"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/sports/entities/{kind}/{id}/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sports/entities/{kind}/{id}/GET/path/kind`.
+                public var kind: Components.Schemas.SportEntityKind
+                /// - Remark: Generated from `#/paths/v1/sports/entities/{kind}/{id}/GET/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - kind:
+                ///   - id:
+                public init(
+                    kind: Components.Schemas.SportEntityKind,
+                    id: Swift.String
+                ) {
+                    self.kind = kind
+                    self.id = id
+                }
+            }
+            public var path: Operations.GetSportEntity.Input.Path
+            /// - Remark: Generated from `#/paths/v1/sports/entities/{kind}/{id}/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSportEntity.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSportEntity.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetSportEntity.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.GetSportEntity.Input.Path,
+                headers: Operations.GetSportEntity.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sports/entities/{kind}/{id}/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sports/entities/{kind}/{id}/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SportEntityPage)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.SportEntityPage {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetSportEntity.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetSportEntity.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The entity and its fixtures.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sports/entities/{kind}/{id}/get(getSportEntity)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetSportEntity.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetSportEntity.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sports/entities/{kind}/{id}/get(getSportEntity)/responses/default`.
             ///
             /// HTTP response code: `default`.
             case `default`(statusCode: Swift.Int, Components.Responses._Error)

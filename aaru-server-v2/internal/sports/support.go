@@ -36,6 +36,14 @@ func sourceOf(entity Entity) *source {
 	return nil
 }
 
+// concerns is whether an event is this source's: the team plays in it, or it is the league's.
+func (src source) concerns(e Event) bool {
+	if src.kind == KindTeam {
+		return e.Involves(src.id)
+	}
+	return e.LeagueID != nil && *e.LeagueID == src.id
+}
+
 const liveKey = "live:all"
 
 func entityKey(kind EntityKind, id string) string { return "entity:" + string(kind) + ":" + id }

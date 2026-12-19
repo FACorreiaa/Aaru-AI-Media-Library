@@ -484,6 +484,52 @@ func TestSportScheduleDaysShareABudgetAndSettledDaysKeep(t *testing.T) {
 	assert.Equal(t, 8, dayCalls(), "today is fetched again after a quarter of an hour")
 }
 
+// SPT-013: a team's page has its live game, next fixtures soonest first and results latest
+// first, its other games left out; a fighter's are their promotion's cards.
+func TestSportEntityPages(t *testing.T) {
+	fake := sportsProvider()
+	fake.schedules["next:team:133604"] = []sports.Event{
+		sampleMatch("later", "133604", "3", "", "2026-12-28T15:00:00Z", "", nil, nil),
+		sampleMatch("soon", "4", "133604", "", "2026-12-21T15:00:00Z", "", nil, nil),
+		sampleMatch("now", "133604", "9", "", "2026-12-19T09:30:00Z", sports.StatusLive, ip(1), ip(0)),
+	}
+	fake.schedules["previous:team:133604"] = []sports.Event{
+		sampleMatch("old", "133604", "5", "", "2026-12-06T15:00:00Z", sports.StatusFinished, ip(2), ip(2)),
+		sampleMatch("recent", "6", "133604", "", "2026-12-13T15:00:00Z", sports.StatusFinished, ip(0), ip(3)),
+		sampleMatch("stray", "6", "7", "", "2026-12-14T15:00:00Z", sports.StatusFinished, ip(1), ip(1)),
+	}
+	fake.schedules["next:league:4443"] = []sports.Event{{
+		ID: "ufc", Sport: "Fighting", Name: "UFC 999", LeagueID: sp("4443"), League: sp("UFC"),
+		StartsAt: instant("2027-01-10T03:00:00Z"), Day: "2027-01-10", Status: sports.StatusScheduled,
+	}}
+	clock := *instant("2026-12-19T10:00:00Z")
+	h := newHarness(t, withSportsAt(fake, &clock))
+	_, bearer := h.signIn()
+	h.do(http.MethodPut, "/v1/me/sport-follows/team/133604", bearer, nil)
+
+	ids := func(list any) []string {
+		var out []string
+		for _, e := range list.([]any) {
+			out = append(out, e.(map[string]any)["id"].(string))
+		}
+		return out
+	}
+	team := decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/entities/team/133604", bearer, nil))
+	assert.Equal(t, true, team["entity"].(map[string]any)["following"])
+	assert.Equal(t, []string{"now"}, ids(team["live"]))
+	assert.Equal(t, []string{"soon", "later"}, ids(team["next"]))
+	assert.Equal(t, []string{"recent", "old"}, ids(team["previous"]))
+	assert.Equal(t, false, team["pending"])
+
+	fighter := decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/entities/player/34215679", bearer, nil))
+	assert.Equal(t, false, fighter["entity"].(map[string]any)["following"])
+	assert.Equal(t, "4443", fighter["entity"].(map[string]any)["leagueId"], "a fighter's promotion, through their division")
+	assert.Equal(t, []string{"ufc"}, ids(fighter["next"]))
+
+	assert.Equal(t, http.StatusNotFound, h.do(http.MethodGet, "/v1/sports/entities/team/999", bearer, nil).Code)
+	assert.Equal(t, http.StatusNotFound, h.do(http.MethodGet, "/v1/sports/entities/team/abc", bearer, nil).Code)
+}
+
 func TestSportEventWhereToWatch(t *testing.T) {
 	fake := sportsProvider()
 	fake.events["42"] = sampleMatch("42", "133604", "133615", "", "2026-10-18T14:00:00Z", "", ip(2), ip(0))

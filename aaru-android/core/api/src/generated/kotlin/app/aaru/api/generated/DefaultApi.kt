@@ -168,6 +168,7 @@ import app.aaru.api.generated.models.SocialUserView
 import app.aaru.api.generated.models.SportEntity
 import app.aaru.api.generated.models.SportEntityKind
 import app.aaru.api.generated.models.SportEntityList
+import app.aaru.api.generated.models.SportEntityPage
 import app.aaru.api.generated.models.SportEventDetail
 import app.aaru.api.generated.models.SportFavorites
 import app.aaru.api.generated.models.SportFollowList
@@ -1668,6 +1669,21 @@ public interface DefaultApi {
      */
     @GET("v1/social/users/{handle}")
     public suspend fun getSocialUser(@Path("handle") handle: kotlin.String): Response<SocialUserView>
+
+    /**
+     * GET v1/sports/entities/{kind}/{id}
+     * One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player&#39;s are their team&#39;s, or a fighter&#39;s their promotion&#39;s cards.
+     * 
+     * Responses:
+     *  - 200: The entity and its fixtures.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param kind 
+     * @param id 
+     * @return [SportEntityPage]
+     */
+    @GET("v1/sports/entities/{kind}/{id}")
+    public suspend fun getSportEntity(@Path("kind") kind: SportEntityKind, @Path("id") id: kotlin.String): Response<SportEntityPage>
 
     /**
      * GET v1/sports/events/{id}

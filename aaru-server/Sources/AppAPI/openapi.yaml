@@ -2400,6 +2400,24 @@ paths:
               schema: {$ref: '#/components/schemas/SportEventDetail'}
         default:
           $ref: '#/components/responses/Error'
+  /v1/sports/entities/{kind}/{id}:
+    get:
+      operationId: getSportEntity
+      summary: >-
+        One league, team or player with whether the user follows it, what is live, its next
+        fixtures and its results (SPT-013). A player's are their team's, or a fighter's their
+        promotion's cards.
+      parameters:
+        - {name: kind, in: path, required: true, schema: {$ref: '#/components/schemas/SportEntityKind'}}
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: The entity and its fixtures.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SportEntityPage'}
+        default:
+          $ref: '#/components/responses/Error'
   /v1/me/sport-follows:
     get:
       operationId: listSportFollows
@@ -5903,6 +5921,25 @@ components:
         next: {$ref: '#/components/schemas/SportEvent'}
         last: {$ref: '#/components/schemas/SportEvent'}
         pending: {type: boolean, description: Still being fetched; ask again in a few seconds.}
+    SportEntityPage:
+      type: object
+      description: >-
+        SPT-013: one league, team or player. `next` is soonest first, `previous` latest first;
+        the provider lists a few each way.
+      required: [entity, live, next, previous, pending, unavailable]
+      properties:
+        entity: {$ref: '#/components/schemas/SportEntity'}
+        live:
+          type: array
+          items: {$ref: '#/components/schemas/SportEvent'}
+        next:
+          type: array
+          items: {$ref: '#/components/schemas/SportEvent'}
+        previous:
+          type: array
+          items: {$ref: '#/components/schemas/SportEvent'}
+        pending: {type: boolean, description: Still being fetched; ask again in a few seconds.}
+        unavailable: {type: boolean, description: Sports are off on this server.}
     SportFavorites:
       type: object
       required: [items, unavailable]
