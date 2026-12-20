@@ -15,7 +15,10 @@ struct NotificationsStep: View {
     var body: some View {
         OnboardingPage(
             title: String(localized: "Never miss a new episode"),
-            subtitle: String(localized: "Aaru tells you when a new episode of a show you're watching is out."),
+            subtitle: String(localized: """
+            Aaru tells you when a new episode of a show you're watching is out. Follow a team in Sports \
+            and it can tell you when they score, too.
+            """),
             onBack: onBack,
             onSkip: onSkip,
             isBusy: isTurningOn

@@ -31,13 +31,13 @@ private struct SeasonMapRow: View {
                 Text(season.number == 0 ? "Specials" : "Season \(season.number)")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color(.ink))
-                let watched = season.episodes.count { model.watched.contains(EpisodeKey($0)) }
+                let watched = season.episodes.count { model.displayedWatched.contains(EpisodeKey($0)) }
                 Text("\(watched) of \(season.episodes.count)")
                     .font(.footnote)
                     .foregroundStyle(Color(.muted))
                     .contentTransition(.numericText())
                 Spacer()
-                if season.number > 0, !model.airedEpisodes(in: season.number).isSubset(of: model.watched) {
+                if season.number > 0, !model.airedEpisodes(in: season.number).isSubset(of: model.displayedWatched) {
                     Button("Mark watched") { Task { await model.markSeasonWatched(season.number) } }
                         .font(.footnote.weight(.semibold))
                         .buttonStyle(.borderless)
@@ -54,7 +54,7 @@ private struct SeasonMapRow: View {
 
     private func state(of episode: Episode) -> SeasonMapCell.Heat {
         let key = EpisodeKey(episode)
-        if model.watched.contains(key) {
+        if model.displayedWatched.contains(key) {
             return .watched
         }
         if key == next {

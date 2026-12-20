@@ -157,6 +157,23 @@ func (c *Cache) trim() {
 	}
 }
 
+// wouldFetch is whether prime would start a fetch for the key now: missing or expired, not
+// running, and not just failed.
+func (c *Cache) wouldFetch(key string, now time.Time) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if e, ok := c.entries[key]; ok && now.Sub(e.fetchedAt) < e.ttl {
+		return false
+	}
+	if _, ok := c.inFlight[key]; ok {
+		return false
+	}
+	if failed, ok := c.failedAt[key]; ok && now.Sub(failed) < cacheRetryAfter {
+		return false
+	}
+	return true
+}
+
 // Has is whether the key has ever been answered (stale counts).
 func (c *Cache) Has(key string) bool {
 	c.mu.Lock()

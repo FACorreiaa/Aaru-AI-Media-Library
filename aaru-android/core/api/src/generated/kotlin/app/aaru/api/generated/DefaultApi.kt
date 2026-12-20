@@ -101,6 +101,7 @@ import app.aaru.api.generated.models.LeaveOutImportRowRequest
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryItemPatch
 import app.aaru.api.generated.models.LibraryPage
+import app.aaru.api.generated.models.LibraryRunPatch
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.LibrarySync
 import app.aaru.api.generated.models.ListAgentTokens200Response
@@ -108,6 +109,7 @@ import app.aaru.api.generated.models.ListDetail
 import app.aaru.api.generated.models.ListList
 import app.aaru.api.generated.models.ListOrder
 import app.aaru.api.generated.models.ListPlans200Response
+import app.aaru.api.generated.models.ListSportPins200Response
 import app.aaru.api.generated.models.ListenAccount
 import app.aaru.api.generated.models.ListenPage
 import app.aaru.api.generated.models.ListenTop
@@ -168,14 +170,18 @@ import app.aaru.api.generated.models.SocialUserView
 import app.aaru.api.generated.models.SportEntity
 import app.aaru.api.generated.models.SportEntityKind
 import app.aaru.api.generated.models.SportEntityList
+import app.aaru.api.generated.models.SportEntityPage
 import app.aaru.api.generated.models.SportEventDetail
 import app.aaru.api.generated.models.SportFavorites
 import app.aaru.api.generated.models.SportFollowList
+import app.aaru.api.generated.models.SportPin
 import app.aaru.api.generated.models.SportSchedule
+import app.aaru.api.generated.models.SportScheduleScope
 import app.aaru.api.generated.models.SportSettings
 import app.aaru.api.generated.models.SportSettingsInput
 import app.aaru.api.generated.models.SportStandings
 import app.aaru.api.generated.models.SportStandingsList
+import app.aaru.api.generated.models.StartLibraryRunRequest
 import app.aaru.api.generated.models.Stats
 import app.aaru.api.generated.models.StremioLink
 import app.aaru.api.generated.models.TitleDetail
@@ -513,6 +519,7 @@ public interface DefaultApi {
         @SerialName(value = "netflix") netflix("netflix"),
         @SerialName(value = "tvtime") tvtime("tvtime"),
         @SerialName(value = "goodreads") goodreads("goodreads"),
+        @SerialName(value = "kindle") kindle("kindle"),
         @SerialName(value = "mal") mal("mal"),
         @SerialName(value = "csv") csv("csv"),
         @SerialName(value = "spotify") spotify("spotify"),
@@ -527,7 +534,7 @@ public interface DefaultApi {
      *  - 202: Queued for matching.
      *  - 0: Any error, in the shared shape.
      *
-     * @param source `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList), an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, or any other CSV read by its column names (`csv`); for an `application/octet-stream` body, Spotify&#39;s extended streaming history or Google Takeout&#39;s YouTube watch history. `spotify` and `youtube` are listening history (MUS-004): their plays go to the listening log, never the library, and the job&#39;s stats count new listens (`created`), listens already in the log (`skipped`) and plays left out (`ignored`). `tvtime` takes one CSV from TV Time&#39;s export at a time: `tvtime-series-episodes.csv`, `tvtime-series.csv` or `tvtime-movies.csv` (Export my data), or `tracking-prod-records-v2.csv`, `tracking-prod-records.csv`, `followed_tv_show.csv` or `seen_episode.csv` (GDPR export).
+     * @param source `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList), an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, a Kindle&#39;s `My Clippings.txt` (`kindle`: the books highlighted, never the highlights), or any other CSV read by its column names (`csv`); for an `application/octet-stream` body, Spotify&#39;s extended streaming history or Google Takeout&#39;s YouTube watch history. `spotify` and `youtube` are listening history (MUS-004): their plays go to the listening log, never the library, and the job&#39;s stats count new listens (`created`), listens already in the log (`skipped`) and plays left out (`ignored`). `tvtime` takes one CSV from TV Time&#39;s export at a time: `tvtime-series-episodes.csv`, `tvtime-series.csv` or `tvtime-movies.csv` (Export my data), or `tracking-prod-records-v2.csv`, `tracking-prod-records.csv`, `followed_tv_show.csv` or `seen_episode.csv` (GDPR export).
      * @param body 
      * @param filename The file&#39;s name. Letterboxd&#39;s watchlist export is told apart by it. (optional)
      * @return [ImportJob]
@@ -922,6 +929,21 @@ public interface DefaultApi {
      */
     @DELETE("v1/library/items/{id}")
     public suspend fun deleteLibraryItem(@Path("id") id: java.util.UUID): Response<Unit>
+
+    /**
+     * DELETE v1/library/items/{id}/runs/{runId}
+     * Cancel an active run or delete a logged rewatch or reread run.
+     * 
+     * Responses:
+     *  - 200: The updated item, including its remaining runs.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param runId 
+     * @return [LibraryEntry]
+     */
+    @DELETE("v1/library/items/{id}/runs/{runId}")
+    public suspend fun deleteLibraryRun(@Path("id") id: java.util.UUID, @Path("runId") runId: java.util.UUID): Response<LibraryEntry>
 
     /**
      * DELETE v1/lists/{id}
@@ -1668,6 +1690,21 @@ public interface DefaultApi {
     public suspend fun getSocialUser(@Path("handle") handle: kotlin.String): Response<SocialUserView>
 
     /**
+     * GET v1/sports/entities/{kind}/{id}
+     * One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player&#39;s are their team&#39;s, or a fighter&#39;s their promotion&#39;s cards.
+     * 
+     * Responses:
+     *  - 200: The entity and its fixtures.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param kind 
+     * @param id 
+     * @return [SportEntityPage]
+     */
+    @GET("v1/sports/entities/{kind}/{id}")
+    public suspend fun getSportEntity(@Path("kind") kind: SportEntityKind, @Path("id") id: kotlin.String): Response<SportEntityPage>
+
+    /**
      * GET v1/sports/events/{id}
      * One event with its live line and where to watch it (SPT-002, SPT-005).
      * 
@@ -1696,18 +1733,19 @@ public interface DefaultApi {
 
     /**
      * GET v1/sports/schedule
-     * One day of events for the leagues the user follows, favorites highlighted (SPT-002).
+     * One day of events for the leagues the user follows, favorites highlighted (SPT-002, SPT-010).
      * 
      * Responses:
      *  - 200: The day, grouped by league.
      *  - 0: Any error, in the shared shape.
      *
-     * @param date The local day, YYYY-MM-DD.
+     * @param date The local day, YYYY-MM-DD, at most 366 days from today (422 otherwise).
      * @param tz The IANA time zone the day is in. Default UTC. (optional)
+     * @param scope `all` (default) is every event of the followed leagues and of the leagues of followed teams and players. `favorites` keeps only the day&#39;s events of a followed league, team, player&#39;s team or fighter&#39;s promotion (SPT-010). (optional)
      * @return [SportSchedule]
      */
     @GET("v1/sports/schedule")
-    public suspend fun getSportSchedule(@Query("date") date: kotlin.String, @Query("tz") tz: kotlin.String? = null): Response<SportSchedule>
+    public suspend fun getSportSchedule(@Query("date") date: kotlin.String, @Query("tz") tz: kotlin.String? = null, @Query("scope") scope: SportScheduleScope? = null): Response<SportSchedule>
 
     /**
      * GET v1/me/sport-settings
@@ -2444,6 +2482,19 @@ public interface DefaultApi {
     public suspend fun listSportFollows(): Response<SportFollowList>
 
     /**
+     * GET v1/me/sport-pins
+     * The matches and cards the user starred (SPT-014), soonest first.
+     * Each is the snapshot the server took when it was pinned. A pin goes 7 days after its event.
+     * Responses:
+     *  - 200: The pins.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @return [ListSportPins200Response]
+     */
+    @GET("v1/me/sport-pins")
+    public suspend fun listSportPins(): Response<ListSportPins200Response>
+
+    /**
      * GET v1/titles/{id}/posts
      * Posts about this title by you and your friends, newest first.
      * 
@@ -2500,6 +2551,37 @@ public interface DefaultApi {
      */
     @POST("v1/groups/{groupId}/channels/{channelId}/read")
     public suspend fun markChannelRead(@Path("groupId") groupId: java.util.UUID, @Path("channelId") channelId: java.util.UUID, @Body readMark: ReadMark): Response<Unit>
+
+    /**
+     * POST v1/library/items/{id}/runs/{runId}/seasons/{season}/watched
+     * Mark every aired episode of a season rewatched in this run as one undoable action. Auto-finishes the run if every aired regular episode of the show is now ticked.
+     * 
+     * Responses:
+     *  - 200: The updated item, including its runs and active run episode ticks.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param runId 
+     * @param season 
+     * @return [LibraryEntry]
+     */
+    @POST("v1/library/items/{id}/runs/{runId}/seasons/{season}/watched")
+    public suspend fun markRunSeasonWatched(@Path("id") id: java.util.UUID, @Path("runId") runId: java.util.UUID, @Path("season") season: kotlin.Int): Response<LibraryEntry>
+
+    /**
+     * POST v1/library/items/{id}/runs/{runId}/watched
+     * Mark every aired regular episode rewatched in this run and finish the run, as one undoable action with watch dates unknown.
+     * 
+     * Responses:
+     *  - 200: The item, the action to undo it with, and how many episodes it ticked.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param runId 
+     * @return [ShowWatched]
+     */
+    @POST("v1/library/items/{id}/runs/{runId}/watched")
+    public suspend fun markRunShowWatched(@Path("id") id: java.util.UUID, @Path("runId") runId: java.util.UUID): Response<ShowWatched>
 
     /**
      * POST v1/library/items/{id}/seasons/{season}/watched
@@ -2574,6 +2656,20 @@ public interface DefaultApi {
      */
     @POST("v1/groups/{groupId}/channels/{channelId}/party")
     public suspend fun openWatchParty(@Path("groupId") groupId: java.util.UUID, @Path("channelId") channelId: java.util.UUID, @Body watchPartyCreate: WatchPartyCreate): Response<WatchPartyView>
+
+    /**
+     * PUT v1/me/sport-pins/{eventId}
+     * Stars one match or card by the sports provider&#39;s event id (SPT-014). Idempotent.
+     * The server looks the event up and keeps its own snapshot. It shows in Favorites on its day and alerts like a followed team&#39;s match with sports alerts on. Never a library write, never journaled, never shown to friends. 404 when the provider does not know the id, 409 `too_many_pins` past 50, 503 when Sports are off.
+     * Responses:
+     *  - 200: Pinned.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param eventId 
+     * @return [SportPin]
+     */
+    @PUT("v1/me/sport-pins/{eventId}")
+    public suspend fun pinSportEvent(@Path("eventId") eventId: kotlin.String): Response<SportPin>
 
     /**
      * POST v1/titles/{id}/relations/chain
@@ -3143,6 +3239,24 @@ public interface DefaultApi {
     public suspend fun setMyFavorites(@Path("kind") kind: FavoriteKind, @Body favoritesUpdate: FavoritesUpdate): Response<Favorites>
 
     /**
+     * PUT v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}
+     * Tick or untick an episode inside a show or anime rewatch run. Ticking the last aired regular episode finishes the run in the same undoable action.
+     * 
+     * Responses:
+     *  - 200: The updated item, including its runs and active run episode ticks.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param runId 
+     * @param season 
+     * @param episode 
+     * @param episodeWatched 
+     * @return [LibraryEntry]
+     */
+    @PUT("v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}")
+    public suspend fun setRunEpisodeWatched(@Path("id") id: java.util.UUID, @Path("runId") runId: java.util.UUID, @Path("season") season: kotlin.Int, @Path("episode") episode: kotlin.Int, @Body episodeWatched: EpisodeWatched): Response<LibraryEntry>
+
+    /**
      * POST v1/groups/{groupId}/channels/{channelId}/party/ready
      * Say you are ready, or not. Being ready is joining; autoMark is whether the end of the party marks the title for you.
      * 
@@ -3212,6 +3326,21 @@ public interface DefaultApi {
      */
     @DELETE("v1/auth/sessions")
     public suspend fun signOutOtherDevices(): Response<Unit>
+
+    /**
+     * POST v1/library/items/{id}/runs
+     * Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+     * 
+     * Responses:
+     *  - 200: The updated item, including its runs.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param startLibraryRunRequest 
+     * @return [LibraryEntry]
+     */
+    @POST("v1/library/items/{id}/runs")
+    public suspend fun startLibraryRun(@Path("id") id: java.util.UUID, @Body startLibraryRunRequest: StartLibraryRunRequest): Response<LibraryEntry>
 
     /**
      * POST v1/imports/stremio/link
@@ -3344,6 +3473,20 @@ public interface DefaultApi {
     public suspend fun unfollowSport(@Path("kind") kind: SportEntityKind, @Path("providerId") providerId: kotlin.String): Response<Unit>
 
     /**
+     * DELETE v1/me/sport-pins/{eventId}
+     * Removes the star. Idempotent.
+     * 
+     * Responses:
+     *  - 204: Not pinned any more, or never was.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param eventId 
+     * @return [Unit]
+     */
+    @DELETE("v1/me/sport-pins/{eventId}")
+    public suspend fun unpinSportEvent(@Path("eventId") eventId: kotlin.String): Response<Unit>
+
+    /**
      * DELETE v1/devices/{token}
      * 
      * 
@@ -3418,6 +3561,22 @@ public interface DefaultApi {
      */
     @PATCH("v1/library/items/{id}")
     public suspend fun updateLibraryItem(@Path("id") id: java.util.UUID, @Body libraryItemPatch: LibraryItemPatch): Response<LibraryEntry>
+
+    /**
+     * PATCH v1/library/items/{id}/runs/{runId}
+     * Finish, reopen, or update progress or notes on a rewatch or reread run.
+     * 
+     * Responses:
+     *  - 200: The updated item, including its runs.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param runId 
+     * @param libraryRunPatch 
+     * @return [LibraryEntry]
+     */
+    @PATCH("v1/library/items/{id}/runs/{runId}")
+    public suspend fun updateLibraryRun(@Path("id") id: java.util.UUID, @Path("runId") runId: java.util.UUID, @Body libraryRunPatch: LibraryRunPatch): Response<LibraryEntry>
 
     /**
      * PUT v1/groups/{groupId}/me

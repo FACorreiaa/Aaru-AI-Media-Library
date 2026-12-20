@@ -2058,7 +2058,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** One day of events for the leagues the user follows, favorites highlighted (SPT-002). */
+    /** One day of events for the leagues the user follows, favorites highlighted (SPT-002, SPT-010). */
     get: operations['getSportSchedule']
     put?: never
     post?: never
@@ -2122,6 +2122,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/sports/entities/{kind}/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player's are their team's, or a fighter's their promotion's cards. */
+    get: operations['getSportEntity']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/me/sport-follows': {
     parameters: {
       query?: never
@@ -2158,6 +2175,49 @@ export interface paths {
     post?: never
     /** Stops following. Idempotent. */
     delete: operations['unfollowSport']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/me/sport-pins': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * The matches and cards the user starred (SPT-014), soonest first.
+     * @description Each is the snapshot the server took when it was pinned. A pin goes 7 days after its event.
+     */
+    get: operations['listSportPins']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/me/sport-pins/{eventId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        eventId: string
+      }
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Stars one match or card by the sports provider's event id (SPT-014). Idempotent.
+     * @description The server looks the event up and keeps its own snapshot. It shows in Favorites on its day and alerts like a followed team's match with sports alerts on. Never a library write, never journaled, never shown to friends. 404 when the provider does not know the id, 409 `too_many_pins` past 50, 503 when Sports are off.
+     */
+    put: operations['pinSportEvent']
+    post?: never
+    /** Removes the star. Idempotent. */
+    delete: operations['unpinSportEvent']
     options?: never
     head?: never
     patch?: never
@@ -2434,6 +2494,95 @@ export interface paths {
     put?: never
     /** Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished; a running one moves back to in progress when an episode it has not ticked airs. 422 for anything but a show. */
     post: operations['markShowWatched']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/library/items/{id}/runs': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409. */
+    post: operations['startLibraryRun']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/library/items/{id}/runs/{runId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        runId: string
+      }
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Cancel an active run or delete a logged rewatch or reread run. */
+    delete: operations['deleteLibraryRun']
+    options?: never
+    head?: never
+    /** Finish, reopen, or update progress or notes on a rewatch or reread run. */
+    patch: operations['updateLibraryRun']
+    trace?: never
+  }
+  '/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Tick or untick an episode inside a show or anime rewatch run. Ticking the last aired regular episode finishes the run in the same undoable action. */
+    put: operations['setRunEpisodeWatched']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Mark every aired episode of a season rewatched in this run as one undoable action. Auto-finishes the run if every aired regular episode of the show is now ticked. */
+    post: operations['markRunSeasonWatched']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/library/items/{id}/runs/{runId}/watched': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Mark every aired regular episode rewatched in this run and finish the run, as one undoable action with watch dates unknown. */
+    post: operations['markRunShowWatched']
     delete?: never
     options?: never
     head?: never
@@ -3505,6 +3654,7 @@ export interface components {
         | 'imdb_csv'
         | 'letterboxd_csv'
         | 'goodreads_csv'
+        | 'kindle_clippings'
         | 'cat_list'
         | 'cat_ics'
         | 'netflix_csv'
@@ -4076,7 +4226,7 @@ export interface components {
     PointsEventItem: {
       /** Format: uuid */
       id: string
-      /** @description episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone */
+      /** @description episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone, rewatch_episode, rewatch_finished, reread_finished, reread_progress */
       kind: string
       points: number
       title?: components['schemas']['TitleSummary']
@@ -4859,6 +5009,8 @@ export interface components {
       imageUrl?: string
       /** @description A followed team or player's team plays in it. */
       isFavorite: boolean
+      /** @description The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public. */
+      isPinned?: boolean
     }
     SportFavorite: {
       entity: components['schemas']['SportEntity']
@@ -4867,6 +5019,17 @@ export interface components {
       last?: components['schemas']['SportEvent']
       /** @description Still being fetched; ask again in a few seconds. */
       pending: boolean
+    }
+    /** @description SPT-013: one league, team or player. `next` is soonest first, `previous` latest first; the provider lists a few each way. */
+    SportEntityPage: {
+      entity: components['schemas']['SportEntity']
+      live: components['schemas']['SportEvent'][]
+      next: components['schemas']['SportEvent'][]
+      previous: components['schemas']['SportEvent'][]
+      /** @description Still being fetched; ask again in a few seconds. */
+      pending: boolean
+      /** @description Sports are off on this server. */
+      unavailable: boolean
     }
     SportFavorites: {
       items: components['schemas']['SportFavorite'][]
@@ -4879,6 +5042,8 @@ export interface components {
       badgeUrl?: string
       events: components['schemas']['SportEvent'][]
     }
+    /** @enum {string} */
+    SportScheduleScope: 'all' | 'favorites'
     SportSchedule: {
       date: string
       /** @description Leagues with a favorite first, then by name. */
@@ -4964,8 +5129,27 @@ export interface components {
       /** @description ISO 3166-1 alpha-2; null or absent clears it. */
       watchCountryCode?: string | null
     }
+    SportPin: {
+      eventId: string
+      name: string
+      sport: string
+      leagueId?: string
+      league?: string
+      /** @description A match (home and away); false for a card. */
+      hasSides: boolean
+      /** Format: date-time */
+      startsAt?: string
+      /**
+       * Format: date
+       * @description The event's UTC day.
+       */
+      day: string
+      /** Format: date-time */
+      createdAt: string
+    }
     SportsExport: {
       follows: components['schemas']['SportEntity'][]
+      pins?: components['schemas']['SportPin'][]
       watchCountryCode?: string
     }
     ConcertPlace: {
@@ -5422,6 +5606,11 @@ export interface components {
        *     and episode and season writes); lists and sync leave it out.
        */
       watchedEpisodes?: components['schemas']['EpisodeRef'][]
+      /** @description Completed rewatch or reread runs after the first watch or read. */
+      revisitCount?: number
+      activeRun?: components['schemas']['LibraryRunSummary']
+      /** @description All rewatch or reread runs, newest first. Only on single-item responses (the item, and run writes); lists and sync leave it out. */
+      runs?: components['schemas']['LibraryRun'][]
     }
     ChatCreated: {
       /** Format: uuid */
@@ -5939,6 +6128,60 @@ export interface components {
       action?: components['schemas']['Action']
       /** @description Episodes this ticked. */
       episodes: number
+    }
+    /** @enum {string} */
+    LibraryRunSource: 'live' | 'import'
+    /** @description The currently active rewatch or reread run, summarized for lists and Now. */
+    LibraryRunSummary: {
+      /** Format: uuid */
+      id: string
+      /** Format: date-time */
+      startedAt: string
+      progress?: components['schemas']['ShowProgress']
+      bookProgress?: components['schemas']['BookProgress']
+      mangaProgress?: components['schemas']['MangaProgress']
+      notes?: string
+    }
+    /** @description One rewatch or reread run after the original watch or read. */
+    LibraryRun: {
+      /** Format: uuid */
+      id: string
+      /** Format: uuid */
+      libraryItemId: string
+      /** Format: date-time */
+      startedAt: string
+      /** Format: date-time */
+      finishedAt?: string
+      progress?: components['schemas']['ShowProgress']
+      bookProgress?: components['schemas']['BookProgress']
+      mangaProgress?: components['schemas']['MangaProgress']
+      notes?: string
+      source: components['schemas']['LibraryRunSource']
+      /** @description Episodes ticked in this run (shows and anime only). */
+      watchedEpisodes?: components['schemas']['EpisodeRef'][]
+    }
+    StartLibraryRunRequest: {
+      /**
+       * @description `start` opens an active rewatch/reread (default); `log` immediately records a completed one.
+       * @enum {string}
+       */
+      mode?: 'start' | 'log'
+      /** Format: date-time */
+      startedAt?: string
+      /** Format: date-time */
+      finishedAt?: string
+      notes?: string
+    }
+    LibraryRunPatch: {
+      finished?: boolean
+      /** Format: date-time */
+      finishedAt?: string
+      bookPage?: number
+      bookPercent?: number
+      mangaChapter?: number
+      mangaVolume?: number
+      notes?: string
+      clear?: ('notes' | 'bookProgress' | 'mangaProgress')[]
     }
     ProfileStats: {
       /** Format: date-time */
@@ -9462,10 +9705,12 @@ export interface operations {
   getSportSchedule: {
     parameters: {
       query: {
-        /** @description The local day, YYYY-MM-DD. */
+        /** @description The local day, YYYY-MM-DD, at most 366 days from today (422 otherwise). */
         date: string
         /** @description The IANA time zone the day is in. Default UTC. */
         tz?: string
+        /** @description `all` (default) is every event of the followed leagues and of the leagues of followed teams and players. `favorites` keeps only the day's events of a followed league, team, player's team or fighter's promotion (SPT-010). */
+        scope?: components['schemas']['SportScheduleScope']
       }
       header?: never
       path?: never
@@ -9552,6 +9797,30 @@ export interface operations {
       default: components['responses']['Error']
     }
   }
+  getSportEntity: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        kind: components['schemas']['SportEntityKind']
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The entity and its fixtures. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SportEntityPage']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
   listSportFollows: {
     parameters: {
       query?: never
@@ -9610,6 +9879,73 @@ export interface operations {
     requestBody?: never
     responses: {
       /** @description Not followed any more, or never was. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      default: components['responses']['Error']
+    }
+  }
+  listSportPins: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The pins. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            items: components['schemas']['SportPin'][]
+          }
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  pinSportEvent: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        eventId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Pinned. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SportPin']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  unpinSportEvent: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        eventId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Not pinned any more, or never was. */
       204: {
         headers: {
           [name: string]: unknown
@@ -10100,6 +10436,174 @@ export interface operations {
       header?: never
       path: {
         id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The item, the action to undo it with, and how many episodes it ticked. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ShowWatched']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  startLibraryRun: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StartLibraryRunRequest']
+      }
+    }
+    responses: {
+      /** @description The updated item, including its runs. */
+      200: {
+        headers: {
+          /** @description The journaled action this write made, for `POST /v1/actions/{id}/undo`. */
+          'Aaru-Action'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LibraryEntry']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  deleteLibraryRun: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        runId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The updated item, including its remaining runs. */
+      200: {
+        headers: {
+          /** @description The journaled action this write made, for `POST /v1/actions/{id}/undo`. */
+          'Aaru-Action'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LibraryEntry']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  updateLibraryRun: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        runId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LibraryRunPatch']
+      }
+    }
+    responses: {
+      /** @description The updated item, including its runs. */
+      200: {
+        headers: {
+          /** @description The journaled action this write made, for `POST /v1/actions/{id}/undo`. Absent when the patch changed nothing. */
+          'Aaru-Action'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LibraryEntry']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  setRunEpisodeWatched: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        runId: string
+        season: number
+        episode: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EpisodeWatched']
+      }
+    }
+    responses: {
+      /** @description The updated item, including its runs and active run episode ticks. */
+      200: {
+        headers: {
+          /** @description The journaled action this write made, for `POST /v1/actions/{id}/undo`. */
+          'Aaru-Action'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LibraryEntry']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  markRunSeasonWatched: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        runId: string
+        season: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The updated item, including its runs and active run episode ticks. */
+      200: {
+        headers: {
+          /** @description The journaled action this write made, for `POST /v1/actions/{id}/undo`. */
+          'Aaru-Action'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LibraryEntry']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  markRunShowWatched: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        runId: string
       }
       cookie?: never
     }
@@ -10691,7 +11195,7 @@ export interface operations {
   createCSVImport: {
     parameters: {
       query: {
-        /** @description `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList), an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, or any other CSV read by its column names (`csv`); for an `application/octet-stream` body, Spotify's extended streaming history or Google Takeout's YouTube watch history. `spotify` and `youtube` are listening history (MUS-004): their plays go to the listening log, never the library, and the job's stats count new listens (`created`), listens already in the log (`skipped`) and plays left out (`ignored`). `tvtime` takes one CSV from TV Time's export at a time: `tvtime-series-episodes.csv`, `tvtime-series.csv` or `tvtime-movies.csv` (Export my data), or `tracking-prod-records-v2.csv`, `tracking-prod-records.csv`, `followed_tv_show.csv` or `seen_episode.csv` (GDPR export). */
+        /** @description `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList), an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, a Kindle's `My Clippings.txt` (`kindle`: the books highlighted, never the highlights), or any other CSV read by its column names (`csv`); for an `application/octet-stream` body, Spotify's extended streaming history or Google Takeout's YouTube watch history. `spotify` and `youtube` are listening history (MUS-004): their plays go to the listening log, never the library, and the job's stats count new listens (`created`), listens already in the log (`skipped`) and plays left out (`ignored`). `tvtime` takes one CSV from TV Time's export at a time: `tvtime-series-episodes.csv`, `tvtime-series.csv` or `tvtime-movies.csv` (Export my data), or `tracking-prod-records-v2.csv`, `tracking-prod-records.csv`, `followed_tv_show.csv` or `seen_episode.csv` (GDPR export). */
         source:
           | 'auto'
           | 'imdb'
@@ -10699,6 +11203,7 @@ export interface operations {
           | 'netflix'
           | 'tvtime'
           | 'goodreads'
+          | 'kindle'
           | 'mal'
           | 'csv'
           | 'spotify'

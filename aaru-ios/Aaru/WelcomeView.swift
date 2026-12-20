@@ -151,7 +151,7 @@ struct WelcomeView: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             Text("""
-            TV shows, movies, anime, books, music and sports in one private library. Bring your history, \
+            TV shows, movies, anime, manga, books, music and sports in one private library. Bring your history, \
             leave whenever you like.
             """)
             .font(compact ? .body : .title3)

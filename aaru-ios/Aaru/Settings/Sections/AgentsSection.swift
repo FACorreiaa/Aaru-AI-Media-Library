@@ -12,17 +12,21 @@ struct AgentsSection: View {
 
     var body: some View {
         Section {
+            AssistantExamples()
             if !model.hasLoaded, model.isAvailable {
                 ProgressView().frame(maxWidth: .infinity)
             }
             ForEach(model.agents, id: \.id) { token in
                 ConnectionRow(token: token, detail: detail(token)) { disconnecting = token }
             }
-            Button("Connect your AI assistant", systemImage: "sparkles") { connecting = true }
+            Button("Choose your assistant", systemImage: "sparkles") { connecting = true }
                 .disabled(!model.isAvailable)
+            Link(destination: AssistantExamples.guide) {
+                Label("Learn more", systemImage: "arrow.up.forward.app")
+            }
             Button("Browser extension", systemImage: "puzzlepiece.extension") { showsExtension = true }
         } header: {
-            Text("Agents")
+            Text("Connect your AI assistant")
         } footer: {
             Text(
                 """
@@ -58,5 +62,33 @@ struct AgentsSection: View {
             access += String(localized: " · can send imports")
         }
         return Text("\(ConnectionSetupView.label(token.kind)) · \(access) · \(used)")
+    }
+}
+
+/// What a connection is for, in the user's words (OUT-004). Each question is answered by one tool
+/// in the server's MCP catalog (`aaru-server-v2/internal/mcp/catalog.go`), and all three work on a
+/// read-only connection, the default. The web's `ASSISTANT_EXAMPLES` asks the same three.
+struct AssistantExamples: View {
+    /// The public guide: every way to connect, signed out. `from=app` marks a visit from the app,
+    /// like every app guide link: a guide page shows no pricing link when opened that way
+    /// (App Store 3.1.1).
+    static let guide = URL(string: "https://aaruapp.com/mcp?from=app") ?? .applicationDirectory
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("What can it do?").font(.subheadline.weight(.semibold)).foregroundStyle(Color(.ink))
+            Group {
+                // list_airs, view calendar: episodes of tracked shows in the next days.
+                Text("“What airs this week from the shows I follow?”")
+                // list_airs, view up_next: what to continue and what to start, as on Home.
+                Text("“What am I in the middle of, and what should I start next?”")
+                // read_library, status wishlist and type book.
+                Text("“Which books are on my plan-to-read list?”")
+            }
+            .font(.callout)
+            .foregroundStyle(Color(.muted))
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
     }
 }

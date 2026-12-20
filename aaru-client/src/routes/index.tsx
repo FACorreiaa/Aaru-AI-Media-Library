@@ -6,6 +6,7 @@ import { ImportSources } from '../components/ImportSources'
 import { KindCard } from '../components/KindCard'
 import { LegalLinks } from '../components/LegalPage'
 import { PosterFan } from '../components/PosterFan'
+import { SportsLive } from '../components/SportsLive'
 import { StoreButtons } from '../components/StoreButtons'
 import { cardClass } from '~/components/ui'
 // No `cn` here: it brings tailwind-merge, and the landing page joins no conflicting classes.
@@ -18,7 +19,7 @@ import tmdbLogo from '../assets/brand/tmdb-blue-short.svg'
 
 const title = 'Aaru · One private library for everything you follow'
 const description =
-  'Track TV shows, movies, anime, books, music and sports in one private library. Import from Trakt, IMDb, Letterboxd and Goodreads. No ads, no tracking.'
+  'Track TV shows, movies, anime, manga, books, music and sports in one private library. Import from Trakt, IMDb, Letterboxd and Goodreads. No ads, no tracking.'
 
 // LAND-001: static marketing page. It never reads the session.
 export const Route = createFileRoute('/')({
@@ -50,6 +51,10 @@ const faqs: Array<[string, string]> = [
   [
     'Where can I import from?',
     'Trakt, Stremio, IMDb, Letterboxd, Goodreads, Netflix, TV Time, MyAnimeList, AniList and a Pogdesign CAT show list. Any other CSV is read by its column names.',
+  ],
+  [
+    'Can I bring my Kindle books?',
+    'Yes, two ways. Link your Amazon account in Goodreads, export your Goodreads library, and import that file into Aaru. Or connect your Kindle by USB and import its My Clippings.txt: the books you highlighted come in, never the highlights.',
   ],
   [
     'Does it handle anime properly?',
@@ -158,8 +163,8 @@ function Landing() {
               class="rise mt-6 max-w-[48ch] text-lg leading-relaxed text-muted"
               style={{ '--delay': '120ms' }}
             >
-              TV shows, movies, anime, books, music and sports in one private
-              library. Bring your history, leave whenever you like.
+              TV shows, movies, anime, manga, books, music and sports in one
+              private library. Bring your history, leave whenever you like.
             </p>
             <div
               class="rise mt-9 flex w-full flex-col items-stretch gap-5 sm:w-auto sm:items-center"
@@ -194,6 +199,8 @@ function Landing() {
             <For each={KIND_CARDS}>{(kind) => <KindCard kind={kind} />}</For>
           </div>
         </section>
+
+        <SportsLive />
 
         <section id="how" class="scroll-mt-6 bg-surface">
           <div class="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-24">

@@ -7,6 +7,7 @@ import { validTimeZone } from '../timezone'
 import type {
   SportEntity,
   SportEntityList,
+  SportEntityPage,
   SportEventDetail,
   SportFavorites,
   SportSchedule,
@@ -86,14 +87,28 @@ export const getSportSchedule = createServerFn({ method: 'GET' })
         .string()
         .max(64)
         .refine((tz) => validTimeZone(tz) !== null),
+      // SPT-010: the whole day of the followed leagues, or only what is followed.
+      scope: z.enum(['all', 'favorites']).default('all'),
     }),
   )
   .handler(async ({ data }): Promise<SportSchedule> =>
     check(
       await api(sessionToken()).GET('/v1/sports/schedule', {
-        params: { query: { date: data.date, tz: data.tz } },
+        params: { query: { date: data.date, tz: data.tz, scope: data.scope } },
       }),
       'The schedule could not be loaded.',
+    ),
+  )
+
+// SPT-013: one league, team or player, with what is live, next and its results.
+export const getSportEntity = createServerFn({ method: 'GET' })
+  .validator(z.object({ kind, id: providerId }))
+  .handler(async ({ data }): Promise<SportEntityPage> =>
+    check(
+      await api(sessionToken()).GET('/v1/sports/entities/{kind}/{id}', {
+        params: { path: { kind: data.kind, id: data.id } },
+      }),
+      'That could not be loaded.',
     ),
   )
 
@@ -133,6 +148,34 @@ export const unfollowSport = createServerFn({ method: 'POST' })
     if (response.status === 401) sessionRejected()
     if (!response.ok)
       throw new Error(errorMessage(error, 'That was not unfollowed.'))
+  })
+
+/** SPT-014 · stars one match or card; the server keeps its own snapshot. */
+export const pinSportEvent = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: providerId }))
+  .handler(async ({ data }): Promise<void> => {
+    const result = await api(sessionToken()).PUT(
+      '/v1/me/sport-pins/{eventId}',
+      { params: { path: { eventId: data.id } } },
+    )
+    if (
+      result.response.status === 409 &&
+      result.error?.code === 'too_many_pins'
+    )
+      throw new Error('You have 50 starred already. Unstar one to add another.')
+    check(result, 'That was not starred.')
+  })
+
+export const unpinSportEvent = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: providerId }))
+  .handler(async ({ data }): Promise<void> => {
+    const { error, response } = await api(sessionToken()).DELETE(
+      '/v1/me/sport-pins/{eventId}',
+      { params: { path: { eventId: data.id } } },
+    )
+    if (response.status === 401) sessionRejected()
+    if (!response.ok)
+      throw new Error(errorMessage(error, 'That was not unstarred.'))
   })
 
 /** SPT-006 · the tables of the user's leagues. */

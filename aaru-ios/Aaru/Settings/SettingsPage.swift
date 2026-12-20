@@ -29,6 +29,15 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// A line under the row on iPhone and iPad, for the one page whose name hides what it offers:
+    /// Connections is where an AI assistant connects (OUT-004). Generic: no assistant is named.
+    var subtitle: String? {
+        switch self {
+        case .connections: String(localized: "Ask your AI assistant about your library")
+        default: nil
+        }
+    }
+
     var symbol: String {
         switch self {
         case .account: "person.crop.circle.fill"

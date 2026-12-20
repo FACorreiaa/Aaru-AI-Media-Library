@@ -1,8 +1,20 @@
 import { OwlEmpty } from '../components/Brand'
 import { createFileRoute } from '@tanstack/solid-router'
-import { Index, Match, Show, Switch, createSignal, onMount } from 'solid-js'
+import {
+  Index,
+  Match,
+  Show,
+  Suspense,
+  Switch,
+  createEffect,
+  createSignal,
+  lazy,
+  onMount,
+} from 'solid-js'
 import { Alert, AlertDescription, Button, Skeleton } from '~/components/ui'
 import { Segmented } from '../components/Segmented'
+import { AlertOfferDialog } from '../components/sports/AlertOfferDialog'
+import { DayBar } from '../components/sports/DayBar'
 import { EventSheet } from '../components/sports/EventSheet'
 import { FavoritesView } from '../components/sports/FavoritesView'
 import { FollowDialog } from '../components/sports/FollowDialog'
@@ -10,10 +22,13 @@ import { ScheduleView } from '../components/sports/ScheduleView'
 import { TablesView } from '../components/sports/TablesView'
 import { localDayKey } from '../lib/calendar/model'
 import { lastShown } from '../lib/presence'
+import { getPushSetup } from '../lib/push/server'
 import { optionalEnum, optionalString } from '../lib/search-params'
-import { followKey, inStrip } from '../lib/sports/model'
+import { ALERT_OFFER_SHOWN_KEY, offersAlerts } from '../lib/sports/alert-offer'
+import { followKey, inWindow } from '../lib/sports/model'
 import type {
   SportEntity,
+  SportEntityRef,
   SportEvent,
   SportSettings,
 } from '../lib/sports/model'
@@ -21,11 +36,19 @@ import { sportSettingsQuery } from '../lib/sports/query'
 import { followSport, getSportEvent, unfollowSport } from '../lib/sports/server'
 import { viewerTimeZone } from '../lib/timezone'
 
+// SPT-013: a team, player or league sheet loads on its first open.
+const EntitySheet = lazy(() =>
+  import('../components/sports/EntitySheet').then((m) => ({
+    default: m.EntitySheet,
+  })),
+)
+
 const SPORTS_DB = 'https://www.thesportsdb.com'
 
 // SPT-003: Sports on the web, a destination of its own and the only place sports appear
-// (DESIGN.md §13a). Favorites, Schedule (`?view=schedule&date=`) and Tables (`?view=tables`,
-// SPT-006), an event sheet with "Where to watch", search to follow and the first-run picks. A
+// (DESIGN.md §13a). A day bar (`?date=`, SPT-011) over Favorites (that day's followed events, and
+// on today the follow cards) and All (`?view=schedule`, the day of the followed leagues), then
+// Tables (`?view=tables`, SPT-006, no day), an event sheet with "Where to watch", search to follow and the first-run picks. A
 // sports alert opens `?event=<id>`: that event's sheet over the view (SPT-007). Scores and times depend on the
 // viewer's clock and zone, so everything below the heading loads in the browser.
 export const Route = createFileRoute('/_shell/app_/sports')({
@@ -62,10 +85,39 @@ function SportsPage() {
   const searched = lastShown(() => (searching() ? true : null))
   const [event, setEvent] = createSignal<SportEvent | null>(null)
   const shownEvent = lastShown(event)
+  // SPT-013: one league, team or player's sheet. Only one sheet is open at a time.
+  const [openedEntity, setEntity] = createSignal<SportEntityRef | null>(null)
+  const shownEntity = lastShown(openedEntity)
+  const openEntity = (ref: SportEntityRef) => {
+    setEvent(null)
+    setSearching(false)
+    setEntity({
+      kind: ref.kind,
+      id: ref.id,
+      name: ref.name,
+      badgeUrl: ref.badgeUrl,
+    })
+  }
+  const openEvent = (next: SportEvent) => {
+    setEntity(null)
+    setEvent(next)
+  }
   const [overrides, setOverrides] = createSignal(new Map<string, boolean>())
   const [busy, setBusy] = createSignal(new Set<string>())
   const [version, setVersion] = createSignal(0)
   const [problem, setProblem] = createSignal<string | null>(null)
+  // The Sports switch offered after a follow, once the follow dialog has closed.
+  const [pendingOffer, setPendingOffer] = createSignal<SportEntity | null>(null)
+  const [offer, setOffer] = createSignal<SportEntity | null>(null)
+  const shownOffer = lastShown(offer)
+
+  createEffect(() => {
+    const waiting = pendingOffer()
+    if (waiting && !searching()) {
+      setPendingOffer(null)
+      setOffer(waiting)
+    }
+  })
 
   onMount(() => {
     setTimeZone(viewerTimeZone())
@@ -97,7 +149,7 @@ function SportsPage() {
   const view = (): View => search().view ?? 'favorites'
   const date = (day: string) => {
     const chosen = search().date
-    return chosen && inStrip(chosen, day) ? chosen : day
+    return chosen && inWindow(chosen, day) ? chosen : day
   }
 
   const isFollowing = (entity: SportEntity) =>
@@ -116,6 +168,7 @@ function SportsPage() {
       else await unfollowSport({ data: { kind: entity.kind, id: entity.id } })
       setOverrides((map) => new Map(map).set(key, follow))
       setVersion((v) => v + 1)
+      if (follow) void queueAlertOffer(entity)
     } catch (error) {
       setProblem(
         error instanceof Error
@@ -130,6 +183,19 @@ function SportsPage() {
         next.delete(key)
         return next
       })
+    }
+  }
+
+  // Once per browser, after a follow the Sports switch would alert for, and only while it is off.
+  // Already on counts as offered.
+  async function queueAlertOffer(entity: SportEntity) {
+    if (!offersAlerts(entity) || offerShown()) return
+    try {
+      const setup = await getPushSetup()
+      localStorage.setItem(ALERT_OFFER_SHOWN_KEY, '1')
+      if (!setup.settings.sports) setPendingOffer(entity)
+    } catch {
+      // No offer this time; the switch is in Settings.
     }
   }
 
@@ -169,13 +235,17 @@ function SportsPage() {
             itemClass="px-4 py-1.5 text-sm"
             options={[
               { value: 'favorites', label: 'Favorites' },
-              { value: 'schedule', label: 'Schedule' },
+              { value: 'schedule', label: 'All' },
               { value: 'tables', label: 'Tables' },
             ]}
             value={view()}
             onChange={(next) =>
               void navigate({
-                search: next === 'favorites' ? {} : { view: next },
+                // The chosen day stays as the view changes; Tables has none.
+                search: (prev) => ({
+                  view: next === 'favorites' ? undefined : next,
+                  date: next === 'tables' ? undefined : prev.date,
+                }),
                 replace: true,
               })
             }
@@ -200,46 +270,72 @@ function SportsPage() {
             }
           >
             {(day) => (
-              <Switch>
-                <Match when={view() === 'favorites'}>
-                  <FavoritesView
-                    timeZone={timeZone()}
-                    today={day()}
-                    version={version()}
-                    isFollowing={isFollowing}
-                    isBusy={isBusy}
-                    onToggle={(entity) => void toggle(entity)}
-                    onOpenEvent={setEvent}
-                    onSearch={() => setSearching(true)}
-                  />
-                </Match>
-                <Match when={view() === 'schedule'}>
-                  <ScheduleView
-                    date={date(day())}
-                    today={day()}
-                    timeZone={timeZone()}
-                    version={version()}
-                    onDateChange={(next) =>
-                      void navigate({
-                        search: {
-                          view: 'schedule',
-                          date: next === day() ? undefined : next,
-                        },
-                        replace: true,
-                        resetScroll: false,
-                      })
-                    }
-                    onOpenEvent={setEvent}
-                    onSearch={() => setSearching(true)}
-                  />
-                </Match>
-                <Match when={view() === 'tables'}>
-                  <TablesView
-                    version={version()}
-                    onSearch={() => setSearching(true)}
-                  />
-                </Match>
-              </Switch>
+              <>
+                <Show when={view() !== 'tables'}>
+                  <div class="mt-6 mb-6">
+                    <DayBar
+                      date={date(day())}
+                      today={day()}
+                      onChange={(next) =>
+                        void navigate({
+                          search: (prev) => ({
+                            ...prev,
+                            date: next === day() ? undefined : next,
+                          }),
+                          replace: true,
+                          resetScroll: false,
+                        })
+                      }
+                    />
+                  </div>
+                </Show>
+                <Switch>
+                  <Match when={view() === 'favorites'}>
+                    <ScheduleView
+                      date={date(day())}
+                      today={day()}
+                      timeZone={timeZone()}
+                      scope="favorites"
+                      version={version()}
+                      onOpenEvent={openEvent}
+                      onSearch={() => setSearching(true)}
+                    />
+                    <Show when={date(day()) === day()}>
+                      <h2 class="mt-12 font-display text-xl font-medium">
+                        Following
+                      </h2>
+                      <FavoritesView
+                        timeZone={timeZone()}
+                        today={day()}
+                        version={version()}
+                        isFollowing={isFollowing}
+                        isBusy={isBusy}
+                        onToggle={(entity) => void toggle(entity)}
+                        onOpenEvent={openEvent}
+                        onOpenEntity={openEntity}
+                        onSearch={() => setSearching(true)}
+                      />
+                    </Show>
+                  </Match>
+                  <Match when={view() === 'schedule'}>
+                    <ScheduleView
+                      date={date(day())}
+                      today={day()}
+                      timeZone={timeZone()}
+                      scope="all"
+                      version={version()}
+                      onOpenEvent={openEvent}
+                      onSearch={() => setSearching(true)}
+                    />
+                  </Match>
+                  <Match when={view() === 'tables'}>
+                    <TablesView
+                      version={version()}
+                      onSearch={() => setSearching(true)}
+                    />
+                  </Match>
+                </Switch>
+              </>
             )}
           </Show>
         </Show>
@@ -259,9 +355,19 @@ function SportsPage() {
           isFollowing={isFollowing}
           isBusy={isBusy}
           onToggle={(entity) => void toggle(entity)}
+          onOpenEntity={openEntity}
           toggleProblem={problem()}
           onClose={() => setSearching(false)}
         />
+      </Show>
+      <Show when={shownOffer()}>
+        {(shown) => (
+          <AlertOfferDialog
+            entity={shown()}
+            open={offer() !== null}
+            onClose={() => setOffer(null)}
+          />
+        )}
       </Show>
       <Show when={shownEvent()}>
         {(shown) => (
@@ -270,10 +376,37 @@ function SportsPage() {
             open={event() !== null}
             timeZone={timeZone()}
             today={today() ?? localDayKey(new Date())}
+            onOpenEntity={openEntity}
+            onPinChange={() => setVersion((v) => v + 1)}
             onClose={() => setEvent(null)}
           />
         )}
       </Show>
+      <Show when={shownEntity()}>
+        {(shown) => (
+          <Suspense>
+            <EntitySheet
+              entity={shown()}
+              open={openedEntity() !== null}
+              timeZone={timeZone()}
+              today={today() ?? localDayKey(new Date())}
+              isFollowing={isFollowing}
+              isBusy={isBusy}
+              onToggle={(entity) => void toggle(entity)}
+              onOpenEvent={openEvent}
+              onClose={() => setEntity(null)}
+            />
+          </Suspense>
+        )}
+      </Show>
     </div>
   )
+}
+
+function offerShown() {
+  try {
+    return localStorage.getItem(ALERT_OFFER_SHOWN_KEY) !== null
+  } catch {
+    return true
+  }
 }

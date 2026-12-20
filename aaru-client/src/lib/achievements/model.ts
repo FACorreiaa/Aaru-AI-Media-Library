@@ -154,6 +154,10 @@ const KINDS: Record<string, string> = {
   friend_added: 'New friend',
   import_first: 'First import',
   streak_milestone: 'Streak milestone',
+  rewatch_episode: 'Episode rewatched',
+  rewatch_finished: 'Rewatch finished',
+  reread_finished: 'Reread finished',
+  reread_progress: 'Rereading',
 }
 
 /** "Episode", "Film finished"… for one row of the points ledger. */

@@ -49,7 +49,8 @@ weighs them down. They are built from your own library only and nobody else sees
 
 **Imports.** When you import a file (IMDb, Letterboxd, Goodreads, and others), Aaru reads it and
 keeps the rows it found with that import so you can review the plan before anything changes.
-The uploaded file itself is not kept. If you connect Trakt, Aaru stores Trakt's access tokens
+The uploaded file itself is not kept. From a Kindle's highlights file Aaru keeps only which books
+you highlighted, never the highlights or notes. If you connect Trakt, Aaru stores Trakt's access tokens
 encrypted and uses them only to import your history when you ask; disconnecting revokes them on
 Trakt and deletes them here. Aaru uses Trakt but is not endorsed or certified by Trakt.
 
@@ -289,13 +290,14 @@ a few hours, shared by everyone who searches the same name; it is not logged or 
 "Anywhere" sends no area at all: the distance to your city is worked out on Aaru's server.
 
 **Sports.** The leagues, teams and players you follow in Sports, and the country you choose for
-"Where to watch", are stored until you unfollow, clear the country, or delete your account. They
-appear only in your Sports tab: never on your profile, to friends, in your library or in your
-stats. The export includes them.
+"Where to watch", are stored until you unfollow, clear the country, or delete your account. A
+match or card you star is stored with its name, league and start time until you unstar it, and
+is deleted on its own 7 days after it starts. They appear only in your Sports tab: never on your
+profile, to friends, in your library or in your stats. The export includes them.
 
 **Sports alerts.** If you turn on sports alerts, Aaru sends a notification when a match of a team
-or player you follow kicks off, when it scores, and at full time, and one for each fight result
-on a card of a promotion or fighter you follow; on iPhone a match can also show its live score
+or player you follow, or of a match you starred, kicks off, when it scores, and at full time, and
+one for each fight result on a card of a promotion or fighter you follow or a card you starred; on iPhone a match can also show its live score
 on the Lock Screen. They go through the same push tokens as other alerts. To send each alert once,
 Aaru keeps which ones it sent you for a few days, and the last score it saw for each match
 (which is not about you). Turning sports alerts off stops all of it.

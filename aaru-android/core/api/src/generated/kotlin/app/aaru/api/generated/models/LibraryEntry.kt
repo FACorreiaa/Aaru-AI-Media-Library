@@ -17,6 +17,8 @@ package app.aaru.api.generated.models
 
 import app.aaru.api.generated.models.BookProgress
 import app.aaru.api.generated.models.EpisodeRef
+import app.aaru.api.generated.models.LibraryRun
+import app.aaru.api.generated.models.LibraryRunSummary
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.MangaProgress
 import app.aaru.api.generated.models.ShowProgress
@@ -44,6 +46,9 @@ import kotlinx.serialization.Contextual
  * @param mangaProgress 
  * @param lastWatchedAt The newest episode tick the user made in Aaru. Imported, pulled and restored ticks do not count. Absent when there is none.
  * @param watchedEpisodes Every watched episode of a show, in order. Only on single-item responses (the item, and episode and season writes); lists and sync leave it out. 
+ * @param revisitCount Completed rewatch or reread runs after the first watch or read.
+ * @param activeRun 
+ * @param runs All rewatch or reread runs, newest first. Only on single-item responses (the item, and run writes); lists and sync leave it out.
  */
 @Serializable
 
@@ -95,7 +100,18 @@ public data class LibraryEntry (
 
     /* Every watched episode of a show, in order. Only on single-item responses (the item, and episode and season writes); lists and sync leave it out.  */
     @SerialName(value = "watchedEpisodes")
-    val watchedEpisodes: kotlin.collections.List<EpisodeRef>? = null
+    val watchedEpisodes: kotlin.collections.List<EpisodeRef>? = null,
+
+    /* Completed rewatch or reread runs after the first watch or read. */
+    @SerialName(value = "revisitCount")
+    val revisitCount: kotlin.Int? = null,
+
+    @SerialName(value = "activeRun")
+    val activeRun: LibraryRunSummary? = null,
+
+    /* All rewatch or reread runs, newest first. Only on single-item responses (the item, and run writes); lists and sync leave it out. */
+    @SerialName(value = "runs")
+    val runs: kotlin.collections.List<LibraryRun>? = null
 
 ) {
 

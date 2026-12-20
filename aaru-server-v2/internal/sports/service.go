@@ -34,6 +34,12 @@ const (
 	SearchesPerMinute = 30
 	// EventsPerMinute is one user's event lookups a minute: any numeric id is a cache miss.
 	EventsPerMinute = 60
+	// DayFetchesPerMinute is every user's league-day fetches a minute together (SPT-010): any
+	// day within a year can be asked for, and a cold day costs up to two calls per league, out of
+	// TheSportsDB's 100 a minute that alerts and everything else share.
+	DayFetchesPerMinute = 40
+	// PastDayAfter is when a league-day stops changing: its results are in.
+	PastDayAfter = 48 * time.Hour
 )
 
 // errTooManyLookups is a user over SearchesPerMinute or EventsPerMinute.
@@ -44,6 +50,7 @@ const (
 	ttlLive       = 90 * time.Second
 	ttlSchedule   = 30 * time.Minute
 	ttlDay        = 15 * time.Minute
+	ttlPastDay    = 24 * time.Hour
 	ttlEvent      = 5 * time.Minute
 	ttlEntity     = 24 * time.Hour
 	ttlBroadcasts = 6 * time.Hour
@@ -93,6 +100,8 @@ type Service struct {
 	// Searches and Events are per-user limits on the routes whose keys come from the user.
 	Searches *ratelimit.FixedWindow
 	Events   *ratelimit.FixedWindow
+	// DayFetches is the shared budget for fetching league-days (SPT-010); nil is unlimited.
+	DayFetches *ratelimit.FixedWindow
 
 	cache *Cache
 }
@@ -103,7 +112,13 @@ func NewService(store *Store, listing Listing) *Service {
 		Store: store, Listing: listing, Now: time.Now, Patience: 3 * time.Second,
 		ShareLookups: ratelimit.New(ShareCallsPerMinute, time.Minute), cache: NewCache(),
 		Searches: ratelimit.New(SearchesPerMinute, time.Minute), Events: ratelimit.New(EventsPerMinute, time.Minute),
+		DayFetches: ratelimit.New(DayFetchesPerMinute, time.Minute),
 	}
+}
+
+// allowDayFetch counts one league-day fetch against the shared budget.
+func (s *Service) allowDayFetch(now time.Time) bool {
+	return s.DayFetches == nil || s.DayFetches.Allow("day", now)
 }
 
 // AllowSearch counts one search by the user; a 429 `rate_limited` past SearchesPerMinute.
@@ -215,19 +230,7 @@ func (s *Service) Follow(ctx context.Context, kind EntityKind, id string, userID
 	if found == nil {
 		return Entity{}, ErrUnknownEntity
 	}
-	entity := *found
-	if kind == KindPlayer && entity.TeamID != nil {
-		// A player's fixtures come from their team, or (a fighter) the team's league.
-		team := s.lookup(ctx, KindTeam, *entity.TeamID, now)
-		entity.LeagueID = nil
-		if team != nil {
-			entity.LeagueID = team.LeagueID
-			if entity.TeamName == nil {
-				name := team.Name
-				entity.TeamName = &name
-			}
-		}
-	}
+	entity := s.resolved(ctx, *found, now)
 	ok, err := s.Store.Follow(ctx, entity, userID, FollowLimit, now)
 	if err != nil {
 		return Entity{}, err
@@ -236,6 +239,24 @@ func (s *Service) Follow(ctx context.Context, kind EntityKind, id string, userID
 		return Entity{}, ErrTooManyFollows
 	}
 	return entity, nil
+}
+
+// resolved fills in where a player's fixtures come from: their team, or (a fighter) the team's
+// league, which is their promotion.
+func (s *Service) resolved(ctx context.Context, entity Entity, now time.Time) Entity {
+	if entity.Kind != KindPlayer || entity.TeamID == nil {
+		return entity
+	}
+	team := s.lookup(ctx, KindTeam, *entity.TeamID, now)
+	entity.LeagueID = nil
+	if team != nil {
+		entity.LeagueID = team.LeagueID
+		if entity.TeamName == nil {
+			name := team.Name
+			entity.TeamName = &name
+		}
+	}
+	return entity
 }
 
 // Unfollow forgets a follow.

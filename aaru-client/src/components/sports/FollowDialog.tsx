@@ -28,6 +28,8 @@ export function FollowDialog(props: {
   isFollowing: (entity: SportEntity) => boolean
   isBusy: (entity: SportEntity) => boolean
   onToggle: (entity: SportEntity) => void
+  /** SPT-013: a hit's own sheet. */
+  onOpenEntity: (entity: SportEntity) => void
   /** A follow that failed (100 already, Sports off), said here since the page is behind. */
   toggleProblem?: string | null
   onClose: () => void
@@ -185,19 +187,26 @@ export function FollowDialog(props: {
                     <For each={items()}>
                       {(entity) => (
                         <li class="flex items-center gap-3 rounded-panel px-2 py-2">
-                          <SportBadge
-                            url={entity.badgeUrl}
-                            name={entity.name}
-                            class="size-8"
-                          />
-                          <span class="flex min-w-0 flex-1 flex-col">
-                            <span class="truncate text-sm font-medium">
-                              {entity.name}
+                          <Button
+                            variant="ghost"
+                            class="h-auto min-w-0 flex-1 justify-start gap-3 p-0 text-left text-ink"
+                            aria-label={`Open ${entity.name}`}
+                            onClick={() => props.onOpenEntity(entity)}
+                          >
+                            <SportBadge
+                              url={entity.badgeUrl}
+                              name={entity.name}
+                              class="size-8"
+                            />
+                            <span class="flex min-w-0 flex-1 flex-col">
+                              <span class="truncate text-sm font-medium">
+                                {entity.name}
+                              </span>
+                              <span class="truncate text-xs font-normal text-muted">
+                                {KIND_LABEL[entity.kind]} · {entityLine(entity)}
+                              </span>
                             </span>
-                            <span class="truncate text-xs text-muted">
-                              {KIND_LABEL[entity.kind]} · {entityLine(entity)}
-                            </span>
-                          </span>
+                          </Button>
                           <FollowToggle
                             entity={entity}
                             following={props.isFollowing(entity)}

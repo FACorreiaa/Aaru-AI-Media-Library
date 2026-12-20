@@ -426,6 +426,16 @@ Friends and groups (design: `docs/superpowers/specs/2026-10-27-friends-groups-de
   Watching page. Derived on the server (`LibraryEntry.inBacklog`), never stored; the first live
   tick or a status set by hand brings it out for good. Imported TV and films never go there.
   Apple matches the web: six cards a group and "Show all N".
+- **Sports by any day, dated favorites and pinned events (owner, 2026-12-19).** One day bar over
+  Favorites, All and Tables: a strip a month either way, a calendar to any day within a year, and
+  Today. Favorites becomes that day's events of what the user follows (a followed team's games, a
+  followed fighter's or promotion's cards, a followed league's events), with the follow cards
+  (live, next, last) under it on today. A team, player or league opens a page of its own with its
+  next fixtures and results. Users can also pin (star) one event, a match or a card: a **Sport
+  pin**, kept as the event's id and a small snapshot until 7 days after it, then deleted; a pin
+  alerts like a followed team's match. This amends "an event is kept no longer than the cache"
+  for pins only. League-days share one fetch budget so any day within a year cannot starve the
+  provider. SPT-010…015.
 - **Sports alerts, tables and fight results (owner, 2026-12-14).** Standings (SPT-006); push for
   followed teams' matches: kick-off, goals, full time (SPT-007); a match Live Activity on iPhone
   (SPT-008); and UFC, MMA and boxing results, fight by fight, at the provider's pace (SPT-009).
@@ -459,6 +469,13 @@ Friends and groups (design: `docs/superpowers/specs/2026-10-27-friends-groups-de
   gets a filter that searches every item the screen holds, not only the page in view, and shows
   20 at a time: numbered pages on the web (page in the URL), 20 more on scroll on Apple. The
   filter runs on the client over what is already loaded; catalog search stays the shell's Search.
+- **Rewatch and reread (owner, 2026-12-19, LIB-008).** A finished film, show, anime, book or
+  manga can be watched or read again: one *run* each, kept in its own table so status, the first
+  watch's ticks and position, `finish` points and old badges never move. A show's rewatch ticks its
+  own episodes and finishes on the last aired one; Log records a past one in one tap. Points
+  (`rewatch_episode` 5, `rewatch_finished` 15, `reread_finished` 30, `reread_progress` 5, each
+  capped daily) and eight badges in the films, shows and books families. Albums keep listens.
+  Recap, Insights and scrobbles do not read runs yet.
 - **On hold, a fifth status (owner, 2026-10-25, LIB-007).** MyAnimeList-style: `on_hold` is
   paused on purpose, "On hold" for every kind. Every import used to read MAL's on hold as in
   progress, so ~117 paused anime filled Watching. Ranks with in progress for imports; hidden from
@@ -512,6 +529,10 @@ Friends and groups (design: `docs/superpowers/specs/2026-10-27-friends-groups-de
 - **Goodreads stays a CSV (owner, 2026-10-23, IMP-020).** "Connect" is not possible: Goodreads
   closed its API to new developers in December 2020. The owner chose a better CSV flow over an
   RSS read or any scraping: better matching and an export guide on the tile.
+- **Kindle through its own file (owner, 2026-12-19, BOOK-004).** Kindle has no API and Amazon's
+  data export is unverified, so no scraping and no Amazon sign-in: Kindle readers are told to link
+  Amazon in Goodreads and export that (#352), and a Kindle's `My Clippings.txt` imports the books
+  highlighted. The highlights themselves are never kept.
 - **Favorites on the profile (owner, 2026-10-23, FAV-001).** In Settings, a user picks an
   ordered top 10 per kind (films, shows, anime, manga, books, albums; fewer than 10 is fine), from
   any catalog title, not only the library. Favorites show on the user's profile and, behind
@@ -1038,6 +1059,7 @@ account or a stranger that has not happened yet.
 | LIB-004 | Done | LibraryTests "LIB-004: a delete on one device…" | |
 | LIB-005 | Built, unverified | `lib/paging.test.ts`; `components/Paged.tsx`, `Design/Paging.swift` | Client-only (owner, 2026-10-24); not yet run on TestFlight |
 | LIB-006 | Built, unverified | TitlePreviewTests; `lib/title/preview.test.ts`; `TitlePreviewView.swift` | Needs the API promoted before clients can open it; not yet run on TestFlight |
+| LIB-008 | Built, unverified | `httpapi/runs_test.go`, `gamification/rules_test.go` | Server, API and clients: Rewatch / Reread on the Title room (web `RevisitPanel`, Apple `TitleRevisit`), runs in Now. Not seen signed in on either client |
 | LIB-007 | Built, unverified | ImportMergeTests, ScheduleTests, MALTests, AnimeListImportTests "LIB-007…"; `lib/library/model.test.ts` "status tabs", `lib/home/model.test.ts` | Server, API, backfill, and clients: On hold in every status picker, Library status tabs with counts (web `Segmented` strip, Apple `StatusTabs`). Not seen signed in on either client. Promote only after a TestFlight build that decodes `on_hold` |
 | AUD-001 | Done | #2; `actions` journal, LibraryService.swift | |
 | AUD-002 | Done | #2; `/v1/actions/{id}/undo`, 409 tests | Clients undo through PROG-005's toast only; no undo ribbon |
@@ -1115,6 +1137,7 @@ account or a stranger that has not happened yet.
 | IMP-018 | Built, unverified | `feat/netflix-import`; NetflixCSVParser, EpisodeNameMatcher, NetflixImportTests | No real export run yet |
 | IMP-019 | Open | BACKLOG IMP-019 | Bingers has an API only for paid plans; owner decides |
 | IMP-020 | Built, unverified | #172; CSVImportParser, TitleResolver, GoodreadsImportTests, BookYearToleranceTests; deployed f6cc317 (infra #456) | Stub catalog only; no real Goodreads export run yet |
+| BOOK-004 | Built, unverified | `imports/kindle.go`, `kindle_clippings`, Kindle highlights tile on web and Apple | Fixture file only; no real `My Clippings.txt` run yet |
 | BOOK-003 | Built, unverified | `plan_title_list`, `capture.ListName`, `imports.titleRows`, `ImportRow.lists`, components frame `importId` | Stub model only. "Review the list" in the Assistant card on iPhone, Mac and web opens the review; the waiting capture card and the push still lead there too |
 | GRAPH-001 | Built, unverified | `GET /v1/titles/{id}/relations`, `catalog/relations*.go`, `catalog/wikidata.go`, migrations 00007 `catalog_relations` and 00010 (cache reset) | Run against live Wikidata and AniList 2026-11-10 (`relations_live_test.go`, `AARU_LIVE=1`): Fellowship, A New Hope, Game of Thrones, Dragon Ball Z, Attack on Titan and Frieren each answer a graph. TMDB collections not run live (no key on the dev machine); production not checked |
 | GRAPH-002 | Built, unverified | `RelatedTitles.tsx`, `_shell.app_.graph.$titleId.tsx`, `TitleRelated.swift` | Builds and tests pass; not looked at on a screen; "Add the chain" moved to GRAPH-003. 2026-11-10: a failed read says so with Try again (it was silent), Related sits above the episodes on Apple, edges are labelled there, related titles open from every stack |
@@ -1918,6 +1941,29 @@ buttons, nothing written until tapped. Search hits, Discover cards and list memb
 
 **Done when:** opening a hit not in the library shows its page and leaves the library unchanged
 until Add; opening one in the library shows the usual page.
+
+### LIB-008 · Rewatch and reread · M · owner, 2026-12-19
+**Needs:** LIB-001, PROG-005, GAM-001…005.
+A *run* is one rewatch or reread of a finished title (`library_runs`; a show's ticks in
+`library_run_episodes`). At most one is open per item. `POST /v1/library/items/{id}/runs` starts
+one (`mode=start`) or logs a finished one (`mode=log`); `PATCH`/`DELETE …/runs/{runId}` finish,
+reopen, set a reread's page or chapter, cancel or remove; `PUT …/episodes/{s}/{e}`,
+`POST …/seasons/{s}/watched` and `POST …/watched` tick a show's rewatch, and the last aired regular
+episode finishes it in the same action. Every write is one journaled `Action` the toast undoes,
+with its points and badges. The item's `status`, `episode_progress` and book or manga position are
+the first watch and never change. `LibraryEntry` gains `revisitCount` and `activeRun` (lists and
+sync) and `runs` (single-item answers). Albums are refused: they have listens. Points: see the
+decision above. Badges: Encore, Comfort Film, By Heart (hidden), Second Viewing, Rewatch Club, Deja
+View, Dog-Eared, Worn Spine.
+
+**Clients.** The Title room shows Start (not for a film) and Log for a finished title, with the
+count ("Watched 3×"); an open run shows its progress, a reread's page or chapter, Finish and Stop,
+and a show's season map ticks the rewatch, with a switch back to the first watch's ticks. Finished
+runs are listed, each removable. Now lists an open run beside items in progress.
+
+**Done when:** a film logged as rewatched shows "Watched 2×" and earns Encore, and undo takes
+both back; a show rewatched episode by episode finishes on its last aired episode, and its first
+watch's ticks are unchanged.
 
 ### LIB-007 · On hold as a fifth status · M · owner, 2026-10-25
 **Needs:** LIB-001, IMP-004, SCR-005, SCR-010.
@@ -2840,6 +2886,20 @@ library", from inside Aaru instead of going through ChatGPT. Asked from the owl 
 **Done when:** asking for X-Men books in reading order, from the owl and from Books, ends in a review
 with sensible rows, and Approve leaves them in Plan to read and in a list in that order.
 
+### BOOK-004 · Kindle highlights import · S · owner 2026-12-19
+**Needs:** BOOK-001.
+A Kindle's `My Clippings.txt` (the device over USB, `documents/My Clippings.txt`) is a file import,
+`source=kindle` or detected by `auto`, stored as `kindle_clippings` after Goodreads in the merge
+order. Each highlighted or annotated book becomes one `in_progress` row matched by title and author
+(BOOK-001's rule: the file has no ISBN and no year). The author is the last bracket on the title line
+("Corey, James S. A." reads "James S. A. Corey"; the first of several); a series or edition bracket
+leaves the title. Bookmarks alone and documents with no author are skipped. The highlighted text and
+notes are never read into a row, stored or sent. English type lines only for now; another language is
+refused with a reason. No stamp for badges yet (owner's call).
+
+**Done when:** a real `My Clippings.txt` imports its books as Reading, the review shows no highlight
+text, and a file in another language says why it was refused.
+
 ### IMP-021 · Match all in an import's review · M · owner 2026-11-05
 **Needs:** IMP-011, BOOK-001.
 Owner, 2026-11-05: a capture of an X-Men reading list left 30 rows not matched, each needing its own
@@ -3346,6 +3406,51 @@ acceptable; no paid feed).
 
 **Done when:** a card's results show on the sheet as fights, and a followed promotion's results
 arrive as alerts while the card runs or soon after.
+
+### SPT-010 · Any day and a favorites scope · M · owner, 2026-12-19
+**Needs:** SPT-002.
+`GET /v1/sports/schedule` takes any day within 366 days of today (422 past that) and
+`scope=all|favorites`. `favorites` keeps the day's events of a followed team (or a player's team),
+a followed fighter's promotion or followed promotion (its cards), and a followed league; the amber
+`isFavorite` now marks cards too. League-days share one budget, 40 fetches a minute for everyone
+together: past it a day not yet held is `pending`, and the clients ask again. A day that ended
+two days ago is held a day instead of 15 minutes.
+
+**Done when:** a day a month back and a day a month ahead load with their results and fixtures,
+and the Favorites scope of a day shows only followed things.
+
+### SPT-011 · Web day bar and dated Favorites · M
+**Needs:** SPT-010.
+One day bar over Favorites and All (`view=schedule` keeps meaning All): a month either way around
+the chosen day, a calendar to any day within a year, and Today when another day is chosen.
+Favorites shows the chosen day's favorites by league, and on today the follow cards under
+"Following". Tables has no day bar.
+
+### SPT-012 · iOS and Mac day bar and dated Favorites · M
+**Needs:** SPT-010.
+SPT-011 in SwiftUI: the strip moves above Favorites and All, a calendar (a popover on Mac and
+iPad, a sheet on iPhone), Today, and a swipe across the list to the next or previous day.
+
+### SPT-013 · Team, player and league pages · M
+**Needs:** SPT-010.
+A followed card, an event's side or a search hit opens the entity: badge, name, Follow, its next
+fixtures and its results (TheSportsDB's next and previous lists, so a few each way), and a
+league's table. A fighter's are their promotion's cards.
+
+### SPT-014 · Sport pins · M · owner, 2026-12-19
+**Needs:** SPT-010.
+`sport_event_pins` (user, event id, league, sport, title, start), at most 50 a user, deleted 7 days
+after the event. `PUT`/`DELETE /v1/me/sport-pins/{eventId}` (the server reads the event itself)
+and `GET /v1/me/sport-pins`. A pinned event is in the Favorites scope of its day and carries
+`isPinned` (never on a share link's public preview); the event sheet (web) and event detail
+(iOS, Mac) have Star / Starred, and a starred row shows a star. In the export; gone with the
+account.
+`docs/privacy.md` first.
+
+### SPT-015 · Pin alerts · S · owner, 2026-12-19
+**Needs:** SPT-014, SPT-007.
+A pinned match alerts like a followed team's (kick-off, scores, full time) and a pinned card sends
+every fight's result, with the `sports` switch on. A match both followed and pinned alerts once.
 
 ## P2 · Navigation by kind (owner, 2026-10-25)
 

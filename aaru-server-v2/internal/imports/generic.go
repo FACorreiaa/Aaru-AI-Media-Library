@@ -246,6 +246,9 @@ func GenericStatus(text string) *core.LibraryStatus {
 // DetectFormat picks the parser for an uploaded file when the person did not say which site it
 // came from (ImportFormatDetector).
 func DetectFormat(text string) (core.ImportSource, error) {
+	if IsKindleClippings(text) {
+		return core.SourceKindleClippings, nil
+	}
 	start := strings.TrimLeftFunc(text, func(r rune) bool { return unicode.IsSpace(r) || r == '\uFEFF' })
 	switch {
 	case strings.HasPrefix(start, "PK\x03\x04"):

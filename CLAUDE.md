@@ -44,7 +44,7 @@ This file is the working contract for anyone — human or agent — changing the
 | Concerts | Ticketmaster Discovery API v2 (`TICKETMASTER_API_KEY`, free, 5,000 calls/day; Aaru stops at 4,500), behind `ConcertListing`; off without the key. Tickets link out (MUS-003) |
 | Geocoding | Open-Meteo geocoding (no key, non-commercial) for the "Concerts near" city only (MUS-003) |
 | User import — primary | Trakt OAuth; Stremio history by link code (one library read, then logout; key never stored) |
-| User import — files | IMDb CSV, Letterboxd CSV, Goodreads CSV, CAT show list / ICS file or iCal link, Netflix viewing activity CSV (one profile), TV Time export (its CSVs one at a time: Export my data or the GDPR export), MAL-format XML, anime or manga (MyAnimeList, Kitsu, AniList exports), AniList anime and manga lists by username, any other CSV read by its column names; `source=auto` detects the format |
+| User import — files | IMDb CSV, Letterboxd CSV, Goodreads CSV, a Kindle's `My Clippings.txt` (the books highlighted, never the highlights; BOOK-004), CAT show list / ICS file or iCal link, Netflix viewing activity CSV (one profile), TV Time export (its CSVs one at a time: Export my data or the GDPR export), MAL-format XML, anime or manga (MyAnimeList, Kitsu, AniList exports), AniList anime and manga lists by username, any other CSV read by its column names; `source=auto` detects the format |
 | User import — music | Last.fm and ListenBrainz by username, Spotify extended streaming history, Google Takeout's YouTube and YouTube Music history (music only) into the listening log as import jobs undone by job (MUS-004). Never library rows, never in the import order |
 | Scrobble — music | ListenBrainz's submit protocol at `/listenbrainz/1/` with music tokens only (MUS-005, owner 2026-10-21): Web Scrobbler, Pano Scrobbler, Navidrome, Jellyfin's plugin. No Spotify OAuth, no native Apple Music path |
 | Scrobble (P3) | `POST /v1/scrobble/*` (Trakt-shaped, scrobble tokens only), the browser extension for Netflix / Disney+ / Prime Video (SCR-007, owner exception 2026-10-21), Plex + Jellyfin webhooks, Stremio addon (catalogs + `player`/`library` events, no `stream`; pulled forward 2026-10-19) |
@@ -210,7 +210,13 @@ Use these words in code, APIs, and UI:
   Sports tab, by the provider's id (`sport_follows`). Sports-only: never the social sense of
   follow (there is none), never a Favorite, never shown to friends
 - **Sport event** — one match, game or card from the sports provider. Catalog data for the Sports
-  tab, kept no longer than the cache: never a Title, never a library item, never journaled
+  tab, kept no longer than the cache: never a Title, never a library item, never journaled. A
+  pinned event's id and snapshot are the one exception, kept until 7 days after it starts
+- **Sport pin** — one sport event a user starred (SPT-014, owner 2026-12-19), by the provider's
+  event id with a snapshot the server takes (name, league, sport, start), in
+  `sport_event_pins`, 50 at most. It shows in Favorites on its day and alerts like a followed
+  team's match or a followed promotion's card. Deleted 7 days after the event. The UI shows a
+  star; never a Favorite (FAV-001), never shown to friends
 - **AI sharing** — a user's yes or no to Aaru sending their data to its AI provider (PRV-002,
   owner 2026-11-12): `unanswered` | `allowed` | `declined`, with when it was decided. Unanswered
   counts as no. The server refuses every path that would send a user's data to the model without
@@ -231,6 +237,10 @@ Use these words in code, APIs, and UI:
   book, album), any catalog title. Profile data shown on the profile: not a library write, not
   journaled, not a List
 - **Progress** — episode ticks for TV; page/percentage optional for books
+- **Run** — one rewatch or reread of a finished title (LIB-008, owner 2026-12-19): started and
+  ticked over days, or logged in one tap. Never a status: the item stays `finished`, and its first
+  watch's ticks and position never change. A show's rewatch ticks its own episodes. The UI says
+  "Rewatch" (films, shows, anime) or "Reread" (books, manga); albums have none
 - **List** — user-curated collection of library items, stored as membership rows. A list the owl
   planned in stages carries *steps* (a roadmap, GRAPH-003, `list_roadmaps`): a heading and note per
   step, a note, Optional and a side-by-side pair per title, and the titles Aaru could not find as
@@ -417,12 +427,13 @@ When implementing multi-source import for one account, apply in this order and s
 3. IMDb CSV
 4. Letterboxd CSV
 5. Goodreads CSV
-6. CAT show list / ICS
-7. Netflix viewing activity
-8. TV Time export
-9. MyAnimeList XML
-10. AniList list
-11. Any other CSV (generic, by column names): fills gaps only
+6. Kindle highlights (`My Clippings.txt`)
+7. CAT show list / ICS
+8. Netflix viewing activity
+9. TV Time export
+10. MyAnimeList XML
+11. AniList list
+12. Any other CSV (generic, by column names): fills gaps only
 
 Capture is **not** in this order. It is a user-triggered one-shot, applied when the user asks
 and never as part of reconciling an account's connected sources.

@@ -29,11 +29,17 @@ import type {
   SportBout,
   SportBroadcast,
   SportEvent,
+  SportEntityRef,
   SportEventDetail,
   SportSide,
   SportStandings,
 } from '../../lib/sports/model'
-import { getSportEvent, getSportStandings } from '../../lib/sports/server'
+import {
+  getSportEvent,
+  getSportStandings,
+  pinSportEvent,
+  unpinSportEvent,
+} from '../../lib/sports/server'
 import { ShareDialog } from '../ShareDialog'
 import { SportBadge } from './SportBadge'
 import { StandingsTable } from './StandingsTable'
@@ -49,6 +55,10 @@ export function EventSheet(props: {
   open: boolean
   timeZone: string
   today: string
+  /** SPT-013: a side's own sheet. */
+  onOpenEntity?: (entity: SportEntityRef) => void
+  /** SPT-014: a star or unstar landed; Favorites reloads. */
+  onPinChange?: () => void
   onClose: () => void
 }) {
   const [detail, setDetail] = createSignal<SportEventDetail | null>(null)
@@ -88,6 +98,37 @@ export function EventSheet(props: {
   }
   const live = () => event().status === 'live'
   const place = () => placeLine(event())
+  // SPT-014: the star, drawn at once and put back if the server refuses it.
+  const [pinned, setPinned] = createSignal<boolean | null>(null)
+  const [pinning, setPinning] = createSignal(false)
+  const [pinProblem, setPinProblem] = createSignal<string | null>(null)
+  createEffect(
+    on(
+      () => props.event.id,
+      () => setPinned(null),
+    ),
+  )
+  const isPinned = () => pinned() ?? event().isPinned ?? false
+  async function togglePin() {
+    if (pinning()) return
+    const next = !isPinned()
+    setPinned(next)
+    setPinning(true)
+    setPinProblem(null)
+    try {
+      await (next ? pinSportEvent : unpinSportEvent)({
+        data: { id: props.event.id },
+      })
+      props.onPinChange?.()
+    } catch (error) {
+      setPinned(!next)
+      setPinProblem(
+        error instanceof Error ? error.message : 'That was not starred.',
+      )
+    } finally {
+      setPinning(false)
+    }
+  }
   const [sharing, setSharing] = createSignal(false)
   // Mounted on first open, then kept, so closing plays the exit (WEB-011).
   const [sharedOnce, setSharedOnce] = createSignal(false)
@@ -130,6 +171,21 @@ export function EventSheet(props: {
                 variant="ghost"
                 size="bare"
                 class="text-sm"
+                aria-pressed={isPinned()}
+                disabled={pinning()}
+                title={
+                  isPinned()
+                    ? 'Starred: in Favorites on its day, with alerts'
+                    : 'Star: show it in Favorites on its day, with alerts'
+                }
+                onClick={() => void togglePin()}
+              >
+                {isPinned() ? '★ Starred' : '☆ Star'}
+              </Button>
+              <Button
+                variant="ghost"
+                size="bare"
+                class="text-sm"
                 onClick={share}
               >
                 Share
@@ -144,6 +200,14 @@ export function EventSheet(props: {
               </Button>
             </div>
           </div>
+
+          <Show when={pinProblem()}>
+            {(message) => (
+              <p role="alert" class="px-5 pt-2 text-sm text-danger">
+                {message()}
+              </p>
+            )}
+          </Show>
 
           <h2 id="sport-event-title" class="sr-only">
             {eventTitle(event())}
@@ -176,7 +240,7 @@ export function EventSheet(props: {
               aria-hidden="true"
               class="grid grid-cols-[1fr_auto_1fr] items-start gap-3 px-5 pt-5"
             >
-              <SideBlock side={event().home} />
+              <SideBlock side={event().home} onOpen={props.onOpenEntity} />
               <div class="flex min-w-24 flex-col items-center pt-3 text-center">
                 <Show
                   when={hasScore(event())}
@@ -198,7 +262,7 @@ export function EventSheet(props: {
                   </span>
                 </Show>
               </div>
-              <SideBlock side={event().away} />
+              <SideBlock side={event().away} onOpen={props.onOpenEntity} />
             </div>
           </Show>
 
@@ -296,9 +360,12 @@ export function EventSheet(props: {
   )
 }
 
-function SideBlock(props: { side?: SportSide }) {
-  return (
-    <div class="flex min-w-0 flex-col items-center gap-2 text-center">
+function SideBlock(props: {
+  side?: SportSide
+  onOpen?: (entity: SportEntityRef) => void
+}) {
+  const body = () => (
+    <>
       <SportBadge
         url={props.side?.badgeUrl}
         name={props.side?.name ?? '?'}
@@ -307,7 +374,39 @@ function SideBlock(props: { side?: SportSide }) {
       <span class="line-clamp-2 text-sm font-semibold">
         {props.side?.name ?? 'To be decided'}
       </span>
-    </div>
+    </>
+  )
+  const team = () => {
+    const side = props.side
+    return side?.id && props.onOpen
+      ? {
+          kind: 'team' as const,
+          id: side.id,
+          name: side.name,
+          badgeUrl: side.badgeUrl,
+        }
+      : null
+  }
+  return (
+    <Show
+      when={team()}
+      fallback={
+        <div class="flex min-w-0 flex-col items-center gap-2 text-center">
+          {body()}
+        </div>
+      }
+    >
+      {(ref) => (
+        <Button
+          variant="ghost"
+          class="h-auto min-w-0 flex-col items-center gap-2 p-1 text-center text-ink"
+          aria-label={`Open ${ref().name}`}
+          onClick={() => props.onOpen?.(ref())}
+        >
+          {body()}
+        </Button>
+      )}
+    </Show>
   )
 }
 

@@ -142,5 +142,9 @@ enum PointsWords {
         "friend_added": String(localized: "New friend"),
         "import_first": String(localized: "Moved in"),
         "streak_milestone": String(localized: "Streak milestone"),
+        "rewatch_episode": String(localized: "Episode rewatched"),
+        "rewatch_finished": String(localized: "Rewatch finished"),
+        "reread_finished": String(localized: "Reread finished"),
+        "reread_progress": String(localized: "Rereading"),
     ]
 }

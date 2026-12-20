@@ -15,6 +15,8 @@ struct SportEventDetailView: View {
     @State private var choosesCountry = false
     @State private var shares = false
     @State private var tableLeague: SportEventLink?
+    /// SPT-013: a side's own page.
+    @State private var openEntity: SportEntityLink?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -24,7 +26,7 @@ struct SportEventDetailView: View {
                 if let detail {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 24) {
-                            EventHeader(event: detail.event)
+                            EventHeader(event: detail.event) { openEntity = $0 }
                             EventFacts(event: detail.event)
                             if detail.event.isCard {
                                 CardResults(bouts: detail.bouts ?? [], status: detail.event.status)
@@ -65,6 +67,19 @@ struct SportEventDetailView: View {
                         ToolbarItem(placement: .primaryAction) {
                             Button("Share", systemImage: "square.and.arrow.up") { shares = true }
                         }
+                        if let event = detail?.event {
+                            ToolbarItem(placement: .primaryAction) {
+                                let pinned = model.isPinned(event)
+                                Button(
+                                    pinned ? "Unstar" : "Star",
+                                    systemImage: pinned ? "star.fill" : "star"
+                                ) {
+                                    Task { await model.setPinned(event, !pinned) }
+                                }
+                                .disabled(model.pinning.contains(event.id))
+                                .accessibilityHint("Shows it in Favorites on its day, with its alerts")
+                            }
+                        }
                     }
                 }
                 // A share link opened while this sheet is up: give way to the share sheet.
@@ -72,6 +87,9 @@ struct SportEventDetailView: View {
                     if SharedLink(url) != nil {
                         dismiss()
                     }
+                }
+                .sheet(item: $openEntity) { link in
+                    SportEntityView(model: model, link: link)
                 }
                 .sheet(isPresented: $shares) {
                     ShareComposerSheet(
@@ -132,6 +150,8 @@ struct SportEventDetailView: View {
 /// or a card's poster and name.
 struct EventHeader: View {
     let event: SportEvent
+    /// SPT-013: a side opens its team's page; nil leaves the sides as they are (a share preview).
+    var onOpenSide: ((SportEntityLink) -> Void)?
 
     var body: some View {
         VStack(spacing: 16) {
@@ -155,7 +175,7 @@ struct EventHeader: View {
                 status
             } else {
                 HStack(alignment: .top, spacing: 12) {
-                    TeamColumn(side: event.home)
+                    TeamColumn(side: event.home, onOpen: onOpenSide)
                     VStack(spacing: 6) {
                         Text(event.scoreText ?? SportLabels.status(.scheduled, progress: nil, startsAt: event.startsAt))
                             .font(.aaruDisplay(.largeTitle, weight: .bold))
@@ -167,7 +187,7 @@ struct EventHeader: View {
                     }
                     .frame(minWidth: 96)
                     .padding(.top, 12)
-                    TeamColumn(side: event.away)
+                    TeamColumn(side: event.away, onOpen: onOpenSide)
                 }
             }
         }
@@ -208,8 +228,23 @@ struct EventHeader: View {
 
 private struct TeamColumn: View {
     let side: SportSide?
+    let onOpen: ((SportEntityLink) -> Void)?
 
     var body: some View {
+        if let onOpen, let side, let id = side.id {
+            Button {
+                onOpen(SportEntityLink(kind: .team, providerId: id, name: side.name, badgeUrl: side.badgeUrl))
+            } label: {
+                column
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens its fixtures and results")
+        } else {
+            column
+        }
+    }
+
+    private var column: some View {
         VStack(spacing: 8) {
             SportBadge(url: side?.badgeUrl, size: 56)
             Text(side?.name ?? String(localized: "TBD"))
@@ -219,6 +254,7 @@ private struct TeamColumn: View {
                 .lineLimit(3)
         }
         .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
     }
 }
 

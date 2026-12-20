@@ -1,50 +1,20 @@
 import SwiftUI
 
-/// Sports → Schedule: a strip of days (three back, seven ahead, Today marked), and the chosen
-/// local day's events for the followed leagues, grouped by league under its badge. Events a
-/// followed team plays in carry the amber edge.
+/// Sports → All: the day bar's day, every event of the followed leagues, grouped by league under
+/// its badge. Events a followed team plays in carry the amber edge.
 struct SportScheduleView: View {
-    @Bindable var model: SportsModel
+    let model: SportsModel
     let onFind: () -> Void
     let onOpen: (SportEvent) -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            SportDateStrip(days: model.days, selection: $model.day)
-            Divider()
-            content
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-
-    @ViewBuilder private var content: some View {
         if let schedule = model.schedule {
             if schedule.groups.isEmpty {
                 emptyDay(pending: schedule.pending)
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 20, pinnedViews: .sectionHeaders) {
-                        ForEach(schedule.groups, id: \.groupKey) { group in
-                            Section {
-                                VStack(spacing: 0) {
-                                    ForEach(Array(group.events.enumerated()), id: \.element.id) { index, event in
-                                        if index > 0 {
-                                            Divider().padding(.leading, 12)
-                                        }
-                                        SportEventRow(event: event) { onOpen(event) }
-                                    }
-                                }
-                                .card()
-                            } header: {
-                                LeagueHeader(group: group)
-                            }
-                        }
-                        if schedule.pending {
-                            HStack(spacing: 8) {
-                                ProgressView().controlSize(.small)
-                                QuietNote(String(localized: "Fetching more leagues…"))
-                            }
-                        }
+                        SportScheduleGroups(schedule: schedule, onOpen: onOpen)
                         SportsCredit()
                     }
                     .frame(maxWidth: 720, alignment: .leading)
@@ -52,13 +22,13 @@ struct SportScheduleView: View {
                     .padding(16)
                 }
             }
-        } else if model.failedDays.contains(model.day.key) {
+        } else if model.failed(.all) {
             LoadFailedView(
                 title: String(localized: "Couldn't load the schedule"),
                 message: String(localized: "This day's events didn't load.")
-            ) { await model.loadSchedule(model.day) }
+            ) { await model.loadSchedule(model.day, scope: .all) }
         } else {
-            ProgressView()
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -69,6 +39,7 @@ struct SportScheduleView: View {
                 ProgressView()
                 QuietNote(String(localized: "Fetching your leagues…"))
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ContentUnavailableView {
                 Label(
@@ -80,6 +51,37 @@ struct SportScheduleView: View {
             } actions: {
                 Button("Find leagues and teams", action: onFind)
                     .buttonStyle(.bordered)
+            }
+        }
+    }
+}
+
+/// One day's events as league sections, for a `LazyVStack` with pinned headers: All's whole day
+/// and Favorites' followed events share it.
+struct SportScheduleGroups: View {
+    let schedule: SportSchedule
+    let onOpen: (SportEvent) -> Void
+
+    var body: some View {
+        ForEach(schedule.groups, id: \.groupKey) { group in
+            Section {
+                VStack(spacing: 0) {
+                    ForEach(Array(group.events.enumerated()), id: \.element.id) { index, event in
+                        if index > 0 {
+                            Divider().padding(.leading, 12)
+                        }
+                        SportEventRow(event: event) { onOpen(event) }
+                    }
+                }
+                .card()
+            } header: {
+                LeagueHeader(group: group)
+            }
+        }
+        if schedule.pending {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                QuietNote(String(localized: "Fetching more leagues…"))
             }
         }
     }
@@ -115,11 +117,75 @@ private struct LeagueHeader: View {
     }
 }
 
+/// SPT-012's day bar over Favorites and All: the chosen day's name, Today while another day is
+/// chosen, a calendar to any day within a year (a popover; a sheet on iPhone), and a strip a
+/// month either side of the chosen day, scrolled to it.
+struct SportDayBar: View {
+    let model: SportsModel
+    @State private var showsCalendar = false
+
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 8) {
+                Text(model.day.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color(.ink))
+                    .lineLimit(1)
+                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+                if !model.day.isToday {
+                    Button("Today") { model.selectToday() }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                }
+                Button("Choose a day", systemImage: "calendar") { showsCalendar = true }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .popover(isPresented: $showsCalendar) {
+                        SportCalendar(model: model) { showsCalendar = false }
+                            .presentationCompactAdaptation(.sheet)
+                            .presentationDetents([.medium, .large])
+                    }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            SportDateStrip(days: model.days, selection: model.day) { model.select($0) }
+        }
+    }
+}
+
+/// A month calendar for any day the schedule answers; picking one closes it.
+private struct SportCalendar: View {
+    let model: SportsModel
+    let onDone: () -> Void
+
+    var body: some View {
+        DatePicker(
+            "Day",
+            selection: Binding(
+                get: { model.day.date },
+                set: { date in
+                    model.select(date: date)
+                    onDone()
+                }
+            ),
+            in: SportDay.range(now: .now),
+            displayedComponents: .date
+        )
+        .datePickerStyle(.graphical)
+        .labelsHidden()
+        .padding(16)
+        .frame(minWidth: 320)
+    }
+}
+
 /// The days, side by side, scrolled to the chosen one: weekday over the day's number, Today
 /// in the accent, the chosen day filled.
 struct SportDateStrip: View {
     let days: [SportDay]
-    @Binding var selection: SportDay
+    let selection: SportDay
+    let onSelect: (SportDay) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -128,7 +194,7 @@ struct SportDateStrip: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 6) {
                     ForEach(days) { day in
-                        DayButton(day: day, isSelected: day == selection) { selection = day }
+                        DayButton(day: day, isSelected: day == selection) { onSelect(day) }
                             .id(day.key)
                     }
                 }

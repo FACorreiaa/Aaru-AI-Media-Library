@@ -239,7 +239,12 @@ func (s *Server) exportExtras(ctx context.Context, svc *export.Service, userID u
 		for _, f := range follows {
 			entities = append(entities, sportEntityDTO(f, map[string]bool{sportFollowKey(f): true}))
 		}
-		out.Sports = &api.SportsExport{Follows: entities, WatchCountryCode: country}
+		pins, err := s.Sports.Pins(gctx, userID)
+		if err != nil {
+			return err
+		}
+		pinDTOs := sportPinDTOs(pins)
+		out.Sports = &api.SportsExport{Follows: entities, Pins: &pinDTOs, WatchCountryCode: country}
 		return nil
 	})
 	g.Go(func() error {

@@ -255,8 +255,9 @@ extension TitleDetailView {
                 Button {
                     Task { await model.toggle(next) }
                 } label: {
+                    let code = EpisodeCode.short(season: next.season, number: next.number)
                     Label(
-                        "Mark \(EpisodeCode.short(season: next.season, number: next.number)) watched",
+                        model.isRewatchingShow ? "Mark \(code) rewatched" : "Mark \(code) watched",
                         systemImage: "checkmark"
                     )
                     .monospacedDigit()
@@ -282,6 +283,7 @@ extension TitleDetailView {
 
     @ViewBuilder private var yours: some View {
         TitleYourLayer(model: model, notes: $notes, page: $page)
+        TitleRevisit(model: model)
         if model.isShow {
             TitleAbout(synopsis: model.title?.synopsis)
         }

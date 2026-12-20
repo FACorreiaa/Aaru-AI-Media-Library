@@ -85,7 +85,7 @@ struct EpisodeSheet: View {
     }
 
     private var watchedBinding: Binding<Bool> {
-        Binding(get: { model.watched.contains(key) }, set: { _ in
+        Binding(get: { model.displayedWatched.contains(key) }, set: { _ in
             let key = key
             Task { await model.toggle(key) }
         })

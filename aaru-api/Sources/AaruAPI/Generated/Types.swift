@@ -715,7 +715,7 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/sports/favorites`.
     /// - Remark: Generated from `#/paths//v1/sports/favorites/get(getSportFavorites)`.
     func getSportFavorites(_ input: Operations.GetSportFavorites.Input) async throws -> Operations.GetSportFavorites.Output
-    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002).
+    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002, SPT-010).
     ///
     /// - Remark: HTTP `GET /v1/sports/schedule`.
     /// - Remark: Generated from `#/paths//v1/sports/schedule/get(getSportSchedule)`.
@@ -737,6 +737,11 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/sports/events/{id}`.
     /// - Remark: Generated from `#/paths//v1/sports/events/{id}/get(getSportEvent)`.
     func getSportEvent(_ input: Operations.GetSportEvent.Input) async throws -> Operations.GetSportEvent.Output
+    /// One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player's are their team's, or a fighter's their promotion's cards.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/entities/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//v1/sports/entities/{kind}/{id}/get(getSportEntity)`.
+    func getSportEntity(_ input: Operations.GetSportEntity.Input) async throws -> Operations.GetSportEntity.Output
     /// The leagues, teams and players the user follows in Sports, oldest first.
     ///
     /// - Remark: HTTP `GET /v1/me/sport-follows`.
@@ -754,6 +759,25 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/me/sport-follows/{kind}/{providerId}`.
     /// - Remark: Generated from `#/paths//v1/me/sport-follows/{kind}/{providerId}/delete(unfollowSport)`.
     func unfollowSport(_ input: Operations.UnfollowSport.Input) async throws -> Operations.UnfollowSport.Output
+    /// The matches and cards the user starred (SPT-014), soonest first.
+    ///
+    /// Each is the snapshot the server took when it was pinned. A pin goes 7 days after its event.
+    ///
+    /// - Remark: HTTP `GET /v1/me/sport-pins`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/get(listSportPins)`.
+    func listSportPins(_ input: Operations.ListSportPins.Input) async throws -> Operations.ListSportPins.Output
+    /// Stars one match or card by the sports provider's event id (SPT-014). Idempotent.
+    ///
+    /// The server looks the event up and keeps its own snapshot. It shows in Favorites on its day and alerts like a followed team's match with sports alerts on. Never a library write, never journaled, never shown to friends. 404 when the provider does not know the id, 409 `too_many_pins` past 50, 503 when Sports are off.
+    ///
+    /// - Remark: HTTP `PUT /v1/me/sport-pins/{eventId}`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/put(pinSportEvent)`.
+    func pinSportEvent(_ input: Operations.PinSportEvent.Input) async throws -> Operations.PinSportEvent.Output
+    /// Removes the star. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/sport-pins/{eventId}`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/delete(unpinSportEvent)`.
+    func unpinSportEvent(_ input: Operations.UnpinSportEvent.Input) async throws -> Operations.UnpinSportEvent.Output
     /// The country "Where to watch" looks at, and whether Sports are on at all.
     ///
     /// - Remark: HTTP `GET /v1/me/sport-settings`.
@@ -848,6 +872,36 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/library/items/{id}/watched`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/watched/post(markShowWatched)`.
     func markShowWatched(_ input: Operations.MarkShowWatched.Input) async throws -> Operations.MarkShowWatched.Output
+    /// Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)`.
+    func startLibraryRun(_ input: Operations.StartLibraryRun.Input) async throws -> Operations.StartLibraryRun.Output
+    /// Finish, reopen, or update progress or notes on a rewatch or reread run.
+    ///
+    /// - Remark: HTTP `PATCH /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/patch(updateLibraryRun)`.
+    func updateLibraryRun(_ input: Operations.UpdateLibraryRun.Input) async throws -> Operations.UpdateLibraryRun.Output
+    /// Cancel an active run or delete a logged rewatch or reread run.
+    ///
+    /// - Remark: HTTP `DELETE /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/delete(deleteLibraryRun)`.
+    func deleteLibraryRun(_ input: Operations.DeleteLibraryRun.Input) async throws -> Operations.DeleteLibraryRun.Output
+    /// Tick or untick an episode inside a show or anime rewatch run. Ticking the last aired regular episode finishes the run in the same undoable action.
+    ///
+    /// - Remark: HTTP `PUT /v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/put(setRunEpisodeWatched)`.
+    func setRunEpisodeWatched(_ input: Operations.SetRunEpisodeWatched.Input) async throws -> Operations.SetRunEpisodeWatched.Output
+    /// Mark every aired episode of a season rewatched in this run as one undoable action. Auto-finishes the run if every aired regular episode of the show is now ticked.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/seasons/{season}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/post(markRunSeasonWatched)`.
+    func markRunSeasonWatched(_ input: Operations.MarkRunSeasonWatched.Input) async throws -> Operations.MarkRunSeasonWatched.Output
+    /// Mark every aired regular episode rewatched in this run and finish the run, as one undoable action with watch dates unknown.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/watched/post(markRunShowWatched)`.
+    func markRunShowWatched(_ input: Operations.MarkRunShowWatched.Input) async throws -> Operations.MarkRunShowWatched.Output
     /// Items changed and ids deleted since a previous sync token (all items when absent).
     ///
     /// - Remark: HTTP `GET /v1/library/sync`.
@@ -2810,7 +2864,7 @@ extension APIProtocol {
     public func getSportFavorites(headers: Operations.GetSportFavorites.Input.Headers = .init()) async throws -> Operations.GetSportFavorites.Output {
         try await getSportFavorites(Operations.GetSportFavorites.Input(headers: headers))
     }
-    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002).
+    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002, SPT-010).
     ///
     /// - Remark: HTTP `GET /v1/sports/schedule`.
     /// - Remark: Generated from `#/paths//v1/sports/schedule/get(getSportSchedule)`.
@@ -2858,6 +2912,19 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player's are their team's, or a fighter's their promotion's cards.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/entities/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//v1/sports/entities/{kind}/{id}/get(getSportEntity)`.
+    public func getSportEntity(
+        path: Operations.GetSportEntity.Input.Path,
+        headers: Operations.GetSportEntity.Input.Headers = .init()
+    ) async throws -> Operations.GetSportEntity.Output {
+        try await getSportEntity(Operations.GetSportEntity.Input(
+            path: path,
+            headers: headers
+        ))
+    }
     /// The leagues, teams and players the user follows in Sports, oldest first.
     ///
     /// - Remark: HTTP `GET /v1/me/sport-follows`.
@@ -2889,6 +2956,43 @@ extension APIProtocol {
         headers: Operations.UnfollowSport.Input.Headers = .init()
     ) async throws -> Operations.UnfollowSport.Output {
         try await unfollowSport(Operations.UnfollowSport.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// The matches and cards the user starred (SPT-014), soonest first.
+    ///
+    /// Each is the snapshot the server took when it was pinned. A pin goes 7 days after its event.
+    ///
+    /// - Remark: HTTP `GET /v1/me/sport-pins`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/get(listSportPins)`.
+    public func listSportPins(headers: Operations.ListSportPins.Input.Headers = .init()) async throws -> Operations.ListSportPins.Output {
+        try await listSportPins(Operations.ListSportPins.Input(headers: headers))
+    }
+    /// Stars one match or card by the sports provider's event id (SPT-014). Idempotent.
+    ///
+    /// The server looks the event up and keeps its own snapshot. It shows in Favorites on its day and alerts like a followed team's match with sports alerts on. Never a library write, never journaled, never shown to friends. 404 when the provider does not know the id, 409 `too_many_pins` past 50, 503 when Sports are off.
+    ///
+    /// - Remark: HTTP `PUT /v1/me/sport-pins/{eventId}`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/put(pinSportEvent)`.
+    public func pinSportEvent(
+        path: Operations.PinSportEvent.Input.Path,
+        headers: Operations.PinSportEvent.Input.Headers = .init()
+    ) async throws -> Operations.PinSportEvent.Output {
+        try await pinSportEvent(Operations.PinSportEvent.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Removes the star. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/sport-pins/{eventId}`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/delete(unpinSportEvent)`.
+    public func unpinSportEvent(
+        path: Operations.UnpinSportEvent.Input.Path,
+        headers: Operations.UnpinSportEvent.Input.Headers = .init()
+    ) async throws -> Operations.UnpinSportEvent.Output {
+        try await unpinSportEvent(Operations.UnpinSportEvent.Input(
             path: path,
             headers: headers
         ))
@@ -3145,6 +3249,90 @@ extension APIProtocol {
         headers: Operations.MarkShowWatched.Input.Headers = .init()
     ) async throws -> Operations.MarkShowWatched.Output {
         try await markShowWatched(Operations.MarkShowWatched.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)`.
+    public func startLibraryRun(
+        path: Operations.StartLibraryRun.Input.Path,
+        headers: Operations.StartLibraryRun.Input.Headers = .init(),
+        body: Operations.StartLibraryRun.Input.Body
+    ) async throws -> Operations.StartLibraryRun.Output {
+        try await startLibraryRun(Operations.StartLibraryRun.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Finish, reopen, or update progress or notes on a rewatch or reread run.
+    ///
+    /// - Remark: HTTP `PATCH /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/patch(updateLibraryRun)`.
+    public func updateLibraryRun(
+        path: Operations.UpdateLibraryRun.Input.Path,
+        headers: Operations.UpdateLibraryRun.Input.Headers = .init(),
+        body: Operations.UpdateLibraryRun.Input.Body
+    ) async throws -> Operations.UpdateLibraryRun.Output {
+        try await updateLibraryRun(Operations.UpdateLibraryRun.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Cancel an active run or delete a logged rewatch or reread run.
+    ///
+    /// - Remark: HTTP `DELETE /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/delete(deleteLibraryRun)`.
+    public func deleteLibraryRun(
+        path: Operations.DeleteLibraryRun.Input.Path,
+        headers: Operations.DeleteLibraryRun.Input.Headers = .init()
+    ) async throws -> Operations.DeleteLibraryRun.Output {
+        try await deleteLibraryRun(Operations.DeleteLibraryRun.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Tick or untick an episode inside a show or anime rewatch run. Ticking the last aired regular episode finishes the run in the same undoable action.
+    ///
+    /// - Remark: HTTP `PUT /v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/put(setRunEpisodeWatched)`.
+    public func setRunEpisodeWatched(
+        path: Operations.SetRunEpisodeWatched.Input.Path,
+        headers: Operations.SetRunEpisodeWatched.Input.Headers = .init(),
+        body: Operations.SetRunEpisodeWatched.Input.Body
+    ) async throws -> Operations.SetRunEpisodeWatched.Output {
+        try await setRunEpisodeWatched(Operations.SetRunEpisodeWatched.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Mark every aired episode of a season rewatched in this run as one undoable action. Auto-finishes the run if every aired regular episode of the show is now ticked.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/seasons/{season}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/post(markRunSeasonWatched)`.
+    public func markRunSeasonWatched(
+        path: Operations.MarkRunSeasonWatched.Input.Path,
+        headers: Operations.MarkRunSeasonWatched.Input.Headers = .init()
+    ) async throws -> Operations.MarkRunSeasonWatched.Output {
+        try await markRunSeasonWatched(Operations.MarkRunSeasonWatched.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Mark every aired regular episode rewatched in this run and finish the run, as one undoable action with watch dates unknown.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/watched/post(markRunShowWatched)`.
+    public func markRunShowWatched(
+        path: Operations.MarkRunShowWatched.Input.Path,
+        headers: Operations.MarkRunShowWatched.Input.Headers = .init()
+    ) async throws -> Operations.MarkRunShowWatched.Output {
+        try await markRunShowWatched(Operations.MarkRunShowWatched.Input(
             path: path,
             headers: headers
         ))
@@ -4946,6 +5134,7 @@ public enum Components {
                 case imdbCsv = "imdb_csv"
                 case letterboxdCsv = "letterboxd_csv"
                 case goodreadsCsv = "goodreads_csv"
+                case kindleClippings = "kindle_clippings"
                 case catList = "cat_list"
                 case catIcs = "cat_ics"
                 case netflixCsv = "netflix_csv"
@@ -7284,7 +7473,7 @@ public enum Components {
         public struct PointsEventItem: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/PointsEventItem/id`.
             public var id: Swift.String
-            /// episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone
+            /// episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone, rewatch_episode, rewatch_finished, reread_finished, reread_progress
             ///
             /// - Remark: Generated from `#/components/schemas/PointsEventItem/kind`.
             public var kind: Swift.String
@@ -7304,7 +7493,7 @@ public enum Components {
             ///
             /// - Parameters:
             ///   - id:
-            ///   - kind: episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone
+            ///   - kind: episode, movie_finished, book_finished, album_finished, season_bonus, scrobble_bonus, book_progress, listen, room_attended, friend_added, import_first, streak_milestone, rewatch_episode, rewatch_finished, reread_finished, reread_progress
             ///   - points:
             ///   - title:
             ///   - day:
@@ -10608,6 +10797,10 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/SportEvent/isFavorite`.
             public var isFavorite: Swift.Bool
+            /// The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportEvent/isPinned`.
+            public var isPinned: Swift.Bool?
             /// Creates a new `SportEvent`.
             ///
             /// - Parameters:
@@ -10627,6 +10820,7 @@ public enum Components {
             ///   - round:
             ///   - imageUrl:
             ///   - isFavorite: A followed team or player's team plays in it.
+            ///   - isPinned: The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public.
             public init(
                 id: Swift.String,
                 sport: Swift.String,
@@ -10643,7 +10837,8 @@ public enum Components {
                 venue: Swift.String? = nil,
                 round: Swift.String? = nil,
                 imageUrl: Swift.String? = nil,
-                isFavorite: Swift.Bool
+                isFavorite: Swift.Bool,
+                isPinned: Swift.Bool? = nil
             ) {
                 self.id = id
                 self.sport = sport
@@ -10661,6 +10856,7 @@ public enum Components {
                 self.round = round
                 self.imageUrl = imageUrl
                 self.isFavorite = isFavorite
+                self.isPinned = isPinned
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -10679,6 +10875,7 @@ public enum Components {
                 case round
                 case imageUrl
                 case isFavorite
+                case isPinned
             }
         }
         /// - Remark: Generated from `#/components/schemas/SportFavorite`.
@@ -10722,6 +10919,59 @@ public enum Components {
                 case next
                 case last
                 case pending
+            }
+        }
+        /// SPT-013: one league, team or player. `next` is soonest first, `previous` latest first; the provider lists a few each way.
+        ///
+        /// - Remark: Generated from `#/components/schemas/SportEntityPage`.
+        public struct SportEntityPage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SportEntityPage/entity`.
+            public var entity: Components.Schemas.SportEntity
+            /// - Remark: Generated from `#/components/schemas/SportEntityPage/live`.
+            public var live: [Components.Schemas.SportEvent]
+            /// - Remark: Generated from `#/components/schemas/SportEntityPage/next`.
+            public var next: [Components.Schemas.SportEvent]
+            /// - Remark: Generated from `#/components/schemas/SportEntityPage/previous`.
+            public var previous: [Components.Schemas.SportEvent]
+            /// Still being fetched; ask again in a few seconds.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportEntityPage/pending`.
+            public var pending: Swift.Bool
+            /// Sports are off on this server.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportEntityPage/unavailable`.
+            public var unavailable: Swift.Bool
+            /// Creates a new `SportEntityPage`.
+            ///
+            /// - Parameters:
+            ///   - entity:
+            ///   - live:
+            ///   - next:
+            ///   - previous:
+            ///   - pending: Still being fetched; ask again in a few seconds.
+            ///   - unavailable: Sports are off on this server.
+            public init(
+                entity: Components.Schemas.SportEntity,
+                live: [Components.Schemas.SportEvent],
+                next: [Components.Schemas.SportEvent],
+                previous: [Components.Schemas.SportEvent],
+                pending: Swift.Bool,
+                unavailable: Swift.Bool
+            ) {
+                self.entity = entity
+                self.live = live
+                self.next = next
+                self.previous = previous
+                self.pending = pending
+                self.unavailable = unavailable
+            }
+            public enum CodingKeys: String, CodingKey {
+                case entity
+                case live
+                case next
+                case previous
+                case pending
+                case unavailable
             }
         }
         /// - Remark: Generated from `#/components/schemas/SportFavorites`.
@@ -10787,6 +11037,11 @@ public enum Components {
                 case badgeUrl
                 case events
             }
+        }
+        /// - Remark: Generated from `#/components/schemas/SportScheduleScope`.
+        @frozen public enum SportScheduleScope: String, Codable, Hashable, Sendable, CaseIterable {
+            case all = "all"
+            case favorites = "favorites"
         }
         /// - Remark: Generated from `#/components/schemas/SportSchedule`.
         public struct SportSchedule: Codable, Hashable, Sendable {
@@ -11215,26 +11470,101 @@ public enum Components {
                 case watchCountryCode
             }
         }
+        /// - Remark: Generated from `#/components/schemas/SportPin`.
+        public struct SportPin: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SportPin/eventId`.
+            public var eventId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SportPin/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SportPin/sport`.
+            public var sport: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SportPin/leagueId`.
+            public var leagueId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SportPin/league`.
+            public var league: Swift.String?
+            /// A match (home and away); false for a card.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportPin/hasSides`.
+            public var hasSides: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SportPin/startsAt`.
+            public var startsAt: Foundation.Date?
+            /// The event's UTC day.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportPin/day`.
+            public var day: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SportPin/createdAt`.
+            public var createdAt: Foundation.Date
+            /// Creates a new `SportPin`.
+            ///
+            /// - Parameters:
+            ///   - eventId:
+            ///   - name:
+            ///   - sport:
+            ///   - leagueId:
+            ///   - league:
+            ///   - hasSides: A match (home and away); false for a card.
+            ///   - startsAt:
+            ///   - day: The event's UTC day.
+            ///   - createdAt:
+            public init(
+                eventId: Swift.String,
+                name: Swift.String,
+                sport: Swift.String,
+                leagueId: Swift.String? = nil,
+                league: Swift.String? = nil,
+                hasSides: Swift.Bool,
+                startsAt: Foundation.Date? = nil,
+                day: Swift.String,
+                createdAt: Foundation.Date
+            ) {
+                self.eventId = eventId
+                self.name = name
+                self.sport = sport
+                self.leagueId = leagueId
+                self.league = league
+                self.hasSides = hasSides
+                self.startsAt = startsAt
+                self.day = day
+                self.createdAt = createdAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case eventId
+                case name
+                case sport
+                case leagueId
+                case league
+                case hasSides
+                case startsAt
+                case day
+                case createdAt
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/SportsExport`.
         public struct SportsExport: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/SportsExport/follows`.
             public var follows: [Components.Schemas.SportEntity]
+            /// - Remark: Generated from `#/components/schemas/SportsExport/pins`.
+            public var pins: [Components.Schemas.SportPin]?
             /// - Remark: Generated from `#/components/schemas/SportsExport/watchCountryCode`.
             public var watchCountryCode: Swift.String?
             /// Creates a new `SportsExport`.
             ///
             /// - Parameters:
             ///   - follows:
+            ///   - pins:
             ///   - watchCountryCode:
             public init(
                 follows: [Components.Schemas.SportEntity],
+                pins: [Components.Schemas.SportPin]? = nil,
                 watchCountryCode: Swift.String? = nil
             ) {
                 self.follows = follows
+                self.pins = pins
                 self.watchCountryCode = watchCountryCode
             }
             public enum CodingKeys: String, CodingKey {
                 case follows
+                case pins
                 case watchCountryCode
             }
         }
@@ -13050,6 +13380,16 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/LibraryEntry/watchedEpisodes`.
             public var watchedEpisodes: [Components.Schemas.EpisodeRef]?
+            /// Completed rewatch or reread runs after the first watch or read.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LibraryEntry/revisitCount`.
+            public var revisitCount: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/LibraryEntry/activeRun`.
+            public var activeRun: Components.Schemas.LibraryRunSummary?
+            /// All rewatch or reread runs, newest first. Only on single-item responses (the item, and run writes); lists and sync leave it out.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LibraryEntry/runs`.
+            public var runs: [Components.Schemas.LibraryRun]?
             /// Creates a new `LibraryEntry`.
             ///
             /// - Parameters:
@@ -13068,6 +13408,9 @@ public enum Components {
             ///   - lastWatchedAt: The newest episode tick the user made in Aaru. Imported, pulled and restored ticks do not count. Absent when there is none.
             ///   - inBacklog: APP-018 · an anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. Derived on every read; the status stays `in_progress`. Library's Now leaves these out of Watching.
             ///   - watchedEpisodes: Every watched episode of a show, in order. Only on single-item responses (the item,
+            ///   - revisitCount: Completed rewatch or reread runs after the first watch or read.
+            ///   - activeRun:
+            ///   - runs: All rewatch or reread runs, newest first. Only on single-item responses (the item, and run writes); lists and sync leave it out.
             public init(
                 id: Swift.String,
                 title: Components.Schemas.TitleSummary,
@@ -13083,7 +13426,10 @@ public enum Components {
                 mangaProgress: Components.Schemas.MangaProgress? = nil,
                 lastWatchedAt: Foundation.Date? = nil,
                 inBacklog: Swift.Bool,
-                watchedEpisodes: [Components.Schemas.EpisodeRef]? = nil
+                watchedEpisodes: [Components.Schemas.EpisodeRef]? = nil,
+                revisitCount: Swift.Int? = nil,
+                activeRun: Components.Schemas.LibraryRunSummary? = nil,
+                runs: [Components.Schemas.LibraryRun]? = nil
             ) {
                 self.id = id
                 self.title = title
@@ -13100,6 +13446,9 @@ public enum Components {
                 self.lastWatchedAt = lastWatchedAt
                 self.inBacklog = inBacklog
                 self.watchedEpisodes = watchedEpisodes
+                self.revisitCount = revisitCount
+                self.activeRun = activeRun
+                self.runs = runs
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -13117,6 +13466,9 @@ public enum Components {
                 case lastWatchedAt
                 case inBacklog
                 case watchedEpisodes
+                case revisitCount
+                case activeRun
+                case runs
             }
         }
         /// - Remark: Generated from `#/components/schemas/ChatCreated`.
@@ -15524,6 +15876,246 @@ public enum Components {
                 case entry
                 case action
                 case episodes
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LibraryRunSource`.
+        @frozen public enum LibraryRunSource: String, Codable, Hashable, Sendable, CaseIterable {
+            case live = "live"
+            case _import = "import"
+        }
+        /// The currently active rewatch or reread run, summarized for lists and Now.
+        ///
+        /// - Remark: Generated from `#/components/schemas/LibraryRunSummary`.
+        public struct LibraryRunSummary: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LibraryRunSummary/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LibraryRunSummary/startedAt`.
+            public var startedAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/LibraryRunSummary/progress`.
+            public var progress: Components.Schemas.ShowProgress?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunSummary/bookProgress`.
+            public var bookProgress: Components.Schemas.BookProgress?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunSummary/mangaProgress`.
+            public var mangaProgress: Components.Schemas.MangaProgress?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunSummary/notes`.
+            public var notes: Swift.String?
+            /// Creates a new `LibraryRunSummary`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - startedAt:
+            ///   - progress:
+            ///   - bookProgress:
+            ///   - mangaProgress:
+            ///   - notes:
+            public init(
+                id: Swift.String,
+                startedAt: Foundation.Date,
+                progress: Components.Schemas.ShowProgress? = nil,
+                bookProgress: Components.Schemas.BookProgress? = nil,
+                mangaProgress: Components.Schemas.MangaProgress? = nil,
+                notes: Swift.String? = nil
+            ) {
+                self.id = id
+                self.startedAt = startedAt
+                self.progress = progress
+                self.bookProgress = bookProgress
+                self.mangaProgress = mangaProgress
+                self.notes = notes
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case startedAt
+                case progress
+                case bookProgress
+                case mangaProgress
+                case notes
+            }
+        }
+        /// One rewatch or reread run after the original watch or read.
+        ///
+        /// - Remark: Generated from `#/components/schemas/LibraryRun`.
+        public struct LibraryRun: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/libraryItemId`.
+            public var libraryItemId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/startedAt`.
+            public var startedAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/finishedAt`.
+            public var finishedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/progress`.
+            public var progress: Components.Schemas.ShowProgress?
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/bookProgress`.
+            public var bookProgress: Components.Schemas.BookProgress?
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/mangaProgress`.
+            public var mangaProgress: Components.Schemas.MangaProgress?
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/notes`.
+            public var notes: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/source`.
+            public var source: Components.Schemas.LibraryRunSource
+            /// Episodes ticked in this run (shows and anime only).
+            ///
+            /// - Remark: Generated from `#/components/schemas/LibraryRun/watchedEpisodes`.
+            public var watchedEpisodes: [Components.Schemas.EpisodeRef]?
+            /// Creates a new `LibraryRun`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - libraryItemId:
+            ///   - startedAt:
+            ///   - finishedAt:
+            ///   - progress:
+            ///   - bookProgress:
+            ///   - mangaProgress:
+            ///   - notes:
+            ///   - source:
+            ///   - watchedEpisodes: Episodes ticked in this run (shows and anime only).
+            public init(
+                id: Swift.String,
+                libraryItemId: Swift.String,
+                startedAt: Foundation.Date,
+                finishedAt: Foundation.Date? = nil,
+                progress: Components.Schemas.ShowProgress? = nil,
+                bookProgress: Components.Schemas.BookProgress? = nil,
+                mangaProgress: Components.Schemas.MangaProgress? = nil,
+                notes: Swift.String? = nil,
+                source: Components.Schemas.LibraryRunSource,
+                watchedEpisodes: [Components.Schemas.EpisodeRef]? = nil
+            ) {
+                self.id = id
+                self.libraryItemId = libraryItemId
+                self.startedAt = startedAt
+                self.finishedAt = finishedAt
+                self.progress = progress
+                self.bookProgress = bookProgress
+                self.mangaProgress = mangaProgress
+                self.notes = notes
+                self.source = source
+                self.watchedEpisodes = watchedEpisodes
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case libraryItemId
+                case startedAt
+                case finishedAt
+                case progress
+                case bookProgress
+                case mangaProgress
+                case notes
+                case source
+                case watchedEpisodes
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/StartLibraryRunRequest`.
+        public struct StartLibraryRunRequest: Codable, Hashable, Sendable {
+            /// `start` opens an active rewatch/reread (default); `log` immediately records a completed one.
+            ///
+            /// - Remark: Generated from `#/components/schemas/StartLibraryRunRequest/mode`.
+            @frozen public enum ModePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case start = "start"
+                case log = "log"
+            }
+            /// `start` opens an active rewatch/reread (default); `log` immediately records a completed one.
+            ///
+            /// - Remark: Generated from `#/components/schemas/StartLibraryRunRequest/mode`.
+            public var mode: Components.Schemas.StartLibraryRunRequest.ModePayload?
+            /// - Remark: Generated from `#/components/schemas/StartLibraryRunRequest/startedAt`.
+            public var startedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/StartLibraryRunRequest/finishedAt`.
+            public var finishedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/StartLibraryRunRequest/notes`.
+            public var notes: Swift.String?
+            /// Creates a new `StartLibraryRunRequest`.
+            ///
+            /// - Parameters:
+            ///   - mode: `start` opens an active rewatch/reread (default); `log` immediately records a completed one.
+            ///   - startedAt:
+            ///   - finishedAt:
+            ///   - notes:
+            public init(
+                mode: Components.Schemas.StartLibraryRunRequest.ModePayload? = nil,
+                startedAt: Foundation.Date? = nil,
+                finishedAt: Foundation.Date? = nil,
+                notes: Swift.String? = nil
+            ) {
+                self.mode = mode
+                self.startedAt = startedAt
+                self.finishedAt = finishedAt
+                self.notes = notes
+            }
+            public enum CodingKeys: String, CodingKey {
+                case mode
+                case startedAt
+                case finishedAt
+                case notes
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LibraryRunPatch`.
+        public struct LibraryRunPatch: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/finished`.
+            public var finished: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/finishedAt`.
+            public var finishedAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/bookPage`.
+            public var bookPage: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/bookPercent`.
+            public var bookPercent: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/mangaChapter`.
+            public var mangaChapter: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/mangaVolume`.
+            public var mangaVolume: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/notes`.
+            public var notes: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/ClearPayload`.
+            @frozen public enum ClearPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case notes = "notes"
+                case bookProgress = "bookProgress"
+                case mangaProgress = "mangaProgress"
+            }
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/clear`.
+            public typealias ClearPayload = [Components.Schemas.LibraryRunPatch.ClearPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/LibraryRunPatch/clear`.
+            public var clear: Components.Schemas.LibraryRunPatch.ClearPayload?
+            /// Creates a new `LibraryRunPatch`.
+            ///
+            /// - Parameters:
+            ///   - finished:
+            ///   - finishedAt:
+            ///   - bookPage:
+            ///   - bookPercent:
+            ///   - mangaChapter:
+            ///   - mangaVolume:
+            ///   - notes:
+            ///   - clear:
+            public init(
+                finished: Swift.Bool? = nil,
+                finishedAt: Foundation.Date? = nil,
+                bookPage: Swift.Int? = nil,
+                bookPercent: Swift.Double? = nil,
+                mangaChapter: Swift.Int? = nil,
+                mangaVolume: Swift.Int? = nil,
+                notes: Swift.String? = nil,
+                clear: Components.Schemas.LibraryRunPatch.ClearPayload? = nil
+            ) {
+                self.finished = finished
+                self.finishedAt = finishedAt
+                self.bookPage = bookPage
+                self.bookPercent = bookPercent
+                self.mangaChapter = mangaChapter
+                self.mangaVolume = mangaVolume
+                self.notes = notes
+                self.clear = clear
+            }
+            public enum CodingKeys: String, CodingKey {
+                case finished
+                case finishedAt
+                case bookPage
+                case bookPercent
+                case mangaChapter
+                case mangaVolume
+                case notes
+                case clear
             }
         }
         /// - Remark: Generated from `#/components/schemas/ProfileStats`.
@@ -36377,7 +36969,7 @@ public enum Operations {
             }
         }
     }
-    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002).
+    /// One day of events for the leagues the user follows, favorites highlighted (SPT-002, SPT-010).
     ///
     /// - Remark: HTTP `GET /v1/sports/schedule`.
     /// - Remark: Generated from `#/paths//v1/sports/schedule/get(getSportSchedule)`.
@@ -36386,7 +36978,7 @@ public enum Operations {
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/v1/sports/schedule/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// The local day, YYYY-MM-DD.
+                /// The local day, YYYY-MM-DD, at most 366 days from today (422 otherwise).
                 ///
                 /// - Remark: Generated from `#/paths/v1/sports/schedule/GET/query/date`.
                 public var date: Swift.String
@@ -36394,17 +36986,24 @@ public enum Operations {
                 ///
                 /// - Remark: Generated from `#/paths/v1/sports/schedule/GET/query/tz`.
                 public var tz: Swift.String?
+                /// `all` (default) is every event of the followed leagues and of the leagues of followed teams and players. `favorites` keeps only the day's events of a followed league, team, player's team or fighter's promotion (SPT-010).
+                ///
+                /// - Remark: Generated from `#/paths/v1/sports/schedule/GET/query/scope`.
+                public var scope: Components.Schemas.SportScheduleScope?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
-                ///   - date: The local day, YYYY-MM-DD.
+                ///   - date: The local day, YYYY-MM-DD, at most 366 days from today (422 otherwise).
                 ///   - tz: The IANA time zone the day is in. Default UTC.
+                ///   - scope: `all` (default) is every event of the followed leagues and of the leagues of followed teams and players. `favorites` keeps only the day's events of a followed league, team, player's team or fighter's promotion (SPT-010).
                 public init(
                     date: Swift.String,
-                    tz: Swift.String? = nil
+                    tz: Swift.String? = nil,
+                    scope: Components.Schemas.SportScheduleScope? = nil
                 ) {
                     self.date = date
                     self.tz = tz
+                    self.scope = scope
                 }
             }
             public var query: Operations.GetSportSchedule.Input.Query
@@ -36960,6 +37559,160 @@ public enum Operations {
             }
         }
     }
+    /// One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player's are their team's, or a fighter's their promotion's cards.
+    ///
+    /// - Remark: HTTP `GET /v1/sports/entities/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//v1/sports/entities/{kind}/{id}/get(getSportEntity)`.
+    public enum GetSportEntity {
+        public static let id: Swift.String = "getSportEntity"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/sports/entities/{kind}/{id}/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sports/entities/{kind}/{id}/GET/path/kind`.
+                public var kind: Components.Schemas.SportEntityKind
+                /// - Remark: Generated from `#/paths/v1/sports/entities/{kind}/{id}/GET/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - kind:
+                ///   - id:
+                public init(
+                    kind: Components.Schemas.SportEntityKind,
+                    id: Swift.String
+                ) {
+                    self.kind = kind
+                    self.id = id
+                }
+            }
+            public var path: Operations.GetSportEntity.Input.Path
+            /// - Remark: Generated from `#/paths/v1/sports/entities/{kind}/{id}/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSportEntity.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSportEntity.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetSportEntity.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.GetSportEntity.Input.Path,
+                headers: Operations.GetSportEntity.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sports/entities/{kind}/{id}/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sports/entities/{kind}/{id}/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SportEntityPage)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.SportEntityPage {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetSportEntity.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetSportEntity.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The entity and its fixtures.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sports/entities/{kind}/{id}/get(getSportEntity)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetSportEntity.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetSportEntity.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sports/entities/{kind}/{id}/get(getSportEntity)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// The leagues, teams and players the user follows in Sports, oldest first.
     ///
     /// - Remark: HTTP `GET /v1/me/sport-follows`.
@@ -37336,6 +38089,432 @@ public enum Operations {
             /// Any error, in the shared shape.
             ///
             /// - Remark: Generated from `#/paths//v1/me/sport-follows/{kind}/{providerId}/delete(unfollowSport)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The matches and cards the user starred (SPT-014), soonest first.
+    ///
+    /// Each is the snapshot the server took when it was pinned. A pin goes 7 days after its event.
+    ///
+    /// - Remark: HTTP `GET /v1/me/sport-pins`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/get(listSportPins)`.
+    public enum ListSportPins {
+        public static let id: Swift.String = "listSportPins"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/me/sport-pins/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSportPins.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSportPins.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.ListSportPins.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            public init(headers: Operations.ListSportPins.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/sport-pins/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/me/sport-pins/GET/responses/200/content/json`.
+                    public struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/v1/me/sport-pins/GET/responses/200/content/json/items`.
+                        public var items: [Components.Schemas.SportPin]
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - items:
+                        public init(items: [Components.Schemas.SportPin]) {
+                            self.items = items
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case items
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/v1/me/sport-pins/GET/responses/200/content/application\/json`.
+                    case json(Operations.ListSportPins.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Operations.ListSportPins.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ListSportPins.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ListSportPins.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The pins.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/get(listSportPins)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListSportPins.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.ListSportPins.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/get(listSportPins)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Stars one match or card by the sports provider's event id (SPT-014). Idempotent.
+    ///
+    /// The server looks the event up and keeps its own snapshot. It shows in Favorites on its day and alerts like a followed team's match with sports alerts on. Never a library write, never journaled, never shown to friends. 404 when the provider does not know the id, 409 `too_many_pins` past 50, 503 when Sports are off.
+    ///
+    /// - Remark: HTTP `PUT /v1/me/sport-pins/{eventId}`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/put(pinSportEvent)`.
+    public enum PinSportEvent {
+        public static let id: Swift.String = "pinSportEvent"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/PUT/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/PUT/path/eventId`.
+                public var eventId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - eventId:
+                public init(eventId: Swift.String) {
+                    self.eventId = eventId
+                }
+            }
+            public var path: Operations.PinSportEvent.Input.Path
+            /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/PUT/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PinSportEvent.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PinSportEvent.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.PinSportEvent.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.PinSportEvent.Input.Path,
+                headers: Operations.PinSportEvent.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/PUT/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/PUT/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SportPin)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.SportPin {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.PinSportEvent.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.PinSportEvent.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Pinned.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/put(pinSportEvent)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.PinSportEvent.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.PinSportEvent.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/put(pinSportEvent)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Removes the star. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/sport-pins/{eventId}`.
+    /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/delete(unpinSportEvent)`.
+    public enum UnpinSportEvent {
+        public static let id: Swift.String = "unpinSportEvent"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/DELETE/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/DELETE/path/eventId`.
+                public var eventId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - eventId:
+                public init(eventId: Swift.String) {
+                    self.eventId = eventId
+                }
+            }
+            public var path: Operations.UnpinSportEvent.Input.Path
+            /// - Remark: Generated from `#/paths/v1/me/sport-pins/{eventId}/DELETE/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UnpinSportEvent.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UnpinSportEvent.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.UnpinSportEvent.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.UnpinSportEvent.Input.Path,
+                headers: Operations.UnpinSportEvent.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                public init() {}
+            }
+            /// Not pinned any more, or never was.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/delete(unpinSportEvent)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.UnpinSportEvent.Output.NoContent)
+            /// Not pinned any more, or never was.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/delete(unpinSportEvent)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            public static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            public var noContent: Operations.UnpinSportEvent.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/sport-pins/{eventId}/delete(unpinSportEvent)/responses/default`.
             ///
             /// HTTP response code: `default`.
             case `default`(statusCode: Swift.Int, Components.Responses._Error)
@@ -40419,6 +41598,1070 @@ public enum Operations {
             /// Any error, in the shared shape.
             ///
             /// - Remark: Generated from `#/paths//v1/library/items/{id}/watched/post(markShowWatched)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)`.
+    public enum StartLibraryRun {
+        public static let id: Swift.String = "startLibraryRun"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                public init(id: Swift.String) {
+                    self.id = id
+                }
+            }
+            public var path: Operations.StartLibraryRun.Input.Path
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StartLibraryRun.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StartLibraryRun.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.StartLibraryRun.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/requestBody`.
+            @frozen public enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/requestBody/content/application\/json`.
+                case json(Components.Schemas.StartLibraryRunRequest)
+            }
+            public var body: Operations.StartLibraryRun.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            public init(
+                path: Operations.StartLibraryRun.Input.Path,
+                headers: Operations.StartLibraryRun.Input.Headers = .init(),
+                body: Operations.StartLibraryRun.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/responses/200/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    ///
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/responses/200/headers/Aaru-Action`.
+                    public var aaruAction: Swift.String?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - aaruAction: The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    public init(aaruAction: Swift.String? = nil) {
+                        self.aaruAction = aaruAction
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.StartLibraryRun.Output.Ok.Headers
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.LibraryEntry)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.LibraryEntry {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.StartLibraryRun.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - headers: Received HTTP response headers
+                ///   - body: Received HTTP response body
+                public init(
+                    headers: Operations.StartLibraryRun.Output.Ok.Headers = .init(),
+                    body: Operations.StartLibraryRun.Output.Ok.Body
+                ) {
+                    self.headers = headers
+                    self.body = body
+                }
+            }
+            /// The updated item, including its runs.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.StartLibraryRun.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.StartLibraryRun.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Finish, reopen, or update progress or notes on a rewatch or reread run.
+    ///
+    /// - Remark: HTTP `PATCH /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/patch(updateLibraryRun)`.
+    public enum UpdateLibraryRun {
+        public static let id: Swift.String = "updateLibraryRun"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/path/runId`.
+                public var runId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - runId:
+                public init(
+                    id: Swift.String,
+                    runId: Swift.String
+                ) {
+                    self.id = id
+                    self.runId = runId
+                }
+            }
+            public var path: Operations.UpdateLibraryRun.Input.Path
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateLibraryRun.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateLibraryRun.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.UpdateLibraryRun.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/requestBody`.
+            @frozen public enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/requestBody/content/application\/json`.
+                case json(Components.Schemas.LibraryRunPatch)
+            }
+            public var body: Operations.UpdateLibraryRun.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            public init(
+                path: Operations.UpdateLibraryRun.Input.Path,
+                headers: Operations.UpdateLibraryRun.Input.Headers = .init(),
+                body: Operations.UpdateLibraryRun.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/responses/200/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// The journaled action this write made, for `POST /v1/actions/{id}/undo`. Absent when the patch changed nothing.
+                    ///
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/responses/200/headers/Aaru-Action`.
+                    public var aaruAction: Swift.String?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - aaruAction: The journaled action this write made, for `POST /v1/actions/{id}/undo`. Absent when the patch changed nothing.
+                    public init(aaruAction: Swift.String? = nil) {
+                        self.aaruAction = aaruAction
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.UpdateLibraryRun.Output.Ok.Headers
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/PATCH/responses/200/content/application\/json`.
+                    case json(Components.Schemas.LibraryEntry)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.LibraryEntry {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.UpdateLibraryRun.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - headers: Received HTTP response headers
+                ///   - body: Received HTTP response body
+                public init(
+                    headers: Operations.UpdateLibraryRun.Output.Ok.Headers = .init(),
+                    body: Operations.UpdateLibraryRun.Output.Ok.Body
+                ) {
+                    self.headers = headers
+                    self.body = body
+                }
+            }
+            /// The updated item, including its runs.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/patch(updateLibraryRun)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.UpdateLibraryRun.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.UpdateLibraryRun.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/patch(updateLibraryRun)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Cancel an active run or delete a logged rewatch or reread run.
+    ///
+    /// - Remark: HTTP `DELETE /v1/library/items/{id}/runs/{runId}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/delete(deleteLibraryRun)`.
+    public enum DeleteLibraryRun {
+        public static let id: Swift.String = "deleteLibraryRun"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/path/runId`.
+                public var runId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - runId:
+                public init(
+                    id: Swift.String,
+                    runId: Swift.String
+                ) {
+                    self.id = id
+                    self.runId = runId
+                }
+            }
+            public var path: Operations.DeleteLibraryRun.Input.Path
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteLibraryRun.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteLibraryRun.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.DeleteLibraryRun.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.DeleteLibraryRun.Input.Path,
+                headers: Operations.DeleteLibraryRun.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/responses/200/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    ///
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/responses/200/headers/Aaru-Action`.
+                    public var aaruAction: Swift.String?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - aaruAction: The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    public init(aaruAction: Swift.String? = nil) {
+                        self.aaruAction = aaruAction
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.DeleteLibraryRun.Output.Ok.Headers
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/DELETE/responses/200/content/application\/json`.
+                    case json(Components.Schemas.LibraryEntry)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.LibraryEntry {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.DeleteLibraryRun.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - headers: Received HTTP response headers
+                ///   - body: Received HTTP response body
+                public init(
+                    headers: Operations.DeleteLibraryRun.Output.Ok.Headers = .init(),
+                    body: Operations.DeleteLibraryRun.Output.Ok.Body
+                ) {
+                    self.headers = headers
+                    self.body = body
+                }
+            }
+            /// The updated item, including its remaining runs.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/delete(deleteLibraryRun)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.DeleteLibraryRun.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.DeleteLibraryRun.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/delete(deleteLibraryRun)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Tick or untick an episode inside a show or anime rewatch run. Ticking the last aired regular episode finishes the run in the same undoable action.
+    ///
+    /// - Remark: HTTP `PUT /v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/put(setRunEpisodeWatched)`.
+    public enum SetRunEpisodeWatched {
+        public static let id: Swift.String = "setRunEpisodeWatched"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/path/runId`.
+                public var runId: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/path/season`.
+                public var season: Swift.Int
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/path/episode`.
+                public var episode: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - runId:
+                ///   - season:
+                ///   - episode:
+                public init(
+                    id: Swift.String,
+                    runId: Swift.String,
+                    season: Swift.Int,
+                    episode: Swift.Int
+                ) {
+                    self.id = id
+                    self.runId = runId
+                    self.season = season
+                    self.episode = episode
+                }
+            }
+            public var path: Operations.SetRunEpisodeWatched.Input.Path
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SetRunEpisodeWatched.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SetRunEpisodeWatched.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.SetRunEpisodeWatched.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/requestBody`.
+            @frozen public enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.EpisodeWatched)
+            }
+            public var body: Operations.SetRunEpisodeWatched.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            public init(
+                path: Operations.SetRunEpisodeWatched.Input.Path,
+                headers: Operations.SetRunEpisodeWatched.Input.Headers = .init(),
+                body: Operations.SetRunEpisodeWatched.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/responses/200/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    ///
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/responses/200/headers/Aaru-Action`.
+                    public var aaruAction: Swift.String?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - aaruAction: The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    public init(aaruAction: Swift.String? = nil) {
+                        self.aaruAction = aaruAction
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.SetRunEpisodeWatched.Output.Ok.Headers
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/PUT/responses/200/content/application\/json`.
+                    case json(Components.Schemas.LibraryEntry)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.LibraryEntry {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.SetRunEpisodeWatched.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - headers: Received HTTP response headers
+                ///   - body: Received HTTP response body
+                public init(
+                    headers: Operations.SetRunEpisodeWatched.Output.Ok.Headers = .init(),
+                    body: Operations.SetRunEpisodeWatched.Output.Ok.Body
+                ) {
+                    self.headers = headers
+                    self.body = body
+                }
+            }
+            /// The updated item, including its runs and active run episode ticks.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/put(setRunEpisodeWatched)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.SetRunEpisodeWatched.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.SetRunEpisodeWatched.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}/put(setRunEpisodeWatched)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Mark every aired episode of a season rewatched in this run as one undoable action. Auto-finishes the run if every aired regular episode of the show is now ticked.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/seasons/{season}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/post(markRunSeasonWatched)`.
+    public enum MarkRunSeasonWatched {
+        public static let id: Swift.String = "markRunSeasonWatched"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/path/runId`.
+                public var runId: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/path/season`.
+                public var season: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - runId:
+                ///   - season:
+                public init(
+                    id: Swift.String,
+                    runId: Swift.String,
+                    season: Swift.Int
+                ) {
+                    self.id = id
+                    self.runId = runId
+                    self.season = season
+                }
+            }
+            public var path: Operations.MarkRunSeasonWatched.Input.Path
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.MarkRunSeasonWatched.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.MarkRunSeasonWatched.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.MarkRunSeasonWatched.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.MarkRunSeasonWatched.Input.Path,
+                headers: Operations.MarkRunSeasonWatched.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/responses/200/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    ///
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/responses/200/headers/Aaru-Action`.
+                    public var aaruAction: Swift.String?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - aaruAction: The journaled action this write made, for `POST /v1/actions/{id}/undo`.
+                    public init(aaruAction: Swift.String? = nil) {
+                        self.aaruAction = aaruAction
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.MarkRunSeasonWatched.Output.Ok.Headers
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.LibraryEntry)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.LibraryEntry {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.MarkRunSeasonWatched.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - headers: Received HTTP response headers
+                ///   - body: Received HTTP response body
+                public init(
+                    headers: Operations.MarkRunSeasonWatched.Output.Ok.Headers = .init(),
+                    body: Operations.MarkRunSeasonWatched.Output.Ok.Body
+                ) {
+                    self.headers = headers
+                    self.body = body
+                }
+            }
+            /// The updated item, including its runs and active run episode ticks.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/post(markRunSeasonWatched)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.MarkRunSeasonWatched.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.MarkRunSeasonWatched.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/seasons/{season}/watched/post(markRunSeasonWatched)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Mark every aired regular episode rewatched in this run and finish the run, as one undoable action with watch dates unknown.
+    ///
+    /// - Remark: HTTP `POST /v1/library/items/{id}/runs/{runId}/watched`.
+    /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/watched/post(markRunShowWatched)`.
+    public enum MarkRunShowWatched {
+        public static let id: Swift.String = "markRunShowWatched"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/watched/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/watched/POST/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/watched/POST/path/runId`.
+                public var runId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - runId:
+                public init(
+                    id: Swift.String,
+                    runId: Swift.String
+                ) {
+                    self.id = id
+                    self.runId = runId
+                }
+            }
+            public var path: Operations.MarkRunShowWatched.Input.Path
+            /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/watched/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.MarkRunShowWatched.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.MarkRunShowWatched.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.MarkRunShowWatched.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.MarkRunShowWatched.Input.Path,
+                headers: Operations.MarkRunShowWatched.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/watched/POST/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/library/items/{id}/runs/{runId}/watched/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.ShowWatched)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ShowWatched {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.MarkRunShowWatched.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.MarkRunShowWatched.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The item, the action to undo it with, and how many episodes it ticked.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/watched/post(markRunShowWatched)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.MarkRunShowWatched.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.MarkRunShowWatched.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/{runId}/watched/post(markRunShowWatched)/responses/default`.
             ///
             /// HTTP response code: `default`.
             case `default`(statusCode: Swift.Int, Components.Responses._Error)
@@ -43983,12 +46226,13 @@ public enum Operations {
                     case netflix = "netflix"
                     case tvtime = "tvtime"
                     case goodreads = "goodreads"
+                    case kindle = "kindle"
                     case mal = "mal"
                     case csv = "csv"
                     case spotify = "spotify"
                     case youtube = "youtube"
                 }
-                /// `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList), an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, or any other CSV read by its column names (`csv`); for an `application/octet-stream` body, Spotify's extended streaming history or Google Takeout's YouTube watch history. `spotify` and `youtube` are listening history (MUS-004): their plays go to the listening log, never the library, and the job's stats count new listens (`created`), listens already in the log (`skipped`) and plays left out (`ignored`). `tvtime` takes one CSV from TV Time's export at a time: `tvtime-series-episodes.csv`, `tvtime-series.csv` or `tvtime-movies.csv` (Export my data), or `tracking-prod-records-v2.csv`, `tracking-prod-records.csv`, `followed_tv_show.csv` or `seen_episode.csv` (GDPR export).
+                /// `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList), an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, a Kindle's `My Clippings.txt` (`kindle`: the books highlighted, never the highlights), or any other CSV read by its column names (`csv`); for an `application/octet-stream` body, Spotify's extended streaming history or Google Takeout's YouTube watch history. `spotify` and `youtube` are listening history (MUS-004): their plays go to the listening log, never the library, and the job's stats count new listens (`created`), listens already in the log (`skipped`) and plays left out (`ignored`). `tvtime` takes one CSV from TV Time's export at a time: `tvtime-series-episodes.csv`, `tvtime-series.csv` or `tvtime-movies.csv` (Export my data), or `tracking-prod-records-v2.csv`, `tracking-prod-records.csv`, `followed_tv_show.csv` or `seen_episode.csv` (GDPR export).
                 ///
                 /// - Remark: Generated from `#/paths/v1/imports/csv/POST/query/source`.
                 public var source: Operations.CreateCSVImport.Input.Query.SourcePayload
@@ -43999,7 +46243,7 @@ public enum Operations {
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
-                ///   - source: `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList), an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, or any other CSV read by its column names (`csv`); for an `application/octet-stream` body, Spotify's extended streaming history or Google Takeout's YouTube watch history. `spotify` and `youtube` are listening history (MUS-004): their plays go to the listening log, never the library, and the job's stats count new listens (`created`), listens already in the log (`skipped`) and plays left out (`ignored`). `tvtime` takes one CSV from TV Time's export at a time: `tvtime-series-episodes.csv`, `tvtime-series.csv` or `tvtime-movies.csv` (Export my data), or `tracking-prod-records-v2.csv`, `tracking-prod-records.csv`, `followed_tv_show.csv` or `seen_episode.csv` (GDPR export).
+                ///   - source: `auto` detects the format: MyAnimeList-format XML, anime or manga (also exported by Kitsu and AniList), an IMDb, Letterboxd, Netflix viewing activity, TV Time or Goodreads CSV, a Kindle's `My Clippings.txt` (`kindle`: the books highlighted, never the highlights), or any other CSV read by its column names (`csv`); for an `application/octet-stream` body, Spotify's extended streaming history or Google Takeout's YouTube watch history. `spotify` and `youtube` are listening history (MUS-004): their plays go to the listening log, never the library, and the job's stats count new listens (`created`), listens already in the log (`skipped`) and plays left out (`ignored`). `tvtime` takes one CSV from TV Time's export at a time: `tvtime-series-episodes.csv`, `tvtime-series.csv` or `tvtime-movies.csv` (Export my data), or `tracking-prod-records-v2.csv`, `tracking-prod-records.csv`, `followed_tv_show.csv` or `seen_episode.csv` (GDPR export).
                 ///   - filename: The file's name. Letterboxd's watchlist export is told apart by it.
                 public init(
                     source: Operations.CreateCSVImport.Input.Query.SourcePayload,

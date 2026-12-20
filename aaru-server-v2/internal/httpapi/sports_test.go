@@ -3,11 +3,14 @@ package httpapi
 import (
 	"aaru-go-api/internal/db/sqlc"
 	"aaru-go-api/internal/provider"
+	"aaru-go-api/internal/ratelimit"
 	"aaru-go-api/internal/sports"
 	"context"
 	"fmt"
 	"net/http"
 	"slices"
+	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -157,6 +160,18 @@ func sportsProvider() *fakeSports {
 func withSports(fake *fakeSports) func(*Deps) {
 	return func(d *Deps) {
 		d.Sports = sports.NewService(&sports.Store{Q: sqlc.New(d.Pool), Pool: d.Pool}, fake)
+	}
+}
+
+// withSportsAt is withSports on a clock the test moves.
+func withSportsAt(fake *fakeSports, clock *time.Time, tweak ...func(*sports.Service)) func(*Deps) {
+	return func(d *Deps) {
+		svc := sports.NewService(&sports.Store{Q: sqlc.New(d.Pool), Pool: d.Pool}, fake)
+		svc.Now = func() time.Time { return *clock }
+		for _, t := range tweak {
+			t(svc)
+		}
+		d.Sports = svc
 	}
 }
 
@@ -348,7 +363,8 @@ func TestSportScheduleOneLocalDay(t *testing.T) {
 		StartsAt: instant("2026-10-24T01:00:00Z"), Day: "2026-10-24", Status: sports.StatusScheduled,
 	}}
 	fake.schedules["next:team:133604"] = []sports.Event{sampleMatch("cup", "133604", "3", "4480", "2026-10-24T19:00:00Z", "", nil, nil)}
-	h := newHarness(t, withSports(fake))
+	clock := *instant("2026-10-24T10:00:00Z")
+	h := newHarness(t, withSportsAt(fake, &clock))
 	_, bearer := h.signIn()
 	h.do(http.MethodPut, "/v1/me/sport-follows/team/133604", bearer, nil)
 	h.do(http.MethodPut, "/v1/me/sport-follows/league/4387", bearer, nil)
@@ -372,6 +388,147 @@ func TestSportScheduleOneLocalDay(t *testing.T) {
 
 	assert.Equal(t, http.StatusUnprocessableEntity, h.do(http.MethodGet, "/v1/sports/schedule?date=2026-02-30", bearer, nil).Code)
 	assert.Equal(t, http.StatusUnprocessableEntity, h.do(http.MethodGet, "/v1/sports/schedule?date=2026-10-24&tz=Mars/Base", bearer, nil).Code)
+}
+
+// SPT-010: the Favorites scope keeps a followed team's games, a followed fighter's promotion's
+// cards and a followed league's events, and nothing else of the leagues fetched.
+func TestSportScheduleFavoritesScope(t *testing.T) {
+	fake := sportsProvider()
+	fake.days["4328:2026-12-19"] = []sports.Event{
+		sampleMatch("ours", "133604", "5", "", "2026-12-19T15:00:00Z", "", nil, nil),
+		sampleMatch("theirs", "6", "7", "", "2026-12-19T17:30:00Z", "", nil, nil),
+	}
+	fake.days["4443:2026-12-19"] = []sports.Event{{
+		ID: "ufc", Sport: "Fighting", Name: "UFC 999", LeagueID: sp("4443"), League: sp("UFC"),
+		StartsAt: instant("2026-12-19T22:00:00Z"), Day: "2026-12-19", Status: sports.StatusScheduled,
+	}}
+	fake.days["4387:2026-12-19"] = []sports.Event{{
+		ID: "nba1", Sport: "Basketball", Name: "Lakers vs Celtics", LeagueID: sp("4387"), League: sp("NBA"),
+		Home: &sports.Side{ID: sp("1"), Name: "Lakers"}, Away: &sports.Side{ID: sp("2"), Name: "Celtics"},
+		StartsAt: instant("2026-12-19T20:00:00Z"), Day: "2026-12-19", Status: sports.StatusScheduled,
+	}}
+	clock := *instant("2026-12-19T10:00:00Z")
+	h := newHarness(t, withSportsAt(fake, &clock))
+	_, bearer := h.signIn()
+	for _, path := range []string{"team/133604", "player/34215679", "league/4387"} {
+		require.Equal(t, http.StatusOK, h.do(http.MethodPut, "/v1/me/sport-follows/"+path, bearer, nil).Code, path)
+	}
+	marks := func(scope string) map[string]bool {
+		day := decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/schedule?date=2026-12-19&tz=UTC"+scope, bearer, nil))
+		out := map[string]bool{}
+		for _, g := range day["groups"].([]any) {
+			for _, e := range g.(map[string]any)["events"].([]any) {
+				event := e.(map[string]any)
+				out[event["id"].(string)] = event["isFavorite"].(bool)
+			}
+		}
+		return out
+	}
+	assert.Equal(t, map[string]bool{"ours": true, "theirs": false, "ufc": true, "nba1": false}, marks(""),
+		"all: the fighter's promotion's card is marked as a team's game is")
+	assert.Equal(t, map[string]bool{"ours": true, "ufc": true, "nba1": false}, marks("&scope=favorites"),
+		"favorites: the followed league stays, unmarked; another team's game goes")
+	assert.Equal(t, http.StatusBadRequest, h.do(http.MethodGet, "/v1/sports/schedule?date=2026-12-19&scope=mine", bearer, nil).Code)
+}
+
+// SPT-010: any day within a year either way, and nothing past it.
+func TestSportScheduleWindowIsAYear(t *testing.T) {
+	clock := *instant("2026-12-19T10:00:00Z")
+	h := newHarness(t, withSportsAt(sportsProvider(), &clock))
+	_, bearer := h.signIn()
+	for date, want := range map[string]int{
+		"2027-12-20": http.StatusOK, "2025-12-18": http.StatusOK,
+		"2027-12-21": http.StatusUnprocessableEntity, "2025-12-17": http.StatusUnprocessableEntity,
+	} {
+		assert.Equal(t, want, h.do(http.MethodGet, "/v1/sports/schedule?date="+date+"&tz=UTC", bearer, nil).Code, date)
+	}
+}
+
+// SPT-010: league-days share one budget. Past it a day is pending, not fetched; a settled day
+// is kept a day, a recent one a quarter of an hour.
+func TestSportScheduleDaysShareABudgetAndSettledDaysKeep(t *testing.T) {
+	fake := sportsProvider()
+	clock := *instant("2026-12-19T10:00:00Z")
+	h := newHarness(t, withSportsAt(fake, &clock, func(s *sports.Service) {
+		s.DayFetches = ratelimit.New(2, time.Minute)
+	}))
+	_, bearer := h.signIn()
+	h.do(http.MethodPut, "/v1/me/sport-follows/team/133604", bearer, nil)
+	h.do(http.MethodPut, "/v1/me/sport-follows/league/4387", bearer, nil)
+	dayCalls := func() int {
+		n := 0
+		for _, c := range fake.asked() {
+			if strings.HasPrefix(c, "day:") {
+				n++
+			}
+		}
+		return n
+	}
+	ask := func(date string) map[string]any {
+		return decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/schedule?date="+date+"&tz=UTC", bearer, nil))
+	}
+	assert.Equal(t, false, ask("2026-12-01")["pending"], "two leagues, one UTC day: two fetches, within budget")
+	assert.Equal(t, 2, dayCalls())
+	assert.Equal(t, true, ask("2026-12-02")["pending"], "the budget is spent")
+	assert.Equal(t, 2, dayCalls())
+
+	clock = clock.Add(time.Hour)
+	ask("2026-12-01")
+	assert.Equal(t, 2, dayCalls(), "a settled day is held a day")
+	assert.Equal(t, false, ask("2026-12-02")["pending"], "a new minute, a new budget")
+	assert.Equal(t, 4, dayCalls())
+	clock = clock.Add(time.Minute)
+	ask("2026-12-19")
+	assert.Equal(t, 6, dayCalls())
+	clock = clock.Add(20 * time.Minute)
+	ask("2026-12-19")
+	assert.Equal(t, 8, dayCalls(), "today is fetched again after a quarter of an hour")
+}
+
+// SPT-013: a team's page has its live game, next fixtures soonest first and results latest
+// first, its other games left out; a fighter's are their promotion's cards.
+func TestSportEntityPages(t *testing.T) {
+	fake := sportsProvider()
+	fake.schedules["next:team:133604"] = []sports.Event{
+		sampleMatch("later", "133604", "3", "", "2026-12-28T15:00:00Z", "", nil, nil),
+		sampleMatch("soon", "4", "133604", "", "2026-12-21T15:00:00Z", "", nil, nil),
+		sampleMatch("now", "133604", "9", "", "2026-12-19T09:30:00Z", sports.StatusLive, ip(1), ip(0)),
+	}
+	fake.schedules["previous:team:133604"] = []sports.Event{
+		sampleMatch("old", "133604", "5", "", "2026-12-06T15:00:00Z", sports.StatusFinished, ip(2), ip(2)),
+		sampleMatch("recent", "6", "133604", "", "2026-12-13T15:00:00Z", sports.StatusFinished, ip(0), ip(3)),
+		sampleMatch("stray", "6", "7", "", "2026-12-14T15:00:00Z", sports.StatusFinished, ip(1), ip(1)),
+	}
+	fake.schedules["next:league:4443"] = []sports.Event{{
+		ID: "ufc", Sport: "Fighting", Name: "UFC 999", LeagueID: sp("4443"), League: sp("UFC"),
+		StartsAt: instant("2027-01-10T03:00:00Z"), Day: "2027-01-10", Status: sports.StatusScheduled,
+	}}
+	clock := *instant("2026-12-19T10:00:00Z")
+	h := newHarness(t, withSportsAt(fake, &clock))
+	_, bearer := h.signIn()
+	h.do(http.MethodPut, "/v1/me/sport-follows/team/133604", bearer, nil)
+
+	ids := func(list any) []string {
+		var out []string
+		for _, e := range list.([]any) {
+			out = append(out, e.(map[string]any)["id"].(string))
+		}
+		return out
+	}
+	team := decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/entities/team/133604", bearer, nil))
+	assert.Equal(t, true, team["entity"].(map[string]any)["following"])
+	assert.Equal(t, []string{"now"}, ids(team["live"]))
+	assert.Equal(t, []string{"soon", "later"}, ids(team["next"]))
+	assert.Equal(t, []string{"recent", "old"}, ids(team["previous"]))
+	assert.Equal(t, false, team["pending"])
+
+	fighter := decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/entities/player/34215679", bearer, nil))
+	assert.Equal(t, false, fighter["entity"].(map[string]any)["following"])
+	assert.Equal(t, "4443", fighter["entity"].(map[string]any)["leagueId"], "a fighter's promotion, through their division")
+	assert.Equal(t, []string{"ufc"}, ids(fighter["next"]))
+
+	assert.Equal(t, http.StatusNotFound, h.do(http.MethodGet, "/v1/sports/entities/team/999", bearer, nil).Code)
+	assert.Equal(t, http.StatusNotFound, h.do(http.MethodGet, "/v1/sports/entities/team/abc", bearer, nil).Code)
 }
 
 func TestSportEventWhereToWatch(t *testing.T) {
@@ -558,4 +715,68 @@ func TestSportAlertsSwitch(t *testing.T) {
 	settings = decode[map[string]any](t, h.do(http.MethodPut, "/v1/me/notifications", bearer, map[string]any{"sports": true}))
 	assert.Equal(t, true, settings["sports"])
 	assert.Equal(t, true, settings["airing"], "a switch left out keeps its value")
+}
+
+// SPT-014: a pinned match shows in Favorites on its day even in a league nobody follows, is
+// marked on every signed-in view of it, and goes with an unpin. Pins stop at 50.
+func TestSportPins(t *testing.T) {
+	fake := sportsProvider()
+	match := sampleMatch("2001", "41", "42", "4999", "2026-12-20T15:00:00Z", "", nil, nil)
+	fake.events["2001"] = match
+	for i := range sports.PinLimit {
+		id := strconv.Itoa(3000 + i)
+		fake.events[id] = sampleMatch(id, "51", "52", "4999", "2027-01-05T15:00:00Z", "", nil, nil)
+	}
+	fake.events["4000"] = sampleMatch("4000", "51", "52", "4999", "2027-01-06T15:00:00Z", "", nil, nil)
+	clock := *instant("2026-12-19T10:00:00Z")
+	h := newHarness(t, withSportsAt(fake, &clock))
+	_, bearer := h.signIn()
+
+	pinned := h.do(http.MethodPut, "/v1/me/sport-pins/2001", bearer, nil)
+	require.Equal(t, http.StatusOK, pinned.Code, pinned.Body.String())
+	pin := decode[map[string]any](t, pinned)
+	assert.Equal(t, "Team 41 vs Team 42", pin["name"])
+	assert.Equal(t, "2026-12-20", pin["day"])
+	assert.Equal(t, true, pin["hasSides"])
+	assert.Equal(t, http.StatusOK, h.do(http.MethodPut, "/v1/me/sport-pins/2001", bearer, nil).Code, "idempotent")
+
+	day := decode[map[string]any](t, h.do(http.MethodGet,
+		"/v1/sports/schedule?date=2026-12-20&tz=UTC&scope=favorites", bearer, nil))
+	groups := day["groups"].([]any)
+	require.Len(t, groups, 1, "a user with no follows still sees the match they starred")
+	event := groups[0].(map[string]any)["events"].([]any)[0].(map[string]any)
+	assert.Equal(t, "2001", event["id"])
+	assert.Equal(t, true, event["isPinned"])
+	assert.Equal(t, false, event["isFavorite"])
+
+	detail := decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/events/2001", bearer, nil))
+	assert.Equal(t, true, detail["event"].(map[string]any)["isPinned"])
+
+	list := decode[map[string]any](t, h.do(http.MethodGet, "/v1/me/sport-pins", bearer, nil))
+	assert.Len(t, list["items"], 1)
+
+	export := decode[map[string]any](t, h.do(http.MethodGet, "/v1/me/export?format=json", bearer, nil))
+	assert.Len(t, export["sports"].(map[string]any)["pins"], 1, "the export carries pins")
+
+	assert.Equal(t, http.StatusNotFound, h.do(http.MethodPut, "/v1/me/sport-pins/9999", bearer, nil).Code)
+	assert.Equal(t, http.StatusNotFound, h.do(http.MethodPut, "/v1/me/sport-pins/abc", bearer, nil).Code)
+
+	// Fill to the limit (one is already pinned), then one more is refused.
+	for i := range sports.PinLimit - 1 {
+		res := h.do(http.MethodPut, "/v1/me/sport-pins/"+strconv.Itoa(3000+i), bearer, nil)
+		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
+		clock = clock.Add(2 * time.Second) // the per-user event limit
+	}
+	over := h.do(http.MethodPut, "/v1/me/sport-pins/4000", bearer, nil)
+	assert.Equal(t, http.StatusConflict, over.Code)
+	assert.Contains(t, over.Body.String(), "too_many_pins")
+
+	assert.Equal(t, http.StatusNoContent, h.do(http.MethodDelete, "/v1/me/sport-pins/2001", bearer, nil).Code)
+	detail = decode[map[string]any](t, h.do(http.MethodGet, "/v1/sports/events/2001", bearer, nil))
+	assert.Equal(t, false, detail["event"].(map[string]any)["isPinned"])
+
+	// A week after its day a pin is gone, before the prune runs.
+	clock = *instant("2027-01-14T10:00:00Z")
+	list = decode[map[string]any](t, h.do(http.MethodGet, "/v1/me/sport-pins", bearer, nil))
+	assert.Empty(t, list["items"])
 }
