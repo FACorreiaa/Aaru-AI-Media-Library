@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The first screen (DESIGN.md §0a, 1): which kinds the user keeps, any number of them. Each
-/// one chosen gets its own picker screen. "Bring your history instead" ends the flow on Import.
+/// one chosen gets its own picker screen. "Bring your history instead" goes to the import in
+/// their place, and the flow comes back from it to favorites.
 struct KindsStep: View {
     @Bindable var model: OnboardingModel
     let onSkip: () -> Void

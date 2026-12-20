@@ -20,7 +20,7 @@ import tmdbLogo from '../assets/brand/tmdb-blue-short.svg'
 
 const title = 'Aaru · One private library for everything you follow'
 const description =
-  'Track TV shows, movies, anime, books, music and sports in one private library. Import from Trakt, IMDb, Letterboxd and Goodreads. No ads, no tracking.'
+  'Track TV shows, movies, anime, manga, books, music and sports in one private library. Import from Trakt, IMDb, Letterboxd and Goodreads. No ads, no tracking.'
 
 // LAND-001: static marketing page. It never reads the session.
 export const Route = createFileRoute('/')({
@@ -173,8 +173,8 @@ function Landing() {
               class="rise mt-6 max-w-[48ch] text-lg leading-relaxed text-muted"
               style={{ '--delay': '120ms' }}
             >
-              TV shows, movies, anime, books, music and sports in one private
-              library. Bring your history, leave whenever you like.
+              TV shows, movies, anime, manga, books, music and sports in one
+              private library. Bring your history, leave whenever you like.
             </p>
             <div
               class="rise mt-9 flex w-full flex-col items-stretch gap-5 sm:w-auto sm:items-center"

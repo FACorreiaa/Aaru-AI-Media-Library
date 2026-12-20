@@ -31,7 +31,7 @@ export function KindsStep(props: {
   kinds: MediaKind[]
   onToggle: (kind: MediaKind) => void
   onContinue: () => void
-  /** "Bring your history instead": ends the flow at Import. */
+  /** "Bring your history instead": Import, then back to favorites (the history path). */
   onImport: () => void
   busy: boolean
   problem: Problem | null

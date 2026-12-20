@@ -39,6 +39,13 @@ enum OnboardingRows {
 final class OnboardingModel {
     /// The kinds chosen on the first screen.
     var kinds: Set<OnboardingKind> = []
+    /// Picks from rows, or "Bring your history instead": the import, then back to favorites.
+    var path: Onboarding.Path = .picks
+    /// On the history path: the library's kinds and statuses, read when the flow leaves the
+    /// import. An import writes nothing until its plan is approved, so this is only what has landed.
+    var library: [Onboarding.Pick] = []
+    /// On the history path: the library's finished titles to star, best first (`importedFavorites`).
+    var libraryFavorites: [OnboardingPick] = []
     /// Every pick, in the order it was first tapped. Unsaved picks of a kind no longer chosen are
     /// left out of what the flow counts (`livePicks`).
     private(set) var picks: [OnboardingPick] = []
@@ -50,9 +57,11 @@ final class OnboardingModel {
     private(set) var isSaving = false
     /// Waiting for the related answer before the next screen.
     private(set) var isAwaitingRelated = false
+    /// Syncing the library before leaving the import (`readLibrary`, OnboardingModel+History).
+    var isReadingLibrary = false
     /// A save or a wait is running: the pill spins and Skip waits.
     var isBusy: Bool {
-        isSaving || isAwaitingRelated
+        isSaving || isAwaitingRelated || isReadingLibrary
     }
 
     /// The last save did not reach the server: the pill reads "Try again".
@@ -69,14 +78,14 @@ final class OnboardingModel {
     /// Whether the flow has the AI sharing screen (PRV-002): fixed when the flow starts, so the
     /// screen stays where it is once answered.
     @ObservationIgnored let asksAISharing: Bool
-    @ObservationIgnored private let library: LibraryModel
+    @ObservationIgnored let libraryModel: LibraryModel
     @ObservationIgnored private var relatedTask: Task<Void, Never>?
     /// Picks the catalog could not resolve: a second Continue goes on without them.
     @ObservationIgnored private var missed: Set<String> = []
 
     init(api: Client?, library: LibraryModel, asksAISharing: Bool = false) {
         self.api = api
-        self.library = library
+        libraryModel = library
         self.asksAISharing = asksAISharing
     }
 
@@ -104,11 +113,15 @@ final class OnboardingModel {
     }
 
     var steps: [OnboardingStep] {
-        Onboarding.steps(
+        let counted = path == .history ? library : livePicks.map {
+            Onboarding.Pick(kind: $0.kind, status: Onboarding.coreStatus($0.status))
+        }
+        return Onboarding.steps(
             kinds: kinds,
-            picks: livePicks.map { Onboarding.Pick(kind: $0.kind, status: Onboarding.coreStatus($0.status)) },
+            picks: counted,
             hasRelated: related?.isEmpty == false,
-            pushSupported: Self.pushSupported
+            pushSupported: Self.pushSupported,
+            path: path
         )
     }
 
@@ -131,7 +144,7 @@ final class OnboardingModel {
     /// The title's library item when the user has it already (a row marks it, or the library
     /// has it): such a poster is shown as added and never sent.
     func libraryItemID(_ hit: CatalogHit) -> String? {
-        hit.libraryItemId ?? library.entry(matching: hit)?.id
+        hit.libraryItemId ?? libraryModel.entry(matching: hit)?.id
     }
 
     /// One tap on a poster: its status moves on through the kind's cycle.
@@ -269,7 +282,7 @@ final class OnboardingModel {
                         )
                 }
                 // The new items reach Home, Library and Up Next the way other bulk writes do.
-                Task { [library, api] in await library.sync(api: api) }
+                Task { [libraryModel, api] in await libraryModel.sync(api: api) }
                 return answer.missed
             case let .default(_, error):
                 problem = (try? error.body.json.message) ?? String(localized: "Your picks weren't saved.")
@@ -345,18 +358,20 @@ final class OnboardingModel {
 
     // MARK: Finishing
 
+    /// The flow has ended and `PUT /v1/me/onboarding` went out: it goes once, whichever way the
+    /// flow ends.
+    private(set) var hasFinished = false
+
     /// `PUT /v1/me/onboarding`, sent without waiting: leaving is never held up by it. A failure
     /// leaves the flow pending on the server, so it shows again on the next launch, with what was
-    /// saved still saved.
-    func finish(skipped: Bool) {
+    /// saved still saved. Only the first call sends it; the returned task is for tests.
+    @discardableResult
+    func finish(skipped: Bool) -> Task<Void, Never>? {
+        guard !hasFinished else { return nil }
+        hasFinished = true
         relatedTask?.cancel()
-        guard let api else { return }
-        Task { _ = try? await api.finishOnboarding(body: .json(.init(skipped: skipped))) }
-    }
-
-    /// A show or anime saved as Watching: the sample on the alerts screen.
-    var sampleAiring: OnboardingPick? {
-        livePicks.first { $0.kind.airs && $0.status == .inProgress }
+        guard let api else { return nil }
+        return Task { _ = try? await api.finishOnboarding(body: .json(.init(skipped: skipped))) }
     }
 }
 

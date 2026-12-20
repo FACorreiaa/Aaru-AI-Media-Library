@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Your favorites (DESIGN.md §0a, 3): the titles saved as Watched / Read / Listened, by kind. A
-/// tap stars one, up to ten a kind, in tap order (FAV-001); they join the end of any favorites
-/// the account has.
+/// Your favorites (DESIGN.md §0a, 3): the titles saved as Watched / Read / Listened, by kind, or
+/// after an import the library's finished titles, best rated first. A tap stars one, up to ten a
+/// kind, in tap order (FAV-001); they join the end of any favorites the account has.
 struct FavoritesStep: View {
     let model: OnboardingModel
     let onBack: () -> Void
@@ -38,10 +38,11 @@ struct FavoritesStep: View {
         #endif
     }
 
-    /// The finished, saved picks of each kind, in Library's kind order.
+    /// The finished, saved titles of each kind, in Library's kind order.
     private var groups: [(kind: OnboardingKind, picks: [OnboardingPick])] {
-        OnboardingKind.allCases.compactMap { kind in
-            let picks = model.livePicks.filter { $0.kind == kind && $0.status == .finished && $0.saved != nil }
+        let candidates = model.favoriteCandidates
+        return OnboardingKind.allCases.compactMap { kind in
+            let picks = candidates.filter { $0.kind == kind }
             return picks.isEmpty ? nil : (kind, picks)
         }
     }
@@ -53,7 +54,12 @@ struct FavoritesStep: View {
     var body: some View {
         OnboardingPage(
             title: String(localized: "Your favorites"),
-            subtitle: String(localized: "Star the ones you love most. They show on your profile, first starred first."),
+            subtitle: model.path == .history
+                ? String(localized: """
+                From what you imported, highest rated first. Star the ones you love most. They show on your \
+                profile, first starred first.
+                """)
+                : String(localized: "Star the ones you love most. They show on your profile, first starred first."),
             onBack: onBack,
             onSkip: onSkip,
             isBusy: isSaving || model.isAwaitingRelated
@@ -156,7 +162,9 @@ struct FavoritesStep: View {
         defer { isSaving = false }
         for (kind, ids) in starred where !ids.isEmpty {
             let refs = ids.compactMap { id -> MediaRef? in
-                guard let pick = model.picks.first(where: { $0.id == id }), let saved = pick.saved else { return nil }
+                guard let pick = model.favoriteCandidates.first(where: { $0.id == id }), let saved = pick.saved else {
+                    return nil
+                }
                 return MediaRef(titleId: saved.titleID, _type: pick.hit._type)
             }
             guard await favorites.append(refs, to: kind.favoriteKind) else {

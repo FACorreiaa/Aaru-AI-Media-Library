@@ -14,11 +14,19 @@ import type { components } from '../../lib/api/schema'
 import { loadFavorites, saveFavorites } from '../../lib/favorites/server'
 import { setAiSharing } from '../../lib/ai-sharing/server'
 import { aiSharingAnswered } from '../../lib/ai-sharing/session'
+import { getLibrary } from '../../lib/library/server'
 import { hitKey } from '../../lib/library/model'
-import type { CatalogHit, MediaKind } from '../../lib/library/model'
+import type {
+  CatalogHit,
+  LibraryEntry,
+  MediaKind,
+} from '../../lib/library/model'
 import { slideIn } from '../../lib/motion'
 import {
   PICKS_LIMIT,
+  importedFavorites,
+  libraryPicks,
+  librarySampleAlert,
   livePicks,
   markSaved,
   mergeFavorites,
@@ -36,6 +44,7 @@ import {
 import type {
   OnboardingPick,
   OnboardingRelatedItem,
+  Path,
   Step,
 } from '../../lib/onboarding/model'
 import {
@@ -47,18 +56,25 @@ import { browserPushSupport } from '../../lib/push/enable'
 import { getPushSetup } from '../../lib/push/server'
 import type { PushSetup } from '../../lib/push/server'
 import { onboardingFinished } from '../../lib/onboarding/session'
+import { rememberFirstRunNext } from '../../lib/onboarding/branch'
 import { AiSharingStep } from './AiSharingStep'
 import { FavoritesStep } from './FavoritesStep'
 import { KindsStep } from './KindsStep'
 import { NotificationsStep } from './NotificationsStep'
 import { PickerStep } from './PickerStep'
 import { RelatedStep } from './RelatedStep'
+import { StepFrame } from './StepFrame'
 import type { Problem } from './StepFrame'
 
 // ONB-001: a new account's first run (DESIGN.md §0a), full screen outside the app shell. It
 // holds everything the screens share: the kinds chosen, every pick and whether the server has
 // it, the stars, the related titles. Back keeps it all; Skip (every screen) ends the flow and
 // keeps what was saved; nothing is sent until a screen's Continue.
+//
+// "Bring your history instead" is a branch, not an exit: the flow leaves for Settings → Import
+// (the shell lets a pending account in there, `requireOnboarded`) without ending, and comes back
+// at `/app/welcome?from=import`, where favorites, AI sharing and alerts follow what the library
+// now holds. `PUT /v1/me/onboarding` goes out once, at the end.
 
 type DiscoverRow = components['schemas']['DiscoverRow']
 
@@ -70,10 +86,19 @@ export function OnboardingFlow(props: {
   next: string
   /** BRD-011: where the 3D owl's model is. Null: the opening screen keeps the still. */
   owl3dModelUrl: string | null
+  /** Back from the import (`?from=import`): the flow goes on from the history path. */
+  fromImport?: boolean
 }) {
   const router = useRouter()
   const navigate = useNavigate()
-  const [step, setStep] = createSignal<Step>('kinds')
+  const [step, setStep] = createSignal<Step>(
+    props.fromImport ? 'history' : 'kinds',
+  )
+  const [path, setPath] = createSignal<Path>(
+    props.fromImport ? 'history' : 'picks',
+  )
+  /** The history path's library, read once back from the import. */
+  const [library, setLibrary] = createSignal<LibraryEntry[]>([])
   const [direction, setDirection] = createSignal<1 | -1>(1)
   const [kinds, setKinds] = createSignal<MediaKind[]>([])
   const [picks, setPicks] = createSignal<OnboardingPick[]>([])
@@ -98,11 +123,48 @@ export function OnboardingFlow(props: {
   const list = createMemo(() =>
     steps({
       kinds: kinds(),
-      picks: livePicks(picks(), kinds()),
+      picks:
+        path() === 'history'
+          ? libraryPicks(library())
+          : livePicks(picks(), kinds()),
       hasRelated: related().length > 0,
       pushSupported: !!push()?.publicKey,
+      path: path(),
     }),
   )
+  const favoritePicks = createMemo(() =>
+    path() === 'history' ? importedFavorites(library()) : picks(),
+  )
+
+  // Back from the import: the library holds what its approved plans wrote (nothing, while one
+  // still matches), and the flow goes on to the first screen that follows it.
+  onMount(() => {
+    if (props.fromImport) void readLibrary()
+  })
+
+  async function readLibrary() {
+    setBusy(true)
+    setProblem(null)
+    try {
+      setLibrary(await getLibrary())
+    } catch (error) {
+      setProblem({
+        message: message(error, 'Your library did not load.'),
+        retry: () => void readLibrary(),
+      })
+      return
+    } finally {
+      setBusy(false)
+    }
+    await forward()
+  }
+
+  /** "Bring your history instead", or Back to it: Settings → Import, with the flow left open. */
+  function toImport() {
+    setPath('history')
+    rememberFirstRunNext(props.next)
+    void navigate({ to: '/app/settings/import' })
+  }
 
   // Related titles are looked up after each screen saves, so they are ready by the time the
   // flow gets there; the last lookup wins.
@@ -160,15 +222,20 @@ export function OnboardingFlow(props: {
 
   function back() {
     const before = stepBefore(list(), step())
-    if (before) go(before, -1)
+    if (before === 'history') toImport()
+    else if (before) go(before, -1)
   }
+
+  /** `PUT /v1/me/onboarding` went through: it is sent once, whichever way the flow ends. */
+  let ended = false
 
   /** Ends the flow (finished or skipped) and goes where the visit was headed. */
   async function end(skipped: boolean, to = props.next) {
     setBusy(true)
     setProblem(null)
     try {
-      await finishOnboarding({ data: { skipped } })
+      if (!ended) await finishOnboarding({ data: { skipped } })
+      ended = true
       onboardingFinished(router.options.context.queryClient)
       await navigate({ href: to, replace: true })
     } catch (error) {
@@ -326,8 +393,11 @@ export function OnboardingFlow(props: {
             <KindsStep
               kinds={kinds()}
               onToggle={toggleKind}
-              onContinue={() => void forward()}
-              onImport={() => void end(false, '/app/settings/import')}
+              onContinue={() => {
+                setPath('picks')
+                void forward()
+              }}
+              onImport={toImport}
               busy={busy()}
               problem={problem()}
               owl3dModelUrl={props.owl3dModelUrl}
@@ -349,9 +419,18 @@ export function OnboardingFlow(props: {
               />
             )}
           </Match>
+          <Match when={step() === 'history'}>
+            <StepFrame
+              title="Bring your history"
+              body="Reading what your import brought in…"
+              problem={problem()}
+              footer={<span />}
+            />
+          </Match>
           <Match when={step() === 'favorites'}>
             <FavoritesStep
-              picks={picks()}
+              imported={path() === 'history'}
+              picks={favoritePicks()}
               stars={stars()}
               onStar={(pick) =>
                 setStars((current) => toggleStar(current, pick))
@@ -381,7 +460,11 @@ export function OnboardingFlow(props: {
           <Match when={step() === 'notifications' && push()}>
             {(setup) => (
               <NotificationsStep
-                sample={sampleAlertTitle(picks())}
+                sample={
+                  path() === 'history'
+                    ? librarySampleAlert(library())
+                    : sampleAlertTitle(picks())
+                }
                 setup={setup()}
                 onDone={() => void forward()}
                 busy={busy()}

@@ -80,6 +80,31 @@ describe('requireOnboarded', () => {
     )
   })
 
+  it('lets a pending account open Import and its plans, and nothing else', () => {
+    const pending = { ...signedIn, onboardingPending: true }
+    expect(() =>
+      requireOnboarded(pending, '/app/settings/import'),
+    ).not.toThrow()
+    expect(() =>
+      requireOnboarded(pending, '/app/settings/import?trakt=connected'),
+    ).not.toThrow()
+    expect(() =>
+      requireOnboarded(pending, '/app/imports/0b7c-42'),
+    ).not.toThrow()
+    for (const next of [
+      '/app',
+      '/app/settings/imports',
+      '/app/settings/account',
+      '/app/imports/1/2',
+      '/app/library?next=/app/settings/import',
+    ])
+      expect(() => requireOnboarded(pending, next)).toThrow(
+        expect.objectContaining({
+          options: { to: '/app/welcome', search: { next } },
+        }),
+      )
+  })
+
   it('lets everyone else through, an absent flag included', () => {
     expect(() =>
       requireOnboarded({ ...signedIn, onboardingPending: false }, '/app'),

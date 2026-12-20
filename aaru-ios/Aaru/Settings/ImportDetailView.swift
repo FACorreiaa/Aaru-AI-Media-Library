@@ -12,6 +12,8 @@ struct ImportDetailView: View {
     let lists: ListsModel
     /// After the plan is applied, or a row found by hand after it: the library and lists catch up.
     var onApplied: @MainActor () async -> Void
+    /// "See it in History" opens Settings: off in the first run (`hidingHistoryLink`).
+    var showsHistoryLink = true
 
     @State private var detail: ImportDetail?
     @State private var applying = false
@@ -104,7 +106,7 @@ struct ImportDetailView: View {
                         Text("One step to undo: it lands in History, in Your data, as a single action.")
                     }
                 }
-                if job.state == .succeeded || job.state == .partial, !job.isListens {
+                if job.state == .succeeded || job.state == .partial, !job.isListens, showsHistoryLink {
                     Section {
                         Button("See it in History", systemImage: "clock.arrow.circlepath") { router.openHistory() }
                     } footer: {

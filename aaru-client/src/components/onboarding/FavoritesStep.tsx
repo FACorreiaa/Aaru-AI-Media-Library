@@ -7,9 +7,12 @@ import { PillButton, StepFrame } from './StepFrame'
 import type { Problem } from './StepFrame'
 
 // Your favorites (DESIGN.md §0a, step n+1): the titles marked Watched / Read / Listened, by
-// kind. A tap stars one; the order is the order of the taps, ten a kind (FAV-001).
+// kind, or after an import the library's finished titles, best rated first. A tap stars one; the
+// order is the order of the taps, ten a kind (FAV-001).
 
 export function FavoritesStep(props: {
+  /** The titles come from an import (`importedFavorites`), not from picks. */
+  imported?: boolean
   picks: OnboardingPick[]
   stars: OnboardingPick[]
   onStar: (pick: OnboardingPick) => void
@@ -25,7 +28,7 @@ export function FavoritesStep(props: {
   return (
     <StepFrame
       title="Your favorites"
-      body={`Star the ones you love most, up to ${FAVORITE_LIMIT} of each. They show on your profile in the order you tap them.`}
+      body={`${props.imported ? 'From what you imported, highest rated first. ' : ''}Star the ones you love most, up to ${FAVORITE_LIMIT} of each. They show on your profile in the order you tap them.`}
       problem={props.problem}
       footer={
         <PillButton busy={props.busy} onClick={props.onContinue}>

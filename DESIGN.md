@@ -35,7 +35,15 @@ a team gets you (alerts, the lock-screen match, tables, fight results; off until
 a lock screen drawn in Night and On-scrim, so it reads alike by day and night, no screenshot;
 then imports, native apps, FAQ. The header and footer link to X. Art is
 hotlinked from TMDB, Open Library and the Cover Art Archive (`src/lib/landing/art.ts`); sports
-use type tiles. `WelcomeView` has not been brought in line yet.
+use type tiles.
+
+`WelcomeView` follows the landing's hero (2026-12-17): the privacy pill ("Private by default.
+No ads, no feed."), the same two-line headline with "One calm library." in Accent, and the same
+line under it, centred on iPhone; leading beside the owl on iPad and Mac. It keeps the owl, the
+wordmark, the three pillars and the pinned sign-in buttons. The landing's store buttons, kind
+cards, imports, FAQ and X link stay on the web: in the app they would be the tour this screen
+does not have. So does the poster fan: on a signed-out screen it would load TMDB and Open
+Library art before anyone has signed in, and the owl is already this screen's picture.
 
 ## 0a. First run (ONB-001, owner 2026-11-09)
 
@@ -46,7 +54,8 @@ the top right, which ends the whole flow and keeps what was already saved; nothi
 Accounts made before it shipped never see it (`Me.onboardingPending`).
 
 1. **What do you keep?** The six kinds as cards, pick any. The owl (curious) sits above the
-   headline, the one place in the flow it appears. "Bring your history instead" goes to Import.
+   headline, the one place in the flow it appears. "Bring your history instead" takes the
+   history path (below) in place of steps 2 and 4.
 2. **Pick shows you watch** (one screen per kind chosen, in Library's kind order; "Pick books
    you've read", "Pick albums you've heard"…). A search field, then rows of well-known titles:
    Popular, then by genre (by subject for books, one Popular row for albums). A tap marks the
@@ -67,6 +76,29 @@ Accounts made before it shipped never see it (`Me.onboardingPending`).
 6. **Never miss a new episode.** A sample alert for one of their Watching shows, "Turn on
    notifications" and "Not now". Only when a show or anime was picked as Watching (airing alerts
    follow those alone) and the device can take push.
+
+**Bring your history instead** (the history path, 2026-12-17) is a branch, not an exit: kinds →
+import → favorites → AI sharing → alerts → finish. The import is Settings' Import: Trakt, the
+files in the import order, AniList, CAT, Stremio, and the plan to approve. On the Apple apps it
+sits inside the flow, with Back and Skip, and "Continue" (or "Skip import" before any import) at
+the bottom. On the web the flow opens Settings → Import, which a pending account may open
+(nothing else in the app), under a bar that says where things stand and "Continue setup" back to
+`/app/welcome?from=import`. Coming back, the flow reads the library:
+
+- **Favorites** offer its finished titles, highest rated first, then the most recently finished,
+  thirty a kind, with "From what you imported" in the line under the headline. An import writes
+  nothing until its plan is approved, so one still matching or waiting for approval has added
+  nothing to star; the screen is then left out, as it is for picks with nothing watched, and the
+  import's footer says so before you go on ("Aaru keeps matching while you go on. The plan waits
+  on Home, and nothing is added until you approve it."). Favorites never show titles that are
+  not in the library yet.
+- **AI sharing** as on the picks path.
+- **Alerts** when the library holds a show or anime in progress (the sample is one you follow
+  before an anime left in the backlog) and the device can take push.
+
+No related step on this path: an import is the user's own history, not picks to grow from. The
+flow ends once, with one `PUT /v1/me/onboarding`, whichever screen ends it; an import still
+matching goes on behind Home.
 
 The picks were watched before today, so they are journaled as kind `onboarding`: undated ticks,
 no points, no streak day, not in the Recap, one badge summary. A status the user picked is

@@ -16,6 +16,11 @@ struct LibraryCache {
         url = base.appendingPathComponent("library.json")
     }
 
+    /// A cache at this file: tests keep theirs apart from the app's.
+    init(url: URL) {
+        self.url = url
+    }
+
     func load() -> Snapshot? {
         guard let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(Snapshot.self, from: data)
