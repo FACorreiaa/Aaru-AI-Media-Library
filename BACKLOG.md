@@ -1182,7 +1182,7 @@ account or a stranger that has not happened yet.
 | SCR-004 | Open | none | |
 | SCR-005 | Built, unverified (MAL half) | MALConnectService, MALPusher, `mal_connections`, `mal_entry_states`, `/v1/connections/mal*`; MALTests | Settings → Connections → MyAnimeList on web and Apple; needs `MAL_CLIENT_ID` + `MAL_TOKEN_KEY` sealed in infra. AniList push not started |
 | SCR-006 | Open | none | |
-| SCR-007 | Built, unverified | `aaru-extension/`; session + site fixture tests; ScrobbleRouteTests; `/connect/extension` | Site selectors not yet checked on the live players; not in any store |
+| SCR-007 | Built, unverified | `aaru-extension/`; session + site fixture tests; ScrobbleRouteTests; `/connect/extension`; `docs/extension-store.md` | Checked live on Netflix and YouTube (owner, 2026-12-15); Disney+ and Prime Video readers from fixtures only. Not submitted to any store (owner, 2026-12-20) |
 | SCR-008 | Built, unverified | NowPlaying.swift, LiveActivityPush.swift, NowPlayingTests; `NowPlayingCard` (web, iOS); `/v1/me/now-playing` | Live Activity pushes not yet seen on a device; the activity became SCR-009's |
 | SCR-009 | Built, unverified | LivePlays.swift, LiveSetNotifier.swift, LiveActivitySweepService.swift, `live_plays`, `live_activity_states`; NowPlayingTests(+Plays); `NowPlayingActivityAttributes`, NowPlayingLiveActivity; `aaru-extension/src/sites/youtube.ts` | Not seen on a device; YouTube selectors not checked on the live site |
 | SCR-010 | Built, unverified | MALPuller, `MALSyncService`, `AddMALPull`, `POST /v1/connections/mal/pull`, `removed` on `GET /v1/connections/mal`; MALPullTests | Clients ask on open and list removals; MAL's written OK before anyone but the owner connects |

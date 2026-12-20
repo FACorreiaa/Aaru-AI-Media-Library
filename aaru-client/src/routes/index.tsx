@@ -12,6 +12,7 @@ import { cardClass } from '~/components/ui'
 // No `cn` here: it brings tailwind-merge, and the landing page joins no conflicting classes.
 import { FAN, KIND_CARDS } from '../lib/landing/art'
 import { DISCORD_URL, SITE_URL, X_URL } from '../lib/site'
+import { EXTENSION_STORES } from '../lib/agents/extension'
 import { getLandingConfig } from '../lib/session/session'
 import { useSignedIn } from '../lib/session/use-signed-in'
 import appIcon from '../assets/brand/app-icon.webp'
@@ -56,6 +57,15 @@ const faqs: Array<[string, string]> = [
     'Can I bring my Kindle books?',
     'Yes, two ways. Link your Amazon account in Goodreads, export your Goodreads library, and import that file into Aaru. Or connect your Kindle by USB and import its My Clippings.txt: the books you highlighted come in, never the highlights.',
   ],
+  // SCR-007: only once a store lists the extension; the link is in Settings, Connections.
+  ...(EXTENSION_STORES.length > 0
+    ? ([
+        [
+          'Can it see what I watch in my browser?',
+          'Yes, if you add the Aaru extension for Chrome or Firefox. On Netflix it marks an episode watched when you finish it, and a YouTube video shows as playing while it plays. It reads only the player, and you connect it from Settings, Connections.',
+        ],
+      ] satisfies Array<[string, string]>)
+    : []),
   [
     'Does it handle anime properly?',
     'Yes. Anime is first-class, with AniList and MyAnimeList ids and episode-level progress.',
