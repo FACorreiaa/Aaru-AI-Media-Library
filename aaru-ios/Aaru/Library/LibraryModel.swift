@@ -60,6 +60,11 @@ final class LibraryModel {
         entries.values.first { $0.title.id == titleID }
     }
 
+    /// Every entry, in no order: what the first run's history path reads after an import.
+    var allEntries: [LibraryEntry] {
+        Array(entries.values)
+    }
+
     /// Everything in progress, newest change first: what "Now" is built from.
     var inProgress: [LibraryEntry] {
         entries.values.filter { $0.status == .inProgress }.sorted { $0.updatedAt > $1.updatedAt }

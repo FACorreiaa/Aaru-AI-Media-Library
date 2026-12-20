@@ -51,10 +51,9 @@ struct RootView: View {
                         .background(Color(.paper).ignoresSafeArea())
                 case .pending:
                     OnboardingFlow(
-                        api: api, library: library, notifications: settings.notifications, aiSharing: aiSharing
-                    ) { openImport in
-                        finishOnboarding(openImport: openImport)
-                    }
+                        api: api, library: library, lists: lists, imports: imports,
+                        notifications: settings.notifications, aiSharing: aiSharing
+                    ) { finishOnboarding() }
                 case .done:
                     // A branch, as the first run is: it covers the Mac's toolbar too.
                     if asksAISharing, aiSharing.state == .unanswered {
@@ -197,16 +196,10 @@ struct RootView: View {
         }
     }
 
-    /// The flow ended (finished, skipped or "Bring your history instead"). Import opens once the
-    /// app is up, as the share sheet does after other sheets go.
-    private func finishOnboarding(openImport: Bool) {
+    /// The flow ended, finished or skipped. An import it started goes on behind the app.
+    private func finishOnboarding() {
         onboarding = .done
         firstRunEndedThisLaunch = true
-        guard openImport else { return }
-        Task {
-            try? await Task.sleep(for: .milliseconds(450))
-            router.openSettings(.imports)
-        }
     }
 
     /// Clears whatever sheet is up first: SwiftUI shows nothing when asked for a sheet over

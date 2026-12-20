@@ -32,13 +32,21 @@ export async function requireSession(
   return session
 }
 
+/** Pages a pending account may open: Import and one import's plan, where the first run's
+ * "Bring your history instead" goes without ending the flow (DESIGN.md §0a). */
+export function openWhilePending(href: string): boolean {
+  const path = href.split(/[?#]/)[0]
+  return path === '/app/settings/import' || /^\/app\/imports\/[^/]+$/.test(path)
+}
+
 /** The first run (ONB-001): a signed-in account that has not finished or skipped it goes to
- * `/app/welcome` first, carrying where it was headed so the flow ends there. */
+ * `/app/welcome` first, carrying where it was headed so the flow ends there. Import is the one
+ * way out it leaves open (`openWhilePending`). */
 export function requireOnboarded(
   session: Extract<Session, { signedIn: true }>,
   next: string,
 ): void {
-  if (session.onboardingPending)
+  if (session.onboardingPending && !openWhilePending(next))
     throw redirect({ to: '/app/welcome', search: { next } })
 }
 

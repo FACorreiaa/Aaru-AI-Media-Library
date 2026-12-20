@@ -3,13 +3,18 @@ import SwiftUI
 
 /// ONB-001: a new account's first screens, once, before Home (DESIGN.md §0a). RootView shows it
 /// in place of `MainTabs` (a branch, not a cover, so the Mac shows it too). Skip on every screen
-/// ends the whole flow and keeps what was already saved.
+/// ends the whole flow and keeps what was already saved. "Bring your history instead" is a branch:
+/// the import, then back to favorites, AI sharing and alerts.
 struct OnboardingFlow: View {
     let notifications: NotificationsModel
     /// AI sharing (PRV-002): asked on its own screen unless this account has already answered.
     let aiSharing: AISharingModel
-    /// The flow has ended; true when the user asked for Import instead.
-    let onFinished: (_ openImport: Bool) -> Void
+    /// The history path's import screen: Settings' Import, inside the flow.
+    let imports: ImportsModel
+    let library: LibraryModel
+    let lists: ListsModel
+    /// The flow has ended, finished or skipped; `PUT /v1/me/onboarding` has gone out once.
+    let onFinished: () -> Void
 
     @State private var model: OnboardingModel
     @State private var step: OnboardingScreen = .step(.kinds)
@@ -18,11 +23,15 @@ struct OnboardingFlow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
-        api: Client?, library: LibraryModel, notifications: NotificationsModel, aiSharing: AISharingModel,
-        onFinished: @escaping (_ openImport: Bool) -> Void
+        api: Client?, library: LibraryModel, lists: ListsModel, imports: ImportsModel,
+        notifications: NotificationsModel, aiSharing: AISharingModel,
+        onFinished: @escaping () -> Void
     ) {
         self.notifications = notifications
         self.aiSharing = aiSharing
+        self.imports = imports
+        self.library = library
+        self.lists = lists
         self.onFinished = onFinished
         _model = State(initialValue: OnboardingModel(
             api: api, library: library, asksAISharing: aiSharing.state == .unanswered
@@ -53,11 +62,19 @@ struct OnboardingFlow: View {
             KindsStep(
                 model: model,
                 onSkip: skip,
-                onContinue: { advance() },
+                onContinue: {
+                    model.path = .picks
+                    advance()
+                },
                 onImport: {
-                    model.finish(skipped: false)
-                    onFinished(true)
+                    model.path = .history
+                    advance()
                 }
+            )
+        case .step(.history):
+            HistoryStep(
+                model: model, imports: imports, api: model.api, library: library, lists: lists,
+                onBack: back, onSkip: skip, onContinue: { advance() }
             )
         case let .step(.pick(kind)):
             PickerStep(model: model, kind: kind, onBack: back, onSkip: skip) {
@@ -96,6 +113,10 @@ struct OnboardingFlow: View {
     /// favorites.
     private func move() async {
         let current = step
+        // Back from the import: favorites and alerts follow what the library now holds.
+        if current == .step(.history) {
+            await model.readLibrary()
+        }
         var next = model.screen(after: current)
         if next?.waitsForRelated ?? true {
             await model.awaitRelated()
@@ -103,7 +124,7 @@ struct OnboardingFlow: View {
         }
         guard let next else {
             model.finish(skipped: false)
-            onFinished(false)
+            onFinished()
             return
         }
         go(to: next, forward: true)
@@ -125,7 +146,7 @@ struct OnboardingFlow: View {
 
     private func skip() {
         model.finish(skipped: true)
-        onFinished(false)
+        onFinished()
     }
 }
 

@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { CatalogHit, LibraryStatus } from '../library/model'
+import type { CatalogHit, LibraryEntry, LibraryStatus } from '../library/model'
 import {
   continueLabel,
   cyclePick,
   favoriteCandidates,
+  importedFavorites,
+  libraryPicks,
+  librarySampleAlert,
   livePicks,
   markSaved,
   mergeFavorites,
@@ -389,5 +392,133 @@ describe('the rest', () => {
     expect(welcomeNext('/app/library')).toBe('/app/library')
     expect(welcomeNext('/app/welcome')).toBe('/app')
     expect(welcomeNext('/app/welcome?next=%2Fapp')).toBe('/app')
+  })
+})
+
+describe('the history path', () => {
+  let n = 0
+  const entry = (
+    type: LibraryEntry['title']['type'],
+    status: LibraryStatus,
+    extra: Partial<LibraryEntry> & { name?: string; isAnime?: boolean } = {},
+  ): LibraryEntry => {
+    n += 1
+    const { name, isAnime, ...rest } = extra
+    return {
+      id: `item-${n}`,
+      title: {
+        id: `title-${n}`,
+        type,
+        title: name ?? `Title ${n}`,
+        isAnime: isAnime ?? false,
+        ids: { tmdb: String(n) },
+      },
+      status,
+      isOwned: false,
+      addedAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+      inBacklog: false,
+      ...rest,
+    }
+  }
+
+  it('puts the import in the pickers place, with no related titles', () => {
+    expect(
+      steps({
+        kinds: ['film', 'book'],
+        picks: [],
+        hasRelated: true,
+        pushSupported: true,
+        path: 'history',
+      }),
+    ).toEqual(['kinds', 'history', 'ai'])
+  })
+
+  it('comes back from the import to favorites, AI sharing and alerts', () => {
+    const library = [
+      entry('movie', 'finished', { rating: 8 }),
+      entry('show', 'in_progress'),
+    ]
+    const list = steps({
+      kinds: [],
+      picks: libraryPicks(library),
+      hasRelated: false,
+      pushSupported: true,
+      path: 'history',
+    })
+    expect(list).toEqual([
+      'kinds',
+      'history',
+      'favorites',
+      'ai',
+      'notifications',
+    ])
+    expect(stepAfter(list, 'history')).toBe('favorites')
+    expect(stepBefore(list, 'favorites')).toBe('history')
+    expect(stepAfter(list, 'notifications')).toBeNull()
+  })
+
+  it('leaves favorites out while an import is still matching', () => {
+    // Nothing is written before the plan is approved, so the library holds nothing yet.
+    expect(
+      steps({
+        kinds: [],
+        picks: libraryPicks([]),
+        hasRelated: false,
+        pushSupported: false,
+        path: 'history',
+      }),
+    ).toEqual(['kinds', 'history', 'ai'])
+  })
+
+  it('offers the finished titles, best rated first, then most recently finished', () => {
+    const picks = importedFavorites([
+      entry('movie', 'finished', {
+        name: 'Unrated old',
+        finishedAt: '2020-01-01T00:00:00Z',
+      }),
+      entry('movie', 'finished', { name: 'Seven', rating: 7 }),
+      entry('movie', 'finished', { name: 'Nine', rating: 9 }),
+      entry('movie', 'wishlist', { name: 'Planned', rating: 10 }),
+      entry('movie', 'finished', {
+        name: 'Unrated new',
+        finishedAt: '2026-01-01T00:00:00Z',
+      }),
+      entry('book', 'finished', { name: 'A book', rating: 8 }),
+    ])
+    expect(picks.map((pick) => pick.hit.title)).toEqual([
+      'Nine',
+      'A book',
+      'Seven',
+      'Unrated new',
+      'Unrated old',
+    ])
+    // Saved and finished, so the favorites screen and its save read them as picks.
+    expect(favoriteCandidates(picks).map((group) => group.kind)).toEqual([
+      'film',
+      'book',
+    ])
+    expect(picks[0].saved?.titleId).toMatch(/^title-/)
+  })
+
+  it('caps each kind', () => {
+    const films = Array.from({ length: 5 }, () => entry('movie', 'finished'))
+    const picks = importedFavorites([...films, entry('book', 'finished')], 2)
+    expect(picks.filter((pick) => pick.kind === 'film')).toHaveLength(2)
+    expect(picks.filter((pick) => pick.kind === 'book')).toHaveLength(1)
+  })
+
+  it('samples a show being followed before an anime left in the backlog', () => {
+    const sample = librarySampleAlert([
+      entry('show', 'in_progress', {
+        name: 'Backlog',
+        isAnime: true,
+        inBacklog: true,
+      }),
+      entry('show', 'in_progress', { name: 'Severance' }),
+      entry('book', 'in_progress'),
+    ])
+    expect(sample?.hit.title).toBe('Severance')
+    expect(librarySampleAlert([entry('book', 'in_progress')])).toBeNull()
   })
 })

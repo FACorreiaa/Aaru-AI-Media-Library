@@ -83,4 +83,38 @@ struct OnboardingTests {
         #expect(Onboarding.steps(kinds: [Kind.show, .film], picks: picks, hasRelated: true, pushSupported: true)
             == [.kinds, .pick(.film), .pick(.show), .favorites, .related, .notifications])
     }
+
+    // MARK: Bring your history instead
+
+    @Test func historyTakesThePickersPlace() {
+        // Kinds chosen before "Bring your history instead" get no picker on that path.
+        #expect(Onboarding.steps(
+            kinds: [Kind.film, .book], picks: [], hasRelated: false, pushSupported: true, path: .history
+        ) == [.kinds, .history])
+    }
+
+    @Test func historyComesBackToFavoritesThenAlerts() {
+        // What the library holds once the import's plan was approved.
+        let library = [
+            Onboarding.Pick(kind: .film, status: .finished),
+            Onboarding.Pick(kind: .show, status: .inProgress),
+        ]
+        #expect(Onboarding.steps(
+            kinds: [Kind](), picks: library, hasRelated: false, pushSupported: true, path: .history
+        ) == [.kinds, .history, .favorites, .notifications])
+    }
+
+    @Test func historyHasNoRelatedTitles() {
+        let library = [Onboarding.Pick(kind: .book, status: .finished)]
+        #expect(Onboarding.steps(
+            kinds: [Kind](), picks: library, hasRelated: true, pushSupported: false, path: .history
+        ) == [.kinds, .history, .favorites])
+    }
+
+    @Test func anImportStillMatchingLeavesFavoritesOut() {
+        // Nothing is written before the plan is approved: no finished title, no favorites.
+        #expect(Onboarding.steps(
+            kinds: [Kind](), picks: [], hasRelated: false, pushSupported: true, path: .history
+        ) == [.kinds, .history])
+    }
 }

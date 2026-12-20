@@ -219,7 +219,8 @@ Use these words in code, APIs, and UI:
   and nobody is shown who has or has not. The UI says "AI data sharing". Account data: not
   journaled, in the export
 - **First run** — the once-only flow a new account sees before Home (ONB-001): kinds, picks with
-  a status, favorites, the picks' related titles, AI sharing, alerts. Skippable on every screen. Its picks
+  a status, favorites, the picks' related titles, AI sharing, alerts. "Bring your history instead"
+  swaps the picks and related titles for the import, then favorites from what it landed. Skippable on every screen. Its picks
   are history (journal kind `onboarding`: undated, no points), and its suggestions are relation
   data, never recommendations
 - **Owned** — separate `isOwned` flag; do not overload status

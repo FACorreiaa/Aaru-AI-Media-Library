@@ -19,12 +19,22 @@ public enum Onboarding {
         }
     }
 
+    /// The two ways through the flow after the first screen: pick titles from rows, or bring a
+    /// history in ("Bring your history instead").
+    public enum Path: Hashable, Sendable {
+        case picks
+        case history
+    }
+
     /// One screen of the flow.
     public enum Step: Hashable, Sendable {
         /// "What do you keep?": the kinds.
         case kinds
         /// "Pick shows you watch", one per chosen kind.
         case pick(Kind)
+        /// "Bring your history": the import, a branch in place of the pickers. The flow comes back
+        /// from it to favorites, then AI sharing and alerts.
+        case history
         /// The finished picks, to star.
         case favorites
         /// "More from what you picked": relation data, never a recommendation.
@@ -67,18 +77,26 @@ public enum Onboarding {
     /// The screens, in order. Pickers follow Library's kind order whatever order the kinds were
     /// chosen in; favorites need a finished pick, related titles a non-empty answer, and the alerts
     /// screen a show or anime in progress and a device that can take push.
+    ///
+    /// On the history path the import takes the pickers' place and `picks` is what the library
+    /// holds once it is back: an import writes nothing until its plan is approved, so favorites
+    /// and alerts follow only what has landed. There are no related titles on that path.
     public static func steps(
         kinds: some Collection<Kind>,
         picks: some Collection<Pick>,
         hasRelated: Bool,
-        pushSupported: Bool
+        pushSupported: Bool,
+        path: Path = .picks
     ) -> [Step] {
         var list: [Step] = [.kinds]
-        list += Kind.allCases.filter(kinds.contains).map(Step.pick)
+        switch path {
+        case .picks: list += Kind.allCases.filter(kinds.contains).map(Step.pick)
+        case .history: list.append(.history)
+        }
         if picks.contains(where: { $0.status == .finished }) {
             list.append(.favorites)
         }
-        if hasRelated {
+        if hasRelated, path == .picks {
             list.append(.related)
         }
         if pushSupported, picks.contains(where: { $0.kind.airs && $0.status == .inProgress }) {
