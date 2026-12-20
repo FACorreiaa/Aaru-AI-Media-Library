@@ -1,8 +1,11 @@
-NEW: SPORTS, LIVE
-Follow a team, a player or a promotion in Sports, and Aaru can tell you when their match kicks off, every goal, and the final score. On iPhone the match sits on your lock screen as a Live Activity, its score moving as it goes. UFC, MMA and boxing cards list each fight's result, and a fighter you follow sends theirs. Leagues now have their tables. The alerts are off until you say yes: Aaru asks the first time you follow a team, or turn on Sports in Settings > Notifications.
+NEW IN SPORTS
+Pick any day: a day bar sits over Favorites and All. Scroll a month either way, jump to any day within a year from the calendar, or tap Today; on iPhone, swipe across the list to change day. Past days show their results. Favorites shows that day's games and fight cards for the teams, fighters and leagues you follow. Tap a team, fighter or league for its next fixtures and recent results, and follow it from there. Star a single match or card to see it in Favorites on its day and get its alerts.
 
-ALSO NEW
-- Connect your AI assistant in Settings.
+WATCH IT AGAIN
+On any film, show or anime you've finished, start or log a rewatch; on a book or manga, a reread. Aaru keeps count ("Watched 3×"), ticks a rewatch's episodes on their own, and has new badges for it.
+
+KINDLE HIGHLIGHTS
+Connect your Kindle by USB and import its My Clippings.txt in Settings > Import. The books you highlighted come in as Reading. Aaru keeps the books, never your highlights or notes. No cable? Link Amazon in Goodreads and import your Goodreads export.
 
 AARU IN SHORT
-One private library for films, shows, anime, manga, books and albums. Keep what you plan to start, what you are in the middle of, and what you finished; tick episodes and chapters as you go, and see what airs this week. Bring your history from Trakt, Letterboxd, Goodreads, MyAnimeList, AniList, IMDb, Netflix, TV Time and more. Ask Aaru in your own words, typed or spoken. Nothing you keep is shown to anyone unless you choose to share it.
+One private library for films, shows, anime, manga, books and albums. Keep what you plan to start, what you are in the middle of, and what you finished; tick episodes and chapters as you go, and see what airs this week. Bring your history from Trakt, Letterboxd, Goodreads, Kindle, MyAnimeList, AniList, IMDb, Netflix, TV Time and more. Ask Aaru in your own words, typed or spoken. Nothing you keep is shown to anyone unless you choose to share it.
