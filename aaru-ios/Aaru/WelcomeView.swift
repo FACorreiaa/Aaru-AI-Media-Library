@@ -83,7 +83,11 @@ struct WelcomeView: View {
         return GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: AaruSpace.section) {
-                    HeroStack(available: proxy.size.height - topPadding - bottomPadding, owlAspect: OwlStage.aspect, spacing: AaruSpace.large) {
+                    HeroStack(
+                        available: proxy.size.height - topPadding - bottomPadding,
+                        owlAspect: OwlStage.aspect,
+                        spacing: AaruSpace.large
+                    ) {
                         owl
                         ViewThatFits(in: .vertical) {
                             copy(centred: true, scale: .regular)
