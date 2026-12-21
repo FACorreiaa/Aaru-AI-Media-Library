@@ -45,6 +45,11 @@ cards, imports, FAQ and X link stay on the web: in the app they would be the tou
 does not have. So does the poster fan: on a signed-out screen it would load TMDB and Open
 Library art before anyone has signed in, and the owl is already this screen's picture.
 
+On an iPhone the copy steps down a type size, and the owl shrinks, before it runs under the
+pinned buttons. Where it still runs on (an iPhone SE, larger text), the page scrolls and the
+copy fades into the paper over the buttons' top edge with a down chevron, until its end is in
+view (2026-12-21). At the accessibility text sizes the buttons follow the copy, not pinned.
+
 ## 0a. First run (ONB-001, owner 2026-11-09)
 
 A new account's first screens, once, before Home: say what you keep, pick what you have
