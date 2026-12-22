@@ -4,6 +4,12 @@ Pick any day: a day bar sits over Favorites and All. Scroll a month either way, 
 WATCH IT AGAIN
 On any film, show or anime you've finished, start or log a rewatch; on a book or manga, a reread. Aaru keeps count ("Watched 3×"), ticks a rewatch's episodes on their own, and has new badges for it.
 
+RATE FROM 0 TO 10
+Rate any title in half points on a slider. The ratings you already gave carry over: four stars is now 8/10. A 0 is a real score, and Clear takes a rating away.
+
+MORE TO COME
+When a new season or episode is announced for a show or anime you finished, it goes back to Watching; a manga that is still releasing goes back to Reading. You can still rewatch or reread it while you wait for more.
+
 KINDLE HIGHLIGHTS
 Connect your Kindle by USB and import its My Clippings.txt in Settings > Import. The books you highlighted come in as Reading. Aaru keeps the books, never your highlights or notes. No cable? Link Amazon in Goodreads and import your Goodreads export.
 

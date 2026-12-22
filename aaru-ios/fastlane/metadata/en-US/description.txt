@@ -22,6 +22,7 @@ Ask in your own words, typed or spoken, from the owl or straight from Search: wh
 MORE THAN THE SCREEN
 - Music: your albums, and the listening history your scrobbler sends, with concerts near you or by the artists you keep
 - Sports: follow leagues, teams, players and fighters, with any day's fixtures and results, team and league pages, starred matches, live scores, league tables and where a match is on; alerts for kick-off, goals and full time, the match on your lock screen, and UFC and boxing results fight by fight
+- Ratings from 0 to 10, in half points
 - Rewatches and rereads, counted, each with its own episode ticks
 - Your month and year as a Recap, streaks and badges for the days you keep going
 
