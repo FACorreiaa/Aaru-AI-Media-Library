@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"aaru-go-api/internal/core"
+	"aaru-go-api/internal/provider"
 	"aaru-go-api/internal/testdb"
 	"context"
 	"slices"
@@ -277,4 +278,92 @@ func TestRefreshWorkerStopsOnCancel(t *testing.T) {
 	defer cancel()
 	assert.NoError(t, worker.Run(ctx))
 	assert.Equal(t, "catalog-refresh", worker.Name())
+}
+
+func TestFinishedShowIsRefreshedAfterTrackedOnes(t *testing.T) { // PROG-007
+	env := newRefreshEnv(t)
+	now := time.Now().UTC().Truncate(time.Second)
+	finished := env.show("Slow Horses", "finished", now)
+	tracked := env.show("Watching", "in_progress", now)
+	env.setState(finished.ID, nil, nil)
+	env.setState(tracked.ID, ptr(now.Add(-40*day)), nil)
+	due := env.due(now)
+	require.Contains(t, due, finished.ID, "a finished show is refreshed so its next season can reopen it")
+	assert.Less(t, slices.Index(due, tracked.ID), slices.Index(due, finished.ID),
+		"tracked shows first, even when a finished one was never loaded")
+}
+
+func TestRunningShowIsStaleAfterAWeek(t *testing.T) { // PROG-007
+	env := newRefreshEnv(t)
+	now := time.Now().UTC().Truncate(time.Second)
+	running := env.title(core.MediaShow, "Running", core.ExternalIDs{TMDB: "77"})
+	require.NoError(t, env.store.SaveEpisodes(env.ctx, running.ID, sixEpisodes(StatusReturning, ptr(now.Add(-100*day))), now))
+	env.track(running.ID, "finished")
+	ended := env.show("Ended", "finished", now)
+	env.setState(running.ID, ptr(now.Add(-8*day)), nil)
+	env.setState(ended.ID, ptr(now.Add(-8*day)), nil)
+	due := env.due(now)
+	assert.Contains(t, due, running.ID)
+	assert.NotContains(t, due, ended.ID, "an ended show waits its 30 days")
+
+	svc := NewService(env.store, newFake().providers())
+	svc.Now = func() time.Time { return now }
+	returning := StatusReturning
+	assert.True(t, svc.NeedsHydration(State{Status: &returning, EpisodesHydratedAt: ptr(now.Add(-8 * day))}, nil),
+		"the title read agrees, or the refresher would skip the fetch")
+}
+
+func TestAnnouncedSeasonIsStored(t *testing.T) { // PROG-007
+	env := newRefreshEnv(t)
+	now := time.Now().UTC().Truncate(time.Second)
+	show := env.title(core.MediaShow, "Slow Horses", core.ExternalIDs{TMDB: "88"})
+	eps := sixEpisodes(StatusReturning, ptr(now.Add(-100*day)))
+	eps.LatestSeason = ptr(7)
+	require.NoError(t, env.store.SaveEpisodes(env.ctx, show.ID, eps, now))
+	eps.LatestSeason = nil
+	require.NoError(t, env.store.SaveEpisodes(env.ctx, show.ID, eps, now), "a source without seasons keeps the last count")
+	var latest *int32
+	require.NoError(t, env.pool.QueryRow(env.ctx, `SELECT latest_season FROM titles WHERE id = $1`, show.ID).Scan(&latest))
+	require.NotNil(t, latest)
+	assert.EqualValues(t, 7, *latest)
+}
+
+func TestMangaStatusRefresh(t *testing.T) { // PROG-007
+	env := newRefreshEnv(t)
+	now := time.Now().UTC().Truncate(time.Second)
+	releasing := env.title(core.MediaManga, "One Piece", core.ExternalIDs{AniList: "30013"})
+	env.track(releasing.ID, "finished")
+	planned := env.title(core.MediaManga, "Planned", core.ExternalIDs{AniList: "30014"})
+	env.track(planned.ID, "wishlist")
+	fake := newFake()
+	status := StatusReturning
+	fake.stubTitle(Record{Hit: Hit{Type: core.MediaManga, Title: "One Piece", IDs: releasing.IDs, VolumeCount: ptr(110)}, Status: &status})
+	refresher := NewRefresher(env.store, NewService(env.store, fake.providers()))
+	refresher.Now = func() time.Time { return now }
+	refresher.MangaLimit = 100_000
+
+	n, err := refresher.RefreshManga(env.ctx)
+	require.NoError(t, err)
+	assert.Equal(t, 1, n, "only manga someone is reading or has read")
+	var stored *string
+	var volumes *int32
+	var checked *time.Time
+	require.NoError(t, env.pool.QueryRow(env.ctx, `SELECT status, volume_count, status_checked_at FROM titles WHERE id = $1`,
+		releasing.ID).Scan(&stored, &volumes, &checked))
+	require.NotNil(t, stored)
+	assert.Equal(t, "returning", *stored)
+	assert.EqualValues(t, 110, *volumes)
+	assert.True(t, checked.Equal(now))
+
+	n, err = refresher.RefreshManga(env.ctx)
+	require.NoError(t, err)
+	assert.Zero(t, n, "checked this week")
+
+	refresher.Now = func() time.Time { return now.Add(MangaStatusStaleness + time.Minute) }
+	fake.fail(provider.NewError("anilist", provider.KindUnavailable))
+	n, err = refresher.RefreshManga(env.ctx)
+	require.NoError(t, err, "an AniList outage is not a failed pass")
+	assert.Equal(t, 1, n)
+	require.NoError(t, env.pool.QueryRow(env.ctx, `SELECT status FROM titles WHERE id = $1`, releasing.ID).Scan(&stored))
+	assert.Equal(t, "returning", *stored, "an outage keeps what was known")
 }

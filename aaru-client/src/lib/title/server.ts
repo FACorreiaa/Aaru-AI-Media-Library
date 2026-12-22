@@ -112,9 +112,8 @@ export const markSeason = createServerFn({ method: 'POST' })
     return { entry, actionId: tickedAction(response) }
   })
 
-/** Ticks every aired episode of a show as one undoable action. The show comes back finished;
- * a running one moves back to in progress when its next episode airs. No `action` when nothing
- * changed. */
+/** Ticks every aired episode of a show as one undoable action. The show comes back finished,
+ * or in progress while more is to come (PROG-007). No `action` when nothing changed. */
 export const markShowWatched = createServerFn({ method: 'POST' })
   .validator(z.object({ id: itemId }))
   .handler(async ({ data }): Promise<ShowWatched> => {

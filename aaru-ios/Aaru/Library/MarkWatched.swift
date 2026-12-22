@@ -12,8 +12,8 @@ struct WriteFailure: Error {
 
 extension LibraryModel {
     /// PROG-005: every aired episode of a show, ticked as one action the toast can undo. The
-    /// show becomes Watched; the server moves a running one back to Watching when its next episode
-    /// airs. The shelf takes the answer at once.
+    /// show becomes Watched, or Watching while more is to come (PROG-007). The shelf takes the
+    /// answer at once.
     func markShowWatched(_ id: String, api: Client?) async -> Result<ShowWatched, WriteFailure> {
         let name = entry(id)?.title.title ?? String(localized: "The show")
         guard let api

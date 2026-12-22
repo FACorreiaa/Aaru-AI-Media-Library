@@ -839,3 +839,20 @@ func TestMangaProgressOnlyMovesForward(t *testing.T) {
 	assert.Equal(t, ptr(15), decision.Fields.MangaVolume)
 	assert.Equal(t, ptr("Adds the volume 15."), decision.Reason)
 }
+
+func TestImportNeverFinishesATitleWithMoreToCome(t *testing.T) { // PROG-007
+	row := Row{Type: core.MediaShow, Title: "Slow Horses", Status: pzStatus(core.StatusFinished), Lists: []string{}}
+	state := func(status core.LibraryStatus, more bool) *library.ImportItemState {
+		return &library.ImportItemState{
+			ItemID: uuid.New(), Fields: library.ItemFields{Status: status}, Watched: map[core.EpisodeKey]bool{}, MoreToCome: more,
+		}
+	}
+	assert.Equal(t, OutcomeSkip, Decide(row, state(core.StatusInProgress, true)).Outcome,
+		"finished would only be reopened, and the next read would finish it again")
+	planned := Decide(row, state(core.StatusWishlist, true))
+	require.NotNil(t, planned.Fields)
+	assert.Equal(t, core.StatusInProgress, planned.Fields.Status, "still moves forward, as far as in progress")
+	done := Decide(row, state(core.StatusInProgress, false))
+	require.NotNil(t, done.Fields)
+	assert.Equal(t, core.StatusFinished, done.Fields.Status)
+}

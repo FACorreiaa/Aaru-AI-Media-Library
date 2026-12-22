@@ -62,19 +62,29 @@ LEFT JOIN LATERAL (
 WHERE t.type = 'show' AND t.id = ANY(@ids::uuid[]);
 
 -- name: StaleTrackedShows :many
+-- Shows someone tracks whose episodes are due: never loaded, older than 30 days, older than a day
+-- while an episode airs near now, or older than 7 days while the show is still running (PROG-007:
+-- how an announced season reaches a finished show). A finished item tracks its show too, so its
+-- next season can reopen it; shows on a wishlist, in progress or on a list come first, so a
+-- backlog of finished shows never holds up the ones airing.
 SELECT t.id FROM titles t
 WHERE t.type = 'show'
-  AND (EXISTS (SELECT 1 FROM library_items li
-               WHERE li.title_id = t.id AND li.status IN ('wishlist', 'in_progress'))
-       OR EXISTS (SELECT 1 FROM list_items lst WHERE lst.title_id = t.id))
+  AND EXISTS (SELECT 1 FROM library_items li
+              WHERE li.title_id = t.id AND li.status IN ('wishlist', 'in_progress', 'finished')
+              UNION ALL
+              SELECT 1 FROM list_items lst WHERE lst.title_id = t.id)
   AND (t.episodes_attempted_at IS NULL OR t.episodes_attempted_at < @retry_after)
   AND (t.episodes_hydrated_at IS NULL
        OR t.episodes_hydrated_at < @dormant_stale
+       OR (t.episodes_hydrated_at < @running_stale AND t.status IN ('returning', 'upcoming'))
        OR (t.episodes_hydrated_at < @airing_stale
            AND EXISTS (SELECT 1 FROM show_episodes e
                        WHERE e.title_id = t.id
                          AND e.airs_at BETWEEN @window_start AND @window_end)))
-ORDER BY t.episodes_hydrated_at NULLS FIRST, t.id
+ORDER BY (EXISTS (SELECT 1 FROM library_items li
+                  WHERE li.title_id = t.id AND li.status IN ('wishlist', 'in_progress'))
+          OR EXISTS (SELECT 1 FROM list_items lst WHERE lst.title_id = t.id)) DESC,
+         t.episodes_hydrated_at NULLS FIRST, t.id
 LIMIT @lim;
 
 -- name: MarkEpisodesAttempted :exec
@@ -88,7 +98,31 @@ FROM show_episodes WHERE title_id = $1 ORDER BY season, episode;
 -- A provider that drops its art does not erase ours.
 UPDATE titles SET backdrop_url = coalesce(sqlc.narg(backdrop_url), backdrop_url),
     network = coalesce(sqlc.narg(network), network), episodes_hydrated_at = @hydrated_at,
-    status = sqlc.narg(status), updated_at = @hydrated_at
+    status = sqlc.narg(status), latest_season = coalesce(sqlc.narg(latest_season), latest_season),
+    updated_at = @hydrated_at
+WHERE id = @id;
+
+-- name: StaleTrackedManga :many
+-- Manga someone is reading or has read whose status AniList was not asked for in a week
+-- (PROG-007): a finished manga still releasing goes back to in progress, so its status must stay
+-- current. Never asked first.
+SELECT t.id FROM titles t
+WHERE t.type = 'manga' AND t.anilist IS NOT NULL
+  AND EXISTS (SELECT 1 FROM library_items li
+              WHERE li.title_id = t.id AND li.status IN ('in_progress', 'finished'))
+  AND (t.status_checked_at IS NULL OR t.status_checked_at < @stale)
+ORDER BY t.status_checked_at NULLS FIRST, t.id
+LIMIT @lim;
+
+-- name: MarkStatusChecked :exec
+UPDATE titles SET status_checked_at = @at WHERE id = @id;
+
+-- name: SaveMangaStatus :exec
+-- A count AniList stopped giving is kept: a manga's chapters are unknown while it releases.
+UPDATE titles SET status = sqlc.narg(status),
+    chapter_count = coalesce(sqlc.narg(chapter_count), chapter_count),
+    volume_count = coalesce(sqlc.narg(volume_count), volume_count),
+    updated_at = @at
 WHERE id = @id;
 
 -- name: DeleteAlbumTracks :exec

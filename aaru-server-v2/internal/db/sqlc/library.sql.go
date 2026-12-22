@@ -340,33 +340,109 @@ func (q *Queries) LibraryMarkUndone(ctx context.Context, id uuid.UUID) error {
 	return err
 }
 
-const libraryReopenAired = `-- name: LibraryReopenAired :execrows
-UPDATE library_items li
-SET status = 'in_progress', finished_at = NULL, updated_at = $1
-WHERE li.status = 'finished' AND li.finished_at IS NOT NULL
-  AND EXISTS (
-    SELECT 1 FROM show_episodes se
-    WHERE se.title_id = li.title_id AND se.season > 0
-      AND se.airs_at > li.finished_at
-      AND se.airs_at > $2 AND se.airs_at <= $1
-      AND NOT EXISTS (SELECT 1 FROM episode_progress ep WHERE ep.library_item_id = li.id
-                      AND ep.season = se.season AND ep.episode = se.episode))
+const libraryMoreToCome = `-- name: LibraryMoreToCome :many
+SELECT li.id FROM library_items li
+JOIN titles t ON t.id = li.title_id
+WHERE li.status = ANY($1::text[])
+  AND ($2::uuid[] IS NULL OR li.id = ANY($2::uuid[]))
+  AND (
+    (t.type = 'manga' AND t.status = 'returning')
+    OR (t.type = 'show' AND t.status IS DISTINCT FROM 'ended' AND t.status IS DISTINCT FROM 'canceled'
+        AND t.latest_season > coalesce((SELECT max(se.season) FROM show_episodes se WHERE se.title_id = t.id), 0))
+    OR (t.type = 'show' AND EXISTS (
+      SELECT 1 FROM show_episodes se
+      WHERE se.title_id = t.id AND se.season > 0
+        AND (
+          (li.finished_at IS NOT NULL AND se.airs_at > li.finished_at
+           AND se.airs_at > $3 AND se.airs_at <= $4)
+          OR se.airs_at > $4
+          OR (se.airs_at IS NULL
+              AND t.status IS DISTINCT FROM 'ended' AND t.status IS DISTINCT FROM 'canceled'
+              AND NOT EXISTS (SELECT 1 FROM show_episodes later
+                              WHERE later.title_id = t.id AND later.airs_at <= $4
+                                AND (later.season, later.episode) > (se.season, se.episode))))
+        AND NOT EXISTS (SELECT 1 FROM episode_progress ep WHERE ep.library_item_id = li.id
+                        AND ep.season = se.season AND ep.episode = se.episode)))
+  )
 `
 
-type LibraryReopenAiredParams struct {
-	Now   time.Time
-	Since *time.Time
+type LibraryMoreToComeParams struct {
+	Statuses []string
+	ItemIds  []uuid.UUID
+	Since    *time.Time
+	Now      *time.Time
 }
 
-// A finished show goes back to in progress once a regular episode it has not ticked airs after it
-// was finished: a new season, or the next episode of a running show (owner, 2026-10-30). Only
-// airings since `since` count, so an old gap in an imported show never reopens it.
-func (q *Queries) LibraryReopenAired(ctx context.Context, arg LibraryReopenAiredParams) (int64, error) {
-	result, err := q.db.Exec(ctx, libraryReopenAired, arg.Now, arg.Since)
+// Items with more to come (owner 2026-10-30, widened to "announced" 2026-12-20, PROG-007), the one
+// statement of the rule: the reopen worker asks it for finished items, an import for the items it
+// may finish (so it never finishes one only to see it reopened). More to come is any of:
+//
+//	A. a regular episode the item has not ticked aired after it finished, since `since` (so an
+//	   old gap in an imported show never reopens it);
+//	B. a regular episode it has not ticked is still to air: dated after now, or undated while the
+//	   show runs and no later episode has aired (an old episode the provider left undated is not
+//	   new);
+//	C. the show lists a regular season with no episodes yet (`latest_season`) and still runs;
+//	D. a manga still releasing.
+//
+// `item_ids` narrows it to those items; null is every item in one of `statuses`.
+func (q *Queries) LibraryMoreToCome(ctx context.Context, arg LibraryMoreToComeParams) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, libraryMoreToCome,
+		arg.Statuses,
+		arg.ItemIds,
+		arg.Since,
+		arg.Now,
+	)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
-	return result.RowsAffected(), nil
+	defer rows.Close()
+	items := []uuid.UUID{}
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const libraryReopen = `-- name: LibraryReopen :many
+UPDATE library_items
+SET status = 'in_progress', finished_at = NULL, updated_at = $1
+WHERE id = ANY($2::uuid[]) AND status = 'finished'
+RETURNING id
+`
+
+type LibraryReopenParams struct {
+	Now     time.Time
+	ItemIds []uuid.UUID
+}
+
+// Moves these items, if still finished, back to in progress (LibraryMoreToCome chose them). Not a
+// user's write: not journaled, status_by_hand kept.
+func (q *Queries) LibraryReopen(ctx context.Context, arg LibraryReopenParams) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, libraryReopen, arg.Now, arg.ItemIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []uuid.UUID{}
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const librarySetFields = `-- name: LibrarySetFields :exec

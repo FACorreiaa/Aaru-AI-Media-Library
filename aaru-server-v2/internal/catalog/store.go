@@ -385,10 +385,11 @@ WHERE t.type = 'show' AND t.id = ANY($1::uuid[])`, ids, now)
 func (s *Store) StaleTrackedShows(ctx context.Context, now, retryAfter time.Time, limit int) ([]uuid.UUID, error) {
 	airingStale := now.Add(-AiringStaleness)
 	dormantStale := now.Add(-DormantStaleness)
+	runningStale := now.Add(-RunningStaleness)
 	windowStart := now.Add(-AiringWindow)
 	windowEnd := now.Add(AiringWindow)
 	ids, err := s.q.StaleTrackedShows(ctx, sqlc.StaleTrackedShowsParams{
-		RetryAfter: &retryAfter, DormantStale: &dormantStale, AiringStale: &airingStale,
+		RetryAfter: &retryAfter, DormantStale: &dormantStale, RunningStale: &runningStale, AiringStale: &airingStale,
 		WindowStart: &windowStart, WindowEnd: &windowEnd, Lim: int32(limit), //nolint:gosec // small pass limit
 	})
 	if err != nil {
@@ -480,7 +481,7 @@ ON CONFLICT (title_id, season, episode) DO UPDATE SET
 		}
 		err := sqlc.New(tx).StampEpisodesHydrated(ctx, sqlc.StampEpisodesHydratedParams{
 			ID: id, BackdropUrl: fresh.BackdropURL, Network: fresh.Network, HydratedAt: &hydratedAt,
-			Status: statusText(fresh.Status),
+			Status: statusText(fresh.Status), LatestSeason: i32(fresh.LatestSeason),
 		})
 		if err != nil {
 			return fmt.Errorf("stamp episodes: %w", err)
@@ -581,6 +582,35 @@ func (s *Store) BooksMissingPageCount(ctx context.Context, retryAfter time.Time,
 		return nil, fmt.Errorf("books missing page count: %w", err)
 	}
 	return s.Titles(ctx, ids)
+}
+
+// StaleTrackedManga is up to limit manga someone is reading or has read whose status was not
+// checked since stale, never-checked first (PROG-007).
+func (s *Store) StaleTrackedManga(ctx context.Context, stale time.Time, limit int) ([]core.Title, error) {
+	ids, err := s.q.StaleTrackedManga(ctx, sqlc.StaleTrackedMangaParams{Stale: &stale, Lim: int32(limit)}) //nolint:gosec // small
+	if err != nil {
+		return nil, fmt.Errorf("stale tracked manga: %w", err)
+	}
+	return s.Titles(ctx, ids)
+}
+
+// MarkStatusChecked stamps a manga status check, successful or not.
+func (s *Store) MarkStatusChecked(ctx context.Context, id uuid.UUID, at time.Time) error {
+	if err := s.q.MarkStatusChecked(ctx, sqlc.MarkStatusCheckedParams{ID: id, At: &at}); err != nil {
+		return fmt.Errorf("mark status checked: %w", err)
+	}
+	return nil
+}
+
+// SaveMangaStatus stores a manga's status as AniList reports it now, and its counts when known.
+func (s *Store) SaveMangaStatus(ctx context.Context, id uuid.UUID, status *TitleStatus, chapters, volumes *int, at time.Time) error {
+	err := s.q.SaveMangaStatus(ctx, sqlc.SaveMangaStatusParams{
+		ID: id, Status: statusText(status), ChapterCount: i32(chapters), VolumeCount: i32(volumes), At: at,
+	})
+	if err != nil {
+		return fmt.Errorf("save manga status: %w", err)
+	}
+	return nil
 }
 
 // FillPageCount stores a page count when none is set yet, and stamps the attempt either way.

@@ -218,9 +218,10 @@ func (s *Service) PrepareSeason(ctx context.Context, show ShowContext, season in
 
 // PrepareShowWatched (PROG-005) is the whole show watched, as one action. Every aired regular
 // episode is ticked, undated (the journal kind "show"), and the show finishes, running or not
-// (owner, 2026-10-30): a running one moves back to in progress when its next episode airs
-// (ReopenAired). patch carries any other fields of the same tap (its status is the reason for this
-// write and is not applied as such). Nil when nothing would change.
+// (owner, 2026-10-30). A show with more to come, aired or announced, moves back to in progress
+// as soon as the write commits (Store.Committed, PROG-007). patch carries any other fields of the
+// same tap (its status is the reason for this write and is not applied as such). Nil when nothing
+// would change.
 func (s *Service) PrepareShowWatched(ctx context.Context, show ShowContext, patch ItemPatch, caller Caller) (*PreparedWrite, error) {
 	rest := patch
 	rest.Status = nil

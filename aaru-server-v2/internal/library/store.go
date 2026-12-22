@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"slices"
 	"strings"
 	"time"
@@ -130,9 +131,16 @@ func (s *Store) applyTx(ctx context.Context, tx pgx.Tx, op Op, user uuid.UUID, c
 	return action, nil
 }
 
-// Committed counts a write ApplyTx made, once the caller's transaction has committed.
+// Committed counts a write ApplyTx made, once the caller's transaction has committed, and moves
+// any item it finished that has more to come back to in progress (PROG-007), so a tap or an import
+// never leaves it Watched until the reopen worker's next pass. Neither fails the write: a reopen
+// that errs here is the worker's to do.
 func (s *Store) Committed(ctx context.Context, op Op, kind string, actor Actor, user uuid.UUID) {
-	s.countWrite(ctx, op.ItemIDs(), kind, actor, user)
+	ids := op.ItemIDs()
+	if _, err := s.ReopenItems(ctx, ids); err != nil {
+		slog.WarnContext(ctx, "Reopen after a write failed", "error", err.Error())
+	}
+	s.countWrite(ctx, ids, kind, actor, user)
 }
 
 // countWrite counts a committed write: the library action, and, when it is progress on a Tonight
@@ -625,6 +633,9 @@ type ImportItemState struct {
 	Fields       ItemFields
 	StatusByHand bool
 	Watched      map[core.EpisodeKey]bool
+	// MoreToCome: the title has more the user has not had yet (PROG-007), so an import never
+	// finishes the item; it would only be reopened.
+	MoreToCome bool
 }
 
 // ImportStates are the user's items among these titles, keyed by title. A plan asks once.
@@ -642,6 +653,14 @@ func (s *Store) ImportStates(ctx context.Context, user uuid.UUID, titleIDs []uui
 		ids[i] = r.ID
 	}
 	watched, err := s.WatchedOf(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	statuses := make([]string, 0, len(core.LibraryStatuses))
+	for _, st := range core.LibraryStatuses {
+		statuses = append(statuses, string(st))
+	}
+	more, err := s.moreToCome(ctx, s.now(), ids, statuses)
 	if err != nil {
 		return nil, err
 	}
@@ -663,6 +682,7 @@ func (s *Store) ImportStates(ctx context.Context, user uuid.UUID, titleIDs []uui
 			},
 			StatusByHand: r.StatusByHand,
 			Watched:      w,
+			MoreToCome:   slices.Contains(more, r.ID),
 		}
 	}
 	return out, nil

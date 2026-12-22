@@ -569,3 +569,29 @@ func TestMALRevokedWhileReading(t *testing.T) {
 	assert.Equal(t, 0, env.pull(time.Now(), false))
 	assert.Equal(t, true, env.malStatus()["needsReconnect"])
 }
+
+func TestMALCompletedOnAShowWithMoreToComeIsWatching(t *testing.T) { // PROG-007
+	env := newMALEnv(t)
+	mal1 := malUniqueID()
+	env.connectMAL()
+	// One season, all aired, and MAL says completed; TMDB already lists season 2.
+	tmdb := env.stubShow("Frieren", catalog.StatusReturning, 1, 3, false)
+	env.mapSeason(tmdb, mal1, 1)
+	item := env.add("show", tmdb, "wishlist")
+	_, err := env.pool.Exec(context.Background(),
+		`UPDATE titles SET latest_season = 2 FROM library_items li WHERE li.title_id = titles.id AND li.id = $1`, uuid.MustParse(item))
+	require.NoError(t, err)
+
+	now := time.Now()
+	env.mal.setList(malEntry(mal1, "completed", 3, 0, now.Add(time.Minute)))
+	assert.Equal(t, 1, env.pull(now, false))
+	assert.Equal(t, "in_progress", env.itemStatus(item), "more to come: Watching, not finished")
+	actions := env.actionCount()
+
+	// The next read-back says the same, later: nothing to write.
+	env.mal.setList(malEntry(mal1, "completed", 3, 0, now.Add(2*time.Minute)))
+	assert.Equal(t, 0, env.pull(now.Add(time.Minute), false))
+	assert.Equal(t, actions, env.actionCount())
+	assert.Equal(t, "in_progress", env.itemStatus(item))
+	env.disconnectMAL()
+}

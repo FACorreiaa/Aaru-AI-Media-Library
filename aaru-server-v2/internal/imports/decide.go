@@ -70,7 +70,7 @@ func Decide(row Row, item *library.ImportItemState) Decision {
 		return Decision{Outcome: OutcomeCreate, Fields: &fields, Watch: watch}
 	}
 	fields := item.Fields
-	moved := promote(&fields, row, item.StatusByHand)
+	moved := promote(&fields, row, item.StatusByHand, item.MoreToCome)
 	var filled []string
 	if fields.Rating == nil {
 		if r := rating(row.Rating); r != nil {
@@ -121,13 +121,18 @@ func Decide(row Row, item *library.ImportItemState) Decision {
 }
 
 // promote moves the status forward when the row is further along, or sideways between in progress
-// and on hold (LIB-007) when the row says so. It returns the new status, if any.
-func promote(fields *library.ItemFields, row Row, byHand bool) *core.LibraryStatus {
+// and on hold (LIB-007) when the row says so. A title with more to come goes no further than in
+// progress (PROG-007): finished would only be reopened, so a source read every few hours (MAL)
+// would finish it again each time. It returns the new status, if any.
+func promote(fields *library.ItemFields, row Row, byHand, moreToCome bool) *core.LibraryStatus {
 	var incoming *core.LibraryStatus
 	switch {
 	case row.Status != nil:
 		incoming = row.Status
 	case row.HasProgress():
+		incoming = ptr(core.StatusInProgress)
+	}
+	if moreToCome && incoming != nil && *incoming == core.StatusFinished {
 		incoming = ptr(core.StatusInProgress)
 	}
 	if incoming == nil || fields.Status == core.StatusDropped || byHand {

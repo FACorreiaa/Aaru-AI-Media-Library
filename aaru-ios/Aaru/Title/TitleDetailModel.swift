@@ -221,8 +221,8 @@ final class TitleDetailModel {
     }
 
     /// PROG-005: Watched on a show ticks every aired episode as one action, which the toast can
-    /// undo. Any show with an aired episode becomes Watched; the server moves a running one back to
-    /// Watching when its next episode airs (owner, 2026-10-30). The picker settles on its answer.
+    /// undo. Any show with an aired episode becomes Watched, or Watching in the same answer while
+    /// more is to come (PROG-007, owner 2026-12-20). The picker settles on its answer.
     func markShowWatched() async {
         let before = (entry, watched)
         let aired = Set(
