@@ -301,7 +301,8 @@ function Calendar() {
       }, RECHECK_MS)
     }),
   )
-  onCleanup(() => window.clearTimeout(recheck))
+  // No `window` here: a cleanup also runs at the end of a server render.
+  onCleanup(() => clearTimeout(recheck))
 
   async function load(first: string, last: string, fresh = false) {
     const mine = ++request

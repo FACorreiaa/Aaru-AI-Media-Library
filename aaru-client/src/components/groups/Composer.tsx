@@ -1,4 +1,4 @@
-import { Show, createEffect, createSignal, on } from 'solid-js'
+import { Show, children, createEffect, createSignal, on } from 'solid-js'
 import type { JSX } from 'solid-js'
 import {
   Button,
@@ -34,6 +34,8 @@ export function Composer(props: {
   accessory?: JSX.Element
 }) {
   const shell = useAppShell()
+  // Resolved once, as in OwlEmpty (Brand.tsx): a second read would break hydration.
+  const accessory = children(() => props.accessory)
   let box: HTMLTextAreaElement | undefined
   const [text, setText] = createSignal('')
   const mentions = createMentions({
@@ -117,8 +119,8 @@ export function Composer(props: {
           </>
         )}
       />
-      <Show when={props.accessory}>
-        <div class="mb-1.5 flex">{props.accessory}</div>
+      <Show when={accessory()}>
+        <div class="mb-1.5 flex">{accessory()}</div>
       </Show>
       <div
         class={`flex items-end gap-2 rounded-2xl bg-surface px-3 py-2 focus-within:ring-2 ${tooLong() ? 'ring-2 ring-danger' : 'focus-within:ring-accent'}`}

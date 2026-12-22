@@ -140,11 +140,12 @@ export function MessageList(props: {
     ) : undefined,
   )
   let pruneTimer: number | undefined
-  onCleanup(() => window.clearTimeout(pruneTimer))
+  // No `window` in these: a cleanup also runs at the end of a server render.
+  onCleanup(() => clearTimeout(pruneTimer))
   // GRP-011: mentions Aaru is answering in this channel, until its reply lands or time runs out.
   const [thinking, setThinking] = createSignal<Thinking[]>([])
   let thinkingTimer: number | undefined
-  onCleanup(() => window.clearTimeout(thinkingTimer))
+  onCleanup(() => clearTimeout(thinkingTimer))
   let scroller: HTMLDivElement | undefined
   let markedId: string | null = null
 
