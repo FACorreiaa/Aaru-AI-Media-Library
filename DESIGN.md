@@ -211,7 +211,8 @@ list. Nothing is written until one is tapped; once added, the Title room takes t
 The web addresses it by one provider id (`/app/catalog/show/tmdb/1399`); a title already in the
 library redirects to its room.
 
-**Again (LIB-008, owner 2026-12-19).** A finished title (not an album) offers Start rewatch /
+**Again (LIB-008, owner 2026-12-19).** A finished title (not an album), or one in progress only
+because more is to come (owner, 2026-12-22), offers Start rewatch /
 Start reread (not for a film) and Log a rewatch / reread, with the count beside them ("Watched
 3×"). An open run shows when it began and its progress, a reread's page or chapter, Finish and
 Stop; on a show the season map and the next-episode button tick the rewatch ("Mark S1 · E2

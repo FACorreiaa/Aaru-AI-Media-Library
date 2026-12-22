@@ -1,7 +1,7 @@
 import AaruAPI
 import SwiftUI
 
-/// Rewatch and reread in the Title room: a finished title watched or read again. Before a run,
+/// Rewatch and reread in the Title room: a finished or caught-up title watched or read again. Before a run,
 /// Start (shows, anime, books, manga) and Log (one tap, every kind but albums), with the count so
 /// far. During one, its progress, a page or chapter for a book or manga, Finish and Stop; a show's
 /// season map ticks the rewatch, and "Show first watch" puts the original ticks back on screen.

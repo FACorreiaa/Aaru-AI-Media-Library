@@ -56,6 +56,8 @@ func LibraryEntryDTO(e library.Entry) api.LibraryEntry {
 	if m := e.MangaProgress; m != nil && (m.Chapter != nil || m.Volume != nil) {
 		out.MangaProgress = &api.MangaProgress{Chapter: m.Chapter, Volume: m.Volume}
 	}
+	canRevisit := e.CanRevisit()
+	out.CanRevisit = &canRevisit
 	revisit := e.RevisitCount
 	out.RevisitCount = &revisit
 	if ar := e.ActiveRun; ar != nil {

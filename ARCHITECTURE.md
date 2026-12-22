@@ -122,7 +122,10 @@ Recommended: `status` is consumption only; ownership is `isOwned: Bool`.
 - Show: map of watched episode ids or `(season, episode)` pairs; plus optional `currentSeason` / `currentEpisode`
 - Movie: watched boolean is implied by `finished`
 - Rewatch / reread (LIB-008): `library_runs`, one row per run after the first watch or read, with
-  a show's rewatch ticks in `library_run_episodes`. The item's own progress stays the first watch
+  a show's rewatch ticks in `library_run_episodes`. The item's own progress stays the first watch.
+  `canRevisit` on the entry says whether one can start: a finished item, a show in progress with
+  every aired episode ticked, or a manga Aaru reopened because it still releases
+  (`library_items.reopened_at`)
 - Book: optional `page` / `percent`
 - Manga: optional `chapter` / `volume` (MNG-001), the last ones read. An import moves them forward only
 

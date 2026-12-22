@@ -16,7 +16,8 @@ UPDATE library_items SET status = @status, rating = sqlc.narg(rating), notes = s
     is_owned = @is_owned, finished_at = sqlc.narg(finished_at), book_page = sqlc.narg(book_page),
     book_percent = sqlc.narg(book_percent), manga_chapter = sqlc.narg(manga_chapter),
     manga_volume = sqlc.narg(manga_volume),
-    status_by_hand = COALESCE(sqlc.narg(status_by_hand)::boolean, status_by_hand), updated_at = now()
+    status_by_hand = COALESCE(sqlc.narg(status_by_hand)::boolean, status_by_hand),
+    reopened_at = CASE WHEN status = @status THEN reopened_at END, updated_at = now()
 WHERE id = @id;
 
 -- name: LibraryInsertItem :batchexec
@@ -155,6 +156,6 @@ WHERE li.status = ANY(sqlc.arg(statuses)::text[])
 -- Moves these items, if still finished, back to in progress (LibraryMoreToCome chose them). Not a
 -- user's write: not journaled, status_by_hand kept.
 UPDATE library_items
-SET status = 'in_progress', finished_at = NULL, updated_at = sqlc.arg(now)
+SET status = 'in_progress', finished_at = NULL, reopened_at = sqlc.arg(now), updated_at = sqlc.arg(now)
 WHERE id = ANY(sqlc.arg(item_ids)::uuid[]) AND status = 'finished'
 RETURNING id;

@@ -167,6 +167,9 @@ type Entry struct {
 	LastWatchedAt *time.Time
 	// StatusByHand: the status was chosen by a tap, not an import.
 	StatusByHand bool
+	// Reopened: the item was finished, and Aaru moved it back to in progress because more is to
+	// come (PROG-007). The status has not changed since.
+	Reopened bool
 	// RevisitCount is the number of completed rewatch or reread runs after the first finish.
 	RevisitCount int
 	// ActiveRun is the in-progress rewatch or reread run, if any.
@@ -177,6 +180,24 @@ type Entry struct {
 // and no live tick. Derived, never stored, never a status.
 func (e Entry) InBacklog() bool {
 	return e.Title.IsAnime && e.Item.Status == core.StatusInProgress && !e.StatusByHand && e.LastWatchedAt == nil
+}
+
+// CanRevisit is whether a rewatch or reread can start (LIB-008): a finished title, or one in
+// progress only because more is to come (owner, 2026-12-22). A show says so itself, with every
+// aired regular episode ticked; a manga by having been finished (Reopened), since nobody knows how
+// many chapters are out. Albums have listens instead.
+func (e Entry) CanRevisit() bool {
+	switch {
+	case e.Title.Type == core.MediaAlbum:
+		return false
+	case e.Item.Status == core.StatusFinished:
+		return true
+	case e.Item.Status != core.StatusInProgress:
+		return false
+	case e.Title.Type == core.MediaShow:
+		return e.Progress != nil && e.Progress.AiredCount > 0 && e.Progress.NextEpisode == nil
+	}
+	return e.Title.Type == core.MediaManga && e.Reopened
 }
 
 // Fields are the entry's editable fields. StatusByHand stays nil, so a write built from them

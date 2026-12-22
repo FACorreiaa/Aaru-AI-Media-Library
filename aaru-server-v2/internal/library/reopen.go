@@ -45,7 +45,7 @@ func (s *Store) reopen(ctx context.Context, now time.Time, ids []uuid.UUID) ([]u
 	if err != nil || len(due) == 0 {
 		return nil, err
 	}
-	moved, err := s.q.LibraryReopen(ctx, sqlc.LibraryReopenParams{Now: now, ItemIds: due})
+	moved, err := s.q.LibraryReopen(ctx, sqlc.LibraryReopenParams{Now: &now, ItemIds: due})
 	if err != nil {
 		return nil, fmt.Errorf("reopen finished items: %w", err)
 	}

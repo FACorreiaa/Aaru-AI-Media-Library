@@ -2509,7 +2509,7 @@ export interface paths {
     }
     get?: never
     put?: never
-    /** Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409. */
+    /** Start an active rewatch or reread run, or log a completed one immediately. 422 unless the item's `canRevisit` is true. Starting when an active run already exists is 409. */
     post: operations['startLibraryRun']
     delete?: never
     options?: never
@@ -5606,6 +5606,8 @@ export interface components {
        *     and episode and season writes); lists and sync leave it out.
        */
       watchedEpisodes?: components['schemas']['EpisodeRef'][]
+      /** @description Whether a rewatch or reread can start (LIB-008): the item is finished, or in progress only because more is to come (a show with every aired episode watched, a releasing manga that was read). Never an album. Always sent; a client reading an older answer goes by `finished`. */
+      canRevisit?: boolean
       /** @description Completed rewatch or reread runs after the first watch or read. */
       revisitCount?: number
       activeRun?: components['schemas']['LibraryRunSummary']
