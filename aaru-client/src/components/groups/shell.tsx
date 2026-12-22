@@ -73,11 +73,13 @@ export { useVisiblePoll } from '../../lib/visible-poll'
 
 /** Collapses a burst of calls into one, `ms` after the last. */
 export function debounced(action: () => unknown, ms: number): () => void {
-  let timer: number | undefined
-  onCleanup(() => window.clearTimeout(timer))
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // Not `window.clearTimeout`: cleanups also run at the end of a server render, where there is no
+  // `window`. The throw kept the page's response open, so a refresh of Groups never loaded.
+  onCleanup(() => clearTimeout(timer))
   return () => {
-    window.clearTimeout(timer)
-    timer = window.setTimeout(() => void action(), ms)
+    clearTimeout(timer)
+    timer = setTimeout(() => void action(), ms)
   }
 }
 

@@ -120,6 +120,8 @@ export function AppleSignInButton(props: {
   })
 
   onCleanup(() => {
+    // A cleanup also runs at the end of a server render, where there is no document.
+    if (typeof document === 'undefined') return
     document.removeEventListener('AppleIDSignInOnSuccess', onSuccess)
     document.removeEventListener('AppleIDSignInOnFailure', onFailure)
   })

@@ -43,7 +43,7 @@ function message(error: unknown, fallback: string): string {
 export function useClosable(onClose: () => void) {
   const [open, setOpen] = createSignal(true)
   let timer: number | undefined
-  onCleanup(() => window.clearTimeout(timer))
+  onCleanup(() => clearTimeout(timer))
   const close = () => {
     if (!open()) return
     setOpen(false)
