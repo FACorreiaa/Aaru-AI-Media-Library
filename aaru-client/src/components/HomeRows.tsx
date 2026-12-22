@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/solid-router'
 import {
   Show,
+  children,
   createSignal,
   createUniqueId,
   onCleanup,
@@ -451,6 +452,8 @@ export function DiscoverCard(props: {
   details?: JSX.Element
 }) {
   const h = () => props.hit
+  // Resolved once, as in OwlEmpty (Brand.tsx): a second read would break hydration.
+  const details = children(() => props.details)
   const kind = () => kindOf(h().type, h().isAnime)
   // An album leads with its artist; the year stands where other kinds name a kind.
   const meta = () =>
@@ -508,14 +511,14 @@ export function DiscoverCard(props: {
       </Show>
       <p class="mt-2 line-clamp-2 text-sm font-medium">{h().title}</p>
       <Show
-        when={props.details}
+        when={details()}
         fallback={
           <Show when={meta()}>
             <p class="truncate text-xs text-muted">{meta()}</p>
           </Show>
         }
       >
-        {props.details}
+        {details()}
       </Show>
       <Show
         when={!h().libraryItemId}

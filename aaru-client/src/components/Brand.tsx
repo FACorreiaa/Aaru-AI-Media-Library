@@ -1,5 +1,5 @@
 import { createLink } from '@tanstack/solid-router'
-import { Show, splitProps } from 'solid-js'
+import { Show, children, splitProps } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 import type { JSX } from 'solid-js'
 import wordmark from '../assets/brand/wordmark.svg'
@@ -160,6 +160,11 @@ export function OwlEmpty(props: {
   class?: string
 }) {
   const sm = () => props.size === 'sm'
+  // Each slot is resolved once. Reading it in a Show's `when` and again in its body would build
+  // it twice, and the second copy has no server markup to hydrate: with a button or link in it,
+  // a page load crashed ("template is not a function").
+  const body = children(() => props.body)
+  const action = children(() => props.action)
   return (
     <div
       class={`flex flex-col items-center text-center ${sm() ? 'py-8' : 'py-14'} ${props.class ?? ''}`}
@@ -176,13 +181,11 @@ export function OwlEmpty(props: {
       >
         {props.title}
       </Dynamic>
-      <Show when={props.body}>
-        <p class="mt-2 max-w-sm text-sm text-balance text-muted">
-          {props.body}
-        </p>
+      <Show when={body()}>
+        <p class="mt-2 max-w-sm text-sm text-balance text-muted">{body()}</p>
       </Show>
-      <Show when={props.action}>
-        <div class="mt-6">{props.action}</div>
+      <Show when={action()}>
+        <div class="mt-6">{action()}</div>
       </Show>
     </div>
   )
