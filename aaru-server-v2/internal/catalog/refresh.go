@@ -23,6 +23,11 @@ const (
 	GenresRetryAfter = 7 * 24 * time.Hour
 	// DefaultRefreshLimit is shows, titles and books per pass.
 	DefaultRefreshLimit = 40
+	// MangaStatusStaleness is how often a tracked manga's status is asked again (PROG-007).
+	MangaStatusStaleness = 7 * 24 * time.Hour
+	// DefaultMangaLimit is manga per pass: one AniList read each, kept small because AniList's
+	// limit is low and search shares it.
+	DefaultMangaLimit = 10
 )
 
 // Refresher keeps tracked shows' episodes current (JOB-001's second kind). The
@@ -41,6 +46,8 @@ type Refresher struct {
 	GenreLimit int
 	// PageCountLimit is books per pass whose page count is filled; one Open Library read each.
 	PageCountLimit int
+	// MangaLimit is manga per pass whose status is checked; one AniList read each.
+	MangaLimit int
 	// Now defaults to time.Now.
 	Now func() time.Time
 	// Log defaults to slog.Default.
@@ -74,7 +81,7 @@ func (r *Refresher) lookupFailed(ctx context.Context, step string, id uuid.UUID,
 func NewRefresher(store *Store, catalog *Service) *Refresher {
 	return &Refresher{
 		Store: store, Catalog: catalog, PassLimit: DefaultRefreshLimit, GenreLimit: DefaultRefreshLimit,
-		PageCountLimit: DefaultRefreshLimit, Now: time.Now,
+		PageCountLimit: DefaultRefreshLimit, MangaLimit: DefaultMangaLimit, Now: time.Now,
 	}
 }
 
@@ -190,6 +197,43 @@ func (r *Refresher) FillPageCounts(ctx context.Context) (int, error) {
 	return len(due), nil
 }
 
+// RefreshManga keeps tracked manga's status current (PROG-007): a finished manga still releasing
+// goes back to in progress, so AniList is asked weekly for each one someone is reading or has
+// read. Every attempt is stamped first, so a manga AniList no longer knows is not asked every
+// pass. While AniList is down the pass stops at the first failure. Returns how many were checked.
+func (r *Refresher) RefreshManga(ctx context.Context) (int, error) {
+	if r.Catalog.Providers.AniList == nil || r.MangaLimit <= 0 {
+		return 0, nil
+	}
+	now := r.now()
+	due, err := r.Store.StaleTrackedManga(ctx, now.Add(-MangaStatusStaleness), r.MangaLimit)
+	if err != nil {
+		return 0, err
+	}
+	checked := 0
+	for _, manga := range due {
+		if err := ctx.Err(); err != nil {
+			return checked, err
+		}
+		if err := r.Store.MarkStatusChecked(ctx, manga.ID, now); err != nil {
+			return checked, err
+		}
+		checked++
+		found, err := r.Catalog.Providers.AniList.Hydrate(ctx, manga.IDs, core.MediaManga)
+		r.lookupFailed(ctx, "manga_status", manga.ID, err)
+		if provider.IsAniListOutage(err) {
+			break
+		}
+		if err != nil || found == nil {
+			continue
+		}
+		if err := r.Store.SaveMangaStatus(ctx, manga.ID, found.Status, found.Hit.ChapterCount, found.Hit.VolumeCount, now); err != nil {
+			return checked, err
+		}
+	}
+	return checked, nil
+}
+
 // RefreshWorker runs the refresher in the API process: every minute, and again
 // after a short pause while a full pass says more shows are waiting (an import's
 // backlog clears in minutes).
@@ -264,6 +308,13 @@ func (w *RefreshWorker) pass(ctx context.Context, log *slog.Logger, pause *time.
 	}
 	if pages > 0 {
 		log.Info("Book page counts filled", "count", pages)
+	}
+	manga, err := w.Refresher.RefreshManga(ctx)
+	if err != nil {
+		return err
+	}
+	if manga > 0 {
+		log.Info("Manga status checked", "count", manga)
 	}
 	return nil
 }

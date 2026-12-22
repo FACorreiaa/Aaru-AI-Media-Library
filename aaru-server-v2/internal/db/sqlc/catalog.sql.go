@@ -313,7 +313,7 @@ func (q *Queries) FillTitleIDs(ctx context.Context, arg FillTitleIDsParams) erro
 }
 
 const findTitle = `-- name: FindTitle :one
-SELECT id, type, title, original_title, year, synopsis, poster_url, tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, created_at, updated_at, is_anime, status, runtime_minutes, episodes_hydrated_at, backdrop_url, network, episodes_attempted_at, genres, genres_attempted_at, musicbrainz, byline, tracks_hydrated_at, artists_checked_at, page_count, page_count_attempted_at, chapter_count, volume_count FROM titles
+SELECT id, type, title, original_title, year, synopsis, poster_url, tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, created_at, updated_at, is_anime, status, runtime_minutes, episodes_hydrated_at, backdrop_url, network, episodes_attempted_at, genres, genres_attempted_at, musicbrainz, byline, tracks_hydrated_at, artists_checked_at, page_count, page_count_attempted_at, chapter_count, volume_count, latest_season, status_checked_at FROM titles
 WHERE type = $1
   AND (tmdb = $2 OR imdb = $3 OR trakt = $4 OR tvdb = $5
        OR isbn = $6 OR open_library = $7 OR anilist = $8
@@ -388,6 +388,8 @@ func (q *Queries) FindTitle(ctx context.Context, arg FindTitleParams) (Title, er
 		&i.PageCountAttemptedAt,
 		&i.ChapterCount,
 		&i.VolumeCount,
+		&i.LatestSeason,
+		&i.StatusCheckedAt,
 	)
 	return i, err
 }
@@ -562,6 +564,48 @@ func (q *Queries) MarkEpisodesAttempted(ctx context.Context, arg MarkEpisodesAtt
 	return err
 }
 
+const markStatusChecked = `-- name: MarkStatusChecked :exec
+UPDATE titles SET status_checked_at = $1 WHERE id = $2
+`
+
+type MarkStatusCheckedParams struct {
+	At *time.Time
+	ID uuid.UUID
+}
+
+func (q *Queries) MarkStatusChecked(ctx context.Context, arg MarkStatusCheckedParams) error {
+	_, err := q.db.Exec(ctx, markStatusChecked, arg.At, arg.ID)
+	return err
+}
+
+const saveMangaStatus = `-- name: SaveMangaStatus :exec
+UPDATE titles SET status = $1,
+    chapter_count = coalesce($2, chapter_count),
+    volume_count = coalesce($3, volume_count),
+    updated_at = $4
+WHERE id = $5
+`
+
+type SaveMangaStatusParams struct {
+	Status       *string
+	ChapterCount *int32
+	VolumeCount  *int32
+	At           time.Time
+	ID           uuid.UUID
+}
+
+// A count AniList stopped giving is kept: a manga's chapters are unknown while it releases.
+func (q *Queries) SaveMangaStatus(ctx context.Context, arg SaveMangaStatusParams) error {
+	_, err := q.db.Exec(ctx, saveMangaStatus,
+		arg.Status,
+		arg.ChapterCount,
+		arg.VolumeCount,
+		arg.At,
+		arg.ID,
+	)
+	return err
+}
+
 const showEpisodes = `-- name: ShowEpisodes :many
 SELECT season, episode, name, airs_at, airs_at_exact, runtime_minutes, tmdb_episode_id, overview, still_url
 FROM show_episodes WHERE title_id = $1 ORDER BY season, episode
@@ -609,36 +653,86 @@ func (q *Queries) ShowEpisodes(ctx context.Context, titleID uuid.UUID) ([]ShowEp
 	return items, nil
 }
 
+const staleTrackedManga = `-- name: StaleTrackedManga :many
+SELECT t.id FROM titles t
+WHERE t.type = 'manga' AND t.anilist IS NOT NULL
+  AND EXISTS (SELECT 1 FROM library_items li
+              WHERE li.title_id = t.id AND li.status IN ('in_progress', 'finished'))
+  AND (t.status_checked_at IS NULL OR t.status_checked_at < $1)
+ORDER BY t.status_checked_at NULLS FIRST, t.id
+LIMIT $2
+`
+
+type StaleTrackedMangaParams struct {
+	Stale *time.Time
+	Lim   int32
+}
+
+// Manga someone is reading or has read whose status AniList was not asked for in a week
+// (PROG-007): a finished manga still releasing goes back to in progress, so its status must stay
+// current. Never asked first.
+func (q *Queries) StaleTrackedManga(ctx context.Context, arg StaleTrackedMangaParams) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, staleTrackedManga, arg.Stale, arg.Lim)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []uuid.UUID{}
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const staleTrackedShows = `-- name: StaleTrackedShows :many
 SELECT t.id FROM titles t
 WHERE t.type = 'show'
-  AND (EXISTS (SELECT 1 FROM library_items li
-               WHERE li.title_id = t.id AND li.status IN ('wishlist', 'in_progress'))
-       OR EXISTS (SELECT 1 FROM list_items lst WHERE lst.title_id = t.id))
+  AND EXISTS (SELECT 1 FROM library_items li
+              WHERE li.title_id = t.id AND li.status IN ('wishlist', 'in_progress', 'finished')
+              UNION ALL
+              SELECT 1 FROM list_items lst WHERE lst.title_id = t.id)
   AND (t.episodes_attempted_at IS NULL OR t.episodes_attempted_at < $1)
   AND (t.episodes_hydrated_at IS NULL
        OR t.episodes_hydrated_at < $2
-       OR (t.episodes_hydrated_at < $3
+       OR (t.episodes_hydrated_at < $3 AND t.status IN ('returning', 'upcoming'))
+       OR (t.episodes_hydrated_at < $4
            AND EXISTS (SELECT 1 FROM show_episodes e
                        WHERE e.title_id = t.id
-                         AND e.airs_at BETWEEN $4 AND $5)))
-ORDER BY t.episodes_hydrated_at NULLS FIRST, t.id
-LIMIT $6
+                         AND e.airs_at BETWEEN $5 AND $6)))
+ORDER BY (EXISTS (SELECT 1 FROM library_items li
+                  WHERE li.title_id = t.id AND li.status IN ('wishlist', 'in_progress'))
+          OR EXISTS (SELECT 1 FROM list_items lst WHERE lst.title_id = t.id)) DESC,
+         t.episodes_hydrated_at NULLS FIRST, t.id
+LIMIT $7
 `
 
 type StaleTrackedShowsParams struct {
 	RetryAfter   *time.Time
 	DormantStale *time.Time
+	RunningStale *time.Time
 	AiringStale  *time.Time
 	WindowStart  *time.Time
 	WindowEnd    *time.Time
 	Lim          int32
 }
 
+// Shows someone tracks whose episodes are due: never loaded, older than 30 days, older than a day
+// while an episode airs near now, or older than 7 days while the show is still running (PROG-007:
+// how an announced season reaches a finished show). A finished item tracks its show too, so its
+// next season can reopen it; shows on a wishlist, in progress or on a list come first, so a
+// backlog of finished shows never holds up the ones airing.
 func (q *Queries) StaleTrackedShows(ctx context.Context, arg StaleTrackedShowsParams) ([]uuid.UUID, error) {
 	rows, err := q.db.Query(ctx, staleTrackedShows,
 		arg.RetryAfter,
 		arg.DormantStale,
+		arg.RunningStale,
 		arg.AiringStale,
 		arg.WindowStart,
 		arg.WindowEnd,
@@ -665,16 +759,18 @@ func (q *Queries) StaleTrackedShows(ctx context.Context, arg StaleTrackedShowsPa
 const stampEpisodesHydrated = `-- name: StampEpisodesHydrated :exec
 UPDATE titles SET backdrop_url = coalesce($1, backdrop_url),
     network = coalesce($2, network), episodes_hydrated_at = $3,
-    status = $4, updated_at = $3
-WHERE id = $5
+    status = $4, latest_season = coalesce($5, latest_season),
+    updated_at = $3
+WHERE id = $6
 `
 
 type StampEpisodesHydratedParams struct {
-	BackdropUrl *string
-	Network     *string
-	HydratedAt  *time.Time
-	Status      *string
-	ID          uuid.UUID
+	BackdropUrl  *string
+	Network      *string
+	HydratedAt   *time.Time
+	Status       *string
+	LatestSeason *int32
+	ID           uuid.UUID
 }
 
 // A provider that drops its art does not erase ours.
@@ -684,6 +780,7 @@ func (q *Queries) StampEpisodesHydrated(ctx context.Context, arg StampEpisodesHy
 		arg.Network,
 		arg.HydratedAt,
 		arg.Status,
+		arg.LatestSeason,
 		arg.ID,
 	)
 	return err
@@ -759,7 +856,7 @@ func (q *Queries) TitleAiring(ctx context.Context, arg TitleAiringParams) ([]Tit
 }
 
 const titleByID = `-- name: TitleByID :one
-SELECT id, type, title, original_title, year, synopsis, poster_url, tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, created_at, updated_at, is_anime, status, runtime_minutes, episodes_hydrated_at, backdrop_url, network, episodes_attempted_at, genres, genres_attempted_at, musicbrainz, byline, tracks_hydrated_at, artists_checked_at, page_count, page_count_attempted_at, chapter_count, volume_count FROM titles WHERE id = $1
+SELECT id, type, title, original_title, year, synopsis, poster_url, tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, created_at, updated_at, is_anime, status, runtime_minutes, episodes_hydrated_at, backdrop_url, network, episodes_attempted_at, genres, genres_attempted_at, musicbrainz, byline, tracks_hydrated_at, artists_checked_at, page_count, page_count_attempted_at, chapter_count, volume_count, latest_season, status_checked_at FROM titles WHERE id = $1
 `
 
 func (q *Queries) TitleByID(ctx context.Context, id uuid.UUID) (Title, error) {
@@ -801,6 +898,8 @@ func (q *Queries) TitleByID(ctx context.Context, id uuid.UUID) (Title, error) {
 		&i.PageCountAttemptedAt,
 		&i.ChapterCount,
 		&i.VolumeCount,
+		&i.LatestSeason,
+		&i.StatusCheckedAt,
 	)
 	return i, err
 }
@@ -817,7 +916,7 @@ func (q *Queries) TitleGenres(ctx context.Context, id uuid.UUID) ([]string, erro
 }
 
 const titlesByIDs = `-- name: TitlesByIDs :many
-SELECT id, type, title, original_title, year, synopsis, poster_url, tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, created_at, updated_at, is_anime, status, runtime_minutes, episodes_hydrated_at, backdrop_url, network, episodes_attempted_at, genres, genres_attempted_at, musicbrainz, byline, tracks_hydrated_at, artists_checked_at, page_count, page_count_attempted_at, chapter_count, volume_count FROM titles WHERE id = ANY($1::uuid[])
+SELECT id, type, title, original_title, year, synopsis, poster_url, tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, created_at, updated_at, is_anime, status, runtime_minutes, episodes_hydrated_at, backdrop_url, network, episodes_attempted_at, genres, genres_attempted_at, musicbrainz, byline, tracks_hydrated_at, artists_checked_at, page_count, page_count_attempted_at, chapter_count, volume_count, latest_season, status_checked_at FROM titles WHERE id = ANY($1::uuid[])
 `
 
 func (q *Queries) TitlesByIDs(ctx context.Context, ids []uuid.UUID) ([]Title, error) {
@@ -865,6 +964,8 @@ func (q *Queries) TitlesByIDs(ctx context.Context, ids []uuid.UUID) ([]Title, er
 			&i.PageCountAttemptedAt,
 			&i.ChapterCount,
 			&i.VolumeCount,
+			&i.LatestSeason,
+			&i.StatusCheckedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -877,7 +978,7 @@ func (q *Queries) TitlesByIDs(ctx context.Context, ids []uuid.UUID) ([]Title, er
 }
 
 const titlesMissingGenres = `-- name: TitlesMissingGenres :many
-SELECT t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count FROM titles t
+SELECT t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count, t.latest_season, t.status_checked_at FROM titles t
 WHERE t.type NOT IN ('book', 'album') AND t.genres = '{}'
   AND (t.genres_attempted_at IS NULL OR t.genres_attempted_at < $1)
   AND (EXISTS (SELECT 1 FROM library_items li WHERE li.title_id = t.id)
@@ -937,6 +1038,8 @@ func (q *Queries) TitlesMissingGenres(ctx context.Context, arg TitlesMissingGenr
 			&i.PageCountAttemptedAt,
 			&i.ChapterCount,
 			&i.VolumeCount,
+			&i.LatestSeason,
+			&i.StatusCheckedAt,
 		); err != nil {
 			return nil, err
 		}

@@ -44,6 +44,7 @@ type entryRow struct {
 	bookPercent                                         *float64
 	mangaChapter, mangaVolume                           *int32
 	statusByHand                                        bool
+	reopened                                            bool
 	updatedMicros                                       int64
 	typ, title                                          string
 	originalTitle                                       *string
@@ -82,6 +83,7 @@ func (s *Store) entryRows(ctx context.Context, user uuid.UUID, now time.Time, q 
 	sql := `
 SELECT li.id, li.title_id, li.status, li.rating, li.notes, li.is_owned, li.added_at, li.updated_at,
     li.finished_at, li.book_page, li.book_percent, li.manga_chapter, li.manga_volume, li.status_by_hand,
+    li.reopened_at IS NOT NULL AS reopened,
     (extract(epoch FROM li.updated_at) * 1000000)::bigint AS updated_micros,
     t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.backdrop_url, t.network, t.is_anime,
     t.byline, t.page_count, t.chapter_count, t.volume_count, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn,
@@ -138,6 +140,7 @@ ORDER BY li.updated_at DESC, li.id DESC LIMIT ` + limitParam + `::bigint`
 		if err := rows.Scan(
 			&r.id, &r.titleID, &r.status, &r.rating, &r.notes, &r.isOwned, &r.addedAt, &r.updatedAt,
 			&r.finishedAt, &r.bookPage, &r.bookPercent, &r.mangaChapter, &r.mangaVolume, &r.statusByHand,
+			&r.reopened,
 			&r.updatedMicros,
 			&r.typ, &r.title, &r.originalTitle, &r.year, &r.synopsis, &r.posterURL, &r.backdropURL, &r.network, &r.isAnime,
 			&r.byline, &r.pageCount, &r.chapterCount, &r.volumeCount, &r.tmdb, &r.imdb, &r.trakt, &r.tvdb, &r.isbn,
@@ -192,7 +195,10 @@ func (r entryRow) entry(user uuid.UUID) (Entry, bool) {
 		},
 		IsAnime: r.isAnime,
 	}
-	e := Entry{Item: item, Title: title, LastWatchedAt: utcPtr(r.lastWatchedAt), StatusByHand: r.statusByHand, RevisitCount: int(r.revisitCount)}
+	e := Entry{
+		Item: item, Title: title, LastWatchedAt: utcPtr(r.lastWatchedAt), StatusByHand: r.statusByHand,
+		Reopened: r.reopened, RevisitCount: int(r.revisitCount),
+	}
 	switch typ {
 	case core.MediaBook:
 		e.BookProgress = &BookPosition{Page: iptr(r.bookPage), Percent: r.bookPercent}

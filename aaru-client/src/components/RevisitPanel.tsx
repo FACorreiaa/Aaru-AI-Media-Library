@@ -8,6 +8,7 @@ import {
 } from '~/components/ui'
 import type { LibraryEntry } from '../lib/library/model'
 import type { components } from '../lib/api/schema'
+import { canRevisit } from '../lib/title/revisit'
 import type { LibraryRun } from '../lib/title/model'
 
 // Rewatch & reread controls and history panel for the Title room (movies, shows, anime, books,
@@ -49,12 +50,11 @@ export function RevisitActions(props: {
   const type = () => props.entry.title.type
   const noun = () => revisitNoun(type())
   const isMovie = () => type() === 'movie'
-  const canRevisit = () =>
-    props.entry.status === 'finished' && type() !== 'album'
   const countLabel = () => revisitCountLabel(type(), props.entry.revisitCount)
 
   return (
-    <Show when={canRevisit()}>
+    // An open run keeps Finish and Cancel whatever the item's status has become.
+    <Show when={props.entry.activeRun || canRevisit(props.entry)}>
       <Show
         when={props.entry.activeRun}
         fallback={

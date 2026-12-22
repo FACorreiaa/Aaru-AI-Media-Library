@@ -2492,7 +2492,7 @@ export interface paths {
     }
     get?: never
     put?: never
-    /** Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished; a running one moves back to in progress when an episode it has not ticked airs. 422 for anything but a show. */
+    /** Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while more is to come: an episode still to air or a season the catalog lists with no episodes yet (PROG-007). 422 for anything but a show. */
     post: operations['markShowWatched']
     delete?: never
     options?: never
@@ -2509,7 +2509,7 @@ export interface paths {
     }
     get?: never
     put?: never
-    /** Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409. */
+    /** Start an active rewatch or reread run, or log a completed one immediately. 422 unless the item's `canRevisit` is true. Starting when an active run already exists is 409. */
     post: operations['startLibraryRun']
     delete?: never
     options?: never
@@ -5517,7 +5517,7 @@ export interface components {
       status?: components['schemas']['LibraryStatus']
     }
     LibraryItemPatch: {
-      /** @description `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005): a running show moves back to in progress when an episode it has not ticked airs. */
+      /** @description `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with more to come (an episode still to air, a season the catalog lists) or a manga still releasing is answered as in progress (PROG-007). */
       status?: components['schemas']['LibraryStatus']
       /** @description 1–10 in 0.5 steps. */
       rating?: number
@@ -5606,6 +5606,8 @@ export interface components {
        *     and episode and season writes); lists and sync leave it out.
        */
       watchedEpisodes?: components['schemas']['EpisodeRef'][]
+      /** @description Whether a rewatch or reread can start (LIB-008): the item is finished, or in progress only because more is to come (a show with every aired episode watched, a releasing manga that was read). Never an album. Always sent; a client reading an older answer goes by `finished`. */
+      canRevisit?: boolean
       /** @description Completed rewatch or reread runs after the first watch or read. */
       revisitCount?: number
       activeRun?: components['schemas']['LibraryRunSummary']

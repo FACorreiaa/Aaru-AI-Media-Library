@@ -144,3 +144,55 @@ func TestDeletingARunIsUndoneWithItsTicks(t *testing.T) {
 		`SELECT count(*)::int FROM library_run_episodes WHERE run_id = $1`, uuid.MustParse(runID)).Scan(&ticks))
 	assert.Equal(t, 2, ticks)
 }
+
+func TestACaughtUpShowWithMoreToComeCanBeRewatched(t *testing.T) { // LIB-008, PROG-007; owner 2026-12-22
+	env := newLibEnv(t)
+	show := env.add("show", env.stubShow("Slow Horses", catalog.StatusReturning, 1, 3, true))
+	runs := patchPath(show) + "/runs"
+	assert.Equal(t, false, env.json(http.MethodGet, patchPath(show), nil)["canRevisit"], "nothing watched yet")
+	assert.Equal(t, http.StatusUnprocessableEntity, env.send(http.MethodPost, runs, map[string]any{}).Code)
+
+	env.json(http.MethodPut, patchPath(show)+"/episodes/1/1", map[string]any{"watched": true})
+	midway := env.json(http.MethodGet, patchPath(show), nil)
+	assert.Equal(t, "in_progress", midway["status"])
+	assert.Equal(t, false, midway["canRevisit"], "S1E2 aired and is not watched")
+	assert.Equal(t, http.StatusUnprocessableEntity, env.send(http.MethodPost, runs, map[string]any{}).Code)
+
+	caughtUp := env.json(http.MethodPatch, patchPath(show), map[string]any{"status": "finished"})
+	require.Equal(t, "in_progress", caughtUp["status"], "S1E3 is still to air")
+	assert.Equal(t, true, caughtUp["canRevisit"])
+	started := env.json(http.MethodPost, runs, map[string]any{})
+	assert.NotNil(t, started["activeRun"])
+	assert.Equal(t, "in_progress", started["status"], "a rewatch never moves the item's status")
+
+	// S1E3 airs mid-rewatch: no new run, but the open one goes on.
+	env.exec(`UPDATE show_episodes SET airs_at = now() - interval '1 hour' FROM library_items li
+		WHERE li.id = $1 AND show_episodes.title_id = li.title_id AND season = 1 AND episode = 3`, uuid.MustParse(show))
+	aired := env.json(http.MethodGet, patchPath(show), nil)
+	assert.Equal(t, false, aired["canRevisit"])
+	run := aired["activeRun"].(map[string]any)["id"].(string)
+	done := env.json(http.MethodPatch, runs+"/"+run, map[string]any{"finished": true})
+	assert.EqualValues(t, 1, done["revisitCount"])
+}
+
+func TestAReadReleasingMangaCanBeReread(t *testing.T) { // LIB-008, PROG-007; owner 2026-12-22
+	env := newLibEnv(t)
+	item := env.addBody(map[string]any{"mediaRef": map[string]any{"type": "manga", "ids": map[string]string{"anilist": env.stubManga("One Piece")}}})
+	env.exec(`UPDATE titles SET status = 'returning' FROM library_items li WHERE li.title_id = titles.id AND li.id = $1`, uuid.MustParse(item))
+	runs := patchPath(item) + "/runs"
+
+	first := env.json(http.MethodPatch, patchPath(item), map[string]any{"status": "in_progress", "mangaChapter": 5})
+	assert.Equal(t, false, first["canRevisit"], "a first read is not a reread")
+	assert.Equal(t, http.StatusUnprocessableEntity, env.send(http.MethodPost, runs, map[string]any{}).Code)
+
+	read := env.json(http.MethodPatch, patchPath(item), map[string]any{"status": "finished"})
+	require.Equal(t, "in_progress", read["status"], "still releasing")
+	assert.Equal(t, true, read["canRevisit"])
+	rated := env.json(http.MethodPatch, patchPath(item), map[string]any{"rating": 9})
+	assert.Equal(t, true, rated["canRevisit"], "a rating does not forget it was read")
+	assert.NotNil(t, env.json(http.MethodPost, runs, map[string]any{})["activeRun"])
+
+	env.json(http.MethodPatch, patchPath(item), map[string]any{"status": "wishlist"})
+	again := env.json(http.MethodPatch, patchPath(item), map[string]any{"status": "in_progress"})
+	assert.Equal(t, false, again["canRevisit"], "a status change starts over")
+}

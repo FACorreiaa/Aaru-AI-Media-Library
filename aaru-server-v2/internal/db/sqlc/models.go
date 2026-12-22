@@ -111,6 +111,8 @@ type Title struct {
 	PageCountAttemptedAt *time.Time
 	ChapterCount         *int32
 	VolumeCount          *int32
+	LatestSeason         *int32
+	StatusCheckedAt      *time.Time
 }
 
 type World struct {

@@ -17,6 +17,9 @@ const (
 	AiringWindow = 30 * 24 * time.Hour
 	// AiringStaleness is how old an airing show's episodes may get.
 	AiringStaleness = 24 * time.Hour
+	// RunningStaleness is how old a running show's episodes may get when nothing airs near now:
+	// a week, so a season announced for a show someone finished reaches it soon (PROG-007).
+	RunningStaleness = 7 * 24 * time.Hour
 	// DormantStaleness is how old any other show's episodes, or an album's tracks, may get.
 	DormantStaleness = 30 * 24 * time.Hour
 	// AllLimit is the All scope's cap on merged hits.
@@ -274,13 +277,17 @@ func (s *Service) albumDetail(ctx context.Context, title core.Title, state State
 }
 
 // NeedsHydration is true when episodes were never hydrated, or are older than their
-// window: 24h while an episode airs within 30 days, 30 days otherwise.
+// window: 24h while an episode airs within 30 days, a week while the show is still running,
+// 30 days otherwise.
 func (s *Service) NeedsHydration(state State, episodes []Episode) bool {
 	if state.EpisodesHydratedAt == nil {
 		return true
 	}
 	now := s.now()
 	window := DormantStaleness
+	if state.Status != nil && (*state.Status == StatusReturning || *state.Status == StatusUpcoming) {
+		window = RunningStaleness
+	}
 	for _, e := range episodes {
 		if e.AirsAt == nil {
 			continue

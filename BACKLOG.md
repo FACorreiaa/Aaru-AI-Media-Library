@@ -299,7 +299,11 @@ to it. Left for later, because code alone cannot settle them:
   unread and mentions in one walk; `GroupChannels` 10 to 50 ms. The cost follows how much is unread, so
   a stored counter waits until real groups get near this size. `ScheduleContinueWatching` (3 ms, 92 ms
   with every one of 1,000 shows caught up), `BoardFeed` (10 ms) and `LibraryReopenAired` (150 ms for
-  60,000 finished shows, on a five-minute worker) need nothing.
+  60,000 finished shows, on a five-minute worker) need nothing. Since PROG-007
+  (2026-12-20) the reopen asks `LibraryMoreToCome`, which checks every finished item rather than
+  recent airings: 560 ms warm, 1.7 s cold, for 60,000 finished shows with 3 million ticks (Postgres
+  18, laptop), against a 30 s statement timeout on the same five-minute worker. A tap or an import
+  asks it for its own items only.
 
 ## Decisions recorded 2026-10-28
 
@@ -1956,7 +1960,13 @@ sync) and `runs` (single-item answers). Albums are refused: they have listens. P
 decision above. Badges: Encore, Comfort Film, By Heart (hidden), Second Viewing, Rewatch Club, Deja
 View, Dog-Eared, Worn Spine.
 
-**Clients.** The Title room shows Start (not for a film) and Log for a finished title, with the
+**When one can start** (owner, 2026-12-22): `LibraryEntry.canRevisit`, the server's rule. A finished
+title, or one in progress only because more is to come (PROG-007): a show with every aired regular
+episode ticked, or a manga that was read and reopened because it still releases
+(`library_items.reopened_at`, migration 00025, cleared when the status changes). An open run keeps
+Finish and Cancel whatever the status becomes.
+
+**Clients.** The Title room shows Start (not for a film) and Log when `canRevisit`, with the
 count ("Watched 3×"); an open run shows its progress, a reread's page or chapter, Finish and Stop,
 and a show's season map ticks the rewatch, with a switch back to the first watch's ticks. Finished
 runs are listed, each removable. Now lists an open run beside items in progress.
@@ -2065,12 +2075,49 @@ show as finished, do the same. The ticks are undated (journal kind `show`, like 
 show finishes, running or not (owner, 2026-10-30, replacing "a running one stays in progress"); a
 finished show moves back to `in_progress` when a regular episode it has not ticked airs after it
 finished (a new season, or next week's episode), checked every five minutes over the last seven
-days. Not journaled: nothing to undo. iOS: long press on
+days. Not journaled: nothing to undo. Widened to "announced" by PROG-007 (owner, 2026-12-20): a
+show with more to come is Watching as soon as the catalog lists it. iOS: long press on
 Library and Home cards, and the status picker. Web: a card menu (⋯, right-click, long press) and
 the status select. Both show "Marked N episodes · Undo".
 
 **Done when:** one request ticks a 60-episode show in one undoable action, unaired episodes stay
 unticked, and this week's Insights does not move.
+
+### PROG-007 · Watching means more to come · M · owner, 2026-12-20
+**Needs:** PROG-005, MNG-001.
+A finished item with more to come is `in_progress` again (Watching, Reading). The owner marked
+*Slow Horses* Watched after six seasons; season 7 is announced, so it should read Watching. This
+widens PROG-005's reopen from "a new episode aired" to "the catalog lists more":
+
+- **A. Aired:** a regular episode the item has not ticked aired after it finished, within the
+  last 14 days (was 7: longer than a running show's weekly refresh).
+- **B. Upcoming:** a regular episode it has not ticked is dated after now, or undated while the
+  show runs and no later episode has aired (an old episode TMDB left undated is not news).
+- **C. Announced season:** TMDB lists a regular season with no episodes yet (`titles.latest_season`
+  above the highest stored season) and the show runs.
+- **D. Releasing manga:** AniList says `RELEASING` or `HIATUS` (stored `returning`).
+
+Shows and anime share the rule (anime is a show). Films, books and albums do not: a sequel is
+another title, and a Relation never writes to the library; an AniList-only anime's next cour is
+another title too. `on_hold` and `dropped` are never touched. Not journaled, `status_by_hand`
+kept, as before. Finish points are once per title (`FinishRoot`), so a reopen and a second finish
+earn nothing twice.
+
+How it gets there: the catalog refresher now loads shows with a `finished` item too (after the
+wishlist, in-progress and listed ones, so a backlog of finished shows never holds up airing ones),
+and a running show (`returning`, `upcoming`) is reloaded weekly instead of monthly, on the title
+page's read as well. It asks AniList weekly for the status and counts of every manga someone is
+reading or has read (`titles.status_checked_at`, 10 a pass, stopping at an outage). The reopen
+runs every five minutes (`library-reopen`) and right after every committed write and import on
+the items it touched, so Watched on a show whose next season is listed answers Watching in the
+same reply, and an import or MAL's read-back never leaves one finished. Undo of that tap still
+restores the status before it. Migration 00024.
+
+**Done when:** Slow Horses, marked Watched with season 7 listed, reads Watching on every client; a
+finished show whose refresh finds a new season reopens without anyone opening its page; a
+releasing manga marked Read reads Reading; an ended show and an ended manga stay finished.
+
+A reopened title can still be rewatched or reread (LIB-008, 2026-12-22).
 
 ### PROG-006 · Season watched from Tonight · S · owner, 2026-10-23
 **Needs:** PROG-003, AG-005.

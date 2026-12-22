@@ -1,32 +1,71 @@
 package library
 
 import (
+	"aaru-go-api/internal/core"
 	"aaru-go-api/internal/db/sqlc"
 	"aaru-go-api/internal/metrics"
 	"context"
+	"fmt"
 	"log/slog"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 const (
-	// ReopenInterval is how often finished shows are checked for a new episode. Shorter than the
+	// ReopenInterval is how often finished items are checked for more to come. Shorter than the
 	// airing notifier's ten minutes, so a reopened show is in progress before its alert is due.
 	ReopenInterval = 5 * time.Minute
-	// ReopenWindow is how far back an airing counts as new.
-	ReopenWindow = 7 * 24 * time.Hour
+	// ReopenWindow is how far back an airing counts as new. Longer than the week a running show's
+	// episodes may age before the refresher reloads them (catalog.RunningStaleness), so an episode
+	// that arrives already aired is still caught.
+	ReopenWindow = 14 * 24 * time.Hour
 )
 
-// ReopenAired moves finished shows back to in progress when a regular episode they have not
-// ticked aired after they were finished, within ReopenWindow of now (owner, 2026-10-30): Watched
-// on a running show means caught up, and a new season or next week's episode makes it Watching
-// again. Not a user's write, so it is not journaled. Returns how many items moved.
-func (s *Store) ReopenAired(ctx context.Context, now time.Time) (int, error) {
-	since := now.Add(-ReopenWindow)
-	n, err := s.q.LibraryReopenAired(ctx, sqlc.LibraryReopenAiredParams{Now: now, Since: &since})
-	return int(n), err
+// Reopen moves finished items with more to come back to in progress (PROG-007; owner 2026-10-30,
+// widened to "announced" 2026-12-20): a show with an episode the user has not ticked that aired
+// since it was finished or is still to air, or a season the catalog lists with no episodes yet,
+// and a manga still releasing. Watched on a running show means caught up. Not a user's write, so
+// it is not journaled. Returns the items that moved.
+func (s *Store) Reopen(ctx context.Context, now time.Time) ([]uuid.UUID, error) {
+	return s.reopen(ctx, now, nil)
 }
 
-// ReopenWorker runs ReopenAired every five minutes in the API process.
+// ReopenItems is Reopen for these items only: run after a write that may have finished them (a
+// user's own tap, an import), so the item never reads Watched until the next pass.
+func (s *Store) ReopenItems(ctx context.Context, ids []uuid.UUID) ([]uuid.UUID, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	return s.reopen(ctx, s.now(), ids)
+}
+
+func (s *Store) reopen(ctx context.Context, now time.Time, ids []uuid.UUID) ([]uuid.UUID, error) {
+	due, err := s.moreToCome(ctx, now, ids, []string{string(core.StatusFinished)})
+	if err != nil || len(due) == 0 {
+		return nil, err
+	}
+	moved, err := s.q.LibraryReopen(ctx, sqlc.LibraryReopenParams{Now: &now, ItemIds: due})
+	if err != nil {
+		return nil, fmt.Errorf("reopen finished items: %w", err)
+	}
+	return moved, nil
+}
+
+// moreToCome is which of these items (every item when ids is nil) in one of statuses has more to
+// come (LibraryMoreToCome).
+func (s *Store) moreToCome(ctx context.Context, now time.Time, ids []uuid.UUID, statuses []string) ([]uuid.UUID, error) {
+	since := now.Add(-ReopenWindow)
+	due, err := s.q.LibraryMoreToCome(ctx, sqlc.LibraryMoreToComeParams{
+		Statuses: statuses, ItemIds: ids, Since: &since, Now: &now,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("items with more to come: %w", err)
+	}
+	return due, nil
+}
+
+// ReopenWorker runs Reopen every five minutes in the API process.
 type ReopenWorker struct {
 	Store    *Store
 	Log      *slog.Logger
@@ -48,7 +87,7 @@ func (w *ReopenWorker) Run(ctx context.Context) error {
 		log = slog.Default()
 	}
 	for ctx.Err() == nil {
-		n, err := w.Store.ReopenAired(ctx, w.Store.now())
+		moved, err := w.Store.Reopen(ctx, w.Store.now())
 		if ctx.Err() == nil {
 			metrics.WorkerPass(w.Name(), err)
 		}
@@ -57,8 +96,8 @@ func (w *ReopenWorker) Run(ctx context.Context) error {
 			return nil
 		case err != nil:
 			log.Error("Library reopen pass failed", "error", err.Error())
-		case n > 0:
-			log.Info("Finished shows reopened", "count", n)
+		case len(moved) > 0:
+			log.Info("Finished items reopened", "count", len(moved))
 		}
 		select {
 		case <-ctx.Done():

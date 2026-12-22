@@ -153,7 +153,7 @@ func (q *Queries) TonightItemDates(ctx context.Context, arg TonightItemDatesPara
 
 const tonightReading = `-- name: TonightReading :many
 
-SELECT li.id AS item_id, t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count, li.book_page, li.book_percent, li.updated_at
+SELECT li.id AS item_id, t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count, t.latest_season, t.status_checked_at, li.book_page, li.book_percent, li.updated_at
 FROM library_items li JOIN titles t ON t.id = li.title_id AND t.type = 'book'
 WHERE li.user_id = $1 AND li.status = 'in_progress'
 ORDER BY li.updated_at DESC, li.id DESC
@@ -220,6 +220,8 @@ func (q *Queries) TonightReading(ctx context.Context, arg TonightReadingParams) 
 			&i.Title.PageCountAttemptedAt,
 			&i.Title.ChapterCount,
 			&i.Title.VolumeCount,
+			&i.Title.LatestSeason,
+			&i.Title.StatusCheckedAt,
 			&i.BookPage,
 			&i.BookPercent,
 			&i.UpdatedAt,

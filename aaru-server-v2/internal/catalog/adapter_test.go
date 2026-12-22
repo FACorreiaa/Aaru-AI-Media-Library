@@ -87,6 +87,21 @@ func TestTMDBEpisodesSpanEverySeason(t *testing.T) {
 	assert.Nil(t, result.Episodes[1].StillURL)
 }
 
+func TestTMDBEpisodesNameTheAnnouncedSeason(t *testing.T) { // PROG-007
+	stub := routes(map[string]string{
+		"/tv/1": `{"id":1,"name":"Slow Horses","status":"Returning Series",
+		 "seasons":[{"season_number":0},{"season_number":1},{"season_number":2}]}`,
+		"/tv/1/season/0": `{"episodes":[{"id":9,"season_number":0,"episode_number":1,"air_date":"2022-01-01"}]}`,
+		"/tv/1/season/1": `{"episodes":[{"id":1,"season_number":1,"episode_number":1,"air_date":"2022-04-01"}]}`,
+		"/tv/1/season/2": `{"episodes":[]}`,
+	})
+	result, err := (&TMDB{Client: testClient(stub, "tmdb"), APIKey: "k"}).Episodes(context.Background(), core.ExternalIDs{TMDB: "1"})
+	require.NoError(t, err)
+	require.NotNil(t, result.LatestSeason)
+	assert.Equal(t, 2, *result.LatestSeason, "season 2 is listed with no episodes yet; specials do not count")
+	require.Len(t, result.Episodes, 2)
+}
+
 func TestOpenLibrarySearchNormalizesISBN(t *testing.T) {
 	stub := routes(map[string]string{"/search.json": `{"docs":[{"key":"/works/OL893415W","title":"Dune","first_publish_year":1965,
 	  "isbn":["0441172717","9780441172719"],"cover_i":123,"author_name":["Frank Herbert"],"number_of_pages_median":412}]}`})

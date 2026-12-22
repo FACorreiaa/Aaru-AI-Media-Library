@@ -867,12 +867,12 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/library/items/{id}/seasons/{season}/watched`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/seasons/{season}/watched/post(markSeasonWatched)`.
     func markSeasonWatched(_ input: Operations.MarkSeasonWatched.Input) async throws -> Operations.MarkSeasonWatched.Output
-    /// Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished; a running one moves back to in progress when an episode it has not ticked airs. 422 for anything but a show.
+    /// Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while more is to come: an episode still to air or a season the catalog lists with no episodes yet (PROG-007). 422 for anything but a show.
     ///
     /// - Remark: HTTP `POST /v1/library/items/{id}/watched`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/watched/post(markShowWatched)`.
     func markShowWatched(_ input: Operations.MarkShowWatched.Input) async throws -> Operations.MarkShowWatched.Output
-    /// Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+    /// Start an active rewatch or reread run, or log a completed one immediately. 422 unless the item's `canRevisit` is true. Starting when an active run already exists is 409.
     ///
     /// - Remark: HTTP `POST /v1/library/items/{id}/runs`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)`.
@@ -3240,7 +3240,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished; a running one moves back to in progress when an episode it has not ticked airs. 422 for anything but a show.
+    /// Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while more is to come: an episode still to air or a season the catalog lists with no episodes yet (PROG-007). 422 for anything but a show.
     ///
     /// - Remark: HTTP `POST /v1/library/items/{id}/watched`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/watched/post(markShowWatched)`.
@@ -3253,7 +3253,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+    /// Start an active rewatch or reread run, or log a completed one immediately. 422 unless the item's `canRevisit` is true. Starting when an active run already exists is 409.
     ///
     /// - Remark: HTTP `POST /v1/library/items/{id}/runs`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)`.
@@ -13032,7 +13032,7 @@ public enum Components {
         }
         /// - Remark: Generated from `#/components/schemas/LibraryItemPatch`.
         public struct LibraryItemPatch: Codable, Hashable, Sendable {
-            /// `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005): a running show moves back to in progress when an episode it has not ticked airs.
+            /// `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with more to come (an episode still to air, a season the catalog lists) or a manga still releasing is answered as in progress (PROG-007).
             ///
             /// - Remark: Generated from `#/components/schemas/LibraryItemPatch/status`.
             public var status: Components.Schemas.LibraryStatus?
@@ -13074,7 +13074,7 @@ public enum Components {
             /// Creates a new `LibraryItemPatch`.
             ///
             /// - Parameters:
-            ///   - status: `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005): a running show moves back to in progress when an episode it has not ticked airs.
+            ///   - status: `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with more to come (an episode still to air, a season the catalog lists) or a manga still releasing is answered as in progress (PROG-007).
             ///   - rating: 1–10 in 0.5 steps.
             ///   - notes:
             ///   - isOwned:
@@ -13380,6 +13380,10 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/LibraryEntry/watchedEpisodes`.
             public var watchedEpisodes: [Components.Schemas.EpisodeRef]?
+            /// Whether a rewatch or reread can start (LIB-008): the item is finished, or in progress only because more is to come (a show with every aired episode watched, a releasing manga that was read). Never an album. Always sent; a client reading an older answer goes by `finished`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/LibraryEntry/canRevisit`.
+            public var canRevisit: Swift.Bool?
             /// Completed rewatch or reread runs after the first watch or read.
             ///
             /// - Remark: Generated from `#/components/schemas/LibraryEntry/revisitCount`.
@@ -13408,6 +13412,7 @@ public enum Components {
             ///   - lastWatchedAt: The newest episode tick the user made in Aaru. Imported, pulled and restored ticks do not count. Absent when there is none.
             ///   - inBacklog: APP-018 · an anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. Derived on every read; the status stays `in_progress`. Library's Now leaves these out of Watching.
             ///   - watchedEpisodes: Every watched episode of a show, in order. Only on single-item responses (the item,
+            ///   - canRevisit: Whether a rewatch or reread can start (LIB-008): the item is finished, or in progress only because more is to come (a show with every aired episode watched, a releasing manga that was read). Never an album. Always sent; a client reading an older answer goes by `finished`.
             ///   - revisitCount: Completed rewatch or reread runs after the first watch or read.
             ///   - activeRun:
             ///   - runs: All rewatch or reread runs, newest first. Only on single-item responses (the item, and run writes); lists and sync leave it out.
@@ -13427,6 +13432,7 @@ public enum Components {
                 lastWatchedAt: Foundation.Date? = nil,
                 inBacklog: Swift.Bool,
                 watchedEpisodes: [Components.Schemas.EpisodeRef]? = nil,
+                canRevisit: Swift.Bool? = nil,
                 revisitCount: Swift.Int? = nil,
                 activeRun: Components.Schemas.LibraryRunSummary? = nil,
                 runs: [Components.Schemas.LibraryRun]? = nil
@@ -13446,6 +13452,7 @@ public enum Components {
                 self.lastWatchedAt = lastWatchedAt
                 self.inBacklog = inBacklog
                 self.watchedEpisodes = watchedEpisodes
+                self.canRevisit = canRevisit
                 self.revisitCount = revisitCount
                 self.activeRun = activeRun
                 self.runs = runs
@@ -13466,6 +13473,7 @@ public enum Components {
                 case lastWatchedAt
                 case inBacklog
                 case watchedEpisodes
+                case canRevisit
                 case revisitCount
                 case activeRun
                 case runs
@@ -41498,7 +41506,7 @@ public enum Operations {
             }
         }
     }
-    /// Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished; a running one moves back to in progress when an episode it has not ticked airs. 422 for anything but a show.
+    /// Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while more is to come: an episode still to air or a season the catalog lists with no episodes yet (PROG-007). 422 for anything but a show.
     ///
     /// - Remark: HTTP `POST /v1/library/items/{id}/watched`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/watched/post(markShowWatched)`.
@@ -41645,7 +41653,7 @@ public enum Operations {
             }
         }
     }
-    /// Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+    /// Start an active rewatch or reread run, or log a completed one immediately. 422 unless the item's `canRevisit` is true. Starting when an active run already exists is 409.
     ///
     /// - Remark: HTTP `POST /v1/library/items/{id}/runs`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)`.

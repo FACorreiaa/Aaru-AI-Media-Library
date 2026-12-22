@@ -214,7 +214,16 @@ func (t *TMDB) Episodes(ctx context.Context, ids core.ExternalIDs) (*Episodes, e
 	slices.SortStableFunc(episodes, func(a, b Episode) int {
 		return cmp.Or(cmp.Compare(a.Season, b.Season), cmp.Compare(a.Episode, b.Episode))
 	})
-	return &Episodes{Status: show.titleStatus(), Episodes: episodes, BackdropURL: show.backdropURL(), Network: show.network()}, nil
+	var latest *int
+	for _, summary := range show.Seasons {
+		if summary.SeasonNumber > 0 && (latest == nil || summary.SeasonNumber > *latest) {
+			latest = intPtr(summary.SeasonNumber)
+		}
+	}
+	return &Episodes{
+		Status: show.titleStatus(), Episodes: episodes, BackdropURL: show.backdropURL(), Network: show.network(),
+		LatestSeason: latest,
+	}, nil
 }
 
 func tmdbKind(mediaType core.MediaType) (string, error) {

@@ -122,7 +122,10 @@ Recommended: `status` is consumption only; ownership is `isOwned: Bool`.
 - Show: map of watched episode ids or `(season, episode)` pairs; plus optional `currentSeason` / `currentEpisode`
 - Movie: watched boolean is implied by `finished`
 - Rewatch / reread (LIB-008): `library_runs`, one row per run after the first watch or read, with
-  a show's rewatch ticks in `library_run_episodes`. The item's own progress stays the first watch
+  a show's rewatch ticks in `library_run_episodes`. The item's own progress stays the first watch.
+  `canRevisit` on the entry says whether one can start: a finished item, a show in progress with
+  every aired episode ticked, or a manga Aaru reopened because it still releases
+  (`library_items.reopened_at`)
 - Book: optional `page` / `percent`
 - Manga: optional `chapter` / `volume` (MNG-001), the last ones read. An import moves them forward only
 
@@ -406,7 +409,13 @@ Both are derived reads over the user's library. Neither has its own table.
   Returns episodes with watched state, so the `WeekGrid` checkbox and the week widget read one
   DTO. Times are UTC on the wire; clients localize.
   CAL-004: neither read calls a provider. `CatalogRefresher` loads episodes in the background
-  (every minute, back to back while a pass is full). `pendingShows` counts tracked shows never
+  (every minute, back to back while a pass is full): shows with a wishlist, in-progress or
+  finished item or on a list, the first three ahead of finished ones; a running show weekly, an
+  ended one monthly, one airing near now daily. It also asks AniList weekly for the status of
+  manga someone is reading or has read (PROG-007). The `library-reopen` worker, and every
+  committed write and import on the items it touched, move a finished item with more to come back
+  to `in_progress`: an unticked episode that aired since, one still to air, a season TMDB lists
+  with no episodes yet (`titles.latest_season`), or a manga still releasing (PROG-007). `pendingShows` counts tracked shows never
   attempted, so a client waiting on an import asks again until it reaches 0.
 - **UPN-001 `GET /v1/up-next`** returns, per `in_progress` show, the next unwatched aired
   episode, runtime, episodes left and time left ("10 left · 8h 40m"), and a finale flag

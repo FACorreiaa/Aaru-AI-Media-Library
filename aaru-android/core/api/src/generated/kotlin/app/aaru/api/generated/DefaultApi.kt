@@ -2600,7 +2600,7 @@ public interface DefaultApi {
 
     /**
      * POST v1/library/items/{id}/watched
-     * Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished; a running one moves back to in progress when an episode it has not ticked airs. 422 for anything but a show.
+     * Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while more is to come: an episode still to air or a season the catalog lists with no episodes yet (PROG-007). 422 for anything but a show.
      * 
      * Responses:
      *  - 200: The item, the action to undo it with, and how many episodes it ticked.
@@ -3329,7 +3329,7 @@ public interface DefaultApi {
 
     /**
      * POST v1/library/items/{id}/runs
-     * Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+     * Start an active rewatch or reread run, or log a completed one immediately. 422 unless the item&#39;s `canRevisit` is true. Starting when an active run already exists is 409.
      * 
      * Responses:
      *  - 200: The updated item, including its runs.

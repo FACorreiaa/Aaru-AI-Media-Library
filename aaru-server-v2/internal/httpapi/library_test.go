@@ -395,19 +395,24 @@ func TestSeasonMarkIsUndated(t *testing.T) {
 	assert.Equal(t, 4, env.watchedCount(id))
 }
 
-func TestRunningShowWatchedFinishesAndAgainIsANoOp(t *testing.T) { // PROG-005, owner 2026-10-30
+func TestWatchedWithMoreToComeIsWatching(t *testing.T) { // PROG-005; PROG-007, owner 2026-12-20
 	env := newLibEnv(t)
 	id := env.add("show", env.stubShow("Airing", catalog.StatusReturning, 2, 3, true))
-	entry := env.json(http.MethodPost, patchPath(id)+"/watched", nil)["entry"].(map[string]any)
-	assert.Equal(t, "finished", entry["status"])
+	before := env.actionCount()
+	reply := env.json(http.MethodPost, patchPath(id)+"/watched", nil)
+	entry := reply["entry"].(map[string]any)
+	assert.Equal(t, "in_progress", entry["status"], "S2E3 is still to air: Watching in the same reply")
+	assert.NotContains(t, entry, "finishedAt")
 	watched, aired := progressOf(entry)
 	assert.InDelta(t, 5, watched, 0)
 	assert.InDelta(t, 5, aired, 0)
-	count := env.actionCount()
+	assert.Equal(t, before+1, env.actionCount(), "the tap is one action, and Undo takes it back")
 	again := env.json(http.MethodPost, patchPath(id)+"/watched", nil)
-	assert.NotContains(t, again, "action")
 	assert.InDelta(t, 0, again["episodes"], 0)
-	assert.Equal(t, count, env.actionCount())
+	assert.Equal(t, "in_progress", again["entry"].(map[string]any)["status"])
+
+	env.json(http.MethodPost, "/v1/actions/"+reply["action"].(map[string]any)["id"].(string)+"/undo", nil)
+	assert.Equal(t, "wishlist", env.json(http.MethodGet, patchPath(id), nil)["status"])
 }
 
 func TestPatchFinishedOnAShowIsTheWholeShow(t *testing.T) { // PROG-005
@@ -430,7 +435,7 @@ func TestPatchFinishedOnAShowIsTheWholeShow(t *testing.T) { // PROG-005
 
 func TestCaughtUpRunningShowWatchedFinishes(t *testing.T) { // PROG-005, owner 2026-10-30
 	env := newLibEnv(t)
-	id := env.add("show", env.stubShow("Airing", catalog.StatusReturning, 1, 3, true))
+	id := env.add("show", env.stubShow("Airing", catalog.StatusReturning, 1, 3, false))
 	env.json(http.MethodPost, patchPath(id)+"/seasons/1/watched", nil)
 	before := env.actionCount()
 	reply := env.json(http.MethodPatch, patchPath(id), map[string]any{"status": "finished"})
@@ -438,45 +443,114 @@ func TestCaughtUpRunningShowWatchedFinishes(t *testing.T) { // PROG-005, owner 2
 	assert.Equal(t, before+1, env.actionCount())
 }
 
-func TestFinishedShowReopensWhenANewEpisodeAirs(t *testing.T) { // owner 2026-10-30
+// reopen is one reopen worker pass at now.
+func (e *libEnv) reopen(now time.Time) int {
+	e.t.Helper()
+	moved, err := e.server.Library.Store.Reopen(context.Background(), now)
+	require.NoError(e.t, err)
+	return len(moved)
+}
+
+func (e *libEnv) status(id string) string {
+	e.t.Helper()
+	return e.json(http.MethodGet, patchPath(id), nil)["status"].(string)
+}
+
+func (e *libEnv) exec(sql string, args ...any) {
+	e.t.Helper()
+	_, err := e.pool.Exec(context.Background(), sql, args...)
+	require.NoError(e.t, err)
+}
+
+// addEpisode is a refresh finding a new episode of the item's show.
+func (e *libEnv) addEpisode(item string, season, episode int, airs *time.Time) {
+	e.t.Helper()
+	e.exec(`INSERT INTO show_episodes (id, title_id, season, episode, airs_at)
+		SELECT $1, title_id, $3, $4, $5 FROM library_items WHERE id = $2`,
+		uuid.New(), uuid.MustParse(item), season, episode, airs)
+}
+
+func TestFinishedShowReopensWhenANewEpisodeAirs(t *testing.T) { // owner 2026-10-30, PROG-007
 	env := newLibEnv(t)
-	ctx := context.Background()
-	store := env.server.Library.Store
-	running := env.add("show", env.stubShow("Airing", catalog.StatusReturning, 2, 3, true))
-	env.json(http.MethodPost, patchPath(running)+"/watched", nil)
+	running := env.add("show", env.stubShow("Airing", catalog.StatusReturning, 2, 3, false), "finished")
 	ended := env.add("show", env.stubShow("Ended", catalog.StatusEnded, 2, 3, false), "finished")
-	_, err := env.pool.Exec(ctx, `DELETE FROM episode_progress WHERE library_item_id = $1 AND season = 1 AND episode = 1`,
-		uuid.MustParse(ended))
-	require.NoError(t, err)
-	status := func(id string) string { return env.json(http.MethodGet, patchPath(id), nil)["status"].(string) }
+	env.exec(`DELETE FROM episode_progress WHERE library_item_id = $1 AND season = 1 AND episode = 1`, uuid.MustParse(ended))
+	require.Equal(t, "finished", env.status(running))
+	assert.Zero(t, env.reopen(time.Now()), "an episode unticked before it was finished is not new")
 
-	// S2E3 airs in seven days: nothing new has aired yet, and one aired long ago stays in the past.
-	n, err := store.ReopenAired(ctx, time.Now())
-	require.NoError(t, err)
-	assert.Zero(t, n)
-	n, err = store.ReopenAired(ctx, time.Now().Add(30*24*time.Hour))
-	require.NoError(t, err)
-	assert.Zero(t, n, "an airing older than the window is not news")
-	assert.Equal(t, "finished", status(running))
-
+	// A refresh ten days after S3E1 aired still catches it (the window outlasts a week's refresh).
+	aired := time.Now().Add(time.Hour)
+	env.addEpisode(running, 3, 1, &aired)
+	assert.Zero(t, env.reopen(time.Now().Add(30*24*time.Hour)), "an airing older than the window is not news")
 	before := env.actionCount()
-	n, err = store.ReopenAired(ctx, time.Now().Add(8*24*time.Hour))
-	require.NoError(t, err)
-	assert.Equal(t, 1, n)
+	assert.Equal(t, 1, env.reopen(time.Now().Add(10*24*time.Hour)))
 	reopened := env.json(http.MethodGet, patchPath(running), nil)
 	assert.Equal(t, "in_progress", reopened["status"])
 	assert.NotContains(t, reopened, "finishedAt")
-	assert.Equal(t, "finished", status(ended), "an episode unticked before it was finished is not new")
+	assert.Equal(t, "finished", env.status(ended))
 	assert.Equal(t, before, env.actionCount(), "not a user's write: nothing to undo")
+}
 
-	_, err = env.pool.Exec(ctx, `UPDATE show_episodes SET airs_at = now() - interval '1 hour'
-		WHERE season = 2 AND episode = 3 AND airs_at > now()`)
-	require.NoError(t, err)
-	again := env.json(http.MethodPatch, patchPath(running), map[string]any{"status": "finished"})
-	assert.Equal(t, "finished", again["status"])
-	n, err = store.ReopenAired(ctx, time.Now())
-	require.NoError(t, err)
-	assert.Zero(t, n, "watched again with the new episode ticked")
+func TestFinishedShowReopensWhenMoreIsAnnounced(t *testing.T) { // PROG-007, owner 2026-12-20
+	env := newLibEnv(t)
+	future := time.Now().Add(200 * 24 * time.Hour)
+
+	// Slow Horses: six seasons watched, then a refresh lists S7 with a date next year.
+	dated := env.add("show", env.stubShow("Slow Horses", catalog.StatusReturning, 6, 2, false), "finished")
+	require.Equal(t, "finished", env.status(dated))
+	env.addEpisode(dated, 7, 1, &future)
+	assert.Equal(t, 1, env.reopen(time.Now()))
+	assert.Equal(t, "in_progress", env.status(dated))
+
+	// S7 listed with no episodes yet.
+	empty := env.add("show", env.stubShow("Empty season", catalog.StatusReturning, 2, 2, false), "finished")
+	env.exec(`UPDATE titles SET latest_season = 3 FROM library_items li WHERE li.title_id = titles.id AND li.id = $1`,
+		uuid.MustParse(empty))
+	// S3 episodes listed with no date.
+	undated := env.add("show", env.stubShow("Undated", catalog.StatusReturning, 2, 2, false), "finished")
+	env.addEpisode(undated, 3, 1, nil)
+	// Undated episodes on an ended show, and an old undated one before aired episodes: nothing new.
+	ended := env.add("show", env.stubShow("Ended", catalog.StatusEnded, 2, 2, false), "finished")
+	env.addEpisode(ended, 3, 1, nil)
+	gap := env.add("show", env.stubShow("Old gap", catalog.StatusReturning, 2, 2, false), "finished")
+	env.addEpisode(gap, 1, 3, nil)
+	// On hold and dropped are never touched.
+	held := env.add("show", env.stubShow("Held", catalog.StatusReturning, 2, 2, false), "on_hold")
+	env.addEpisode(held, 3, 1, &future)
+	dropped := env.add("show", env.stubShow("Dropped", catalog.StatusReturning, 2, 2, false), "dropped")
+	env.addEpisode(dropped, 3, 1, &future)
+
+	assert.Equal(t, 2, env.reopen(time.Now()))
+	assert.Equal(t, "in_progress", env.status(empty))
+	assert.Equal(t, "in_progress", env.status(undated))
+	assert.Equal(t, "finished", env.status(ended))
+	assert.Equal(t, "finished", env.status(gap))
+	assert.Equal(t, "on_hold", env.status(held))
+	assert.Equal(t, "dropped", env.status(dropped))
+
+	// Watched again with S7 listed: Watching in the same reply, no pass needed.
+	again := env.json(http.MethodPatch, patchPath(dated), map[string]any{"status": "finished"})
+	assert.Equal(t, "in_progress", again["status"])
+}
+
+func TestFinishedMangaStillReleasingIsReading(t *testing.T) { // PROG-007, owner 2026-12-20
+	env := newLibEnv(t)
+	addManga := func(name, status string) string {
+		item := env.addBody(map[string]any{"mediaRef": map[string]any{"type": "manga", "ids": map[string]string{"anilist": env.stubManga(name)}}})
+		env.exec(`UPDATE titles SET status = $2 FROM library_items li WHERE li.title_id = titles.id AND li.id = $1`,
+			uuid.MustParse(item), status)
+		return item
+	}
+	releasing := addManga("One Piece", "returning")
+	finished := addManga("Akira", "ended")
+	reply := env.json(http.MethodPatch, patchPath(releasing), map[string]any{"status": "finished"})
+	assert.Equal(t, "in_progress", reply["status"], "more chapters to come")
+	assert.Equal(t, "finished", env.json(http.MethodPatch, patchPath(finished), map[string]any{"status": "finished"})["status"])
+
+	// A refresh finds AniList still releasing a manga read as finished on another device.
+	env.exec(`UPDATE library_items SET status = 'finished', finished_at = now() WHERE id = $1`, uuid.MustParse(releasing))
+	assert.Equal(t, 1, env.reopen(time.Now()))
+	assert.Equal(t, "in_progress", env.status(releasing))
 }
 
 func TestAddAShowAsWatched(t *testing.T) { // PROG-005
