@@ -25,10 +25,11 @@ import kotlinx.serialization.Contextual
  * 
  *
  * @param count Titles finished in the period that have a rating.
- * @param distribution Ten counts of those ratings on the 1–10 scale. Index n holds ratings above n up to n + 1, so a half star rounds up: 7.5 counts as 8 (index 7), 1 is index 0, 10 is index 9.
+ * @param distribution Ten counts of those ratings. Index n holds ratings above n up to n + 1, so a half point rounds up: 7.5 counts as 8 (index 7), 1 is index 0, 10 is index 9. A rating of 0 is in none of them: `zeros` counts those.
  * @param mean 
  * @param highest 
  * @param highestRating 
+ * @param zeros How many of those ratings are 0 (LIB-009). `count` and `mean` include them.
  */
 @Serializable
 
@@ -38,7 +39,7 @@ public data class StatsRatings (
     @SerialName(value = "count")
     val count: kotlin.Int,
 
-    /* Ten counts of those ratings on the 1–10 scale. Index n holds ratings above n up to n + 1, so a half star rounds up: 7.5 counts as 8 (index 7), 1 is index 0, 10 is index 9. */
+    /* Ten counts of those ratings. Index n holds ratings above n up to n + 1, so a half point rounds up: 7.5 counts as 8 (index 7), 1 is index 0, 10 is index 9. A rating of 0 is in none of them: `zeros` counts those. */
     @SerialName(value = "distribution")
     val distribution: kotlin.collections.List<kotlin.Int>,
 
@@ -49,7 +50,11 @@ public data class StatsRatings (
     val highest: TitleSummary? = null,
 
     @Contextual @SerialName(value = "highestRating")
-    val highestRating: java.math.BigDecimal? = null
+    val highestRating: java.math.BigDecimal? = null,
+
+    /* How many of those ratings are 0 (LIB-009). `count` and `mean` include them. */
+    @SerialName(value = "zeros")
+    val zeros: kotlin.Int? = null
 
 ) {
 

@@ -6,10 +6,10 @@ import (
 	"strconv"
 )
 
-// The one rating scale: 1–10 in 0.5 steps. Do not introduce a second one —
-// clients that display stars divide by two.
+// The one rating scale: 0–10 in 0.5 steps (LIB-009). 0 is a score; a title not rated has none.
+// Do not introduce a second one: clients show the number as it is.
 const (
-	RatingMin  = 1.0
+	RatingMin  = 0.0
 	RatingMax  = 10.0
 	RatingStep = 0.5
 )

@@ -13036,7 +13036,7 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/LibraryItemPatch/status`.
             public var status: Components.Schemas.LibraryStatus?
-            /// 1–10 in 0.5 steps.
+            /// 0–10 in 0.5 steps. 0 is a score; clear `rating` to leave the title not rated.
             ///
             /// - Remark: Generated from `#/components/schemas/LibraryItemPatch/rating`.
             public var rating: Swift.Double?
@@ -13075,7 +13075,7 @@ public enum Components {
             ///
             /// - Parameters:
             ///   - status: `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with more to come (an episode still to air, a season the catalog lists) or a manga still releasing is answered as in progress (PROG-007).
-            ///   - rating: 1–10 in 0.5 steps.
+            ///   - rating: 0–10 in 0.5 steps. 0 is a score; clear `rating` to leave the title not rated.
             ///   - notes:
             ///   - isOwned:
             ///   - bookPage:
@@ -16750,10 +16750,14 @@ public enum Components {
             public var highest: Components.Schemas.TitleSummary?
             /// - Remark: Generated from `#/components/schemas/StatsRatings/highestRating`.
             public var highestRating: Swift.Double?
-            /// Ten counts of those ratings on the 1–10 scale. Index n holds ratings above n up to n + 1, so a half star rounds up: 7.5 counts as 8 (index 7), 1 is index 0, 10 is index 9.
+            /// Ten counts of those ratings. Index n holds ratings above n up to n + 1, so a half point rounds up: 7.5 counts as 8 (index 7), 1 is index 0, 10 is index 9. A rating of 0 is in none of them: `zeros` counts those.
             ///
             /// - Remark: Generated from `#/components/schemas/StatsRatings/distribution`.
             public var distribution: [Swift.Int]
+            /// How many of those ratings are 0 (LIB-009). `count` and `mean` include them.
+            ///
+            /// - Remark: Generated from `#/components/schemas/StatsRatings/zeros`.
+            public var zeros: Swift.Int?
             /// Creates a new `StatsRatings`.
             ///
             /// - Parameters:
@@ -16761,19 +16765,22 @@ public enum Components {
             ///   - mean:
             ///   - highest:
             ///   - highestRating:
-            ///   - distribution: Ten counts of those ratings on the 1–10 scale. Index n holds ratings above n up to n + 1, so a half star rounds up: 7.5 counts as 8 (index 7), 1 is index 0, 10 is index 9.
+            ///   - distribution: Ten counts of those ratings. Index n holds ratings above n up to n + 1, so a half point rounds up: 7.5 counts as 8 (index 7), 1 is index 0, 10 is index 9. A rating of 0 is in none of them: `zeros` counts those.
+            ///   - zeros: How many of those ratings are 0 (LIB-009). `count` and `mean` include them.
             public init(
                 count: Swift.Int,
                 mean: Swift.Double? = nil,
                 highest: Components.Schemas.TitleSummary? = nil,
                 highestRating: Swift.Double? = nil,
-                distribution: [Swift.Int]
+                distribution: [Swift.Int],
+                zeros: Swift.Int? = nil
             ) {
                 self.count = count
                 self.mean = mean
                 self.highest = highest
                 self.highestRating = highestRating
                 self.distribution = distribution
+                self.zeros = zeros
             }
             public enum CodingKeys: String, CodingKey {
                 case count
@@ -16781,6 +16788,7 @@ public enum Components {
                 case highest
                 case highestRating
                 case distribution
+                case zeros
             }
         }
         /// - Remark: Generated from `#/components/schemas/StatsMoment`.

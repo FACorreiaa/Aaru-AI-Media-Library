@@ -64,7 +64,7 @@ func animeWatched(count int) []core.EpisodeKey {
 	return keys
 }
 
-// animeRating is a score on Aaru's 1–10 scale; 0 (MAL and AniList's "no score") is none.
+// animeRating is a score from 1 to 10; 0 (MAL and AniList's "no score") is none.
 func animeRating(score *float64) *float64 {
 	if score == nil || *score < 1 || *score > 10 {
 		return nil

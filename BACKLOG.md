@@ -430,6 +430,11 @@ Friends and groups (design: `docs/superpowers/specs/2026-10-27-friends-groups-de
   Watching page. Derived on the server (`LibraryEntry.inBacklog`), never stored; the first live
   tick or a status set by hand brings it out for good. Imported TV and films never go there.
   Apple matches the web: six cards a group and "Show all N".
+- **Ratings are 0–10, not five stars (owner, 2026-12-22, LIB-009).** Half points, picked on a
+  slider with the number large, and shown as "8.5/10" on every client. Stored ratings were 1–10
+  already, so none is converted. 0 is a score, apart from not rated. Every import source writes
+  "not rated" as 0, so an imported 0 stays no rating, and MyAnimeList, where 0 clears a score, is
+  sent 1 for an Aaru 0.
 - **Sports by any day, dated favorites and pinned events (owner, 2026-12-19).** One day bar over
   Favorites, All and Tables: a strip a month either way, a calendar to any day within a year, and
   Today. Favorites becomes that day's events of what the user follows (a followed team's games, a
@@ -1907,7 +1912,7 @@ with `EXPLAIN`, not by feel).
 ### LIB-003 · `GET`/`PATCH`/`DELETE /v1/library/items/{id}` · M
 **Needs:** LIB-001.
 `PATCH` covers `status`, `rating`, `notes`, `isOwned`. Rating validated by
-`AaruCore.Rating` (1–10 in 0.5 steps). `status` is consumption only — never write ownership
+`AaruCore.Rating` (0–10 in 0.5 steps, LIB-009). `status` is consumption only — never write ownership
 into it. Setting `finished` stamps `finishedAt`.
 
 **Done when:** an out-of-range or off-step rating returns 422 with the field named, setting
@@ -1974,6 +1979,21 @@ runs are listed, each removable. Now lists an open run beside items in progress.
 **Done when:** a film logged as rewatched shows "Watched 2×" and earns Encore, and undo takes
 both back; a show rewatched episode by episode finishes on its last aired episode, and its first
 watch's ticks are unchanged.
+
+### LIB-009 · Ratings from 0 to 10 · M · owner, 2026-12-22
+**Needs:** LIB-003, BOARD-001.
+**Server first:** `core.Rating` and `AaruCore.Rating` run 0–10 in 0.5 steps, with the checks on
+`library_items` and `board_posts` widened (migration 00026). An import's rating below 1 is none.
+`StatsRatings` gains `zeros`: the ten bins keep their places because clients label them by index.
+The MCP tool said "0.5 to 5" while its value was stored as given, so an agent's 4.5 became 4.5 of
+10; it and the assistant's tool now state the stored scale.
+
+**Clients, once the API is promoted:** one slider (0–10, half points, the number large, Clear) for a
+title's rating and a Board review, saved once on release; "8.5/10" wherever a rating shows; a 0 bar
+in the ratings chart when there are any.
+
+**Done when:** 7.5 and 0 can each be given, seen and undone on web, iPhone and Mac, clearing reads
+"Not rated", and an imported 0 is not a rating.
 
 ### LIB-007 · On hold as a fifth status · M · owner, 2026-10-25
 **Needs:** LIB-001, IMP-004, SCR-005, SCR-010.

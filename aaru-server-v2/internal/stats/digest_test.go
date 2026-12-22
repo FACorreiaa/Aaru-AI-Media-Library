@@ -161,6 +161,30 @@ func TestRatingBins(t *testing.T) {
 	assert.Equal(t, []int{0, 1, 1, 7, 7, 9, 9}, bins)
 }
 
+// LIB-009: 0 is a score. It counts and pulls the mean down, but has its own count: the ten bins
+// stay as clients label them.
+func TestZeroRatingsAreCountedApart(t *testing.T) {
+	bins := []int{1, 0, 0, 0, 0, 0, 0, 0, 0, 1}
+	d := NewDigest([]Activity{
+		row(t, "2026-07-04", uuid.New(), typ(core.MediaMovie), finished(), rating(0)),
+		row(t, "2026-07-05", uuid.New(), typ(core.MediaMovie), finished(), rating(0.5)),
+		row(t, "2026-07-06", uuid.New(), typ(core.MediaMovie), finished(), rating(10)),
+	}, year2026(), day(t, "2026-10-16")).Stats(nil).Ratings
+	assert.Equal(t, 3, d.Count)
+	assert.InDelta(t, 3.5, *d.Mean, 1e-9)
+	assert.Equal(t, 1, d.Zeros)
+	assert.Equal(t, bins, d.Distribution)
+
+	var rows []ProfileRow
+	for _, v := range []float64{0, 0.5, 10} {
+		rows = append(rows, ProfileRow{TitleID: uuid.New(), Type: core.MediaMovie, Status: core.StatusFinished, Rating: &v})
+	}
+	p := NewProfileDigest(rows).stats.Ratings
+	assert.Equal(t, 3, p.Count)
+	assert.Equal(t, 1, p.Zeros)
+	assert.Equal(t, bins, p.Distribution)
+}
+
 func TestAllTimePeriod(t *testing.T) {
 	p := AllTimeUntil(day(t, "2026-10-16"), time.UTC)
 	assert.Equal(t, SpanAll, p.Span)

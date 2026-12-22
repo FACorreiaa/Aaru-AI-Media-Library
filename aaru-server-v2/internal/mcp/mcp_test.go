@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"aaru-go-api/internal/core"
 	"encoding/json"
 	"testing"
 
@@ -47,6 +48,41 @@ func TestCatalogShape(t *testing.T) {
 	op := change["properties"].(map[string]any)["op"].(map[string]any)
 	_, hasDescription := op["description"]
 	assert.False(t, hasDescription, "a nil description is left out")
+}
+
+// LIB-009: the tool names the scale the server stores. It once said 0.5 to 5, and a 4.5 was saved
+// as 4.5 of 10.
+func TestTheRatingScaleIsTheStoredOne(t *testing.T) {
+	data, err := json.Marshal(Listing())
+	require.NoError(t, err)
+	var listed []struct {
+		Name        string `json:"name"`
+		InputSchema struct {
+			Properties struct {
+				Changes struct {
+					Items struct {
+						Properties struct {
+							Patch struct {
+								Properties struct {
+									Rating struct {
+										Minimum *float64 `json:"minimum"`
+										Maximum *float64 `json:"maximum"`
+									} `json:"rating"`
+								} `json:"properties"`
+							} `json:"patch"`
+						} `json:"properties"`
+					} `json:"items"`
+				} `json:"changes"`
+			} `json:"properties"`
+		} `json:"inputSchema"`
+	}
+	require.NoError(t, json.Unmarshal(data, &listed))
+	require.Equal(t, "apply_library_patch", listed[3].Name)
+	rating := listed[3].InputSchema.Properties.Changes.Items.Properties.Patch.Properties.Rating
+	require.NotNil(t, rating.Minimum)
+	require.NotNil(t, rating.Maximum)
+	assert.InDelta(t, core.RatingMin, *rating.Minimum, 0)
+	assert.InDelta(t, core.RatingMax, *rating.Maximum, 0)
 }
 
 func TestUnknownArgumentIsTheFirstSorted(t *testing.T) {

@@ -6776,7 +6776,7 @@ components:
             manga still releasing is answered as in progress (PROG-007).
         rating:
           type: number
-          description: 1–10 in 0.5 steps.
+          description: 0–10 in 0.5 steps. 0 is a score; clear `rating` to leave the title not rated.
         notes: {type: string}
         isOwned: {type: boolean}
         bookPage: {type: integer}
@@ -7874,11 +7874,15 @@ components:
         distribution:
           type: array
           description: >-
-            Ten counts of those ratings on the 1–10 scale. Index n holds ratings above n up to n + 1,
-            so a half star rounds up: 7.5 counts as 8 (index 7), 1 is index 0, 10 is index 9.
+            Ten counts of those ratings. Index n holds ratings above n up to n + 1, so a half point
+            rounds up: 7.5 counts as 8 (index 7), 1 is index 0, 10 is index 9. A rating of 0 is in
+            none of them: `zeros` counts those.
           minItems: 10
           maxItems: 10
           items: {type: integer}
+        zeros:
+          type: integer
+          description: How many of those ratings are 0 (LIB-009). `count` and `mean` include them.
     StatsMoment:
       type: object
       required: [title, at]

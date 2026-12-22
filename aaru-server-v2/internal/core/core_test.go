@@ -24,12 +24,12 @@ func TestISBN(t *testing.T) {
 }
 
 func TestRating(t *testing.T) {
-	for _, v := range []float64{1.0, 1.5, 5.0, 7.5, 10.0} {
+	for _, v := range []float64{0.0, 0.5, 1.0, 1.5, 5.0, 7.5, 10.0} {
 		r, err := NewRating(v)
 		require.NoError(t, err)
 		assert.InDelta(t, v, r.Value(), 0)
 	}
-	for _, v := range []float64{0.0, 0.5, 10.5, 11.0, -3.0} {
+	for _, v := range []float64{-0.5, 10.5, 11.0, -3.0} {
 		_, err := NewRating(v)
 		assert.ErrorIs(t, err, &ValidationError{Kind: RatingOutOfRange, Value: v})
 	}
@@ -39,6 +39,7 @@ func TestRating(t *testing.T) {
 	}
 	var r Rating
 	require.Error(t, json.Unmarshal([]byte("11"), &r))
+	assert.Equal(t, "0", Rating(0).String())
 	assert.Equal(t, "10", Rating(10).String())
 	assert.Equal(t, "8.5", Rating(8.5).String())
 	assert.Less(t, Rating(6.5), Rating(7))
@@ -52,7 +53,7 @@ func TestValidationMessagesAndFields(t *testing.T) {
 	}{
 		{&ValidationError{Kind: EmptyTitle}, "title", "Title text must not be empty."},
 		{&ValidationError{Kind: InvalidYear, Year: 1600}, "year", "Year 1600 is outside 1870–2200."},
-		{&ValidationError{Kind: RatingOutOfRange, Value: 11}, "rating", "Rating 11.0 is outside 1.0–10.0."},
+		{&ValidationError{Kind: RatingOutOfRange, Value: 11}, "rating", "Rating 11.0 is outside 0.0–10.0."},
 		{&ValidationError{Kind: RatingNotInHalfSteps, Value: 4.75}, "rating", "Rating 4.75 is not a multiple of 0.5."},
 		{&ValidationError{Kind: EmptyListName}, "name", "List name must not be empty."},
 		{&ValidationError{Kind: InvalidEpisodeNumber, Season: 1, Episode: 0}, "episode", "Season 1 episode 0 is not a valid episode reference."},

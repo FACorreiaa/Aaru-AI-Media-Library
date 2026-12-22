@@ -151,9 +151,11 @@ tt1480055,8,2024-01-04,Winter Is Coming,TV Episode,2011`
 func TestLetterboxdParser(t *testing.T) {
 	diary := `Date,Name,Year,Letterboxd URI,Rating,Watched Date
 2024-02-01,Heat,1995,https://boxd.it/abc,4.5,2024-01-31
-2024-02-02,Crash,2004,https://boxd.it/def,0.5,`
+2024-02-02,Crash,2004,https://boxd.it/def,0.5,
+2024-02-03,Cars,2006,https://boxd.it/ghi,0,`
 	rows := pzParse(t, diary, core.SourceLetterboxdCSV, ptr("diary.csv"))
 	assert.Equal(t, []*float64{ptr(9.0), ptr(1.0)}, []*float64{rows[0].Rating, rows[1].Rating})
+	assert.Nil(t, rows[2].Rating, "a source's 0 is no score")
 	assert.Equal(t, pzStatus(core.StatusFinished), rows[0].Status)
 	assert.True(t, rows[0].IDs.IsEmpty(), "no id: title + year resolution")
 	assert.Equal(t, "2024-01-31", pzDay(rows[0].FinishedAt))
@@ -253,6 +255,23 @@ func TestGenericRatingScales(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, ptr(9.0), rows[0].Rating, "85% rounds onto 9")
 	assert.Nil(t, rows[2].Rating, "0.3 rounds to nothing")
+}
+
+// LIB-009: 0 is a score in Aaru, but every source writes "not rated" as 0.
+func TestASourcesZeroIsNotAScore(t *testing.T) {
+	for _, source := range []*float64{nil, ptr(0.0), ptr(0.5)} {
+		created := Decide(Row{Type: core.MediaMovie, Title: "Heat", Rating: source}, nil)
+		assert.Nil(t, created.Fields.Rating)
+	}
+	created := Decide(Row{Type: core.MediaMovie, Title: "Heat", Rating: ptr(1.0)}, nil)
+	assert.Equal(t, ptr(1.0), created.Fields.Rating)
+
+	// A 0 the user gave is a rating: an import does not fill over it.
+	mine := &library.ImportItemState{Fields: library.ItemFields{Status: core.StatusFinished, Rating: ptr(0.0)}}
+	kept := Decide(Row{Type: core.MediaMovie, Title: "Heat", Status: pzStatus(core.StatusFinished), Rating: ptr(8.0)}, mine)
+	if kept.Fields != nil {
+		assert.Equal(t, ptr(0.0), kept.Fields.Rating)
+	}
 }
 
 // MARK: CAT parsers (CATImportTests)

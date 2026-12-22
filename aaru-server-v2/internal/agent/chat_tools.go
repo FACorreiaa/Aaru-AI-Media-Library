@@ -216,7 +216,10 @@ func (t *ChatTools) Definitions() []model.Tool {
 					"status": map[string]any{
 						"type": "string", "enum": []string{"wishlist", "in_progress", "on_hold", "finished", "dropped"},
 					},
-					"rating":   map[string]any{"type": "number", "minimum": 0, "maximum": 10},
+					"rating": map[string]any{
+						"type": "number", "minimum": core.RatingMin, "maximum": core.RatingMax,
+						"description": "0 to 10 in half steps. 0 is the lowest score, not unrated: leave rating out unless the user gave a score.",
+					},
 					"notes":    map[string]any{"type": "string"},
 					"is_owned": map[string]any{"type": "boolean"},
 					"watched":  map[string]any{"type": "boolean"},

@@ -311,6 +311,30 @@ type fakeImporter struct {
 	created []core.ImportSource
 }
 
+// LIB-009: a rating is stored as sent, on 0–10, and a change without one leaves it alone.
+func TestMCPRatingsAreStoredAsSent(t *testing.T) {
+	env, _ := newMCPEnv(t)
+	itemID := env.add("movie", env.stubMovie("Heat"))
+	writer := env.connect(map[string]any{"kind": "claude_code", "allowLibraryWrites": true})
+	update := func(patch map[string]any) {
+		t.Helper()
+		result := env.callTool(writer, "apply_library_patch", map[string]any{"changes": []any{map[string]any{
+			"op": "update", "libraryItemId": itemID, "patch": patch,
+		}}})
+		require.Equal(t, false, result["isError"], toolText(result))
+	}
+	stored := func() any { return env.json(http.MethodGet, patchPath(itemID), nil)["rating"] }
+
+	update(map[string]any{"rating": 9})
+	assert.InDelta(t, 9, stored(), 0)
+	update(map[string]any{"notes": "again"})
+	assert.InDelta(t, 9, stored(), 0)
+	update(map[string]any{"rating": 0})
+	assert.InDelta(t, 0, stored(), 0)
+	update(map[string]any{"clear": []string{"rating"}})
+	assert.Nil(t, stored())
+}
+
 func (f *fakeImporter) DetectSource(text string) (core.ImportSource, error) {
 	if strings.HasPrefix(text, "Title,Year") {
 		return core.SourceGenericCSV, nil
