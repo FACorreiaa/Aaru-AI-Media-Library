@@ -1,4 +1,5 @@
 import AaruAPI
+import AaruCore
 import SwiftUI
 
 /// Friends (SOC-002 / SOC-003, BOARD-003): the Board first, then Lately (friends' last two weeks,
@@ -158,7 +159,7 @@ struct ActivityRow: View {
         title.font = .body.weight(.semibold)
         var line = name + AttributedString(" \(ActivityWords.verb(item)) ") + title
         if item.finished, let rating = item.rating {
-            line += AttributedString(" · ★ \(ActivityWords.rating(rating))")
+            line += AttributedString(" · \(BoardRules.score(rating))")
         }
         return line
     }
@@ -195,10 +196,6 @@ enum ActivityWords {
             return String(localized: "Yesterday")
         }
         return date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-    }
-
-    static func rating(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0 ... 1)))
     }
 }
 

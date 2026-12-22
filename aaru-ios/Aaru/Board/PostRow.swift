@@ -80,9 +80,10 @@ struct PostRow<Editor: View>: View {
                         .lineLimit(2)
                 }
                 if let rating = post.rating, !veiled {
-                    Text(BoardRules.stars(rating))
-                        .foregroundStyle(Color(.gold))
-                        .accessibilityLabel(BoardRules.ratingWords(rating))
+                    Text(verbatim: BoardRules.score(rating))
+                        .fontWeight(.semibold)
+                        .monospacedDigit()
+                        .accessibilityLabel("Rated \(BoardRules.scoreWords(rating))")
                 }
                 if post.mine, let mark = post.spoiler?.label {
                     Label(mark, systemImage: "eye.slash")

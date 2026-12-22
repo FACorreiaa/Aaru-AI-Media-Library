@@ -90,7 +90,7 @@ refuses and substitutes the nearest catalog piece.
 
 | Component | Job | Props (shape, not final signature) |
 | --- | --- | --- |
-| `TitleCard` | Add / status / owned / rating | `titleId` or `MediaRef`, `status`, `isOwned`, `rating` |
+| `TitleCard` | Add / status / owned / rating | `titleId` or `MediaRef`, `status`, `isOwned`, `rating` (0–10 in half points; none is not rated) |
 | `SeasonMap` | Episode heat + bulk tick | `libraryItemId`, seasons (episode number, name, still, air time), watched set, `nextEpisode` |
 | `PlanCard` | Preview of a mutation | `planId`, summary counts, per-op diff, autonomy setting |
 | `JobLedger` | Import or bulk progress | `importJobId`, step rows (done / current / to do), `state`, `stats`, `rowsMatched` of `rowsTotal` on the matching step, unmatched count |
@@ -128,7 +128,7 @@ refuses and substitutes the nearest catalog piece.
 | `StatusTabs` | Library (app chrome; the agent does not emit it) | All plus the five statuses in tab order (in progress, planned, on hold, finished, dropped), the kind's words, a count each, the chosen one filled. Web: shadcn-solid's SegmentedControl through `Segmented` as a sideways strip; Apple: capsule chips in a horizontal scroll (LIB-007) |
 | `UndoToast` | Anywhere a bulk tap writes | "Marked N episodes · Undo", about six seconds, through `/v1/actions/{id}/undo` (PROG-005) |
 | `FavoritesRow` | Profile, friend profile | a person's top 10 per kind (FAV-001): one numbered cover row per kind with titles, in library kind order; on your own, "Edit" to Settings → Account |
-| `StatsPanel` | Insights | span (`last7` / `last30` / `month` / `year` / `all`), totals with an absolute change against `prior` on rolling spans, buckets, by kind, top titles, ratings distribution (10 bins), longest run; static. All-time numbers with undated ticks live on `ProfilePanel`. Music (MUS-008) sits under it on Insights |
+| `StatsPanel` | Insights | span (`last7` / `last30` / `month` / `year` / `all`), totals with an absolute change against `prior` on rolling spans, buckets, by kind, top titles, ratings distribution (10 bins, 1 to 10, and one for 0 before them when anything is rated 0), longest run; static. All-time numbers with undated ticks live on `ProfilePanel`. Music (MUS-008) sits under it on Insights |
 | `RecapStory` | A month or year as a story | `year`, optional `month`; the deck is built on the device from `/v1/me/stats`. A year adds biggest day, genres, kinds and persona cards (GAM-006e); "On repeat" (top artist, plays · hours, top three tracks) after the top five when the period has listens (MUS-008) |
 | `GroupRail` | The groups you are in | group ids, names, monogram, unread flag, mention count, selected group |
 | `ChannelList` | A group's channels | group id, channels by kind (`text` / `title` / `watch` / `shelf`) with name, title poster for `title`, unread flag, mention count; `#general` first |

@@ -2,6 +2,7 @@ import { OwlEmpty } from './Brand'
 import { Link } from '@tanstack/solid-router'
 import { For, Show, createSignal } from 'solid-js'
 import { kindOf } from '../lib/library/model'
+import { scoreLabel } from '../lib/rating/model'
 import {
   activityDay,
   activityVerb,
@@ -104,10 +105,11 @@ export function FriendActivity(props: { page: ActivityPage; me?: string }) {
                     </span>{' '}
                     {activityVerb(item)}{' '}
                     <span class="font-medium">{item.title.title}</span>
-                    <Show when={item.finished && item.rating}>
-                      {(rating) => (
-                        <span class="text-muted"> · ★ {rating()}</span>
-                      )}
+                    <Show when={item.finished && item.rating !== undefined}>
+                      <span class="text-muted">
+                        {' '}
+                        · {scoreLabel(item.rating!)}
+                      </span>
                     </Show>
                     <span class="block text-muted">
                       {activityDay(item.day)}

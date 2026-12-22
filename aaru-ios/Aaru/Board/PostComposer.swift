@@ -143,8 +143,8 @@ struct PostComposer: View {
     }
 }
 
-/// The title a post is about, in the composer: poster, name and year, then the stars, the spoiler
-/// mark, and what posting does to the library ("Adds Severance to Watched, ★★★★½").
+/// The title a post is about, in the composer: poster, name and year, then the rating, the
+/// spoiler mark, and what posting does to the library ("Adds Severance to Watched, 9/10").
 private struct PickedTitle: View {
     let title: BoardTitlePick
     @Binding var rating: Double?
@@ -181,17 +181,8 @@ private struct PickedTitle: View {
                     .foregroundStyle(Color(.muted))
                     .frame(minWidth: 44, minHeight: 44)
             }
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    RatingStars(rating: rating) { rating = $0 }
-                    Spacer(minLength: AaruSpace.medium)
-                    SpoilerMenu(choice: $spoiler)
-                }
-                VStack(alignment: .leading, spacing: AaruSpace.xsmall) {
-                    RatingStars(rating: rating) { rating = $0 }
-                    SpoilerMenu(choice: $spoiler)
-                }
-            }
+            RatingSlider(rating: rating, isLive: true) { rating = $0 }
+            SpoilerMenu(choice: $spoiler)
             if let effect {
                 Text(effect)
                     .font(.footnote)

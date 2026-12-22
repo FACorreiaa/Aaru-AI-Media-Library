@@ -1988,9 +1988,11 @@ watch's ticks are unchanged.
 The MCP tool said "0.5 to 5" while its value was stored as given, so an agent's 4.5 became 4.5 of
 10; it and the assistant's tool now state the stored scale.
 
-**Clients, once the API is promoted:** one slider (0–10, half points, the number large, Clear) for a
+**Clients (merge only once the API is promoted: beta talks to production):** one slider (0–10, half points, the number large, Clear) for a
 title's rating and a Board review, saved once on release; "8.5/10" wherever a rating shows; a 0 bar
 in the ratings chart when there are any.
+Keys and VoiceOver save half a second after the last step, and leaving the page saves what waits.
+The Board composer uses the same slider and saves nothing until the post is sent.
 
 **Done when:** 7.5 and 0 can each be given, seen and undone on web, iPhone and Mac, clearing reads
 "Not rated", and an imported 0 is not a rating.

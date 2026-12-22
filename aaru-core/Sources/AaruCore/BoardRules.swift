@@ -33,23 +33,14 @@ public enum BoardRules {
         sortIsRecent && pageCount >= pageSize
     }
 
-    /// A 1-10 rating as five symbols: whole stars, a half where odd.
-    public static func stars(_ rating: Double) -> String {
-        let value = clamped(rating)
-        let full = value / 2
-        let half = value % 2
-        return String(repeating: "★", count: full)
-            + String(repeating: "½", count: half)
-            + String(repeating: "☆", count: 5 - full - half)
+    /// A rating as it shows everywhere: "8.5/10" (LIB-009). 0 is a score like any other.
+    public static func score(_ rating: Double) -> String {
+        "\(number(rating))/10"
     }
 
-    /// A 1-10 rating for a screen reader: `9` → "4½ of 5 stars".
-    public static func ratingWords(_ rating: Double) -> String {
-        let value = clamped(rating)
-        let whole = value / 2
-        let half = value % 2 == 1 ? "½" : ""
-        let lead = whole > 0 || half.isEmpty ? String(whole) : ""
-        return "\(lead)\(half) of 5 stars"
+    /// A rating for a screen reader: "8.5 of 10".
+    public static func scoreWords(_ rating: Double) -> String {
+        "\(number(rating)) of 10"
     }
 
     /// What posting a review does to the library, in words. Nil without a rating: it changes
@@ -63,14 +54,14 @@ public enum BoardRules {
         inProgressLabel: String
     ) -> String? {
         guard let rating else { return nil }
-        let stars = stars(rating)
+        let score = score(rating)
         if inLibrary {
-            return "Updates your rating to \(stars). Its status stays."
+            return "Updates your rating to \(score). Its status stays."
         }
         if isShow {
-            return "Adds \(title) to \(finishedLabel), or \(inProgressLabel) if it's still airing, \(stars)"
+            return "Adds \(title) to \(finishedLabel), or \(inProgressLabel) if it's still airing, \(score)"
         }
-        return "Adds \(title) to \(finishedLabel), \(stars)"
+        return "Adds \(title) to \(finishedLabel), \(score)"
     }
 
     /// Replies under their top-level comment. A reply to a reply goes to its root; a missing parent
@@ -199,8 +190,8 @@ public enum BoardRules {
         return left <= 200 ? left : nil
     }
 
-    /// A 1-10 rating rounded and held to that range.
-    private static func clamped(_ rating: Double) -> Int {
-        Int(max(0, min(10, rating.rounded(.toNearestOrAwayFromZero))))
+    /// "8", or "8.5" for a half point.
+    private static func number(_ rating: Double) -> String {
+        rating == rating.rounded() ? String(Int(rating)) : String(rating)
     }
 }

@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import type { components } from '../api/schema'
 import { mediaRef } from '../groups/media-ref'
 import { check, checkEmpty } from '../groups/responses'
+import { RATING_MAX, RATING_MIN } from '../rating/model'
 import { sessionToken } from '../session/guard'
 import { reportNote } from './model'
 import type { BoardComment, BoardPost } from './model'
@@ -58,7 +59,7 @@ export const createPost = createServerFn({ method: 'POST' })
     z.object({
       body: z.string(),
       title: mediaRef.optional(),
-      rating: z.number().int().optional(),
+      rating: z.number().min(RATING_MIN).max(RATING_MAX).optional(),
       spoiler: z
         .object({
           season: z.number().int().optional(),
@@ -228,7 +229,7 @@ export type ComposerTitle = {
   posterUrl?: string
   isAnime: boolean
   libraryItemId?: string
-  /** Your rating of it, 1-10, when you have one. */
+  /** Your rating of it, 0-10, when you have one. */
   rating?: number
 }
 

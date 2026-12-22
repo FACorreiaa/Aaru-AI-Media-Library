@@ -58,20 +58,6 @@ export function orderedSeasons(title: TitleDetail | undefined): Season[] {
   )
 }
 
-/** Five stars, two points each on the 1–10 scale. Choosing the current value clears it. */
-export function nextRating(
-  current: number | undefined,
-  star: number,
-): number | null {
-  const value = star * 2
-  return current === value ? null : value
-}
-
-/** The rating group's name with its value, as a screen reader reads it: "Rating, 8 of 10". */
-export function ratingLabel(rating: number | undefined): string {
-  return rating === undefined ? 'Rating, not rated' : `Rating, ${rating} of 10`
-}
-
 /** Every episode in viewing order: regular seasons ascending, then specials. */
 export function orderedEpisodes(title: TitleDetail | undefined): Episode[] {
   return orderedSeasons(title).flatMap((season) => season.episodes)

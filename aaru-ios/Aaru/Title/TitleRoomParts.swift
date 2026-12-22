@@ -120,36 +120,6 @@ struct EpisodeRow: View {
     }
 }
 
-/// Five stars, each worth two points of the 1–10 scale. Tapping the current value clears it.
-struct RatingStars: View {
-    let rating: Double?
-    let onChange: (Double?) -> Void
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(1 ... 5, id: \.self) { star in
-                let value = Double(star * 2)
-                Button {
-                    onChange(rating == value ? nil : value)
-                } label: {
-                    Image(
-                        systemName: (rating ?? 0) >= value ? "star.fill"
-                            : (rating ?? 0) >= value - 1 ? "star.leadinghalf.filled" : "star"
-                    )
-                    .foregroundStyle(Color(.gold))
-                    .frame(minWidth: 28, minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(star) star\(star == 1 ? "" : "s")")
-                .accessibilityAddTraits(rating == value ? .isSelected : [])
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityValue(rating.map { String(localized: "\(Int($0)) of 10") } ?? String(localized: "Not rated"))
-    }
-}
-
 /// The title's backdrop under a veil that fades into Paper, or, without art, the room's own reed
 /// code on Surface.
 struct HeroBackdrop: View {

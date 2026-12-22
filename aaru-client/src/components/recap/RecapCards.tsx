@@ -385,12 +385,10 @@ export function RecapCardView(props: {
                   <p>
                     <span class="block text-sm opacity-75">Rated highest</span>
                     <span class="font-display text-2xl">{highest().title}</span>
-                    <Show when={card().highestRating}>
-                      {(rating) => (
-                        <span class="ml-2 tabular-nums opacity-80">
-                          {ratingLabel(rating())}
-                        </span>
-                      )}
+                    <Show when={card().highestRating !== undefined}>
+                      <span class="ml-2 tabular-nums opacity-80">
+                        {ratingLabel(card().highestRating!)}
+                      </span>
                     </Show>
                   </p>
                 </div>

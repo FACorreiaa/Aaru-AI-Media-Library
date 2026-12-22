@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/solid-router'
 import { For, Show, children, createSignal } from 'solid-js'
 import type { JSX } from 'solid-js'
-import { ratingWords, spoilerLabel, starsLabel } from '../../lib/board/model'
+import { spoilerLabel } from '../../lib/board/model'
+import { scoreLabel, scoreWords } from '../../lib/rating/model'
 import type { BoardPost, UpvoteState } from '../../lib/board/model'
 import { splitMentions, timeLabel } from '../../lib/groups/model'
 import { kindOf } from '../../lib/library/model'
@@ -20,10 +21,10 @@ export function postedLabel(iso: string): string {
 
 /**
  * PostCard (BOARD-002): one post on the Board. Who and when, the title it is about with its
- * stars and "Add to my library", the words, then Upvote and the comment count. The card is not
+ * rating and "Add to my library", the words, then Upvote and the comment count. The card is not
  * a link, so its words stay selectable; the comment count and Open are. The poster is not a
  * link: the title page opens a library item, and a friend's title may not be one of yours. A
- * post that may spoil what the reader has not watched folds its words and stars behind the veil
+ * post that may spoil what the reader has not watched folds its words and rating behind the veil
  * until asked; the author never sees one, and only the author sees how it is marked.
  *
  * On its own page (`standalone`) it drops Open and the comment count (the thread's heading
@@ -38,7 +39,7 @@ export function PostCard(props: {
   /** The post page: no links to itself; `beside` stands after Upvote instead. */
   standalone?: boolean
   beside?: JSX.Element
-  /** On the title's own page: leave out the poster, name and Add, keep the stars. */
+  /** On the title's own page: leave out the poster, name and Add, keep the rating. */
   hideTitle?: boolean
   /** Beside the name: the post's own menu (post page). */
   menu?: JSX.Element
@@ -131,12 +132,12 @@ export function PostCard(props: {
                 </Show>
                 <div class="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                   <Show when={props.post.rating !== undefined && !veiled()}>
-                    <p class="text-base tracking-wide text-gold">
+                    <p class="text-base font-semibold tabular-nums">
                       <span aria-hidden="true">
-                        {starsLabel(props.post.rating!)}
+                        {scoreLabel(props.post.rating!)}
                       </span>
                       <span class="sr-only">
-                        {ratingWords(props.post.rating!)}
+                        Rated {scoreWords(props.post.rating)}
                       </span>
                     </p>
                   </Show>

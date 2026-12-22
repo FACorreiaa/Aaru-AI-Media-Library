@@ -9,6 +9,7 @@ import type { ShowWatched, TitleDetail } from './model'
 import type { RelationGraph } from './relations'
 import type { TitleTree } from './tree'
 import { MEDIA_TYPES } from '../media'
+import { RATING_MAX, RATING_MIN } from '../rating/model'
 import { PREVIEW_PROVIDERS } from './preview'
 
 // APP-005 on the web: the same `/v1` routes the Apple apps call for the Title room.
@@ -327,7 +328,7 @@ export const updateItem = createServerFn({ method: 'POST' })
             'finished',
             'dropped',
           ]),
-          rating: z.number().min(1).max(10),
+          rating: z.number().min(RATING_MIN).max(RATING_MAX),
           notes: z.string().max(10_000),
           isOwned: z.boolean(),
           bookPage: z.number().int().min(0),

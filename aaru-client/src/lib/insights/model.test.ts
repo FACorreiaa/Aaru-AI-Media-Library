@@ -199,6 +199,15 @@ describe('insights figures', () => {
     expect(bars[7]).toEqual({ label: '8', count: 4, height: 1 })
     expect(bars[0].height).toBe(0)
   })
+
+  it('puts a 0 bar first only when something is rated 0 (LIB-009)', () => {
+    const distribution = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
+    expect(ratingBars(distribution, 0)).toHaveLength(10)
+    const bars = ratingBars(distribution, 2)
+    expect(bars).toHaveLength(11)
+    expect(bars[0]).toEqual({ label: '0', count: 2, height: 1 })
+    expect(bars[7]).toEqual({ label: '7', count: 1, height: 0.5 })
+  })
 })
 
 describe('last 7 and 30 days (GAM-006d)', () => {

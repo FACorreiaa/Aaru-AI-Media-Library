@@ -172,10 +172,15 @@ struct TopTitles: View {
     }
 }
 
-/// Ten bins on the 1–10 scale; a half star rounds up.
+/// Ten bins, 1 to 10; a half point rounds up. A bar for 0 comes first when there are any (LIB-009).
 struct RatingsHistogram: View {
     let ratings: Components.Schemas.StatsRatings
     @ScaledMetric(relativeTo: .body) private var height = 140
+
+    private var bars: [(score: Int, count: Int)] {
+        let zeros = ratings.zeros ?? 0
+        return (zeros > 0 ? [(0, zeros)] : []) + ratings.distribution.enumerated().map { ($0 + 1, $1) }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: AaruSpace.medium) {
@@ -191,14 +196,14 @@ struct RatingsHistogram: View {
                 .font(.footnote)
                 .foregroundStyle(Color(.muted))
             }
-            Chart(Array(ratings.distribution.enumerated()), id: \.offset) { index, count in
+            Chart(bars, id: \.score) { score, count in
                 BarMark(
-                    x: .value("Rating", "\(index + 1)"),
+                    x: .value("Rating", "\(score)"),
                     y: .value("Titles", count)
                 )
                 .foregroundStyle(Color(.gold))
                 .cornerRadius(3)
-                .accessibilityLabel("Rated \(index + 1)")
+                .accessibilityLabel("Rated \(score)")
                 .accessibilityValue(count == 1 ? "1 title" : "\(count) titles")
             }
             .chartYAxis {

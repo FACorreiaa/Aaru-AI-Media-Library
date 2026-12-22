@@ -1,4 +1,5 @@
 import AaruAPI
+import AaruCore
 import SwiftUI
 
 typealias FriendProfile = Components.Schemas.FriendProfile
@@ -150,7 +151,7 @@ struct FriendProfileView: View {
         CoverShelf(
             title: String(localized: "Recently finished"), empty: String(localized: "Nothing finished yet."),
             covers: (profile.recentlyFinished ?? []).map {
-                Cover(title: $0.title, caption: $0.rating.map { "★ \(ActivityWords.rating($0))" })
+                Cover(title: $0.title, caption: $0.rating.map(BoardRules.score))
             }
         )
         // FAV-001: their top 10s, one row per kind they filled. Sent only while they share.

@@ -7,12 +7,10 @@ import {
   mergeComments,
   prefillReply,
   reportNote,
-  ratingWords,
   replyTarget,
   reviewEffect,
   shouldLoadMore,
   spoilerLabel,
-  starsLabel,
   threadComments,
   toggleUpvote,
   upvotersLine,
@@ -37,13 +35,6 @@ const comment = (
 })
 
 describe('board model', () => {
-  it('renders ratings as five symbols with a half', () => {
-    expect(starsLabel(9)).toBe('★★★★½')
-    expect(starsLabel(10)).toBe('★★★★★')
-    expect(starsLabel(1)).toBe('½☆☆☆☆')
-    expect(starsLabel(4)).toBe('★★☆☆☆')
-  })
-
   it('labels spoiler stamps', () => {
     expect(spoilerLabel({ season: 2, episode: 10, ending: false })).toBe(
       'Spoilers up to S2 · E10',
@@ -54,17 +45,17 @@ describe('board model', () => {
 
   it('says what a review does to the library', () => {
     expect(reviewEffect({ title: 'Arrival', type: 'movie' }, 8)).toBe(
-      'Adds Arrival to Watched, ★★★★☆',
+      'Adds Arrival to Watched, 8/10',
     )
     expect(reviewEffect({ title: 'Dune', type: 'book' }, 8)).toBe(
-      'Adds Dune to Read, ★★★★☆',
+      'Adds Dune to Read, 8/10',
     )
     expect(reviewEffect({ title: 'Severance', type: 'show' }, 9)).toBe(
-      'Adds Severance to Watched, ★★★★½',
+      'Adds Severance to Watched, 9/10',
     )
     expect(
-      reviewEffect({ title: 'Arrival', type: 'movie', libraryItemId: 'x' }, 9),
-    ).toBe('Updates your rating to ★★★★½. Its status stays.')
+      reviewEffect({ title: 'Arrival', type: 'movie', libraryItemId: 'x' }, 0),
+    ).toBe('Updates your rating to 0/10. Its status stays.')
     expect(reviewEffect({ title: 'Arrival', type: 'movie' })).toBeNull()
   })
 
@@ -145,12 +136,6 @@ describe('board model', () => {
     expect(hasOlder('recent', page(BOARD_PAGE_SIZE))).toBe(true)
     expect(hasOlder('recent', page(BOARD_PAGE_SIZE - 1))).toBe(false)
     expect(hasOlder('top', page(BOARD_PAGE_SIZE))).toBe(false)
-  })
-
-  it('says a rating in words', () => {
-    expect(ratingWords(9)).toBe('4½ of 5 stars')
-    expect(ratingWords(2)).toBe('1 of 5 stars')
-    expect(ratingWords(1)).toBe('½ of 5 stars')
   })
 
   it('names the first two upvoters, then counts the rest', () => {

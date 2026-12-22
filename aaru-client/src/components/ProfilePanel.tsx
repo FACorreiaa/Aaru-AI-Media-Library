@@ -262,16 +262,14 @@ export function ProfilePanel(props: {
 
         <Show when={s().ratings.count > 0}>
           <Section title="Ratings">
-            <Show when={s().ratings.mean}>
-              {(mean) => (
-                <p class="mb-4 text-sm text-muted">
-                  Average {mean().toFixed(1)} out of 10 across{' '}
-                  {s().ratings.count} rating
-                  {s().ratings.count === 1 ? '' : 's'}
-                </p>
-              )}
+            <Show when={s().ratings.mean !== undefined}>
+              <p class="mb-4 text-sm text-muted">
+                Average {s().ratings.mean!.toFixed(1)} out of 10 across{' '}
+                {s().ratings.count} rating
+                {s().ratings.count === 1 ? '' : 's'}
+              </p>
             </Show>
-            <RatingsHistogram distribution={s().ratings.distribution} />
+            <RatingsHistogram ratings={s().ratings} />
           </Section>
         </Show>
       </Show>

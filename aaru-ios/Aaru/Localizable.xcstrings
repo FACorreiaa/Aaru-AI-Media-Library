@@ -754,24 +754,11 @@
         }
       }
     },
-    "%lld of 10" : {
-
-    },
     "%lld seconds" : {
 
     },
     "%lld shows" : {
 
-    },
-    "%lld star%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld star%2$@"
-          }
-        }
-      }
     },
     "%lld titles" : {
 
@@ -1698,6 +1685,9 @@
 
     },
     "Clear filters" : {
+
+    },
+    "Clear rating" : {
 
     },
     "Click Aaru in the toolbar, then Connect." : {
@@ -4071,6 +4061,9 @@
 
     },
     "Ranked lower for 14 days" : {
+
+    },
+    "Rated %@" : {
 
     },
     "Rated %lld" : {

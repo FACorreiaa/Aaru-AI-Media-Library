@@ -34,15 +34,16 @@ function Section(props: { title: string; children: JSX.Element }) {
   )
 }
 
-/** Ten static bars, one per point of the 1–10 scale. Insights and the profile share it. */
-export function RatingsHistogram(props: { distribution: number[] }) {
+/** Static bars, one per point, 0 only when given. Insights and the profile share it. */
+export function RatingsHistogram(props: { ratings: Stats['ratings'] }) {
+  const bars = () => ratingBars(props.ratings.distribution, props.ratings.zeros)
   return (
     <div
       class="flex h-28 items-end gap-1.5 text-accent"
       role="img"
-      aria-label="Ratings from 1 to 10"
+      aria-label={`Ratings from ${bars()[0].label} to 10`}
     >
-      <For each={ratingBars(props.distribution)}>
+      <For each={bars()}>
         {(bar) => (
           <div class="flex h-full flex-1 flex-col justify-end gap-1">
             <div
@@ -239,15 +240,13 @@ export function StatsPanel(props: {
 
       <Show when={s().ratings.count > 0}>
         <Section title="Ratings">
-          <Show when={s().ratings.mean}>
-            {(mean) => (
-              <p class="mb-4 text-sm text-muted">
-                Average {mean().toFixed(1)} out of 10 across {s().ratings.count}{' '}
-                rating{s().ratings.count === 1 ? '' : 's'}
-              </p>
-            )}
+          <Show when={s().ratings.mean !== undefined}>
+            <p class="mb-4 text-sm text-muted">
+              Average {s().ratings.mean!.toFixed(1)} out of 10 across{' '}
+              {s().ratings.count} rating{s().ratings.count === 1 ? '' : 's'}
+            </p>
           </Show>
-          <RatingsHistogram distribution={s().ratings.distribution} />
+          <RatingsHistogram ratings={s().ratings} />
         </Section>
       </Show>
 

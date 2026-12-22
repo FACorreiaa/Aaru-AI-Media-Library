@@ -236,7 +236,7 @@ export function countLabel(kind: MediaKind, count: number): string {
   return `${count} ${KIND_WORDS[kind][count === 1 ? 0 : 1]}`
 }
 
-/** "8.5": ratings are 1–10 in half steps; a mean shows one decimal at most. */
+/** "8.5": ratings are 0–10 in half steps; a mean shows one decimal at most. */
 export function ratingLabel(rating: number): string {
   return `${Math.round(rating * 10) / 10}`
 }

@@ -3,12 +3,12 @@ import { reviewEffect } from '../../lib/board/model'
 import type { SpoilerChoice } from '../../lib/groups/kinds'
 import type { MediaType } from '../../lib/media'
 import { SpoilerControl } from '../groups/Spoilers'
-import { StarRating } from './StarRating'
+import { RatingSlider } from '../RatingSlider'
 
 /**
- * Under a post's title in the composer: the stars, the spoiler mark, and what posting does to
+ * Under a post's title in the composer: the rating, the spoiler mark, and what posting does to
  * your library. Its own module, loaded once a title is on the way: the Board itself never needs
- * the radio group or the popover.
+ * the slider or the popover.
  */
 export default function TitleReview(props: {
   title: { title: string; type: MediaType; libraryItemId?: string }
@@ -20,8 +20,8 @@ export default function TitleReview(props: {
   const effect = () => reviewEffect(props.title, props.rating)
   return (
     <>
-      <div class="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <StarRating value={props.rating} onChange={props.onRating} />
+      <div class="mt-2 flex flex-col items-start gap-2">
+        <RatingSlider value={props.rating} onChange={props.onRating} live />
         <SpoilerControl
           value={props.spoiler}
           onChange={props.onSpoiler}
