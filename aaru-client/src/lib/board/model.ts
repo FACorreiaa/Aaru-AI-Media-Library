@@ -1,5 +1,6 @@
 import type { components } from '../api/schema'
 import { kindOf, statusLabel } from '../library/model'
+import { scoreLabel } from '../rating/model'
 
 // BOARD-002: how the friends-only Board reads on the web. Pure display rules; every rule about
 // who sees what is the server's.
@@ -19,22 +20,6 @@ export function hasOlder(sort: BoardSort, page: BoardPost[]): boolean {
   return sort === 'recent' && page.length >= BOARD_PAGE_SIZE
 }
 
-/** A 1-10 rating as five symbols: whole stars, a half where odd. */
-export function starsLabel(rating: number): string {
-  const r = Math.max(0, Math.min(10, Math.round(rating)))
-  const full = Math.floor(r / 2)
-  const half = r % 2 === 1 ? 1 : 0
-  return '★'.repeat(full) + '½'.repeat(half) + '☆'.repeat(5 - full - half)
-}
-
-/** A 1-10 rating for a screen reader: `9` → "4½ of 5 stars". */
-export function ratingWords(rating: number): string {
-  const r = Math.max(0, Math.min(10, Math.round(rating)))
-  const whole = Math.floor(r / 2)
-  const half = r % 2 === 1 ? '½' : ''
-  return `${whole > 0 || !half ? whole : ''}${half} of 5 stars`
-}
-
 export function spoilerLabel(stamp: SpoilerStamp | undefined): string | null {
   if (!stamp) return null
   if (stamp.ending) return 'Spoilers for the ending'
@@ -50,11 +35,11 @@ export function reviewEffect(
   rating?: number,
 ): string | null {
   if (rating == null) return null
-  const stars = starsLabel(rating)
+  const score = scoreLabel(rating)
   const done = statusLabel('finished', kindOf(hit.type, false))
   if (hit.libraryItemId)
-    return `Updates your rating to ${stars}. Its status stays.`
-  return `Adds ${hit.title} to ${done}, ${stars}`
+    return `Updates your rating to ${score}. Its status stays.`
+  return `Adds ${hit.title} to ${done}, ${score}`
 }
 
 export type Thread = { comment: BoardComment; replies: BoardComment[] }

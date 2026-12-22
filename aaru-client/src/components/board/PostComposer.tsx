@@ -66,7 +66,7 @@ function fromHit(hit: CatalogHit): Picked {
 /**
  * PostComposer (BOARD-002): the inline box on top of the Board. One quiet line until it is
  * focused, then it grows like the groups composer (to 220px) and offers a title. With a title
- * come stars with halves, the spoiler mark, and one line saying what posting does to your
+ * come the rating, the spoiler mark, and one line saying what posting does to your
  * library. No dialog, no floating button (owner, 2026-10-23).
  */
 export function PostComposer(props: {

@@ -221,6 +221,11 @@ it, each removable. Every write has the undo toast. Now lists an open run as "Re
 "Rereading".
 
 - Left or top: poster, status chips, `isOwned`, rating.
+- **Rating (LIB-009, owner 2026-12-22):** 0 to 10 in half points, on one slider with the number
+  large above it and Clear beside its name. It saves once, on release (keys and VoiceOver after a
+  short pause), and never per step: each save is an undoable action. Not rated says so, with no
+  gold on the line and the thumb quiet in the middle, so it never reads as a 0, which is a score.
+  A rating shows as "8.5/10" everywhere, in ink; the line's fill is the gold. No stars.
 - Center: **season map** — a heat grid of episodes (Serializd energy, calmer). The agent can
   paint a season in one move, then you tap to correct two episodes.
 - Right or bottom: notes, "why it's here" (Trakt history 2023-11-02), next air date.
@@ -1019,7 +1024,7 @@ requests, friends and blocks.
 A friend's profile is shelf first, like visiting someone's shelf. A monogram, their name in the
 display face, "@ana · Friends since October 2026" and "42 films · 12 shows · 8 books". Then
 Watching (covers with "S2 · E4" or "Page 120"), a "You both" card (titles you both want, how many
-you both finished, what they loved that you haven't), and Recently finished with their stars. A
+you both finished, what they loved that you haven't), and Recently finished with their ratings. A
 friend who hides their library shows only the header and one line saying so.
 
 Interactions stay small (SOC-006/007). A friend's row in Lately takes one of six reactions
@@ -1076,12 +1081,12 @@ Friends opens on **Board**; a `Board | Lately` segmented control holds Lately (F
 friends, activity, leaderboard, Invite, requests, friends). No nav rename, Groups untouched.
 
 - **Composer.** An inline box at the top of Board that grows on focus: no floating button, no
-  dialog. It offers + Title, half stars, the spoiler choice, and, once a title is chosen, a
-  one-line review effect ("Adds Severance to Watched, ★4½"; "Watched, or Watching if it's still
+  dialog. It offers + Title, the rating slider, the spoiler choice, and, once a title is chosen, a
+  one-line review effect ("Adds Severance to Watched, 9/10"; "Watched, or Watching if it's still
   airing" for a show; "Updates your rating. Its status stays." for a title already in the
   library). `@` suggests your friends; there is no `@aaru` until BOARD-004. It also starts
   with a title from `/app/friends?title=<library item id>`, which is where "Write about this" goes.
-- **Post rows.** Author, day, words, the attached title with its stars, Upvote and the comment
+- **Post rows.** Author, day, words, the attached title with its rating, Upvote and the comment
   count. The poster is not a link: title pages are library items and a friend's title is
   usually not yours, so friends' posts carry "Add to my library" instead. A spoiler sits behind
   `SpoilerVeil`; the author never sees a veil.
@@ -1104,7 +1109,7 @@ reached from Groups' Friends button, on iPad and Mac from the Friends sidebar it
 is a segmented control in the navigation bar. A post's comment count pushes the post screen in the
 Friends stack. Upvote gives a light haptic. On iPad and Mac the column is capped at about 640pt
 and centred. ⌘R reloads the Board and ⌘↩ posts from the composer on Mac. The Apple composer rates
-in whole stars with the existing `RatingStars`; half stars from web posts display as halves.
+with the title page's `RatingSlider`, on its own row above the spoiler choice.
 "From friends" on a title page shows up to five compact rows, and "Write about this" opens the
 Board with the title in the composer. With friends but no posts it shows "None of your friends has
 written about this yet." and the button, as on the web. The composer's draft lives in the Board's
@@ -1670,9 +1675,9 @@ AI" UI.
   `aaru-client/src/tokens.css`, `src/lib/tokens.gen.ts`, the extension's popup tokens and badge
   values, and the colour sets in both Apple asset catalogs, and fails on a pair below AA; CI runs
   it with `--check`. A translucent token is checked as the colour it composites to. **Gold**
-  (amber) is edge light only: hairlines, the next-up ring, stars, the active-nav mark, the
-  owl's glow while Aaru works and the dot on a plan card. It never fills a surface and never
-  carries text. Text on an accent fill is **on-accent**, never white (2.4:1 on the dark
+  (amber) is edge light only: hairlines, the next-up ring, stars, the rating slider's line, the
+  active-nav mark, the owl's glow while Aaru works and the dot on a plan card. It never fills a
+  surface and never carries text. Text on an accent fill is **on-accent**, never white (2.4:1 on the dark
   accent). No pure black.
 - **One scale source (2026-10-23).** The same file holds the radii (card 20, panel 14, field
   10, row 8, thumb 6, pill), the tint steps (tint 0.08, wash 0.15, ghost 0.25, half 0.5),

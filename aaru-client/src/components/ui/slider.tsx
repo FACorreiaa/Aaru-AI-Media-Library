@@ -2,7 +2,9 @@ import type { VoidProps } from 'solid-js'
 import { splitProps, type ComponentProps, type ValidComponent } from 'solid-js'
 import { Slider as SliderPrimitive } from '@kobalte/core/slider'
 
-import { cx } from '~/lib/cva'
+import type { VariantProps } from 'cva'
+
+import { cva, cx } from '~/lib/cva'
 
 export type SliderProps<T extends ValidComponent = 'div'> = ComponentProps<
   typeof SliderPrimitive<T>
@@ -25,67 +27,110 @@ export const Slider = <T extends ValidComponent = 'div'>(
   )
 }
 
+export const sliderTrackVariants = cva({
+  base: 'bg-muted relative rounded-full data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-[inherit] data-[orientation=vertical]:min-h-[inherit] data-[orientation=vertical]:w-1.5',
+  variants: {
+    variant: {
+      default: '',
+      // Aaru: a 44px band around the line takes the pointer (LIB-009).
+      rating:
+        "cursor-pointer bg-line before:absolute before:-inset-x-3 before:-inset-y-5 before:content-['']",
+    },
+  },
+  defaultVariants: { variant: 'default' },
+})
+
 export type SliderTrackProps<T extends ValidComponent = 'div'> = ComponentProps<
   typeof SliderPrimitive.Track<T>
->
+> &
+  VariantProps<typeof sliderTrackVariants>
 
 export const SliderTrack = <T extends ValidComponent = 'div'>(
   props: SliderTrackProps<T>,
 ) => {
-  const [, rest] = splitProps(props as SliderTrackProps, ['class'])
+  const [, rest] = splitProps(props as SliderTrackProps, ['class', 'variant'])
 
   return (
     <SliderPrimitive.Track
       data-slot="slider-track"
-      class={cx(
-        'bg-muted relative rounded-full data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-[inherit] data-[orientation=vertical]:min-h-[inherit] data-[orientation=vertical]:w-1.5',
-        props.class,
-      )}
+      class={sliderTrackVariants({
+        variant: props.variant,
+        class: props.class,
+      })}
       {...rest}
     />
   )
 }
 
+export const sliderFillVariants = cva({
+  base: 'bg-primary absolute rounded-full data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full',
+  variants: {
+    variant: {
+      default: '',
+      /** Aaru: gold, and nothing while there is no value (`data-empty`). */
+      rating: 'bg-gold data-[empty=true]:invisible',
+    },
+  },
+  defaultVariants: { variant: 'default' },
+})
+
 export type SliderFillProps<T extends ValidComponent = 'div'> = VoidProps<
   ComponentProps<typeof SliderPrimitive.Fill<T>>
->
+> &
+  VariantProps<typeof sliderFillVariants>
 
 export const SliderFill = <T extends ValidComponent = 'div'>(
   props: SliderFillProps<T>,
 ) => {
-  const [, rest] = splitProps(props as SliderFillProps, ['class'])
+  const [, rest] = splitProps(props as SliderFillProps, ['class', 'variant'])
 
   return (
     <SliderPrimitive.Fill
       data-slot="slider-fill"
-      class={cx(
-        'bg-primary absolute rounded-full data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full',
-        props.class,
-      )}
+      class={sliderFillVariants({ variant: props.variant, class: props.class })}
       {...rest}
     />
   )
 }
 
+export const sliderThumbVariants = cva({
+  base: 'border-primary bg-background size-4 rounded-full border transition-[color,box-shadow] hover:ring-4 hover:ring-accent/20 disabled:pointer-events-none disabled:opacity-50 data-[orientation=horizontal]:-top-1 data-[orientation=vertical]:-left-1',
+  variants: {
+    variant: {
+      default: '',
+      /** Aaru: a gold knob, hollow and quiet while there is no value (`data-empty`). */
+      rating:
+        'size-6 cursor-grab border-2 border-gold bg-gold hover:ring-gold/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:cursor-grabbing data-[empty=true]:border-muted data-[empty=true]:bg-paper data-[orientation=horizontal]:-top-[9px]',
+    },
+  },
+  defaultVariants: { variant: 'default' },
+})
+
 export type SliderThumbProps<T extends ValidComponent = 'span'> = VoidProps<
   ComponentProps<typeof SliderPrimitive.Thumb<T>>
->
+> &
+  VariantProps<typeof sliderThumbVariants>
 
 export const SliderThumb = <T extends ValidComponent = 'span'>(
   props: SliderThumbProps<T>,
 ) => {
-  const [, rest] = splitProps(props as SliderThumbProps, ['class'])
+  const [, rest] = splitProps(props as SliderThumbProps, ['class', 'variant'])
 
   return (
     <SliderPrimitive.Thumb
       data-slot="slider-thumb"
-      class={cx(
-        'border-primary bg-background size-4 rounded-full border transition-[color,box-shadow] hover:ring-4 hover:ring-accent/20 disabled:pointer-events-none disabled:opacity-50 data-[orientation=horizontal]:-top-1 data-[orientation=vertical]:-left-1',
-        props.class,
-      )}
+      class={sliderThumbVariants({
+        variant: props.variant,
+        class: props.class,
+      })}
       {...rest}
     >
-      <SliderPrimitive.Input />
+      {/* Aaru: the hidden native input, which touch screen readers adjust, says what the thumb says. */}
+      <SliderPrimitive.Input
+        {...(rest['aria-valuetext'] !== undefined && {
+          'aria-valuetext': rest['aria-valuetext'],
+        })}
+      />
     </SliderPrimitive.Thumb>
   )
 }

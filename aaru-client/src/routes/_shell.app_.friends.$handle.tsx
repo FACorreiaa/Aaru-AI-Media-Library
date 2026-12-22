@@ -12,6 +12,7 @@ import {
 import { Button, toast } from '~/components/ui'
 import { lastShown } from '../lib/presence'
 import { kindOf } from '../lib/library/model'
+import { scoreLabel } from '../lib/rating/model'
 import { FRIEND_SHELF } from '../lib/achievements/model'
 import type { FriendAchievements } from '../lib/achievements/model'
 import {
@@ -333,7 +334,7 @@ function bothFinished(count: number): string {
 }
 
 function rated(item: FriendItem): string | null {
-  return item.rating != null ? `★ ${item.rating}` : null
+  return item.rating != null ? scoreLabel(item.rating) : null
 }
 
 /** A titled row of covers that scrolls sideways on a phone and wraps on a wide screen. */

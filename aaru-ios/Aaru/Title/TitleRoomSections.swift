@@ -2,7 +2,7 @@ import AaruAPI
 import SwiftUI
 
 // The Title room's sections (`TitleDetailView`): the hero, the user's layer, About and the
-// seasons. Smaller pieces (a season, an episode row, the stars) are in `TitleRoomParts`.
+// seasons. Smaller pieces (a season, an episode row) are in `TitleRoomParts`.
 
 /// The backdrop under a veil of Paper, the poster standing over its lower edge, the name.
 struct TitleHero: View {
@@ -79,10 +79,8 @@ struct TitleYourLayer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            LabeledContent("Rating") {
-                RatingStars(rating: entry.rating) { rating in
-                    Task { await setRating(rating) }
-                }
+            RatingSlider(rating: entry.rating) { rating in
+                Task { await setRating(rating) }
             }
             Divider()
             Toggle("Owned", isOn: ownedBinding)

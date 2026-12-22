@@ -39,6 +39,7 @@ import {
   createTitleTree,
 } from '../components/TitleTree'
 import { Poster } from '../components/Poster'
+import { RatingSlider } from '../components/RatingSlider'
 import { SeasonMap } from '../components/SeasonMap'
 import { Segmented } from '../components/Segmented'
 import {
@@ -53,11 +54,6 @@ import {
   DropdownMenuItem,
   DropdownMenuPortal,
   DropdownMenuTrigger,
-  RadioGroup,
-  RadioGroupItem,
-  RadioGroupItemInput,
-  RadioGroupItemLabel,
-  RadioGroupLabel,
   Switch,
   SwitchControl,
   SwitchInput,
@@ -99,7 +95,6 @@ import {
   neighbours,
   nextEpisode,
   orderedSeasons,
-  ratingLabel,
   showStatusLabel,
 } from '../lib/title/model'
 import { useAssistantTitle } from '../components/shell/context'
@@ -918,57 +913,15 @@ function TitleRoom() {
 
           <aside class="flex flex-col gap-8" aria-label="Your notes">
             <Card class="flex flex-col gap-4 p-5">
-              {/* WEB-012: five stars as one radio group ("Rating, 4 of 5"); arrows move the
- rating, Clear takes it off. Ratings are stored out of ten. */}
-              <RadioGroup
-                class="flex items-center justify-between gap-4"
-                value={
-                  entry().rating !== undefined && entry().rating! % 2 === 0
-                    ? String(entry().rating! / 2)
-                    : ''
+              <RatingSlider
+                value={entry().rating}
+                onChange={(rating) =>
+                  void update(
+                    rating === undefined ? { clear: ['rating'] } : { rating },
+                    { rating },
+                  )
                 }
-                onChange={(value: string) => {
-                  const rating = Number(value) * 2
-                  void update({ rating }, { rating })
-                }}
-              >
-                <RadioGroupLabel class="text-sm font-medium">
-                  Rating
-                  <span class="sr-only">
-                    , {ratingLabel(entry().rating).replace('Rating, ', '')}
-                  </span>
-                </RadioGroupLabel>
-                <div class="-my-2 flex items-center">
-                  <For each={[1, 2, 3, 4, 5]}>
-                    {(star) => (
-                      <RadioGroupItem value={String(star)} class="gap-0">
-                        <RadioGroupItemInput />
-                        <RadioGroupItemLabel class="grid min-h-11 min-w-8 cursor-pointer place-items-center rounded-full text-xl leading-none font-normal text-gold peer-focus-visible/radio-group:outline-2 peer-focus-visible/radio-group:outline-offset-2 peer-focus-visible/radio-group:outline-ring">
-                          <span class="sr-only">{star} of 5</span>
-                          <span aria-hidden="true">
-                            {(entry().rating ?? 0) >= star * 2 ? '★' : '☆'}
-                          </span>
-                        </RadioGroupItemLabel>
-                      </RadioGroupItem>
-                    )}
-                  </For>
-                  <Show when={entry().rating !== undefined}>
-                    <Button
-                      variant="ghost"
-                      size="xs"
-                      class="ml-1"
-                      onClick={() =>
-                        void update(
-                          { clear: ['rating'] },
-                          { rating: undefined },
-                        )
-                      }
-                    >
-                      Clear
-                    </Button>
-                  </Show>
-                </div>
-              </RadioGroup>
+              />
               <Switch
                 class="flex items-center justify-between gap-4 text-sm font-medium"
                 checked={entry().isOwned}

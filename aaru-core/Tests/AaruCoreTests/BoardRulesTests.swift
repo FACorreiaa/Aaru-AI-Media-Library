@@ -28,18 +28,15 @@ struct BoardRulesTests {
         items.map(\.id)
     }
 
-    @Test func starsAreFiveSymbolsWithAHalf() {
-        #expect(BoardRules.stars(9) == "★★★★½")
-        #expect(BoardRules.stars(10) == "★★★★★")
-        #expect(BoardRules.stars(1) == "½☆☆☆☆")
-        #expect(BoardRules.stars(4) == "★★☆☆☆")
+    @Test func aRatingShowsOutOfTen() {
+        #expect(BoardRules.score(8.5) == "8.5/10")
+        #expect(BoardRules.score(10) == "10/10")
+        #expect(BoardRules.score(0) == "0/10")
     }
 
     @Test func ratingInWords() {
-        #expect(BoardRules.ratingWords(9) == "4½ of 5 stars")
-        #expect(BoardRules.ratingWords(2) == "1 of 5 stars")
-        #expect(BoardRules.ratingWords(1) == "½ of 5 stars")
-        #expect(BoardRules.ratingWords(4) == "2 of 5 stars")
+        #expect(BoardRules.scoreWords(7.5) == "7.5 of 10")
+        #expect(BoardRules.scoreWords(0) == "0 of 10")
     }
 
     @Test func olderPostsOnlyAfterAFullRecentPage() {
@@ -58,7 +55,7 @@ struct BoardRulesTests {
             finishedLabel: "Watched",
             inProgressLabel: "Watching"
         )
-            == "Adds Arrival to Watched, ★★★★☆")
+            == "Adds Arrival to Watched, 8/10")
         #expect(BoardRules.reviewEffect(
             title: "Dune",
             isShow: false,
@@ -67,7 +64,7 @@ struct BoardRulesTests {
             finishedLabel: "Read",
             inProgressLabel: "Reading"
         )
-            == "Adds Dune to Read, ★★★★☆")
+            == "Adds Dune to Read, 8/10")
         #expect(BoardRules.reviewEffect(
             title: "Severance",
             isShow: true,
@@ -76,7 +73,7 @@ struct BoardRulesTests {
             finishedLabel: "Watched",
             inProgressLabel: "Watching"
         )
-            == "Adds Severance to Watched, or Watching if it's still airing, ★★★★½")
+            == "Adds Severance to Watched, or Watching if it's still airing, 9/10")
         #expect(BoardRules.reviewEffect(
             title: "Arrival",
             isShow: false,
@@ -85,7 +82,7 @@ struct BoardRulesTests {
             finishedLabel: "Watched",
             inProgressLabel: "Watching"
         )
-            == "Updates your rating to ★★★★½. Its status stays.")
+            == "Updates your rating to 9/10. Its status stays.")
         #expect(BoardRules.reviewEffect(
             title: "Arrival",
             isShow: false,

@@ -229,6 +229,9 @@ Use these words in code, APIs, and UI:
   swaps the picks and related titles for the import, then favorites from what it landed. Skippable on every screen. Its picks
   are history (journal kind `onboarding`: undated, no points), and its suggestions are relation
   data, never recommendations
+- **Rating** — 0 to 10 in half points, on a library item or a post (LIB-009, owner 2026-12-22). 0 is
+  a score; not rated is no rating (null), and a source's 0 imports as not rated. Shown as "8.5/10",
+  never as stars
 - **Owned** — separate `isOwned` flag; do not overload status
 - **Avatar** — a user's own photo, one square JPEG the device made (SOC-001b). It shows wherever
   their name shows to a signed-in account, with the monogram as the fallback; never on a route a

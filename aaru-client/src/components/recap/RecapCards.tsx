@@ -4,6 +4,7 @@ import type { JSX } from 'solid-js'
 import { Poster } from '../Poster'
 import { hoursLabel } from '../../lib/home/model'
 import { countLabel, ratingLabel, titleKind } from '../../lib/recap/deck'
+import { scoreLabel } from '../../lib/rating/model'
 import type { RecapCard } from '../../lib/recap/deck'
 import { dayLabel, periodLabel } from '../../lib/recap/model'
 import type { Stats, StatsTitle } from '../../lib/recap/model'
@@ -385,12 +386,10 @@ export function RecapCardView(props: {
                   <p>
                     <span class="block text-sm opacity-75">Rated highest</span>
                     <span class="font-display text-2xl">{highest().title}</span>
-                    <Show when={card().highestRating}>
-                      {(rating) => (
-                        <span class="ml-2 tabular-nums opacity-80">
-                          {ratingLabel(rating())}
-                        </span>
-                      )}
+                    <Show when={card().highestRating !== undefined}>
+                      <span class="ml-2 tabular-nums opacity-80">
+                        {scoreLabel(card().highestRating!)}
+                      </span>
                     </Show>
                   </p>
                 </div>

@@ -351,15 +351,19 @@ export function kindDetail(kind: KindShare): string {
   )
 }
 
-/** Ten bars for the ratings 1…10 (index n holds ratings up to n + 1), scaled to the tallest. */
+/**
+ * Ten bars for the ratings 1…10 (index n holds ratings up to n + 1), scaled to the tallest, with a
+ * bar for 0 before them when there are any (LIB-009).
+ */
 export function ratingBars(
   distribution: number[],
+  zeros = 0,
 ): Array<{ label: string; count: number; height: number }> {
-  const counts = Array.from({ length: 10 }, (_, i) => distribution[i] ?? 0)
-  const tallest = Math.max(1, ...counts)
-  return counts.map((count, i) => ({
+  const points = Array.from({ length: 10 }, (_, i) => ({
     label: `${i + 1}`,
-    count,
-    height: count / tallest,
+    count: distribution[i] ?? 0,
   }))
+  if (zeros > 0) points.unshift({ label: '0', count: zeros })
+  const tallest = Math.max(1, ...points.map((point) => point.count))
+  return points.map((point) => ({ ...point, height: point.count / tallest }))
 }
