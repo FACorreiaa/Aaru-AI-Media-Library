@@ -106,18 +106,25 @@ struct WelcomeView: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicatorsFlash(onAppear: true)
             .onScrollGeometryChange(for: Bool.self) { geometry in
-                geometry.visibleRect.maxY < geometry.contentSize.height - 1
+                // `containerSize` is the visible height between the status bar and the pinned
+                // buttons, and at rest the offset is minus the top inset: the content's end is in
+                // view once offset, top inset and that height reach it.
+                let visibleBottom = geometry.contentOffset.y + geometry.contentInsets.top
+                    + geometry.containerSize.height
+                return visibleBottom < geometry.contentSize.height - 1
             } action: { _, more in
                 moreBelow = more
             }
-            .overlay(alignment: .bottom) {
-                if moreBelow {
-                    MoreBelowCue()
-                        .transition(.opacity)
-                }
-            }
-            .animation(reduceMotion ? nil : AaruMotion.ease(AaruMotion.fast), value: moreBelow)
         }
+        // On the reader, not the scroll view: the reader ends at the buttons' top edge, while
+        // the scroll view runs on beneath them.
+        .overlay(alignment: .bottom) {
+            if moreBelow {
+                MoreBelowCue()
+                    .transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : AaruMotion.ease(AaruMotion.fast), value: moreBelow)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if pinsActions {
                 actions
