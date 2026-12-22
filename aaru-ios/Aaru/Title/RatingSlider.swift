@@ -37,6 +37,7 @@ struct RatingSlider: View {
                 .accessibilityHidden(true)
             slider
         }
+        .onChange(of: rating) { draft.settle() }
         .onDisappear { draft.flush(save) }
     }
 
@@ -116,7 +117,9 @@ struct RatingSlider: View {
     }
 
     private func save(_ value: Double) {
-        if value != rating {
+        if value == rating {
+            draft.settle()
+        } else {
             onChange(value)
         }
     }
@@ -131,11 +134,12 @@ final class RatingDraft {
     /// Where the thumb rests on a title not rated.
     static let resting = 5.0
 
-    /// The rating shown before it is saved.
+    /// The rating shown until the title has it: kept through the save, so the thumb never jumps back.
     private(set) var moved: Double?
 
     @ObservationIgnored private let pause: Duration
     @ObservationIgnored private var isHeld = false
+    @ObservationIgnored private var isUnsaved = false
     @ObservationIgnored private var waiting: Task<Void, Never>?
 
     init(pause: Duration = .milliseconds(500)) {
@@ -145,10 +149,12 @@ final class RatingDraft {
     func hold(at value: Double) {
         waiting?.cancel()
         isHeld = true
+        isUnsaved = true
         moved = value
     }
 
     func move(to value: Double, _ save: @escaping (Double) -> Void) {
+        isUnsaved = true
         moved = value
         if !isHeld {
             saveSoon(save)
@@ -157,7 +163,7 @@ final class RatingDraft {
 
     func release(_ save: @escaping (Double) -> Void) {
         isHeld = false
-        if moved != nil {
+        if isUnsaved {
             saveSoon(save)
         }
     }
@@ -166,15 +172,23 @@ final class RatingDraft {
     func flush(_ save: (Double) -> Void) {
         waiting?.cancel()
         isHeld = false
-        guard let value = moved else { return }
-        moved = nil
+        guard isUnsaved, let value = moved else { return }
+        isUnsaved = false
         save(value)
+    }
+
+    /// The title's rating changed: it shows from here, unless the slider has moved on.
+    func settle() {
+        if !isUnsaved {
+            moved = nil
+        }
     }
 
     /// Forgets what waits: the rating was cleared.
     func clear() {
         waiting?.cancel()
         isHeld = false
+        isUnsaved = false
         moved = nil
     }
 

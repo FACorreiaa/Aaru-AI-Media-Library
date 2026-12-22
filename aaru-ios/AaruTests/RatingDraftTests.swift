@@ -25,6 +25,16 @@ struct RatingDraftTests {
         draft.release(save)
         try await wait { !saves.values.isEmpty }
         #expect(saves.values == [7.5])
+    }
+
+    @Test func theSavedRatingShowsUntilTheTitleHasIt() {
+        let draft = RatingDraft()
+        draft.move(to: 8, save)
+        draft.settle()
+        #expect(draft.moved == 8)
+        draft.flush(save)
+        #expect(draft.moved == 8)
+        draft.settle()
         #expect(draft.moved == nil)
     }
 

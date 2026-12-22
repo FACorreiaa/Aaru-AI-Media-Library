@@ -1,3 +1,4 @@
+import AaruCore
 import SwiftUI
 
 /// GAM-006a/e: one card of the Recap story per `RecapCard` case. Each element rises in once, on a
@@ -160,7 +161,7 @@ struct RecapCardView: View {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(highest.title).font(.aaruDisplay(.title2))
                                 if let highestRating {
-                                    Text(RecapDeck.ratingLabel(highestRating)).monospacedDigit().opacity(0.8)
+                                    Text(BoardRules.score(highestRating)).monospacedDigit().opacity(0.8)
                                 }
                             }
                         }

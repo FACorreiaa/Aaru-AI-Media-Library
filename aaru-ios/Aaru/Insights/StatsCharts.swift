@@ -1,4 +1,5 @@
 import AaruAPI
+import AaruCore
 import Charts
 import SwiftUI
 
@@ -214,7 +215,7 @@ struct RatingsHistogram: View {
             }
             .frame(height: height)
             if let highest = ratings.highest, let rating = ratings.highestRating {
-                Text("Highest: \(highest.title), \(RecapDeck.ratingLabel(rating))")
+                Text("Highest: \(highest.title), \(BoardRules.score(rating))")
                     .font(.footnote)
                     .foregroundStyle(Color(.muted))
             }

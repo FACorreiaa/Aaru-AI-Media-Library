@@ -125,7 +125,12 @@ export const SliderThumb = <T extends ValidComponent = 'span'>(
       })}
       {...rest}
     >
-      <SliderPrimitive.Input />
+      {/* Aaru: the hidden native input, which touch screen readers adjust, says what the thumb says. */}
+      <SliderPrimitive.Input
+        {...(rest['aria-valuetext'] !== undefined && {
+          'aria-valuetext': rest['aria-valuetext'],
+        })}
+      />
     </SliderPrimitive.Thumb>
   )
 }
