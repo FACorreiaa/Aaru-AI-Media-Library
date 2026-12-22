@@ -13540,7 +13540,7 @@ public struct Client: APIProtocol {
             }
         )
     }
-    /// Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+    /// Start an active rewatch or reread run, or log a completed one immediately. 422 unless the item's `canRevisit` is true. Starting when an active run already exists is 409.
     ///
     /// - Remark: HTTP `POST /v1/library/items/{id}/runs`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/runs/post(startLibraryRun)`.

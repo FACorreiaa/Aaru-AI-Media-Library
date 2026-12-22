@@ -37,9 +37,10 @@ extension TitleDetailModel {
         case refused(String?)
     }
 
-    /// A finished title that is not an album can be watched or read again.
+    /// Whether a rewatch or reread can start: the server's rule (LIB-008), which includes a show
+    /// caught up with more to come. An answer without the flag goes by the status.
     var canRevisit: Bool {
-        entry.status == .finished && entry.title._type != .album
+        entry.canRevisit ?? (entry.status == .finished && entry.title._type != .album)
     }
 
     /// A film is logged in one tap; shows, anime, books and manga can run over days.

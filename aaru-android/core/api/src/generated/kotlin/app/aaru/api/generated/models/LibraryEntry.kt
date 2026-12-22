@@ -46,6 +46,7 @@ import kotlinx.serialization.Contextual
  * @param mangaProgress 
  * @param lastWatchedAt The newest episode tick the user made in Aaru. Imported, pulled and restored ticks do not count. Absent when there is none.
  * @param watchedEpisodes Every watched episode of a show, in order. Only on single-item responses (the item, and episode and season writes); lists and sync leave it out. 
+ * @param canRevisit Whether a rewatch or reread can start (LIB-008): the item is finished, or in progress only because more is to come (a show with every aired episode watched, a releasing manga that was read). Never an album. Always sent; a client reading an older answer goes by `finished`.
  * @param revisitCount Completed rewatch or reread runs after the first watch or read.
  * @param activeRun 
  * @param runs All rewatch or reread runs, newest first. Only on single-item responses (the item, and run writes); lists and sync leave it out.
@@ -101,6 +102,10 @@ public data class LibraryEntry (
     /* Every watched episode of a show, in order. Only on single-item responses (the item, and episode and season writes); lists and sync leave it out.  */
     @SerialName(value = "watchedEpisodes")
     val watchedEpisodes: kotlin.collections.List<EpisodeRef>? = null,
+
+    /* Whether a rewatch or reread can start (LIB-008): the item is finished, or in progress only because more is to come (a show with every aired episode watched, a releasing manga that was read). Never an album. Always sent; a client reading an older answer goes by `finished`. */
+    @SerialName(value = "canRevisit")
+    val canRevisit: kotlin.Boolean? = null,
 
     /* Completed rewatch or reread runs after the first watch or read. */
     @SerialName(value = "revisitCount")

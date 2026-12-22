@@ -1960,7 +1960,13 @@ sync) and `runs` (single-item answers). Albums are refused: they have listens. P
 decision above. Badges: Encore, Comfort Film, By Heart (hidden), Second Viewing, Rewatch Club, Deja
 View, Dog-Eared, Worn Spine.
 
-**Clients.** The Title room shows Start (not for a film) and Log for a finished title, with the
+**When one can start** (owner, 2026-12-22): `LibraryEntry.canRevisit`, the server's rule. A finished
+title, or one in progress only because more is to come (PROG-007): a show with every aired regular
+episode ticked, or a manga that was read and reopened because it still releases
+(`library_items.reopened_at`, migration 00025, cleared when the status changes). An open run keeps
+Finish and Cancel whatever the status becomes.
+
+**Clients.** The Title room shows Start (not for a film) and Log when `canRevisit`, with the
 count ("Watched 3×"); an open run shows its progress, a reread's page or chapter, Finish and Stop,
 and a show's season map ticks the rewatch, with a switch back to the first watch's ticks. Finished
 runs are listed, each removable. Now lists an open run beside items in progress.
@@ -2111,9 +2117,7 @@ restores the status before it. Migration 00024.
 finished show whose refresh finds a new season reopens without anyone opening its page; a
 releasing manga marked Read reads Reading; an ended show and an ended manga stay finished.
 
-**Open (owner):** a rewatch or reread starts only from a finished item (LIB-008), on the server and
-in the clients, so a reopened show cannot start one until it is finished again, and a releasing
-manga cannot be reread. A run already started goes on.
+A reopened title can still be rewatched or reread (LIB-008, 2026-12-22).
 
 ### PROG-006 · Season watched from Tonight · S · owner, 2026-10-23
 **Needs:** PROG-003, AG-005.

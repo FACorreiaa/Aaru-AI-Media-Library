@@ -3329,7 +3329,7 @@ public interface DefaultApi {
 
     /**
      * POST v1/library/items/{id}/runs
-     * Start an active rewatch or reread run, or log a completed one immediately. The item must be `finished` and not an album (422 otherwise). Starting when an active run already exists is 409.
+     * Start an active rewatch or reread run, or log a completed one immediately. 422 unless the item&#39;s `canRevisit` is true. Starting when an active run already exists is 409.
      * 
      * Responses:
      *  - 200: The updated item, including its runs.

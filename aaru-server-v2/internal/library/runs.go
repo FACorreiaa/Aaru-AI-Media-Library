@@ -54,7 +54,8 @@ type RunShowWatched struct {
 // MARK: Service methods
 
 // StartRun opens an active rewatch/reread run (mode=start) or logs a completed one (mode=log).
-// The library item must already be finished and cannot be an album.
+// The library item must be finished, or caught up with more to come (Entry.CanRevisit), and cannot
+// be an album.
 func (s *Service) StartRun(ctx context.Context, itemID, user uuid.UUID, req StartRunRequest, caller Caller) (ItemWrite, error) {
 	current, err := s.Entry(ctx, itemID, user)
 	if err != nil {
@@ -63,7 +64,7 @@ func (s *Service) StartRun(ctx context.Context, itemID, user uuid.UUID, req Star
 	if current.Title.Type == core.MediaAlbum {
 		return ItemWrite{}, validation("run", "Albums use listens instead of rewatches.")
 	}
-	if current.Item.Status != core.StatusFinished {
+	if !current.CanRevisit() {
 		verb := "rewatch"
 		if current.Title.Type == core.MediaBook || current.Title.Type == core.MediaManga {
 			verb = "reread"

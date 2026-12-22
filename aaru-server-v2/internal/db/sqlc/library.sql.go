@@ -413,13 +413,13 @@ func (q *Queries) LibraryMoreToCome(ctx context.Context, arg LibraryMoreToComePa
 
 const libraryReopen = `-- name: LibraryReopen :many
 UPDATE library_items
-SET status = 'in_progress', finished_at = NULL, updated_at = $1
+SET status = 'in_progress', finished_at = NULL, reopened_at = $1, updated_at = $1
 WHERE id = ANY($2::uuid[]) AND status = 'finished'
 RETURNING id
 `
 
 type LibraryReopenParams struct {
-	Now     time.Time
+	Now     *time.Time
 	ItemIds []uuid.UUID
 }
 
@@ -450,7 +450,8 @@ UPDATE library_items SET status = $1, rating = $2, notes = $3,
     is_owned = $4, finished_at = $5, book_page = $6,
     book_percent = $7, manga_chapter = $8,
     manga_volume = $9,
-    status_by_hand = COALESCE($10::boolean, status_by_hand), updated_at = now()
+    status_by_hand = COALESCE($10::boolean, status_by_hand),
+    reopened_at = CASE WHEN status = $1 THEN reopened_at END, updated_at = now()
 WHERE id = $11
 `
 
