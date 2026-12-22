@@ -49,7 +49,7 @@ written here by hand.
 
 These are decisions, not defaults. Changing one is a migration.
 
-- **Rating scale is 1–10 in 0.5 steps.** `Rating` rejects anything else, on
+- **Rating scale is 0–10 in 0.5 steps; 0 is a score, not rated is no rating.** `Rating` rejects anything else, on
   construction and on decode. Clients showing five stars divide by two.
 - **`status` is consumption only.** Ownership is `LibraryItem.isOwned`. Do not add an
   `owned` case to `LibraryStatus`.

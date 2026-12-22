@@ -94,7 +94,7 @@ func NewProfileDigest(rows []ProfileRow) ProfileDigest {
 		d.add(row)
 		if row.Rating != nil {
 			ratedRows = append(ratedRows, ratedRow{row.TitleID, *row.Rating})
-			d.stats.Ratings.Distribution[RatingBin(*row.Rating)]++
+			countRating(*row.Rating, d.stats.Ratings.Distribution, &d.stats.Ratings.Zeros)
 		}
 	}
 	d.stats.Ratings.Count = len(ratedRows)

@@ -479,9 +479,11 @@ func Stats(rows []PlannedRow) core.ImportStats {
 	return st
 }
 
-// rating is a source's rating if it is a valid Aaru rating.
+// rating is a source's rating if it is a valid Aaru rating. Every source writes "not rated" as 0
+// and scores from 1 (or its half star, doubled), so nothing below 1 is a score here, though Aaru's
+// own scale starts at 0 (LIB-009).
 func rating(value *float64) *float64 {
-	if value == nil {
+	if value == nil || *value < 1 {
 		return nil
 	}
 	r, err := core.NewRating(*value)

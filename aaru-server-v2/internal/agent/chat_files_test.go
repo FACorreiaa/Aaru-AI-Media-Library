@@ -255,6 +255,34 @@ func TestTheTitleOnScreenIsRefR0(t *testing.T) {
 	assert.NotNil(t, f.event("components").ActionID)
 }
 
+// LIB-009: a change that names no rating leaves it alone, and one that does is stored as given.
+func TestAnUpdateWithoutARatingLeavesIt(t *testing.T) {
+	f := newChatToolsFixture(t)
+	fin := core.StatusFinished
+	_, err := f.lib.Add(f.ctx, *movieRef("970"), &fin, f.user, library.ChatCaller)
+	require.NoError(t, err)
+	update := func(change map[string]any) {
+		t.Helper()
+		c := f.chatTools(f.user) // one write a reply
+		_, isErr := run(t, c, "read_my_library", map[string]any{"query": "title 970"})
+		require.False(t, isErr)
+		change["op"], change["ref"] = "update", "r1"
+		out, isErr := run(t, c, "apply_library_patch", map[string]any{"changes": []any{change}})
+		require.False(t, isErr, out)
+		require.Contains(t, out, "Applied")
+	}
+	stored := func(rating string) int {
+		return f.count(`SELECT count(*)::int FROM library_items WHERE user_id = $1 AND rating = `+rating, f.user)
+	}
+
+	update(map[string]any{"rating": 9})
+	assert.Equal(t, 1, stored("9"))
+	update(map[string]any{"notes": "again"})
+	assert.Equal(t, 1, stored("9"))
+	update(map[string]any{"rating": 0})
+	assert.Equal(t, 1, stored("0"))
+}
+
 func TestReadMyLibraryFindsATitleByName(t *testing.T) {
 	f := newChatToolsFixture(t)
 	fin := core.StatusFinished

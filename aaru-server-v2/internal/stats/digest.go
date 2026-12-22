@@ -66,8 +66,10 @@ type Ratings struct {
 	Mean          *float64
 	Highest       *core.Title
 	HighestRating *float64
-	// Distribution is ten bins on the 1–10 scale: bin n holds ratings in (n, n + 1].
+	// Distribution is ten bins: bin n holds ratings in (n, n + 1]. A rating of 0 is in none of
+	// them but in Zeros: clients label the bins by index, so an eleventh would shift them.
 	Distribution []int
+	Zeros        int
 }
 
 // Kind is the kind a person counts in: anime is its own kind, whatever its type.
@@ -164,6 +166,7 @@ type Digest struct {
 	totals       Totals
 	byKind       []KindTotals
 	distribution []int
+	zeros        int
 	buckets      []Bucket
 	longestRun   *Run
 	topTitles    []titleMinutes
@@ -218,7 +221,7 @@ func NewDigest(rows []Activity, period Period, today LocalDay) Digest {
 			countFinish(row.Type, row.IsAnime, &d.totals)
 			if row.Rating != nil {
 				ratings = append(ratings, rated{titleID: row.TitleID, rating: *row.Rating, at: row.LastAt})
-				d.distribution[RatingBin(*row.Rating)]++
+				countRating(*row.Rating, d.distribution, &d.zeros)
 			}
 		}
 		if d.first == nil || row.FirstAt.Before(d.first.at) {
@@ -422,7 +425,16 @@ func kindIndex(t core.MediaType, anime bool) int {
 	return max(0, slices.Index(allKinds, kind(t, anime)))
 }
 
-// RatingBin is the histogram bin of a 1–10 rating: (n, n + 1] is bin n, so half stars round up.
+// countRating puts a rating in its bin, or a 0 in the count of its own.
+func countRating(rating float64, bins []int, zeros *int) {
+	if rating == 0 {
+		*zeros++
+		return
+	}
+	bins[RatingBin(rating)]++
+}
+
+// RatingBin is the histogram bin of a rating above 0: (n, n + 1] is bin n, so half points round up.
 func RatingBin(rating float64) int {
 	return min(9, max(0, int(math.Ceil(rating))-1))
 }
@@ -554,7 +566,7 @@ func (d Digest) Stats(titles map[uuid.UUID]core.Title) PeriodStats {
 			s.TopTitles = append(s.TopTitles, TitleTime{Title: title, Episodes: t.episodes, Minutes: t.minutes})
 		}
 	}
-	s.Ratings = Ratings{Count: d.ratingCount, Mean: d.ratingMean, Distribution: d.distribution}
+	s.Ratings = Ratings{Count: d.ratingCount, Mean: d.ratingMean, Distribution: d.distribution, Zeros: d.zeros}
 	if d.highest != nil {
 		if title, ok := titles[d.highest.titleID]; ok {
 			s.Ratings.Highest = &title

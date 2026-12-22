@@ -40,7 +40,7 @@ type Row struct {
 	IDs        core.ExternalIDs
 	// Status is what the source says about the user's relationship. nil says nothing.
 	Status *core.LibraryStatus
-	// Rating is on Aaru's 1–10 scale.
+	// Rating is on Aaru's scale, from 1: a source's 0 is no score.
 	Rating     *float64
 	FinishedAt *time.Time
 	// Lists are Goodreads custom shelves: each becomes one Aaru list.

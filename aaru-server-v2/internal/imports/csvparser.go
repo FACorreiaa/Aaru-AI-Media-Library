@@ -124,7 +124,7 @@ func parseLetterboxd(table CSVTable, filename *string) ([]Row, error) {
 			continue
 		}
 		var rating *float64
-		if stars := optDouble(record.opt("Rating")); stars != nil {
+		if stars := optDouble(record.opt("Rating")); stars != nil && *stars > 0 {
 			rating = ptr(*stars * 2)
 		}
 		status := core.StatusFinished

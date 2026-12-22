@@ -99,6 +99,39 @@ func TestPatchRules(t *testing.T) { // LIB-003
 	assert.Equal(t, http.StatusNotFound, env.send(http.MethodGet, patchPath("not-an-id"), nil).Code)
 }
 
+// LIB-009: 0 is a score, and clearing the rating is what makes a title not rated.
+func TestZeroIsAScore(t *testing.T) {
+	env := newLibEnv(t)
+	id := env.add("movie", env.stubMovie("Heat"))
+	zero := env.json(http.MethodPatch, patchPath(id), map[string]any{"status": "finished", "rating": 0})
+	require.Contains(t, zero, "rating")
+	assert.InDelta(t, 0, zero["rating"], 0)
+	assert.InDelta(t, 0, env.json(http.MethodGet, patchPath(id), nil)["rating"], 0)
+
+	ratings := env.json(http.MethodGet, "/v1/me/stats?span=all", nil)["ratings"].(map[string]any)
+	assert.InDelta(t, 1, ratings["count"], 0)
+	assert.InDelta(t, 1, ratings["zeros"], 0)
+	assert.InDelta(t, 0, ratings["mean"], 0)
+
+	assert.Equal(t, http.StatusUnprocessableEntity, env.send(http.MethodPatch, patchPath(id), map[string]any{"rating": -0.5}).Code)
+	cleared := env.json(http.MethodPatch, patchPath(id), map[string]any{"clear": []string{"rating"}})
+	assert.NotContains(t, cleared, "rating")
+}
+
+// The table's own check, whatever the service lets through.
+func TestTheRatingChecks(t *testing.T) {
+	env := newLibEnv(t)
+	env.boardClaimHandle()
+	env.add("movie", env.stubMovie("Heat"))
+	require.Equal(t, http.StatusCreated, env.boardReview("movie", env.stubMovie("Cats"), boardRating(0)).Code)
+	for _, table := range []string{"library_items", "board_posts"} {
+		for value, ok := range map[float64]bool{0: true, 0.5: true, 10: true, -0.5: false, 10.5: false} {
+			_, err := env.pool.Exec(context.Background(), "UPDATE "+table+" SET rating = $1", value)
+			assert.Equal(t, ok, err == nil, "%s %v: %v", table, value, err)
+		}
+	}
+}
+
 func TestSyncDeletes(t *testing.T) { // LIB-004
 	env := newLibEnv(t)
 	keep := env.add("movie", env.stubMovie("Keep"))

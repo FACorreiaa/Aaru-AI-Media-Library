@@ -80,7 +80,7 @@ func titleTimesDTO(titles []stats.TitleTime) []api.StatsTitle {
 }
 
 func ratingsDTO(r stats.Ratings) api.StatsRatings {
-	out := api.StatsRatings{Count: r.Count, Mean: r.Mean, HighestRating: r.HighestRating, Distribution: r.Distribution}
+	out := api.StatsRatings{Count: r.Count, Mean: r.Mean, HighestRating: r.HighestRating, Distribution: r.Distribution, Zeros: &r.Zeros}
 	if out.Distribution == nil {
 		out.Distribution = make([]int, 10)
 	}

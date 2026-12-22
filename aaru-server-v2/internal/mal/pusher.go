@@ -334,7 +334,8 @@ func State(malID string, item core.LibraryItem, share Share) *EntryState {
 	ticks, total, isFirst := share.Ticks, share.Total, share.IsFirst
 	score := 0
 	if item.Rating != nil {
-		score = int(math.Round(item.Rating.Value()))
+		// MAL has whole scores from 1, and 0 clears one: Aaru's 0 goes as the lowest (LIB-009).
+		score = max(1, int(math.Round(item.Rating.Value())))
 	}
 	status := item.Status
 	if status == core.StatusFinished && share.IsAiring {

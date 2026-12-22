@@ -1,10 +1,10 @@
-/// A user rating on Aaru's single, fixed scale: 1–10 in 0.5 steps.
+/// A user rating on Aaru's single, fixed scale: 0–10 in 0.5 steps (LIB-009).
 ///
-/// One scale, kept stable. Do not introduce a second one — clients that display
-/// stars divide by two.
+/// 0 is a score; a title not rated has none. One scale, kept stable: do not introduce a
+/// second one, clients show the number as it is.
 public struct Rating: Hashable, Sendable, Comparable, CustomStringConvertible {
     /// The only accepted range.
-    public static let scale: ClosedRange<Double> = 1.0 ... 10.0
+    public static let scale: ClosedRange<Double> = 0.0 ... 10.0
     /// The only accepted increment.
     public static let step: Double = 0.5
 

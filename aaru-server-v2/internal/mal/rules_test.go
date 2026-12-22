@@ -46,6 +46,26 @@ func TestTargetAndStateRules(t *testing.T) {
 	assert.Nil(t, state(core.StatusOnHold, 0, &total12, false, false), "an unstarted later season stays off MAL")
 }
 
+// LIB-009: MAL's 0 clears a score, so Aaru's 0 goes as MAL's lowest, 1.
+func TestScoresOnMAL(t *testing.T) {
+	for _, c := range []struct {
+		rating *core.Rating
+		score  int
+	}{
+		{nil, 0},
+		{ratingOf(0), 1},
+		{ratingOf(0.5), 1},
+		{ratingOf(1), 1},
+		{ratingOf(7.5), 8},
+		{ratingOf(10), 10},
+	} {
+		item := core.LibraryItem{Status: core.StatusFinished, Rating: c.rating}
+		assert.Equal(t, c.score, State("1", item, Share{Ticks: 3, IsFirst: true}).Score)
+	}
+}
+
+func ratingOf(v core.Rating) *core.Rating { return &v }
+
 func decodeEntry(t *testing.T, id, status string, episodes, score int, updated time.Time, mediaType string, total int) ListEntry {
 	t.Helper()
 	n, _ := strconv.Atoi(id)

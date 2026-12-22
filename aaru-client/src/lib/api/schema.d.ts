@@ -5519,7 +5519,7 @@ export interface components {
     LibraryItemPatch: {
       /** @description `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with more to come (an episode still to air, a season the catalog lists) or a manga still releasing is answered as in progress (PROG-007). */
       status?: components['schemas']['LibraryStatus']
-      /** @description 1–10 in 0.5 steps. */
+      /** @description 0–10 in 0.5 steps. 0 is a score; clear `rating` to leave the title not rated. */
       rating?: number
       notes?: string
       isOwned?: boolean
@@ -6322,8 +6322,10 @@ export interface components {
       mean?: number
       highest?: components['schemas']['TitleSummary']
       highestRating?: number
-      /** @description Ten counts of those ratings on the 1–10 scale. Index n holds ratings above n up to n + 1, so a half star rounds up: 7.5 counts as 8 (index 7), 1 is index 0, 10 is index 9. */
+      /** @description Ten counts of those ratings. Index n holds ratings above n up to n + 1, so a half point rounds up: 7.5 counts as 8 (index 7), 1 is index 0, 10 is index 9. A rating of 0 is in none of them: `zeros` counts those. */
       distribution: number[]
+      /** @description How many of those ratings are 0 (LIB-009). `count` and `mean` include them. */
+      zeros?: number
     }
     StatsMoment: {
       title: components['schemas']['TitleSummary']

@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"aaru-go-api/internal/core"
 	"slices"
 	"strconv"
 )
@@ -200,8 +201,8 @@ var change = map[string]any{
 			"properties": map[string]any{
 				"status": enumeration(statuses, ""),
 				"rating": map[string]any{
-					"type": "number", "minimum": 0.5, "maximum": 5,
-					"description": "Half steps from 0.5 to 5.",
+					"type": "number", "minimum": core.RatingMin, "maximum": core.RatingMax,
+					"description": "0 to 10 in half steps. 0 is the lowest score, not unrated: to take a rating off, name rating in clear.",
 				},
 				"notes":        str(""),
 				"isOwned":      map[string]any{"type": "boolean"},
