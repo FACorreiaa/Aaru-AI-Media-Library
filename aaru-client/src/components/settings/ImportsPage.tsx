@@ -16,7 +16,12 @@ import {
   TextFieldInput,
   TextFieldLabel,
 } from '~/components/ui'
-import { FILE_SOURCES, sourceLabel, stateLabel } from '../../lib/imports/model'
+import {
+  FILE_SOURCES,
+  isUnderWay,
+  sourceLabel,
+  stateLabel,
+} from '../../lib/imports/model'
 import { LISTEN_FILE_SOURCES } from '../../lib/imports/listens'
 import { readImportFile, readListenFile } from '../../lib/imports/file'
 import { startAniListImport, uploadImport } from '../../lib/imports/server'
@@ -43,7 +48,8 @@ const listenFileSource = (source: ListenFileSource) =>
 
 const tile = 'flex flex-col gap-1 rounded-card border border-line p-4'
 
-/** Settings → Import (DESIGN.md §18): every way in, in CLAUDE.md's import order, then the jobs. */
+/** Settings → Import (DESIGN.md §18): what is under way, every way in by what
+ * it holds (CLAUDE.md's import order inside each group), then the jobs that are done. */
 export function ImportsPage(props: {
   imports: ImportJob[]
   trakt: TraktConnection
@@ -59,6 +65,9 @@ export function ImportsPage(props: {
   const [anilistName, setAnilistName] = createSignal('')
   const [anilistBusy, setAnilistBusy] = createSignal(false)
   const [anilistProblem, setAnilistProblem] = createSignal<string | null>(null)
+
+  const underWay = () => jobs().filter(isUnderWay)
+  const settled = () => jobs().filter((job) => !isUnderWay(job))
 
   const open = (job: ImportJob) => {
     setJobs([job, ...jobs()])
@@ -208,6 +217,13 @@ export function ImportsPage(props: {
         }
       </Show>
 
+      {/* A plan waiting for its yes comes before every way to start another. */}
+      <Show when={underWay().length > 0}>
+        <SettingsSection title="Under way">
+          <JobRows jobs={underWay()} />
+        </SettingsSection>
+      </Show>
+
       <SettingsSection title="Trakt">
         <TraktImport
           connection={trakt()}
@@ -216,7 +232,7 @@ export function ImportsPage(props: {
         />
       </SettingsSection>
 
-      <SettingsSection id="history-sources" title="Bring your history">
+      <SettingsSection id="history-sources" title="Films and shows">
         <div class="grid gap-3 sm:grid-cols-2">
           <div id="stremio" class={`${tile} scroll-mt-6 sm:col-span-2`}>
             <span class="font-medium">Import from Stremio</span>
@@ -224,10 +240,21 @@ export function ImportsPage(props: {
           </div>
           <FileTile source="imdb" />
           <FileTile source="letterboxd" />
-          <FileTile source="goodreads" />
           <CatImport onImported={(job) => void open(job)} />
           <FileTile source="netflix" />
           <FileTile source="tvtime" />
+        </div>
+      </SettingsSection>
+
+      <SettingsSection title="Books">
+        <div class="grid gap-3 sm:grid-cols-2">
+          <FileTile source="goodreads" />
+          <FileTile source="kindle" />
+        </div>
+      </SettingsSection>
+
+      <SettingsSection title="Anime and manga">
+        <div class="grid gap-3 sm:grid-cols-2">
           <FileTile source="mal" />
           <form class={`${tile} gap-2 sm:col-span-2`} onSubmit={importAniList}>
             <TextField
@@ -264,6 +291,11 @@ export function ImportsPage(props: {
               </TextFieldErrorMessage>
             </TextField>
           </form>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection title="Anything else">
+        <div class="grid gap-3 sm:grid-cols-2">
           <FileTile source="auto" />
         </div>
       </SettingsSection>
@@ -293,38 +325,49 @@ export function ImportsPage(props: {
 
       <SettingsSection id="imports" title="Imports">
         <Show
-          when={jobs().length > 0}
-          fallback={<p class="text-sm text-muted">No imports yet.</p>}
+          when={settled().length > 0}
+          fallback={
+            <p class="text-sm text-muted">
+              {underWay().length > 0 ? 'None finished yet.' : 'No imports yet.'}
+            </p>
+          }
         >
-          <ul class="-my-3 divide-y divide-line">
-            <For each={jobs()}>
-              {(job) => (
-                <li>
-                  <Link
-                    to="/app/imports/$id"
-                    params={{ id: job.id }}
-                    class="flex items-center justify-between gap-4 py-3 hover:text-accent"
-                  >
-                    <span class="min-w-0 truncate font-medium">
-                      {job.filename ?? sourceLabel(job)}
-                    </span>
-                    <span
-                      class="shrink-0 text-sm"
-                      classList={{
-                        'text-danger': job.state === 'failed',
-                        'text-muted': job.state !== 'failed',
-                      }}
-                    >
-                      {sourceLabel(job)} · {stateLabel(job)}
-                    </span>
-                  </Link>
-                </li>
-              )}
-            </For>
-          </ul>
+          <JobRows jobs={settled()} />
         </Show>
       </SettingsSection>
     </>
+  )
+}
+
+/** Imports as rows, each opening its plan or result. */
+function JobRows(props: { jobs: ImportJob[] }) {
+  return (
+    <ul class="-my-3 divide-y divide-line">
+      <For each={props.jobs}>
+        {(job) => (
+          <li>
+            <Link
+              to="/app/imports/$id"
+              params={{ id: job.id }}
+              class="flex items-center justify-between gap-4 py-3 hover:text-accent"
+            >
+              <span class="min-w-0 truncate font-medium">
+                {job.filename ?? sourceLabel(job)}
+              </span>
+              <span
+                class="shrink-0 text-sm"
+                classList={{
+                  'text-danger': job.state === 'failed',
+                  'text-muted': job.state !== 'failed',
+                }}
+              >
+                {sourceLabel(job)} · {stateLabel(job)}
+              </span>
+            </Link>
+          </li>
+        )}
+      </For>
+    </ul>
   )
 }
 

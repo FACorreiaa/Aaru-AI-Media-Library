@@ -14,18 +14,12 @@ import { OwlMark } from '../components/Brand'
 import { DiscoverRows } from '../components/DiscoverRows'
 import { CaptureCard } from '../components/CaptureCard'
 import { CaptureComposer } from '../components/CaptureComposer'
+import { HomeInvite } from '../components/HomeInvite'
 import { LastImportCard } from '../components/LastImportCard'
 import { Medallion } from '../components/Medallion'
 import { PlanCard } from '../components/PlanCard'
 import { TonightStrip } from '../components/TonightStrip'
-import {
-  Alert,
-  AlertDescription,
-  Button,
-  buttonVariants,
-  cardClass,
-  chipClass,
-} from '~/components/ui'
+import { Alert, AlertDescription, chipClass } from '~/components/ui'
 import { cn } from '~/lib/utils'
 import { WeekStripCard } from '../components/WeekStripCard'
 import { ProgressStrip } from '../components/achievements/ProgressStrip'
@@ -53,6 +47,7 @@ import {
   CONTINUE_LIMIT,
   countChips,
   homeDiscover,
+  isBlank,
   listening,
   markOnShelf,
   isReading,
@@ -100,7 +95,12 @@ import type { NowPlayingItem } from '../lib/nowplaying/model'
 import { getNowPlaying } from '../lib/nowplaying/server'
 import { useVisiblePoll } from '../lib/visible-poll'
 import type { ListSummary } from '../lib/lists/server'
-import { offeredRecap, periodLabel } from '../lib/recap/model'
+import {
+  isEmpty as hasNoRecap,
+  offeredRecap,
+  periodLabel,
+} from '../lib/recap/model'
+import type { Period } from '../lib/recap/model'
 
 import type { AgentPlan } from '../lib/plans/server'
 import { flip, leave } from '../lib/motion'
@@ -216,6 +216,7 @@ function Home() {
   const [entries, setEntries] = createSignal<LibraryEntry[]>([])
   const [plans, setPlans] = createSignal<AgentPlan[]>([])
   const [lastImport, setLastImport] = createSignal<ImportJob | null>(null)
+  const [recap, setRecap] = createSignal<Period | null>(null)
   const [captures, setCaptures] = createSignal<ImportJob[]>([])
   const [progress, setProgress] = createSignal<Progress | null>(null)
   const [playing, setPlaying] = createSignal<NowPlayingItem[]>([])
@@ -391,6 +392,21 @@ function Home() {
     }
   }
 
+  /** The recap of the moment, offered only when it has something to play: an account made this
+   * month, or one whose history was all imported, has an empty year. */
+  async function loadRecap(current: Date) {
+    const period = offeredRecap(current)
+    if (!period) return
+    try {
+      const stats = await queryClient.query(
+        myStatsQuery({ ...period, tz: viewerTimeZone() }),
+      )
+      if (!hasNoRecap(stats)) setRecap(period)
+    } catch {
+      // The recap stays under Settings and Insights; Home just does not offer it.
+    }
+  }
+
   async function loadLists() {
     try {
       setLists(await queryClient.query(listsQuery))
@@ -483,6 +499,7 @@ function Home() {
     void loadDiscover()
     void loadPlans()
     void loadLists()
+    void loadRecap(current)
     void loadLastImport()
     void loadNowPlaying()
     void loadProgress()
@@ -517,11 +534,6 @@ function Home() {
   const nextAirings = createMemo(() => {
     const current = now()
     return current ? upcoming(airings(), current) : []
-  })
-
-  const recap = createMemo(() => {
-    const current = now()
-    return current ? offeredRecap(current) : null
   })
 
   const badgeFor = (entry: CalendarEntry) => {
@@ -587,13 +599,27 @@ function Home() {
     }
   }
 
-  const empty = () =>
+  /** A new account: nothing in the library at all, as the server's first answer says. */
+  const blank = () => isBlank(counts())
+  /** The streak and level, once there is something behind them. */
+  const earned = () => {
+    const current = progress()
+    return blank() && !current?.total && !current?.streak.current
+      ? null
+      : current
+  }
+  /** Nothing planned, in progress or airing. Told apart from "not loaded yet": the library and
+   * the calendar arrive after the page. */
+  const nothingNext = () =>
+    entries().length > 0 &&
+    !hasReading() &&
     continuing().length === 0 &&
     starting().length === 0 &&
     unfinished().length === 0 &&
     listeningNow().length === 0 &&
     airingsReady() &&
     nextAirings().length === 0
+  const empty = () => blank() || nothingNext()
 
   function setBusyFor(id: string, on: boolean) {
     setBusy((current) => {
@@ -766,7 +792,15 @@ function Home() {
                 />
               )}
             </Show>
-            <Show when={strip()}>
+            {/* Nothing next: the way on comes before the numbers, which are all zero then. */}
+            <Show when={empty()}>
+              <HomeInvite
+                blank={blank()}
+                hasRows={!discoverReady() || discoverHere().length > 0}
+                onSearch={openSearch}
+              />
+            </Show>
+            <Show when={!blank() && strip()}>
               {(week) => <WeekStripCard week={week()} />}
             </Show>
           </div>
@@ -802,7 +836,7 @@ function Home() {
               </section>
             </Show>
             <div class="order-4 mt-10 flex flex-col gap-8 lg:mt-0">
-              <Show when={progress()}>
+              <Show when={earned()}>
                 {(current) => <ProgressStrip progress={current()} />}
               </Show>
               <Show when={lastImport()}>
@@ -985,38 +1019,6 @@ function Home() {
                 </For>
               </Row>
             </Show>
-
-            {/* A new account's way in sits with the rows, so on a phone it comes before the
- side blocks, which are all empty then. */}
-            <Show when={empty() && (!discoverReady() || discover().length > 0)}>
-              <div
-                class={cn(
-                  cardClass,
-                  'mt-8 flex flex-wrap items-center justify-between gap-4 p-5',
-                )}
-              >
-                <div>
-                  <h2 class="font-display text-xl font-medium">
-                    Add something to see what’s next
-                  </h2>
-                  <p class="mt-1 text-sm text-muted">
-                    Pick from the rows below, search, or bring your history from
-                    another app. What you watch and what airs next land here.
-                  </p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <Link
-                    to="/app/settings/import"
-                    class={buttonVariants({ variant: 'quiet', size: 'sm' })}
-                  >
-                    Bring your history
-                  </Link>
-                  <Button variant="default" size="sm" onClick={openSearch}>
-                    Search
-                  </Button>
-                </div>
-              </div>
-            </Show>
           </div>
 
           <div class="order-5 min-w-0 lg:col-start-1 lg:row-start-3">
@@ -1057,29 +1059,6 @@ function Home() {
                   onProblem={setProblem}
                 />
               </section>
-            </Show>
-
-            <Show when={empty() && discoverReady() && discover().length === 0}>
-              <div class="mx-auto mt-16 max-w-sm text-center">
-                <h2 class="font-display text-2xl font-medium">
-                  Add something to see what’s next
-                </h2>
-                <p class="mt-2 text-muted">
-                  What you are watching, what you want to start, and what airs
-                  this week land here.
-                </p>
-                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                  <Button variant="default" size="lg" onClick={openSearch}>
-                    Search
-                  </Button>
-                  <Link
-                    to="/app/settings/import"
-                    class={buttonVariants({ variant: 'quiet', size: 'lg' })}
-                  >
-                    Bring your history
-                  </Link>
-                </div>
-              </div>
             </Show>
           </div>
         </div>

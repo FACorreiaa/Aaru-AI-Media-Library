@@ -6,14 +6,10 @@ import type { Session } from '../session/session'
 // only the first run calls this.
 
 /** The first run ended (finished or skipped): this tab stops sending you to it, and pages read
- * before it (none, usually) are asked again, since the flow added to the library. A first run
- * that ended without an answer to AI sharing is not followed by the full-screen ask in this tab
- * (PRV-002): the next visit asks. */
+ * before it (none, usually) are asked again, since the flow added to the library. */
 export function onboardingFinished(queryClient: QueryClient) {
   queryClient.setQueryData<Session>(SESSION_KEY, (session) =>
-    session?.signedIn
-      ? { ...session, onboardingPending: false, firstRunEndedHere: true }
-      : session,
+    session?.signedIn ? { ...session, onboardingPending: false } : session,
   )
   queryClient.removeQueries({
     predicate: (query) => query.queryKey[0] !== SESSION_KEY[0],

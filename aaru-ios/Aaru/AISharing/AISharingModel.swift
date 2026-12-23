@@ -98,31 +98,8 @@ final class AISharingModel {
     }
 }
 
-/// When Aaru asks about AI sharing without being asked to (PRV-002): the pure part.
+/// Which words call the AI (PRV-002): the pure part.
 enum AISharingAsk {
-    /// Whether an account that already finished its first run is asked, full screen, as the app
-    /// opens. Never on a guess: `onboardingPending` and `state` are nil when `Me` was not read.
-    /// An account whose first run ended during this launch is asked the next time the app opens.
-    static func asksOnOpen(onboardingPending: Bool?, state: AISharingState?, firstRunEndedThisLaunch: Bool) -> Bool {
-        onboardingPending == false && state == .unanswered && !firstRunEndedThisLaunch
-    }
-
-    /// Set once this account has answered, so later launches open straight into the app and
-    /// read `Me` behind it. Cleared on sign-out: the next account waits for `Me` again.
-    private static let answeredKey = "aiSharing.answered"
-
-    static var isKnownAnswered: Bool {
-        UserDefaults.standard.bool(forKey: answeredKey)
-    }
-
-    static func rememberAnswered() {
-        UserDefaults.standard.set(true, forKey: answeredKey)
-    }
-
-    static func forget() {
-        UserDefaults.standard.removeObject(forKey: answeredKey)
-    }
-
     /// Whether a group message tags `@aaru`, by the server's rule (`groups.Mentions`): the handle
     /// in any case, not inside a word or an email address.
     static func tagsAaru(_ body: String) -> Bool {

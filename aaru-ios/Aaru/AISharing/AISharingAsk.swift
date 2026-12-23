@@ -1,43 +1,7 @@
 import SwiftUI
 
-/// PRV-002: an account that finished its first run before Aaru asked about AI sharing is asked
-/// once, as the app opens. It covers the window as the first run does, offers Allow and Don't
-/// allow only, and goes once the answer is saved; a failed save says so and stays.
-struct AISharingAskScreen: View {
-    let model: AISharingModel
-
-    var body: some View {
-        ScrollView {
-            AISharingDisclosure {}
-                .frame(maxWidth: 520)
-                .padding(.horizontal, 20)
-                .padding(.top, AaruSpace.xxlarge)
-                .padding(.bottom, AaruSpace.xxlarge)
-                .frame(maxWidth: .infinity)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            AISharingChoices(model: model)
-                .frame(maxWidth: 520)
-                .padding(.horizontal, 20)
-                .padding(.top, AaruSpace.medium)
-                .padding(.bottom, AaruSpace.small)
-                .frame(maxWidth: .infinity)
-                .background(Color(.paper))
-        }
-        .background(Color(.paper).ignoresSafeArea())
-        #if os(macOS)
-            .frame(minWidth: 760, minHeight: 520)
-        #endif
-            .accessibilityElement(children: .contain)
-            .accessibilityAddTraits(.isModal)
-            .accessibilityIdentifier(AISharingAskID.onOpen)
-    }
-}
-
 /// Identifiers a UI test waits on, so an account that has not allowed cannot hang it silently.
 enum AISharingAskID {
-    static let onOpen = "ai-sharing-ask"
     static let inPlace = "ai-sharing-in-place-ask"
 }
 

@@ -166,7 +166,8 @@ Rules to hold on Android:
   The assistant card floats over the root and over each sheet. Reference:
   `aaru-ios/Aaru/MainTabs.swift`, `Navigation/AppRouter.swift`, `RootView.swift`.
 - **Gate order at launch.** Signed out: Welcome. Signed in: `GET /v1/me` onboarding check, then
-  first run if not done, then the AI sharing ask if unanswered, then the tabs.
+  first run if not done, then the tabs. AI sharing is asked in the first run and in place, never
+  on opening (2026-12-23).
 - **Links.** `https://aaruapp.com/i/{code}` (invite) and `/s/{code}` (share), also on `www.` and
   `beta.`; handled signed in or out, and kept through sign-in. Custom scheme `aaru://`:
   `title/{libraryItemId}`, `settings[/slug]` (`settings/trakt` and `settings/myanimelist` are

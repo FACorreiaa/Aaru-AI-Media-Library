@@ -54,13 +54,18 @@ view (2026-12-21). At the accessibility text sizes the buttons follow the copy, 
 
 A new account's first screens, once, before Home: say what you keep, pick what you have
 already watched, read or heard, and land on a Home that is not empty. Every screen has Skip at
-the top right, which ends the whole flow and keeps what was already saved; nothing asks twice
-(the AI sharing question, step 5, is the one a skipped flow leaves for the next visit).
+the top right, which ends the whole flow and keeps what was already saved; nothing asks twice.
+A skipped AI sharing question (step 5) waits until an AI feature is used (2026-12-23).
 Accounts made before it shipped never see it (`Me.onboardingPending`).
 
 1. **What do you keep?** The six kinds as cards, pick any. The owl (curious) sits above the
-   headline, the one place in the flow it appears. "Bring your history instead" takes the
-   history path (below) in place of steps 2 and 4.
+   headline, the one place in the flow it appears. A tap anywhere on a card picks it, its
+   posters included. "Bring your history instead", a full-width outline button with "From Trakt,
+   Letterboxd, Goodreads, MyAnimeList and more" under it, takes the history path (below) in place
+   of steps 2 and 4. An import from an earlier visit is said above the cards, with the way back:
+   "Your Letterboxd import is ready to review" (**Review import**), "Aaru is matching your …
+   import" (**See how far it is**) or "Your … import is in your library" (**Continue setup**, on
+   to the favorites). The one waiting for the user comes first (2026-12-23).
 2. **Pick shows you watch** (one screen per kind chosen, in Library's kind order; "Pick books
    you've read", "Pick albums you've heard"…). A search field, then rows of well-known titles:
    Popular, then by genre (by subject for books, one Popular row for albums). A tap marks the
@@ -1319,7 +1324,7 @@ new import source or connected app joins its page; it never gets a page of its o
 | 1 | Account | `account` | Name and handle (one editor) · Favorites (a top 10 per kind, FAV-001) · Signed in with, Link Google · Aaru Plus (state; buy and manage on Apple only) · On this device: Appearance (System / Light / Dark) · Sign out |
 | 2 | Friends & privacy | `friends` | Add a friend · Asking you · Waiting on · Friends · Blocked · Show my badges and level to friends · Join the weekly friends board (2026-10-22) · Location: Concerts near, Remove (only while concerts are on). Footer: "Friends find you by your exact handle. Nobody can search or browse for you, and your library stays private." |
 | 3 | Notifications | `notifications` | New episodes · Mentions in groups · Group invites · Sports · this browser's alerts (web). Footer: "Requests from your connected agents always alert you." The switches are per account, so the Mac shows them too: "Alerts go to your iPhone and your browsers." |
-| 4 | Import | `import` | Trakt · Bring your history, in `CLAUDE.md`'s import order: Stremio history, IMDb, Letterboxd, Goodreads, Pogdesign CAT, Netflix, MyAnimeList, AniList, Any other CSV · Music history (MUS-004): Last.fm, ListenBrainz (usernames), Spotify, YouTube (files), into the Music log · Imports (the jobs; "No imports yet." when none). A listening import's page shows new, already in the log and left out, then Add N listens, then Undo this import |
+| 4 | Import | `import` | Under way: imports still matching or waiting for a yes, only when there are any · Trakt · the other sources by what they hold, in `CLAUDE.md`'s import order inside each group (2026-12-23): Films and shows (Stremio history, IMDb, Letterboxd, Pogdesign CAT, Netflix, TV Time), Books (Goodreads, Kindle highlights), Anime and manga (MyAnimeList, AniList), Anything else (Any other CSV) · Music history (MUS-004): Last.fm, ListenBrainz (usernames), Spotify, YouTube (files), into the Music log · Imports (the jobs that are done; "No imports yet." when none). A listening import's page shows new, already in the log and left out, then Add N listens, then Undo this import |
 | 5 | Connections | `connections` | Connect your AI assistant (the agents card): What can it do?, the guide link, the picker (Claude, Muse, Claude Code, Codex, Hermes, Gemini CLI, other MCP client, Browser extension) and live connections · Stremio: the addon, with "Import your Stremio history" linking to Import · MyAnimeList: connect, what goes over (status, episodes and score per season; only changes from now on, both ways, forward only; removals stay on the other side), "Connected as … · since …" and "Last read …", the entries removed on MyAnimeList that Aaru keeps, Reconnect when MAL stopped accepting Aaru (SCR-005, SCR-010, owner 2026-10-23) · Music: scrobblers, the last listen → Listens. One verb: Disconnect |
 | 6 | Your data | `data` | AI data sharing: the disclosure and its switch (PRV-002) · Recaps: this year, last month, last year · History: every journaled action, newest first, by whom (you, an import, a connection), with Undo · Export: Everything (JSON), Library spreadsheet (CSV) |
 | 7 | About | `about` | Wordmark, version, channel (Apple) · Credits · Privacy policy, About Aaru, Contact · Ask me to rate Aaru (Apple, on by default) |
@@ -1403,7 +1408,11 @@ Where each existing piece goes:
   tab bar, a row over the grid steps by week and day. The Mac's toolbar holds all five. Keys:
   ⌥⌘←/→ week, ⌘←/→ day or month, ⌘T today.
 - **Home.** One empty headline, "Add something to see what's next", with Search, Browse
-  Discover and "Bring your history". Airing soon opens the episode sheet, with "Open show".
+  Discover and "Bring your history". A new account sees no numbers: the last 7 days, the streak
+  and level, and the counts wait until something is behind them, and the recap is offered only
+  when it has something to play. With titles in the library but none planned, in progress or
+  airing (an import of films seen), the headline is "What's next?" with Search and "Your
+  library", and the import is not offered again (2026-12-23). Airing soon opens the episode sheet, with "Open show".
   One column below 760pt. The Live Activity item reads "Watching now…" here and in the title
   room's More menu, which also holds "Discuss in a group…" and "Remove from library…". Albums
   are not in Start watching.
@@ -1442,19 +1451,17 @@ everywhere, taken from `docs/privacy.md`:
 > You can change this in Settings. *Privacy policy*
 
 It never says more than the policy does. The two answers have equal weight: same size, side by
-side, neither a faint link. It shows in four places and nowhere else:
+side, neither a faint link. It shows in three places and nowhere else, never on its own on opening
+the app (the full-screen ask of 2026-11-12 was removed on 2026-12-23):
 
 1. **The first run** (§0a, step 5): **Allow** / **Don't allow**, with the flow's Skip.
-2. **Full screen, once**, for an account past the first run that never answered: the next time
-   the app opens (not straight after a first run that was skipped). **Allow** / **Don't allow**
-   only; it goes away when answered. Web `/app/ai-sharing`, outside the shell like the first run.
-3. **In place**, when an AI surface is used without a yes (unanswered or declined): the owl's
+2. **In place**, when an AI surface is used without a yes (unanswered or declined): the owl's
    card on a question, a file or the microphone; capture on text or pictures (a link alone needs
    no ask: it is never sent); a group composer when the message tags @aaru. **Allow** / **Not
    now**. Allow carries on with what the user was doing; Not now leaves it unsent, the question
    or draft still in the box. The owl's History stays open either way, to read and delete chats.
    In a group only the tagger is asked, and nothing tells the others who has or has not allowed.
-4. **Settings → Your data → AI data sharing**: the disclosure and a switch. Under it: "Turning
+3. **Settings → Your data → AI data sharing**: the disclosure and a switch. Under it: "Turning
    this off stops Aaru sending anything new to Anthropic. Chats you already had stay until you
    delete them", pointing at "Delete my chats with Aaru" on the same page and the owl's History.
 

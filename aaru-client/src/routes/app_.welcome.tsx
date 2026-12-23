@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/solid-router'
 import { OnboardingFlow } from '../components/onboarding/OnboardingFlow'
 import { safeNext } from '../lib/oauth/model'
+import { listImports } from '../lib/imports/server'
 import { welcomeNext } from '../lib/onboarding/next'
 import { optionalString } from '../lib/search-params'
 import { requireSession } from '../lib/session/query'
@@ -22,7 +23,14 @@ export const Route = createFileRoute('/app_/welcome')({
     if (!session.onboardingPending) throw redirect({ href: next })
     return { next }
   },
-  loader: () => getFirstRunConfig(),
+  // The imports come with the page: one left waiting is said on the first screen, not after it.
+  loader: async () => {
+    const [config, imports] = await Promise.all([
+      getFirstRunConfig(),
+      listImports().catch(() => []),
+    ])
+    return { ...config, imports }
+  },
   component: Welcome,
 })
 
@@ -35,6 +43,7 @@ function Welcome() {
       <OnboardingFlow
         next={context().next}
         owl3dModelUrl={config().owl3dModelUrl}
+        imports={config().imports}
         fromImport={search().from === 'import'}
       />
     </main>

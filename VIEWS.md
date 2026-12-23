@@ -156,8 +156,7 @@ favorites, "More from what you picked", the AI sharing question and the alerts s
 
 **The AI sharing disclosure is chrome too (PRV-002, 2026-11-12).** One component per client
 (`AiSharingDisclosure` on the web, `AISharingDisclosure` on Apple) holds what Aaru sends its AI
-provider and to whom. It is reused by the first-run screen, the full-screen ask (web
-`/app/ai-sharing`), the in-place ask on the owl's card, capture and a group composer, and the
+provider and to whom. It is reused by the first-run screen, the in-place ask on the owl's card, capture and a group composer, and the
 "AI data sharing" row under Settings → Your data (DESIGN.md "AI data sharing"). The agent never
 emits it, and no agent or outside caller can answer it: the answer is the user's own tap.
 

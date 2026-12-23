@@ -14,6 +14,7 @@ import type { components } from '../../lib/api/schema'
 import { loadFavorites, saveFavorites } from '../../lib/favorites/server'
 import { setAiSharing } from '../../lib/ai-sharing/server'
 import { aiSharingAnswered } from '../../lib/ai-sharing/session'
+import type { ImportJob } from '../../lib/imports/server'
 import { getLibrary } from '../../lib/library/server'
 import { hitKey } from '../../lib/library/model'
 import type {
@@ -34,6 +35,7 @@ import {
   relatedTitleIds,
   sampleAlertTitle,
   setPick,
+  startedImport,
   stepAfter,
   stepBefore,
   stepKind,
@@ -45,6 +47,7 @@ import type {
   OnboardingPick,
   OnboardingRelatedItem,
   Path,
+  StartedImport,
   Step,
 } from '../../lib/onboarding/model'
 import {
@@ -86,6 +89,8 @@ export function OnboardingFlow(props: {
   next: string
   /** BRD-011: where the 3D owl's model is. Null: the opening screen keeps the still. */
   owl3dModelUrl: string | null
+  /** This account's imports: the first screen leads back to one already started. */
+  imports: ImportJob[]
   /** Back from the import (`?from=import`): the flow goes on from the history path. */
   fromImport?: boolean
 }) {
@@ -164,6 +169,19 @@ export function OnboardingFlow(props: {
     setPath('history')
     rememberFirstRunNext(props.next)
     void navigate({ to: '/app/settings/import' })
+  }
+
+  /** The first screen's way back to an import already started: its plan (or its progress), or,
+   * once it is in the library, on to the screens that follow the import. */
+  function resumeImport({ job, stands }: StartedImport) {
+    setPath('history')
+    if (stands === 'landed') {
+      go('history', 1)
+      void readLibrary()
+      return
+    }
+    rememberFirstRunNext(props.next)
+    void navigate({ to: '/app/imports/$id', params: { id: job.id } })
   }
 
   // Related titles are looked up after each screen saves, so they are ready by the time the
@@ -398,6 +416,8 @@ export function OnboardingFlow(props: {
                 void forward()
               }}
               onImport={toImport}
+              started={startedImport(props.imports)}
+              onResume={resumeImport}
               busy={busy()}
               problem={problem()}
               owl3dModelUrl={props.owl3dModelUrl}

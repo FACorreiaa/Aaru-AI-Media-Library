@@ -32,10 +32,6 @@ struct RootView: View {
     @State private var onboarding = OnboardingGate.checking
     /// An invite or share link came in: it wins, and the first run waits for the next launch.
     @State private var onboardingDeferred = false
-    /// The first run ended while the app was open: AI sharing is asked the next time it opens.
-    @State private var firstRunEndedThisLaunch = false
-    /// PRV-002: `Me`, read as the app opened, says this account is asked about AI sharing now.
-    @State private var asksAISharing = false
 
     private var flow: AuthFlow {
         AuthFlow(api: api, session: session)
@@ -55,15 +51,10 @@ struct RootView: View {
                         notifications: settings.notifications, aiSharing: aiSharing
                     ) { finishOnboarding() }
                 case .done:
-                    // A branch, as the first run is: it covers the Mac's toolbar too.
-                    if asksAISharing, aiSharing.state == .unanswered {
-                        AISharingAskScreen(model: aiSharing)
-                    } else {
-                        MainTabs(
-                            api: api, library: library, lists: lists, imports: imports, groups: groups,
-                            realtime: realtime, settings: settingsContext
-                        )
-                    }
+                    MainTabs(
+                        api: api, library: library, lists: lists, imports: imports, groups: groups,
+                        realtime: realtime, settings: settingsContext
+                    )
                 }
             } else {
                 WelcomeView(
@@ -129,10 +120,7 @@ struct RootView: View {
                 pendingShare = nil
                 onboarding = .checking
                 onboardingDeferred = false
-                firstRunEndedThisLaunch = false
-                asksAISharing = false
                 OnboardingGate.forget()
-                AISharingAsk.forget()
                 onSignedOut()
                 toasts.dismiss()
             }
@@ -145,26 +133,21 @@ struct RootView: View {
         // Outermost, so the sheets above (a widget's title, a push's request) carry it too.
         .toastCenter(toasts)
         .task(id: session.token) { await checkOnboarding() }
-        .onChange(of: aiSharing.state) { _, state in
-            if state == .allowed || state == .declined {
-                AISharingAsk.rememberAnswered()
-            }
-        }
     }
 
     // MARK: First run (ONB-001)
 
     /// Reads `Me` once per session, for `onboardingPending` and `aiSharing` (PRV-002). Never holds
     /// the app: a failed or slow call, or a server that does not send the fields, opens the app.
-    /// Once the server says the first run is done and AI sharing has an answer, this device stops
-    /// waiting for it and reads `Me` behind the app.
+    /// Once the server says the first run is done, this device stops waiting for it and reads `Me`
+    /// behind the app.
     private func checkOnboarding() async {
         guard session.isSignedIn, onboarding == .checking else { return }
         guard let api else {
             onboarding = .done
             return
         }
-        if onboardingDeferred || (OnboardingGate.isKnownDone && AISharingAsk.isKnownAnswered) {
+        if onboardingDeferred || OnboardingGate.isKnownDone {
             onboarding = .done
             if let account = await OnboardingGate.fetchAccount(api), !Task.isCancelled {
                 aiSharing.apply(account)
@@ -181,10 +164,6 @@ struct RootView: View {
         if pending == false {
             OnboardingGate.rememberDone()
         }
-        // Never on a guess: with no `Me` there is no state, and nothing is asked.
-        asksAISharing = !onboardingDeferred && AISharingAsk.asksOnOpen(
-            onboardingPending: pending, state: aiSharing.state, firstRunEndedThisLaunch: firstRunEndedThisLaunch
-        )
         onboarding = pending == true && !onboardingDeferred ? .pending : .done
     }
 
@@ -199,7 +178,6 @@ struct RootView: View {
     /// The flow ended, finished or skipped. An import it started goes on behind the app.
     private func finishOnboarding() {
         onboarding = .done
-        firstRunEndedThisLaunch = true
     }
 
     /// Clears whatever sheet is up first: SwiftUI shows nothing when asked for a sheet over

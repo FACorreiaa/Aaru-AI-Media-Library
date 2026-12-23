@@ -6,6 +6,7 @@ import {
   airingBadge,
   countChips,
   homeDiscover,
+  isBlank,
   hoursLabel,
   listening,
   markAdded,
@@ -554,5 +555,25 @@ describe('homeDiscover', () => {
       'anime_season',
       'movies_trending',
     ])
+  })
+})
+
+describe('isBlank', () => {
+  const none = {
+    wishlist: 0,
+    inProgress: 0,
+    onHold: 0,
+    finished: 0,
+    dropped: 0,
+  }
+
+  it('is a library with nothing in any status', () => {
+    expect(isBlank(none)).toBe(true)
+    for (const status of Object.keys(none))
+      expect(isBlank({ ...none, [status]: 1 })).toBe(false)
+  })
+
+  it('does not call unknown counts empty', () => {
+    expect(isBlank(undefined)).toBe(false)
   })
 })

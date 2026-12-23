@@ -231,6 +231,19 @@ function weekBars(
   }
 }
 
+/** A library with nothing in it, by the server's counts. Unknown counts are not a guess at empty. */
+export function isBlank(counts: LibraryCounts | undefined): boolean {
+  return (
+    counts !== undefined &&
+    counts.wishlist +
+      counts.inProgress +
+      counts.onHold +
+      counts.finished +
+      counts.dropped ===
+      0
+  )
+}
+
 export interface CountChip {
   status: LibraryStatus
   label: string

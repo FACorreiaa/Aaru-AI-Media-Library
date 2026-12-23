@@ -15,7 +15,24 @@ struct HistoryStep: View {
     let onSkip: () -> Void
     let onContinue: () -> Void
 
-    @State private var path: [SettingsRoute] = []
+    @State private var path: [SettingsRoute]
+
+    /// `opening` is an import to show first: the one the first screen led back to.
+    init(
+        model: OnboardingModel, imports: ImportsModel, api: Client?, library: LibraryModel, lists: ListsModel,
+        opening: String? = nil,
+        onBack: @escaping () -> Void, onSkip: @escaping () -> Void, onContinue: @escaping () -> Void
+    ) {
+        self.model = model
+        self.imports = imports
+        self.api = api
+        self.library = library
+        self.lists = lists
+        self.onBack = onBack
+        self.onSkip = onSkip
+        self.onContinue = onContinue
+        _path = State(initialValue: opening.map { [.job($0)] } ?? [])
+    }
 
     private var progress: ImportProgress {
         ImportProgress(imports.jobs)
@@ -118,6 +135,62 @@ enum ImportProgress: Equatable {
             """)
         case .waiting:
             String(localized: "Your plan waits on Home. Nothing is added until you approve it.")
+        }
+    }
+}
+
+/// An import this account already has while its first run is open: someone who left before
+/// approving a plan must not find the flow at its start with no word of it. The one waiting for
+/// the user comes first, then one still matching, then the newest that landed. Captures, listening
+/// histories and failures have nothing to go back to.
+struct StartedImport: Equatable {
+    enum Stands { case waiting, matching, landed }
+
+    let id: String
+    let source: String
+    let stands: Stands
+
+    init?(_ jobs: [ImportJob]) {
+        let library = jobs.filter { !$0.isListens && !$0.isCapture }
+        func newest(_ fits: (ImportJob) -> Bool) -> ImportJob? {
+            library.filter(fits).max { $0.createdAt < $1.createdAt }
+        }
+        let found: (ImportJob, Stands)? = if let job = newest({ $0.state == .planned }) {
+            (job, .waiting)
+        } else if let job = newest(\.isWorking) {
+            (job, .matching)
+        } else if let job = newest({ $0.state == .succeeded || $0.state == .partial }) {
+            (job, .landed)
+        } else {
+            nil
+        }
+        guard let (job, stands) = found else { return nil }
+        id = job.id
+        source = job.sourceLabel
+        self.stands = stands
+    }
+
+    var title: String {
+        switch stands {
+        case .waiting: String(localized: "Your \(source) import is ready to review")
+        case .matching: String(localized: "Aaru is matching your \(source) import")
+        case .landed: String(localized: "Your \(source) import is in your library")
+        }
+    }
+
+    var note: String {
+        switch stands {
+        case .waiting: String(localized: "Nothing is in your library until you approve it.")
+        case .matching: String(localized: "It goes on while you do something else.")
+        case .landed: String(localized: "Go on from there to finish setting up.")
+        }
+    }
+
+    var action: String {
+        switch stands {
+        case .waiting: String(localized: "Review import")
+        case .matching: String(localized: "See how far it is")
+        case .landed: String(localized: "Continue setup")
         }
     }
 }
