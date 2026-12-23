@@ -3,7 +3,7 @@
 Written by `scripts/check-dependencies.py`; do not edit. Vulnerabilities are from osv.dev and
 licences from each package's POM.
 
-Checked 2026-12-23: 837 packages in the build, 143 of them in the app.
+Checked 2026-12-23: 851 packages in the build, 143 of them in the app.
 
 ## Version catalog
 

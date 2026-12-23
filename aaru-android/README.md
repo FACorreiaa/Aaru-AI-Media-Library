@@ -23,7 +23,8 @@ node ../scripts/generate-tokens.mjs    # after any design/tokens.json change
 ## Changing a dependency
 
 Change the version in `gradle/libs.versions.toml`, then run `./scripts/update-dependencies.sh`.
-It takes several minutes and rewrites three things, all committed:
+It downloads everything again into an empty cache (about ten minutes) and rewrites three things,
+all committed:
 
 - `gradle.lockfile` in each module: the version of every package, the indirect ones included.
 - `gradle/verification-metadata.xml`: the checksum of every file the build downloads. A file that
