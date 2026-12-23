@@ -5,12 +5,16 @@ import app.aaru.api.generated.DefaultApi
 import app.aaru.api.generated.models.MagicLinkVerifyRequest
 import app.aaru.api.generated.models.Session
 import app.aaru.testing.ApiServerRule
+import java.security.ProviderException
 import java.time.OffsetDateTime
 import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
@@ -169,5 +173,44 @@ class SessionManagerTest {
         gate.complete(null)
         withTimeout(1_000) { manager.state.first { it == SessionState.SignedOut() } }
         Unit
+    }
+
+    /** Some phones' Keystores fail with errors of their own, which no signature names. */
+    private object BrokenStore : TokenStore {
+        override suspend fun read(): String? = throw ProviderException("Keystore")
+
+        override suspend fun save(token: String): Unit = throw ProviderException("Keystore")
+
+        override suspend fun clear(): Unit = throw ProviderException("Keystore")
+    }
+
+    private val crashes = CopyOnWriteArrayList<Throwable>()
+
+    private fun manager(store: TokenStore, api: () -> DefaultApi) = SessionManager(
+        store,
+        api,
+        { emptySet() },
+        CoroutineScope(SupervisorJob() + Dispatchers.Unconfined + CoroutineExceptionHandler { _, e -> crashes += e })
+    )
+
+    @Test
+    fun `a Keystore that fails means signing in again, not a crash`() = runBlocking {
+        val manager = manager(BrokenStore) { error("not asked") }
+        assertEquals(SessionState.SignedOut(), manager.state.value)
+        manager.signIn(session("t1"))
+        assertEquals(SessionState.SignedIn, manager.state.value)
+        manager.rejected("t1")
+        assertEquals(SessionState.SignedOut(endedByServer = true), manager.state.value)
+        assertEquals(emptyList<Throwable>(), crashes)
+    }
+
+    @Test
+    fun `signing out finishes here whatever goes wrong with the server`() = runBlocking {
+        val store = MemoryStore("kept")
+        val manager = manager(store) { error("an answer nobody expected") }
+        manager.signOut()
+        assertEquals(SessionState.SignedOut(), manager.state.value)
+        assertNull(store.token)
+        assertEquals(emptyList<Throwable>(), crashes)
     }
 }

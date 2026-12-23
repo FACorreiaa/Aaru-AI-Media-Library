@@ -3,8 +3,6 @@ package app.aaru.data.session
 import app.aaru.api.generated.DefaultApi
 import app.aaru.api.generated.models.Session
 import app.aaru.data.di.ApplicationScope
-import java.io.IOException
-import java.security.GeneralSecurityException
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
@@ -46,7 +44,7 @@ public class SessionManager @Inject internal constructor(
 
     init {
         scope.launch {
-            val stored = writes.withLock { store.read() }
+            val stored = writes.withLock { attempt { store.read() } }
             synchronized(lock) {
                 if (current.value == SessionState.Loading) {
                     token = stored
@@ -72,13 +70,8 @@ public class SessionManager @Inject internal constructor(
         // In the app's scope: leaving the screen that asked does not leave it half done.
         scope
             .launch {
-                withTimeoutOrNull(SERVER_WAIT) {
-                    try {
-                        api.get().signOut()
-                    } catch (_: IOException) {
-                        // Offline. The session ends here all the same.
-                    }
-                }
+                // Offline or refused, the session ends here all the same.
+                withTimeoutOrNull(SERVER_WAIT) { attempt { api.get().signOut() } }
                 end(byServer = false)
                 persist()
             }.join()
@@ -104,13 +97,10 @@ public class SessionManager @Inject internal constructor(
     /** Writes whatever the token is by the time the store is free, so the last change wins. */
     private suspend fun persist() {
         writes.withLock {
-            try {
-                token?.let { store.save(it) } ?: store.clear()
-            } catch (_: IOException) {
-                // This run keeps its session; the next launch asks to sign in again.
-            } catch (_: GeneralSecurityException) {
-                // As above: the Keystore refused.
-            }
+            // A failed save keeps this run's session, and the next launch asks to sign in again. A
+            // failed erase leaves the token: the next launch's 401 clears it, unless the sign-out
+            // never reached the server.
+            attempt { token?.let { store.save(it) } ?: store.clear() }
         }
     }
 
