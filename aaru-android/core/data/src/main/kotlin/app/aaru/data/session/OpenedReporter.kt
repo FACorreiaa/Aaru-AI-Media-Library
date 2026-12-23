@@ -6,7 +6,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import app.aaru.api.generated.DefaultApi
 import app.aaru.api.generated.DefaultApi.ClientRequestMALPull
-import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -30,10 +29,7 @@ public class OpenedReporter @Inject internal constructor(
     }
 
     private suspend fun report() {
-        try {
-            api.requestMALPull(ClientRequestMALPull.android)
-        } catch (_: IOException) {
-            // Offline: this open goes uncounted.
-        }
+        // Offline, this open goes uncounted.
+        attempt { api.requestMALPull(ClientRequestMALPull.android) }
     }
 }
