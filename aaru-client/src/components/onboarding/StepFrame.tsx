@@ -19,7 +19,7 @@ export function StepFrame(props: {
   problem?: Problem | null
 }) {
   return (
-    <section aria-labelledby="onboarding-heading" class="pb-44">
+    <section aria-labelledby="onboarding-heading" class="pb-60">
       {props.lead}
       <h1
         id="onboarding-heading"
@@ -36,8 +36,9 @@ export function StepFrame(props: {
         )}
       </Show>
       {props.children}
-      <div class="fixed inset-x-0 bottom-0 z-20 bg-linear-to-t from-paper from-60% to-transparent px-4 pt-10 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <div class="mx-auto flex max-w-md flex-col gap-3">
+      {/* The bar fades over the content, so only its own buttons take a tap. */}
+      <div class="pointer-events-none fixed inset-x-0 bottom-0 z-20 bg-linear-to-t from-paper from-80% to-transparent px-4 pt-10 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div class="pointer-events-auto mx-auto flex max-w-md flex-col gap-3">
           <Show when={props.problem}>
             {(problem) => (
               <Alert

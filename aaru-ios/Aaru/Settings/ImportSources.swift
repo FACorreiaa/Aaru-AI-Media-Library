@@ -128,14 +128,19 @@ extension ImportJob {
         }
     }
 
+    /// Not finished: still matching, or a plan waiting for the user's yes.
+    var isUnderWay: Bool {
+        isWorking || state == .planned
+    }
+
     /// Still changing on the server: the screen polls until it is not.
     var isWorking: Bool {
         state == .queued || state == .running
     }
 }
 
-/// One row of Import's "Bring your history", in `CLAUDE.md`'s import order (UX-026). Trakt has
-/// its own section above; "Any other CSV" is last and only fills gaps.
+/// One row of Import's sources, grouped by what they hold and in `CLAUDE.md`'s import order inside
+/// each group (UX-026). Trakt has its own section above; "Any other CSV" is last and only fills gaps.
 enum HistorySource: Hashable, Identifiable {
     case stremio
     case file(ImportFileSource)
@@ -145,10 +150,12 @@ enum HistorySource: Hashable, Identifiable {
     case lastFM
     case listenBrainz
 
-    static let ordered: [HistorySource] = [
-        .stremio, .file(.imdb), .file(.letterboxd), .file(.goodreads), .file(.kindle), .cat, .file(.netflix),
-        .file(.tvtime), .file(.mal), .aniList, .file(.auto),
+    static let screen: [HistorySource] = [
+        .stremio, .file(.imdb), .file(.letterboxd), .cat, .file(.netflix), .file(.tvtime),
     ]
+    static let books: [HistorySource] = [.file(.goodreads), .file(.kindle)]
+    static let animeAndManga: [HistorySource] = [.file(.mal), .aniList]
+    static let anythingElse: [HistorySource] = [.file(.auto)]
 
     /// "Music history": past listening, into the listening log (MUS-004).
     static let music: [HistorySource] = [.lastFM, .listenBrainz, .file(.spotify), .file(.youtube)]

@@ -1,9 +1,11 @@
 import { For, Show } from 'solid-js'
-import { Button, ToggleButton } from '~/components/ui'
+import { Button, ToggleButton, cardClass } from '~/components/ui'
+import { cn } from '~/lib/utils'
 import { KIND_CARDS, MANGA_CARD } from '../../lib/landing/art'
 import type { KindCard as KindArt } from '../../lib/landing/art'
 import type { MediaKind } from '../../lib/library/model'
-import { ONBOARDING_KINDS } from '../../lib/onboarding/model'
+import { ONBOARDING_KINDS, startedImportCopy } from '../../lib/onboarding/model'
+import type { StartedImport } from '../../lib/onboarding/model'
 import { MascotMedallion } from '../Brand'
 import { KindCard } from '../KindCard'
 import { Owl3D } from '../Owl3D'
@@ -33,6 +35,9 @@ export function KindsStep(props: {
   onContinue: () => void
   /** "Bring your history instead": Import, then back to favorites (the history path). */
   onImport: () => void
+  /** An import left waiting, matching or landed, said above the kinds with the way back to it. */
+  started: StartedImport | null
+  onResume: (started: StartedImport) => void
   busy: boolean
   problem: Problem | null
   /** BRD-011: where the 3D owl's model is. Null: the still on the disc. */
@@ -76,17 +81,52 @@ export function KindsStep(props: {
             {props.kinds.length === 0 ? 'Pick at least one' : 'Continue'}
           </PillButton>
           <Button
-            variant="ghost"
-            size="sm"
-            class="self-center"
+            variant="quiet"
+            size="lg"
+            class="w-full"
             disabled={props.busy}
             onClick={() => props.onImport()}
           >
             Bring your history instead
           </Button>
+          <p class="text-center text-xs text-muted">
+            From Trakt, Letterboxd, Goodreads, MyAnimeList and more
+          </p>
         </>
       }
     >
+      <Show when={props.started}>
+        {(started) => {
+          const copy = () => startedImportCopy(started())
+          return (
+            <section
+              aria-labelledby="onboarding-started"
+              class={cn(
+                cardClass,
+                'mt-8 flex flex-wrap items-center justify-between gap-4 p-5',
+              )}
+            >
+              <div>
+                <h2
+                  id="onboarding-started"
+                  class="font-display text-xl font-medium"
+                >
+                  {copy().title}
+                </h2>
+                <p class="mt-1 text-sm text-muted">{copy().body}</p>
+              </div>
+              <Button
+                variant="default"
+                size="sm"
+                disabled={props.busy}
+                onClick={() => props.onResume(started())}
+              >
+                {copy().action}
+              </Button>
+            </section>
+          )
+        }}
+      </Show>
       <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <For each={ONBOARDING_KINDS}>
           {(kind) => {

@@ -18,8 +18,6 @@ final class StoreScreenshots: XCTestCase {
     func testStoreScreens() throws {
         let home = tab("Home")
         guard home.waitForExistence(timeout: 20) else {
-            // PRV-002: an account that has not answered gets the full-screen ask, not Home.
-            XCTAssertFalse(aiSharingAsk("ai-sharing-ask"), "Allow AI data sharing for this account, then run again.")
             throw XCTSkip("The app is not signed in on this simulator. Sign in, then run again.")
         }
 

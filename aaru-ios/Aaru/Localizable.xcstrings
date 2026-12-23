@@ -922,6 +922,9 @@
     "A whole ChatGPT chat, screenshots, a photo of a list, or a request like “X-Men books in reading order”. Nothing is added until you approve." : {
 
     },
+    "Aaru is matching your %@ import" : {
+
+    },
     "AI data sharing" : {
 
     },
@@ -1316,6 +1319,9 @@
     "Anime" : {
 
     },
+    "Anime and manga" : {
+
+    },
     "Anime backlog" : {
 
     },
@@ -1341,6 +1347,9 @@
 
     },
     "Anyone with the link sees it. Only your friends see that you sent it." : {
+
+    },
+    "Anything else" : {
 
     },
     "Anything that lets you set its ListenBrainz server." : {
@@ -1783,6 +1792,9 @@
     "Continue (%lld)" : {
 
     },
+    "Continue setup" : {
+
+    },
     "Continue watching" : {
 
     },
@@ -2216,6 +2228,9 @@
     "Films" : {
 
     },
+    "Films and shows" : {
+
+    },
     "Films, shows, anime, books and albums, private by default." : {
 
     },
@@ -2357,6 +2372,9 @@
     "From here" : {
 
     },
+    "From Trakt, Letterboxd, Goodreads, MyAnimeList and more" : {
+
+    },
     "Gathering your %@…" : {
 
     },
@@ -2370,6 +2388,9 @@
 
     },
     "Go" : {
+
+    },
+    "Go on from there to finish setting up." : {
 
     },
     "Gold" : {
@@ -2624,6 +2645,9 @@
 
     },
     "It can hand Aaru a list to import. You review it here before anything is added." : {
+
+    },
+    "It goes on while you do something else." : {
 
     },
     "It may have been removed on another device." : {
@@ -3431,6 +3455,9 @@
     "Nobody here shares their progress yet." : {
 
     },
+    "None finished yet." : {
+
+    },
     "None of your artists has a date announced." : {
 
     },
@@ -3551,7 +3578,13 @@
     "Nothing is added until you approve." : {
 
     },
+    "Nothing is in your library until you approve it." : {
+
+    },
     "Nothing is listed yet." : {
+
+    },
+    "Nothing is planned or in progress. Pick from the rows below or search, and it lands here." : {
 
     },
     "Nothing listed for %@ yet" : {
@@ -4338,6 +4371,9 @@
     "Review and save" : {
 
     },
+    "Review import" : {
+
+    },
     "Review the import" : {
 
     },
@@ -4479,6 +4515,9 @@
 
     },
     "See calendar" : {
+
+    },
+    "See how far it is" : {
 
     },
     "See it in History" : {
@@ -5686,6 +5725,9 @@
     "Unblock" : {
 
     },
+    "Under way" : {
+
+    },
     "Undo" : {
 
     },
@@ -5899,6 +5941,9 @@
     "What you watched before, approved on stremio.com." : {
 
     },
+    "What's next?" : {
+
+    },
     "When a story grabs you, you stay for the next one." : {
 
     },
@@ -6035,6 +6080,12 @@
     "Your %@" : {
 
     },
+    "Your %@ import is in your library" : {
+
+    },
+    "Your %@ import is ready to review" : {
+
+    },
     "Your %@ in Aaru" : {
 
     },
@@ -6054,6 +6105,9 @@
 
     },
     "Your key" : {
+
+    },
+    "Your library" : {
 
     },
     "Your Stremio history could not be imported." : {

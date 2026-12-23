@@ -177,10 +177,15 @@ struct DiscoverCard: View {
 }
 
 /// The empty-library header above Discover: what Home becomes once something is tracked. The
-/// same headline as Home's empty state (UX-075), with the two ways in: search, or an import.
+/// same headline as Home's empty state (UX-075), with the two ways in: search, or an import. An
+/// account whose library is all finished (an import of films seen) is not asked for its history
+/// again, only for what comes next.
 struct HomeWelcome: View {
+    /// Nothing in the library at all.
+    let isBlank: Bool
     let onSearch: () -> Void
     let onImport: () -> Void
+    let onLibrary: () -> Void
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -215,12 +220,16 @@ struct HomeWelcome: View {
 
     private var copy: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(HomeEmptyCopy.headline)
+            Text(isBlank ? HomeEmptyCopy.headline : HomeEmptyCopy.nextHeadline)
                 .font(.subheadline.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
-            Text("Pick from the rows below, search, or bring your history from another app.")
-                .font(.caption)
-                .foregroundStyle(Color(.muted))
+            Text(
+                isBlank
+                    ? "Pick from the rows below, search, or bring your history from another app."
+                    : "Nothing is planned or in progress. Pick from the rows below or search, and it lands here."
+            )
+            .font(.caption)
+            .foregroundStyle(Color(.muted))
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -229,8 +238,13 @@ struct HomeWelcome: View {
         HStack(spacing: AaruSpace.small) {
             Button("Search", action: onSearch)
                 .buttonStyle(.borderedProminent)
-            Button(HomeEmptyCopy.importAction, action: onImport)
-                .buttonStyle(.bordered)
+            if isBlank {
+                Button(HomeEmptyCopy.importAction, action: onImport)
+                    .buttonStyle(.bordered)
+            } else {
+                Button("Your library", action: onLibrary)
+                    .buttonStyle(.bordered)
+            }
         }
     }
 }
@@ -238,5 +252,7 @@ struct HomeWelcome: View {
 /// Home's one empty headline and import action, shared by the empty state and the welcome card.
 enum HomeEmptyCopy {
     static let headline = String(localized: "Add something to see what's next")
+    /// The library has titles, none of them planned or in progress.
+    static let nextHeadline = String(localized: "What's next?")
     static let importAction = String(localized: "Bring your history")
 }

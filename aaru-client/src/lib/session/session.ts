@@ -26,8 +26,6 @@ export type Session =
       onboardingPending?: boolean
       /** The answer to AI sharing (PRV-002). Absent when the server could not be asked. */
       aiSharing?: AiSharingState
-      /** True in the tab where the first run just ended: that visit is not asked full screen. */
-      firstRunEndedHere?: boolean
     }
 
 export const getSession = createServerFn({ method: 'GET' }).handler(

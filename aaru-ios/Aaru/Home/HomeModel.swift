@@ -27,6 +27,8 @@ final class HomeModel {
     private(set) var unfinished: [UnfinishedEntry] = []
     private(set) var counts: LibraryCounts?
     private(set) var weekStats: Stats?
+    /// The recap of the moment, once it has something to play (`loadOfferedRecap`).
+    var offeredRecap: RecapPeriod?
     /// Trending and this-season rows, the same for everyone. Below the user's own rows, and
     /// all a new account sees.
     private(set) var discover: [DiscoverRow] = []
@@ -113,12 +115,6 @@ final class HomeModel {
         startWatching.filter { $0.title.mediaKind != .music }
     }
 
-    /// Nothing of the user's own: no rows from the library. Discover's rows may still be there.
-    var isEmpty: Bool {
-        continueWatching.isEmpty && startWatching.isEmpty && upcoming.isEmpty && unfinished.isEmpty
-            && listening.isEmpty && reading.isEmpty
-    }
-
     /// MUS-001: albums marked Listening, most recently touched first. Read from the shelf, so an
     /// album set to Listening shows here at once, offline too.
     var listening: [LibraryRow] {
@@ -155,9 +151,10 @@ final class HomeModel {
             loadedRevision = library?.revision ?? 0
             async let discoverRows = Self.fetchDiscover(api)
             async let stats: Void = loadWeekStats(api)
+            async let recap: Void = loadOfferedRecap(api)
             async let tonight: Void = tonightFeed.load()
             let coreLoaded = await loadCore(api)
-            await (stats, tonight)
+            await (stats, recap, tonight)
             if let rows = await discoverRows {
                 discover = rows
                 cache?.saveDiscover(rows)

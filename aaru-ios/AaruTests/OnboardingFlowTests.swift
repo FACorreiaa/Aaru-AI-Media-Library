@@ -138,6 +138,36 @@ struct OnboardingFlowTests {
         #expect(ImportProgress.waiting.note != nil)
         #expect(ImportProgress.landed.note == nil)
     }
+
+    // MARK: The first screen, on a later visit
+
+    @Test func theFirstScreenLeadsBackToAnImportAlreadyStarted() throws {
+        #expect(StartedImport([]) == nil)
+        #expect(try StartedImport([.job(state: "failed")]) == nil)
+        #expect(try StartedImport([.job(state: "planned", source: "capture")]) == nil)
+        #expect(try StartedImport([.job(state: "planned", source: "lastfm")]) == nil)
+
+        // The one waiting for a yes comes before one matching, and that before one that landed.
+        let waiting = try ImportJob.job(state: "planned")
+        let jobs = try [ImportJob.job(state: "succeeded"), .job(state: "running"), waiting]
+        #expect(StartedImport(jobs)?.id == waiting.id)
+        #expect(StartedImport(jobs)?.stands == .waiting)
+        #expect(StartedImport(Array(jobs.prefix(2)))?.stands == .matching)
+        #expect(StartedImport(Array(jobs.prefix(1)))?.stands == .landed)
+        #expect(StartedImport(jobs)?.title == "Your Letterboxd import is ready to review")
+    }
+
+    @Test func everyImportSourceIsListedOnce() {
+        let groups = [
+            HistorySource.screen, HistorySource.books, HistorySource.animeAndManga, HistorySource.anythingElse,
+            HistorySource.music,
+        ].flatMap(\.self)
+        #expect(Set(groups).count == groups.count)
+        // `csv` is what `auto` finds, never a source to pick.
+        for file in ImportFileSource.allCases where file != .csv {
+            #expect(groups.contains(.file(file)))
+        }
+    }
 }
 
 // MARK: Fixtures

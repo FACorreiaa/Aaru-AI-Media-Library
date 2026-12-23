@@ -73,8 +73,10 @@ export function KindCard(props: { kind: Kind; compact?: boolean }) {
     <article
       class={`flex flex-col rounded-card bg-surface ${props.compact ? 'p-5' : 'p-7'}`}
     >
+      {/* `isolate` keeps the fan's own stacking inside the card: the first run lays a toggle over
+ it, and a poster above that toggle takes the tap. */}
       <div
-        class={`relative mx-auto w-full ${props.compact ? 'h-28 max-w-[11rem]' : 'h-44 max-w-[17rem]'}`}
+        class={`relative isolate mx-auto w-full ${props.compact ? 'h-28 max-w-[11rem]' : 'h-44 max-w-[17rem]'}`}
         aria-hidden="true"
       >
         <For each={props.kind.covers}>

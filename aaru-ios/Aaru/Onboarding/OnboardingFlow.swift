@@ -20,6 +20,8 @@ struct OnboardingFlow: View {
     @State private var step: OnboardingScreen = .step(.kinds)
     /// Which way the last move went, so the next screen comes in from that side.
     @State private var forward = true
+    /// The import the history screen opens on, when the first screen led back to one.
+    @State private var opening: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
@@ -49,6 +51,8 @@ struct OnboardingFlow: View {
         #if os(macOS)
             .frame(minWidth: 760, minHeight: 520)
         #endif
+            // An import from an earlier visit is said on the first screen.
+            .task { await imports.load() }
     }
 
     /// The screens slide in from the side they come from; with Reduce Motion they fade.
@@ -61,20 +65,23 @@ struct OnboardingFlow: View {
         case .step(.kinds):
             KindsStep(
                 model: model,
+                started: StartedImport(imports.jobs),
                 onSkip: skip,
                 onContinue: {
                     model.path = .picks
                     advance()
                 },
                 onImport: {
+                    opening = nil
                     model.path = .history
                     advance()
-                }
+                },
+                onResume: resume
             )
         case .step(.history):
             HistoryStep(
                 model: model, imports: imports, api: model.api, library: library, lists: lists,
-                onBack: back, onSkip: skip, onContinue: { advance() }
+                opening: opening, onBack: back, onSkip: skip, onContinue: { advance() }
             )
         case let .step(.pick(kind)):
             PickerStep(model: model, kind: kind, onBack: back, onSkip: skip) {
@@ -108,11 +115,23 @@ struct OnboardingFlow: View {
         Task { await move() }
     }
 
+    /// The first screen's way back to an import already started: its plan (or its progress), or,
+    /// once it is in the library, on to the screens that follow the import.
+    private func resume(_ started: StartedImport) {
+        model.path = .history
+        if started.stands == .landed {
+            Task { await move(from: .step(.history)) }
+        } else {
+            opening = started.id
+            advance()
+        }
+    }
+
     /// To the next screen, or out at the end. The related screen and what comes after it depend
     /// on the related answer, so the move waits for it when the next screen is not a picker or
     /// favorites.
-    private func move() async {
-        let current = step
+    private func move(from: OnboardingScreen? = nil) async {
+        let current = from ?? step
         // Back from the import: favorites and alerts follow what the library now holds.
         if current == .step(.history) {
             await model.readLibrary()

@@ -34,6 +34,24 @@ library layer stay separate, external IDs stored whenever known, no second backe
 - **Anime is first-class from P1** (AniList catalog, `anilist`/`mal`/`anidb` external IDs).
 - DMs are **Signal-grade (libsignal)**. Licence and web support are OPEN — see DM-003, DM-004.
 
+## Decisions recorded 2026-12-23
+
+Owner, 2026-12-23: fix the six gaps a walk through the web app as a new account found, on every
+client.
+
+- **AI sharing is no longer asked full screen on opening (PRV-002).** Someone who skipped setup met
+  a consent page before their first look at Aaru. It is asked in the first run and in place, when
+  an AI feature is used; Settings keeps the switch. The server still refuses without a yes, so
+  nothing is sent earlier than before. Supersedes the 2026-11-12 decision's ask on opening.
+- **The first run leads back to an import already started (ONB-001).** The first screen names one
+  waiting for approval, matching or landed, with a button to it. It does not redirect: picking
+  titles instead stays possible.
+- **Home shows a new account no zeros**, and offers a recap only when it has something to play. A
+  library of finished titles is asked what comes next, not for its history again.
+- **Import groups its sources by what they hold**, with the imports under way on top. The import
+  order still rules inside a group and in matching. The web page gained the Kindle highlights file
+  BOOK-004 promised.
+
 ## Decisions recorded 2026-11-26
 
 - **A roadmap from Search, saved as its own list (owner, 2026-11-26; ASK-012).** "The roadmap
@@ -1099,7 +1117,7 @@ account or a stranger that has not happened yet.
 | APP-008 | Partial | sidebarAdaptable + ⌘F in RootView/LibraryView | No ⌘N add shortcut |
 | APP-009 | Built, unverified | #25 6d90253; HomeCache.swift | Sample data only; web has no offline cache |
 | DISC-001 | Built, unverified | #38 eaeb15e; DiscoverService.swift; deployed | No recorded new-account run on 3 clients |
-| ONB-001 | Built, unverified | `feat/onboarding`; OnboardingTests (Go, AaruCore), `lib/onboarding/model.test.ts` | API run locally against live AniList, Open Library and ListenBrainz (TMDB rows with stubs only); web gate checked by HTTP; never driven in a browser, simulator or device |
+| ONB-001 | Built, unverified | `feat/onboarding`; OnboardingTests (Go, AaruCore), `lib/onboarding/model.test.ts` | API run locally against live AniList, Open Library and ListenBrainz (TMDB rows with stubs only); web driven in a browser on 2026-12-23 with stub film data (picks, history path, Skip, coming back to an import); never on a simulator or device |
 | DISC-003 | Built, unverified | OnAirGuideTests, `lib/discover/onAir.test.ts`; `Catalog/OnAirGuide.swift`, `TMDBCatalog+OnAir.swift`, `OnAirGuide.tsx`, `OnAirView.swift` | TMDB, TVmaze and JustWatch checked with stubs only; not run against live providers or on a device |
 | DISC-002 | Built, unverified | #84; DiscoverSeasonTests, season model tests; deployed f5dcb8c (infra #412) | Not run on a device |
 | BOOK-002 | Built, unverified | `books_classics`, `books_science_fiction`, `books_science`, `books_business`, `kindPageOnly`; `aaru-ios/Aaru/Kinds/BooksImport.swift`, `aaru-client/src/components/kind/BooksTop.tsx` | Needs the API promoted. Web looked at locally against a stub model; not on a device |
@@ -3175,13 +3193,13 @@ every `model.Provider` call that carries a user's data: chat turn, chat file, tr
 capture of text, pictures or a PDF (create and worker), a group message tagging `@aaru` (refused
 before it is saved) and the reply worker, which also leaves out messages of members who have not
 allowed. 403 `ai_sharing_required`. Clients: one disclosure (DESIGN.md "AI data sharing") on a
-first-run screen, a full-screen ask for accounts past the first run, an in-place ask on the owl's
+first-run screen, an in-place ask on the owl's
 card, capture and the group composer, and Settings → Your data → AI data sharing.
 
 **Done when:** an account that has not allowed gets 403 on every gated path with no model call
 (tests); allowing passes; the stub model never sees a non-allowing member's message; the
-disclosure shows in all four places on iPhone, Mac and web; a build on TestFlight asks a fresh
-account in the first run and an old one on open.
+disclosure shows in all three places on iPhone, Mac and web; a build on TestFlight asks a fresh
+account in the first run and an old one the first time it uses the owl.
 
 ### CAT-011 · TVmaze air times and networks · M
 **Needs:** CAL-001, PRV-001.

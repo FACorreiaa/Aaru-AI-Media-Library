@@ -230,6 +230,10 @@ function listenSteps(job: ImportJob): ImportStep[] {
 }
 
 /** Still changing on the server: the page polls until it is not. */
+/** Not finished: still matching, or a plan waiting for the user's yes. */
+export const isUnderWay = (job: ImportJob) =>
+  isWorking(job) || job.state === 'planned'
+
 export const isWorking = (job: ImportJob) =>
   job.state === 'queued' || job.state === 'running'
 

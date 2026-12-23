@@ -5,9 +5,12 @@ import SwiftUI
 /// their place, and the flow comes back from it to favorites.
 struct KindsStep: View {
     @Bindable var model: OnboardingModel
+    /// An import left waiting, matching or landed, said above the kinds with the way back to it.
+    let started: StartedImport?
     let onSkip: () -> Void
     let onContinue: () -> Void
     let onImport: () -> Void
+    let onResume: (StartedImport) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -25,6 +28,10 @@ struct KindsStep: View {
             onSkip: onSkip,
             showsOwl: true
         ) {
+            if let started {
+                StartedImportCard(started: started) { onResume(started) }
+                    .padding(.horizontal, 20)
+            }
             LazyVGrid(
                 columns: Array(repeating: GridItem(.flexible(), spacing: AaruSpace.medium), count: columns),
                 spacing: AaruSpace.medium
@@ -37,6 +44,11 @@ struct KindsStep: View {
         } footer: {
             Button("Bring your history instead", action: onImport)
                 .buttonStyle(OutlineCapsuleButtonStyle())
+            Text("From Trakt, Letterboxd, Goodreads, MyAnimeList and more")
+                .font(.footnote)
+                .foregroundStyle(Color(.muted))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             OnboardingPill(label: String(localized: "Continue"), action: onContinue)
                 .disabled(model.kinds.isEmpty)
         }
@@ -50,6 +62,32 @@ struct KindsStep: View {
                 model.kinds.insert(kind)
             }
         }
+    }
+}
+
+/// The import an earlier visit started, on the first screen.
+private struct StartedImportCard: View {
+    let started: StartedImport
+    let onResume: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AaruSpace.medium) {
+            VStack(alignment: .leading, spacing: AaruSpace.xsmall) {
+                Text(started.title)
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Text(started.note)
+                    .font(.subheadline)
+                    .foregroundStyle(Color(.muted))
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Button(started.action, action: onResume)
+                .buttonStyle(.borderedProminent)
+        }
+        .padding(AaruSpace.large)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.surface), in: .rect(cornerRadius: AaruRadius.panel, style: .continuous))
+        .accessibilityElement(children: .contain)
     }
 }
 

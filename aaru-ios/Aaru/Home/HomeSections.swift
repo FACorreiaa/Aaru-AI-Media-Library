@@ -80,10 +80,12 @@ extension HomeScreen {
     }
 
     @ViewBuilder var welcome: some View {
-        if model.isEmpty {
+        if model.isEmpty, model.isBlank || model.hasLoaded {
             HomeWelcome(
+                isBlank: model.isBlank,
                 onSearch: { router.showsSearch = true },
-                onImport: { router.openSettings(.imports) }
+                onImport: { router.openSettings(.imports) },
+                onLibrary: { onSelectTab(.library) }
             )
             .padding(.horizontal, AaruSpace.xlarge)
         }
@@ -194,7 +196,7 @@ extension HomeScreen {
             .padding(.horizontal, AaruSpace.xlarge)
         }
         summary
-        if let offered = RecapPeriod.offered(now: .now, calendar: model.calendar) {
+        if let offered = model.offeredRecap {
             RecapBanner(period: offered) { recap = offered }
                 .padding(.horizontal, AaruSpace.xlarge)
         }
@@ -216,9 +218,12 @@ extension HomeScreen {
     }
 
     /// The streak and level (to Achievements), the last 7 days (to Insights, shown at zero too)
-    /// and the library's counts (to Library, hidden at zero).
+    /// and the library's counts (to Library, hidden at zero). A new account has none of them: a
+    /// row of zeros is no welcome.
     @ViewBuilder private var summary: some View {
-        if let achievements, let progress = achievements.progress {
+        if let achievements, let progress = achievements.progress,
+           !model.isBlank || progress.total > 0 || progress.streak.current > 0
+        {
             NavigationLink {
                 AchievementsView(model: achievements)
             } label: {
@@ -227,7 +232,7 @@ extension HomeScreen {
             .buttonStyle(.plain)
             .padding(.horizontal, AaruSpace.xlarge)
         }
-        if let stats = model.weekStats {
+        if !model.isBlank, let stats = model.weekStats {
             NavigationLink {
                 InsightsView(api: api, library: library, model: InsightsModel(api: api, span: .last7))
             } label: {

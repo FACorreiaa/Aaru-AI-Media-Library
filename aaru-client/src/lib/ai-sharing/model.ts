@@ -6,8 +6,7 @@ import type { components } from '../api/schema'
 
 export type AiSharingState = components['schemas']['AISharing']['state']
 
-/** What the disclosure says, the same on the first run, the full-screen ask, the in-place ask
- * and Settings. */
+/** What the disclosure says, the same on the first run, the in-place ask and Settings. */
 export const AI_SHARING = {
   title: 'Let Aaru use AI with your data?',
   lead: 'The owl, capture and @aaru in groups are answered by an AI model from Anthropic. If you allow it, Aaru sends Anthropic:',
@@ -24,31 +23,7 @@ export const AI_SHARING = {
 /** The server's code when a route would send data to the AI provider without a yes. */
 export const AI_SHARING_REQUIRED = 'ai_sharing_required'
 
-/**
- * Whether to ask full screen when the app opens: an account that is past the first run and has
- * never answered. Not in the tab where the first run just ended (Skip leaves the answer unset;
- * the next visit asks), and never on a guess: no answer from the server is no ask.
- */
-export function asksOnOpen(session: {
-  onboardingPending?: boolean
-  aiSharing?: AiSharingState
-  firstRunEndedHere?: boolean
-}): boolean {
-  return (
-    session.aiSharing === 'unanswered' &&
-    !session.onboardingPending &&
-    !session.firstRunEndedHere
-  )
-}
-
 /** Whether a group message tags @aaru, by the server's rule: not inside a word or an address. */
 export function tagsAaru(body: string): boolean {
   return /(?<![A-Za-z0-9_])@aaru(?![A-Za-z0-9_])/i.test(body)
-}
-
-/** Where the full-screen ask sends you once answered, never back into itself. */
-export function askNext(next: string): string {
-  return next === '/app/ai-sharing' || next.startsWith('/app/ai-sharing?')
-    ? '/app'
-    : next
 }

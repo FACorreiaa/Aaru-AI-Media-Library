@@ -195,8 +195,8 @@ spoken, with the screen you are on and your time zone; the files, pictures and l
 attach; the text and pictures you send to capture; what Aaru reads from your account to answer
 (titles in your library with their status, progress and rating, your lists, stats, favorites,
 listens and followed sports); and, in a group, your messages among a channel's last 30 when someone
-tags @aaru. A new account is asked during the first run, and an account made before this was added
-is asked the next time it opens Aaru. Until you answer "Allow", and after "Don't allow", Aaru sends
+tags @aaru. A new account is asked during the first run; an account that skipped it, or was made before
+this was added, is asked when it first uses one of these. Until you answer "Allow", and after "Don't allow", Aaru sends
 Anthropic nothing of yours: its server refuses the assistant, a spoken question, a chat file, a
 capture of text or pictures, and a message that tags @aaru, and asks you again in place if you try
 one. Skipping the question counts as not allowing. The rest of Aaru works the same either way, and a

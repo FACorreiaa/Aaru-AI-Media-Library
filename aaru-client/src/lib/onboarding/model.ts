@@ -7,6 +7,8 @@ import type {
   MediaKind,
 } from '../library/model'
 import { FAVORITE_LIMIT } from '../favorites/model'
+import { isListens, sourceLabel } from '../imports/model'
+import type { ImportJob } from '../imports/server'
 
 // ONB-001 on the web: a new account's first run (DESIGN.md §0a). The pure part, the same cases as
 // AaruCore's `Onboarding.swift`: the status a tap moves to, which screens the flow shows, and
@@ -358,6 +360,66 @@ export function sampleAlertTitle(
 }
 
 // The history path: "Bring your history instead".
+
+/** An import the account already has while its first run is open, and where it stands: `waiting`
+ * for its plan to be approved, still `matching`, or `landed` in the library. */
+export type StartedImport = {
+  job: ImportJob
+  stands: 'waiting' | 'matching' | 'landed'
+}
+
+/** The import the first screen points back to: someone who left before approving a plan must
+ * not find the flow at its start with no word of it. The one waiting for the user comes first,
+ * then one still matching, then the newest that landed. Captures and listening histories fill
+ * no library, so they do not count; nor does a failed one, which has nothing to go back to. */
+export function startedImport(
+  jobs: readonly ImportJob[],
+): StartedImport | null {
+  const newest = (states: ReadonlyArray<ImportJob['state']>) =>
+    jobs
+      .filter(
+        (job) =>
+          job.source !== 'capture' &&
+          !isListens(job) &&
+          states.includes(job.state),
+      )
+      .reduce<ImportJob | null>(
+        (best, job) => (!best || job.createdAt > best.createdAt ? job : best),
+        null,
+      )
+  const waiting = newest(['planned'])
+  if (waiting) return { job: waiting, stands: 'waiting' }
+  const matching = newest(['queued', 'running'])
+  if (matching) return { job: matching, stands: 'matching' }
+  const landed = newest(['succeeded', 'partial'])
+  return landed && { job: landed, stands: 'landed' }
+}
+
+/** What the first screen says about that import, and its button. */
+export function startedImportCopy({ job, stands }: StartedImport): {
+  title: string
+  body: string
+  action: string
+} {
+  const name = `${sourceLabel(job)} import`
+  return {
+    waiting: {
+      title: `Your ${name} is ready to review`,
+      body: 'Nothing is in your library until you approve it.',
+      action: 'Review import',
+    },
+    matching: {
+      title: `Aaru is matching your ${name}`,
+      body: 'It goes on while you do something else.',
+      action: 'See how far it is',
+    },
+    landed: {
+      title: `Your ${name} is in your library`,
+      body: 'Go on from there to finish setting up.',
+      action: 'Continue setup',
+    },
+  }[stands]
+}
 
 /** The most titles of one kind the favorites screen offers after an import. */
 export const IMPORTED_FAVORITES_PER_KIND = 30

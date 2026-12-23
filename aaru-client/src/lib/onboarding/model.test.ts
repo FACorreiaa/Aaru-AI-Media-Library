@@ -19,6 +19,8 @@ import {
   relatedTitleIds,
   sampleAlertTitle,
   setPick,
+  startedImport,
+  startedImportCopy,
   stepAfter,
   stepBefore,
   stepKind,
@@ -27,6 +29,7 @@ import {
   unsent,
 } from './model'
 import { welcomeNext } from './next'
+import type { ImportJob } from '../imports/server'
 import type { OnboardingPick, OnboardingRelatedItem } from './model'
 
 const hit = (
@@ -520,5 +523,60 @@ describe('the history path', () => {
     ])
     expect(sample?.hit.title).toBe('Severance')
     expect(librarySampleAlert([entry('book', 'in_progress')])).toBeNull()
+  })
+})
+
+describe('startedImport', () => {
+  const job = (
+    id: string,
+    state: ImportJob['state'],
+    source: ImportJob['source'] = 'letterboxd_csv',
+    createdAt = '2026-12-23T10:00:00Z',
+  ) => ({ id, state, source, createdAt }) as ImportJob
+
+  it('puts the import waiting for a yes before one matching or landed', () => {
+    const jobs = [
+      job('landed', 'succeeded', 'imdb_csv', '2026-12-23T12:00:00Z'),
+      job('matching', 'running', 'goodreads_csv', '2026-12-23T11:00:00Z'),
+      job('waiting', 'planned'),
+    ]
+    expect(startedImport(jobs)).toMatchObject({
+      job: { id: 'waiting' },
+      stands: 'waiting',
+    })
+    expect(startedImport(jobs.slice(0, 2))).toMatchObject({
+      job: { id: 'matching' },
+      stands: 'matching',
+    })
+    expect(startedImport(jobs.slice(0, 1))?.stands).toBe('landed')
+  })
+
+  it('takes the newest of several', () => {
+    expect(
+      startedImport([
+        job('old', 'planned', 'imdb_csv', '2026-12-22T10:00:00Z'),
+        job('new', 'planned'),
+      ])?.job.id,
+    ).toBe('new')
+  })
+
+  it('leaves out captures, listening histories and failures', () => {
+    expect(
+      startedImport([
+        job('a', 'planned', 'capture'),
+        job('b', 'planned', 'spotify_json'),
+        job('c', 'failed'),
+      ]),
+    ).toBeNull()
+    expect(startedImport([])).toBeNull()
+  })
+
+  it('names the source and says nothing is added before the yes', () => {
+    const copy = startedImportCopy({
+      job: job('a', 'planned'),
+      stands: 'waiting',
+    })
+    expect(copy.title).toBe('Your Letterboxd import is ready to review')
+    expect(copy.body).toContain('until you approve it')
   })
 })

@@ -176,7 +176,7 @@ struct HomeScreen: View {
             ) { await reload() }
         } else if model.isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty, model.hasLoaded {
             OwlUnavailableView(
-                title: HomeEmptyCopy.headline,
+                title: model.isBlank ? HomeEmptyCopy.headline : HomeEmptyCopy.nextHeadline,
                 message: String(
                     localized: "What you are watching, reading and listening to, and what airs next, lands here."
                 )
@@ -185,8 +185,10 @@ struct HomeScreen: View {
                     .buttonStyle(.borderedProminent)
                 Button("Browse Discover") { onSelectTab(.discover) }
                     .buttonStyle(.bordered)
-                Button(HomeEmptyCopy.importAction) { router.openSettings(.imports) }
-                    .buttonStyle(.bordered)
+                if model.isBlank {
+                    Button(HomeEmptyCopy.importAction) { router.openSettings(.imports) }
+                        .buttonStyle(.bordered)
+                }
             }
         } else {
             ScrollView {

@@ -1,8 +1,9 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Settings → Import (§18): Trakt, then "Bring your history" in `CLAUDE.md`'s import order
-/// (UX-026), then the jobs so far ("No imports yet." when none, UX-034). Export is on Your data.
+/// Settings → Import (§18): the imports under way, Trakt, then every other source by what it holds
+/// (UX-026), then the jobs that are done ("No imports yet." when none, UX-034). Export is on Your
+/// data.
 struct ImportPage: View {
     let imports: ImportsModel
     /// Opens an import job's plan.
@@ -24,10 +25,26 @@ struct ImportPage: View {
     var body: some View {
         @Bindable var imports = imports
         Form {
+            // A plan waiting for its yes comes before every way to start another.
+            if !underWay.isEmpty {
+                Section("Under way") { ImportJobRows(jobs: underWay) }
+            }
             TraktSection(imports: imports) { openJob($0.id) }
             HistorySourcesSection(
-                title: String(localized: "Bring your history"), sources: HistorySource.ordered, busy: imports.uploading,
-                choose: choose,
+                title: String(localized: "Films and shows"), sources: HistorySource.screen,
+                busy: imports.uploading, choose: choose
+            )
+            HistorySourcesSection(
+                title: String(localized: "Books"), sources: HistorySource.books,
+                busy: imports.uploading, choose: choose
+            )
+            HistorySourcesSection(
+                title: String(localized: "Anime and manga"), sources: HistorySource.animeAndManga,
+                busy: imports.uploading, choose: choose
+            )
+            HistorySourcesSection(
+                title: String(localized: "Anything else"), sources: HistorySource.anythingElse,
+                busy: imports.uploading, choose: choose,
                 footer: String(localized: """
                 Aaru matches every row first and shows you the plan. Nothing changes until you approve it, \
                 and an import undoes in one step from History, in Your data.
@@ -106,6 +123,10 @@ struct ImportPage: View {
         .task { await imports.load() }
     }
 
+    private var underWay: [ImportJob] {
+        imports.jobs.filter(\.isUnderWay)
+    }
+
     private func choose(_ source: HistorySource) {
         switch source {
         case .stremio: showsStremio = true
@@ -143,13 +164,13 @@ struct ImportPage: View {
     }
 }
 
-/// "Bring your history" (one row per source, in the import order) and "Music history".
+/// One group of sources, one row each, in the import order.
 private struct HistorySourcesSection: View {
     let title: String
     let sources: [HistorySource]
     let busy: Bool
     var choose: (HistorySource) -> Void
-    let footer: String
+    var footer: String?
 
     var body: some View {
         Section {
@@ -171,12 +192,14 @@ private struct HistorySourcesSection: View {
         } header: {
             Text(title)
         } footer: {
-            Text(footer)
+            if let footer {
+                Text(footer)
+            }
         }
     }
 }
 
-/// The imports so far, newest first, each opening its plan or result.
+/// The imports that are done, newest first.
 private struct ImportJobsSection: View {
     let imports: ImportsModel
 
@@ -185,15 +208,31 @@ private struct ImportJobsSection: View {
             if imports.jobs.isEmpty {
                 Text(imports.hasLoaded ? "No imports yet." : "Loading your imports…")
                     .foregroundStyle(Color(.muted))
+            } else if done.isEmpty {
+                Text("None finished yet.")
+                    .foregroundStyle(Color(.muted))
             }
-            ForEach(imports.jobs, id: \.id) { job in
-                NavigationLink(value: SettingsRoute.job(job.id)) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(job.filename ?? job.sourceLabel).lineLimit(2)
-                        Text("\(job.sourceLabel) · \(job.stateLabel)")
-                            .font(.caption)
-                            .foregroundStyle(job.state == .failed ? Color(.danger) : Color(.muted))
-                    }
+            ImportJobRows(jobs: done)
+        }
+    }
+
+    private var done: [ImportJob] {
+        imports.jobs.filter { !$0.isUnderWay }
+    }
+}
+
+/// Imports as rows, each opening its plan or result.
+private struct ImportJobRows: View {
+    let jobs: [ImportJob]
+
+    var body: some View {
+        ForEach(jobs, id: \.id) { job in
+            NavigationLink(value: SettingsRoute.job(job.id)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(job.filename ?? job.sourceLabel).lineLimit(2)
+                    Text("\(job.sourceLabel) · \(job.stateLabel)")
+                        .font(.caption)
+                        .foregroundStyle(job.state == .failed ? Color(.danger) : Color(.muted))
                 }
             }
         }
