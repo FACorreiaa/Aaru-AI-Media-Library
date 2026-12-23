@@ -61,10 +61,13 @@ public class SessionManager @Inject internal constructor(
             token = session.token
             current.value = SessionState.SignedIn
         }
-        persist()
+        scope.launch { persist() }
     }
 
-    /** Ends the session on the server when it can, and always on this device. */
+    /**
+     * Ends the session on the server when it can, and always on this device: when this returns,
+     * the token is off the disk too.
+     */
     public suspend fun signOut() {
         // In the app's scope: leaving the screen that asked does not leave it half done.
         scope
@@ -77,12 +80,15 @@ public class SessionManager @Inject internal constructor(
                     }
                 }
                 end(byServer = false)
+                persist()
             }.join()
     }
 
     /** The server refused [rejected]. One that is no longer the session's says nothing about it. */
     internal fun rejected(rejected: String) {
-        if (rejected == token) end(byServer = true, only = rejected)
+        if (rejected != token) return
+        end(byServer = true, only = rejected)
+        scope.launch { persist() }
     }
 
     private fun end(byServer: Boolean, only: String? = null) {
@@ -93,20 +99,17 @@ public class SessionManager @Inject internal constructor(
             if (hadSession) scoped.get().forEach(SessionScoped::reset)
             current.value = SessionState.SignedOut(endedByServer = byServer)
         }
-        persist()
     }
 
     /** Writes whatever the token is by the time the store is free, so the last change wins. */
-    private fun persist() {
-        scope.launch {
-            writes.withLock {
-                try {
-                    token?.let { store.save(it) } ?: store.clear()
-                } catch (_: IOException) {
-                    // This run keeps its session; the next launch asks to sign in again.
-                } catch (_: GeneralSecurityException) {
-                    // As above: the Keystore refused.
-                }
+    private suspend fun persist() {
+        writes.withLock {
+            try {
+                token?.let { store.save(it) } ?: store.clear()
+            } catch (_: IOException) {
+                // This run keeps its session; the next launch asks to sign in again.
+            } catch (_: GeneralSecurityException) {
+                // As above: the Keystore refused.
             }
         }
     }

@@ -10,11 +10,15 @@ import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -25,7 +29,8 @@ class SessionManagerTest {
     @get:Rule
     val server = ApiServerRule()
 
-    private class MemoryStore(var token: String? = null) : TokenStore {
+    /** [erasing] holds an erase back, as a slow disk would. */
+    private class MemoryStore(@Volatile var token: String? = null, val erasing: Job? = null) : TokenStore {
         override suspend fun read() = token
 
         override suspend fun save(token: String) {
@@ -33,6 +38,7 @@ class SessionManagerTest {
         }
 
         override suspend fun clear() {
+            erasing?.join()
             token = null
         }
     }
@@ -45,8 +51,8 @@ class SessionManagerTest {
         }
     }
 
-    private inner class Fixture(stored: String? = null) {
-        val store = MemoryStore(stored)
+    private inner class Fixture(stored: String? = null, erasing: Job? = null) {
+        val store = MemoryStore(stored, erasing)
         val repositories = List(3) { Repository() }
         val resets get() = repositories.map { it.resets }
         val api: DefaultApi by lazy { AaruClient.api(server.url, AaruClient.http(manager::token, manager::rejected)) }
@@ -82,7 +88,7 @@ class SessionManagerTest {
         assertEquals(listOf(1, 1, 1), app.resets)
         assertEquals(SessionState.SignedOut(endedByServer = true), app.manager.state.value)
         assertNull(app.manager.token)
-        assertNull(app.store.token)
+        withTimeout(5_000) { while (app.store.token != null) delay(10) }
     }
 
     @Test
@@ -103,6 +109,19 @@ class SessionManagerTest {
         assertEquals("Bearer kept", asked.headers["Authorization"])
         assertEquals(listOf(1, 1, 1), app.resets)
         assertEquals(SessionState.SignedOut(), app.manager.state.value)
+        assertNull(app.store.token)
+    }
+
+    @Test
+    fun `signing out waits until the token is erased`() = runBlocking {
+        val erasing = Job()
+        val app = Fixture(stored = "kept", erasing = erasing)
+        server.answer(204)
+        val signingOut = launch(Dispatchers.IO) { app.manager.signOut() }
+        withTimeout(5_000) { app.manager.state.first { it == SessionState.SignedOut() } }
+        assertNull(withTimeoutOrNull(200) { signingOut.join() })
+        erasing.complete()
+        signingOut.join()
         assertNull(app.store.token)
     }
 
