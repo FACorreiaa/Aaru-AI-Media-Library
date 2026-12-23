@@ -218,7 +218,7 @@ tracking pixels, no UTM-joined user profiles.
 | Activation | ≥1 source imported **and** ≥25 library items within 24 h (MARKETING.md §10) | DB |
 | Import completion | Jobs finishing without a fatal error | DB / Grafana |
 | Match rate | Rows matched on first pass | import jobs |
-| D7 return | Opened 7 days later | server events |
+| D7 return | Opened 7 days later | `active_day` in PostHog (OBS-001) |
 | Plan acceptance / undo rate | Plan cards approved ÷ shown; agent writes undone ÷ made | journal |
 | Export-then-churn | Watch, never fight (MARKETING.md §10) | DB |
 

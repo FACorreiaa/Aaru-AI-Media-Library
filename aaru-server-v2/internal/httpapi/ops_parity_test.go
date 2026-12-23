@@ -115,3 +115,26 @@ func TestCreatingAListCountsTheListAndTheLibraryAction(t *testing.T) {
 	assert.True(t, listCreated, "%v", events)
 	assert.True(t, libraryAction, "%v", events)
 }
+
+func TestOpeningAaruCountsADayOncePerPlatform(t *testing.T) {
+	sink := &recordingSinkG6{captured: map[uuid.UUID][]capturedG6{}}
+	telemetry.Install(sink)
+	defer telemetry.Install(nil)
+	e := newMALEnv(t)
+	// No MyAnimeList connection: the day counts all the same (OBS-001).
+	const opened = "/v1/connections/mal/pull"
+	for _, path := range []string{opened + "?client=ios", opened + "?client=ios", opened + "?client=web", opened} {
+		require.Equal(t, http.StatusNoContent, e.send(http.MethodPost, path, nil).Code, path)
+	}
+	require.Equal(t, http.StatusBadRequest, e.send(http.MethodPost, opened+"?client=toaster", nil).Code)
+	// What a widget or a poll reads is not an open.
+	require.Equal(t, http.StatusOK, e.send(http.MethodGet, "/v1/up-next", nil).Code)
+
+	var platforms []string
+	for _, c := range sink.events(e.user) {
+		if c.event == telemetry.ActiveDay {
+			platforms = append(platforms, c.properties["platform"])
+		}
+	}
+	assert.Equal(t, []string{"ios", "web", telemetry.UnknownPlatform}, platforms)
+}

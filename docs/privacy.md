@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Last updated 13 November 2026._
+_Last updated 23 December 2026._
 
 Aaru is a private media library: what you watch and read, kept for you. This page says what
 Aaru stores, who else sees any of it, and how to delete it. If anything here stops matching
@@ -324,10 +324,13 @@ pick with "not tonight" or "not for me", a capture was sent (as text, a link or 
 plan approved or discarded, Aaru Plus was bought
 (and which plan), a share link was made or opened (and whether it points to a title, a match or
 a concert), or you asked Aaru something from the owl (a count only, with no text of the question
-or the reply). A share link's events carry the sender's random id, never the id of whoever opened it. Each event
+or the reply), and that you opened Aaru that day and in which app (iPhone or iPad, Mac, web or
+Android): at most once a day for each, never what you opened or for how long. A share link's
+events carry the sender's random id, never the id of whoever opened it. Each event
 carries only those words and your account's random id, never a title, a name, an email, text or
-your IP address, and no profile is built from them. They go to PostHog. The apps and the website
-send nothing of this kind themselves.
+your IP address, and no profile is built from them. They go to PostHog, from Aaru's server. The
+apps and the website send nothing to PostHog themselves; they only tell Aaru's server that they
+were opened, and which app it was.
 
 **Catalog data** (titles, posters, episode lists) is shared by everyone and is not about you.
 

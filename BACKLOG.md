@@ -1159,6 +1159,7 @@ account or a stranger that has not happened yet.
 | IMP-021 | Built, unverified | `POST /v1/imports/{id}/match-all`, `catalog/guess.go`, `imports/matchall.go`, `aaru-ios/Aaru/Capture/MatchAllButton.swift` | Web run locally: real Open Library, stub model, 8 of 10 rows filled in about 12 seconds. iOS builds and has not been tapped. Needs the API promoted |
 | PRV-001 | Done | #27 8d5ddc3; docs/providers.md, AboutView.swift | privacy@ routing not set up |
 | PRV-002 | Built, unverified | `feat/ai-sharing-consent` #296; `internal/httpapi/ai_sharing_test.go`, `lib/ai-sharing/model.test.ts`, AaruTests | Server tests run in CI only (no local Postgres); never driven in a browser, a simulator or on a device; API not promoted |
+| OBS-001 | Built, unverified | `internal/telemetry/activeday.go`, `TestOpeningAaruCountsADayOncePerPlatform` | Not seen in Aaru's PostHog project yet; Android sends it with AND-005 |
 | CAT-011 | Done | #24 7edc80c; TVmazeAirTimes.swift | |
 | CAT-012 | Open | no Google Books code | |
 | CAT-013 | Open | no Wikidata code | |
@@ -3153,6 +3154,17 @@ attribution list feeds LAND-003 and the app's About screen.
 **Done when:** every provider the server calls has a row, every row with a key names its
 sealed secret, and the About screen and privacy page show every required attribution (TMDB
 logo + notice, TVmaze CC BY-SA, ODbL).
+
+### OBS-001 · Count the days Aaru is opened · S · owner, 2026-12-23
+`docs/privacy.md` "Product counts" first. Only writes were counted, so someone who opens Up Next
+every evening left no trace and D7 return (`marketing/strategy.md` §7) could not be computed. The
+product event `active_day` {`platform`}, once per account, platform and local day, from
+`POST /v1/connections/mal/pull?client=ios|mac|web|android`: the one call every client makes when it
+is opened or comes back to the front. Builds that send no `client` count as `unknown`. Never a
+widget, background refresh, poll, scrobble or agent.
+
+**Done when:** a second open on the same day counts nothing (test), a read that is not an open
+counts nothing (test), and one TestFlight open shows one `active_day` in Aaru's PostHog project.
 
 ### PRV-002 · AI sharing: ask before data goes to the AI provider · L · owner, 2026-11-12
 **Needs:** ONB-001, ASK-009, AG-006, GRP-011.

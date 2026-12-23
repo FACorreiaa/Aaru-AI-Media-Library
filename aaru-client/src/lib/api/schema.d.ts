@@ -3148,7 +3148,7 @@ export interface paths {
     }
     get?: never
     put?: never
-    /** A client opened Aaru: read the MyAnimeList list back on the next pass (SCR-010). Ignored when MAL is not connected or was read in the last 10 minutes, so clients call it on every open. */
+    /** A client opened Aaru: read the MyAnimeList list back on the next pass (SCR-010). Ignored when MAL is not connected or was read in the last 10 minutes, so clients call it on every open. Each open also counts the account as active today, once a day per client (OBS-001). */
     post: operations['requestMALPull']
     delete?: never
     options?: never
@@ -11613,7 +11613,10 @@ export interface operations {
   }
   requestMALPull: {
     parameters: {
-      query?: never
+      query?: {
+        /** @description Which client was opened. Builds from before OBS-001 leave it out. */
+        client?: 'ios' | 'mac' | 'web' | 'android'
+      }
       header?: never
       path?: never
       cookie?: never

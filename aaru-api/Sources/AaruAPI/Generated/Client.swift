@@ -17374,7 +17374,7 @@ public struct Client: APIProtocol {
             }
         )
     }
-    /// A client opened Aaru: read the MyAnimeList list back on the next pass (SCR-010). Ignored when MAL is not connected or was read in the last 10 minutes, so clients call it on every open.
+    /// A client opened Aaru: read the MyAnimeList list back on the next pass (SCR-010). Ignored when MAL is not connected or was read in the last 10 minutes, so clients call it on every open. Each open also counts the account as active today, once a day per client (OBS-001).
     ///
     /// - Remark: HTTP `POST /v1/connections/mal/pull`.
     /// - Remark: Generated from `#/paths//v1/connections/mal/pull/post(requestMALPull)`.
@@ -17392,6 +17392,13 @@ public struct Client: APIProtocol {
                     method: .post
                 )
                 suppressMutabilityWarning(&request)
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "client",
+                    value: input.query.client
+                )
                 converter.setAcceptHeader(
                     in: &request.headerFields,
                     contentTypes: input.headers.accept

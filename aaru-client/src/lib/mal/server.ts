@@ -65,10 +65,13 @@ export const disconnectMAL = createServerFn({ method: 'POST' }).handler(
 
 /**
  * The app was opened: read the MyAnimeList list back soon. The server ignores it without a
- * connection or within 10 minutes of the last read, so the shell sends it on every open.
+ * connection or within 10 minutes of the last read, so the shell sends it on every open. It also
+ * counts today as a day Aaru was opened (OBS-001), so call it only for a page someone can see.
  */
 export const requestMALPull = createServerFn({ method: 'POST' }).handler(
   async () => {
-    await api(sessionToken()).POST('/v1/connections/mal/pull')
+    await api(sessionToken()).POST('/v1/connections/mal/pull', {
+      params: { query: { client: 'web' } },
+    })
   },
 )

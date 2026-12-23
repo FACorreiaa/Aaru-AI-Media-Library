@@ -71,7 +71,7 @@ For every "yes" the tracking answer is **No**. Purposes use Apple's names.
 | **Purchases** | | | | |
 | Purchase History | **Yes** | App Functionality | Yes | Apple's signed subscription record (`entitlements`); privacy.md "Aaru Plus". Plus is off sale (BIL-005), so 1.0 collects none in practice. It is declared because the purchase code ships in the binary (`aaru-ios/Aaru/Plus`) and starts working the moment a product exists in App Store Connect, with no app update to change the label in |
 | **Usage Data** | | | | |
-| Product Interaction | **Yes** | Analytics, Product Personalization | Yes | The server's product counts sent to PostHog under the account id (privacy.md "Product counts"); the Tonight picks shown, started, and answered (`tonight_picks`, `tonight_feedback`). The app holds no analytics SDK |
+| Product Interaction | **Yes** | Analytics, Product Personalization | Yes | The server's product counts sent to PostHog under the account id (privacy.md "Product counts"), including one count per day the app was opened (`active_day`); the Tonight picks shown, started, and answered (`tonight_picks`, `tonight_feedback`). The app holds no analytics SDK |
 | Advertising Data | No | | | No ads |
 | Other Usage Data | No | | | |
 | **Diagnostics** | | | | |

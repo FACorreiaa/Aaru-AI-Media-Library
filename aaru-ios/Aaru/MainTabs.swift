@@ -171,7 +171,7 @@ struct MainTabs: View {
                     await assistant?.refreshStatus()
                     await progress?.refresh()
                     // MyAnimeList changes come back on each open; the server spaces the reads (SCR-010).
-                    _ = try? await api?.requestMALPull()
+                    await api?.reportOpened()
                 }
             }
             .modifier(OptionalUnlockToast(model: progress))

@@ -17,4 +17,15 @@ public extension Client {
             middlewares: [session, timeZone, ChatAudioContentTypeMiddleware(), ConnectionRetryMiddleware()]
         )
     }
+
+    /// Tells the server the app was opened or came back to the front: it reads a connected
+    /// MyAnimeList back soon (SCR-010) and counts today as a day Aaru was used on this platform
+    /// (OBS-001). Never call it from a widget or a background refresh. A failure is dropped.
+    func reportOpened() async {
+        #if os(macOS)
+            _ = try? await requestMALPull(query: .init(client: .mac))
+        #else
+            _ = try? await requestMALPull(query: .init(client: .ios))
+        #endif
+    }
 }

@@ -1086,7 +1086,7 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/connections/mal`.
     /// - Remark: Generated from `#/paths//v1/connections/mal/delete(disconnectMAL)`.
     func disconnectMAL(_ input: Operations.DisconnectMAL.Input) async throws -> Operations.DisconnectMAL.Output
-    /// A client opened Aaru: read the MyAnimeList list back on the next pass (SCR-010). Ignored when MAL is not connected or was read in the last 10 minutes, so clients call it on every open.
+    /// A client opened Aaru: read the MyAnimeList list back on the next pass (SCR-010). Ignored when MAL is not connected or was read in the last 10 minutes, so clients call it on every open. Each open also counts the account as active today, once a day per client (OBS-001).
     ///
     /// - Remark: HTTP `POST /v1/connections/mal/pull`.
     /// - Remark: Generated from `#/paths//v1/connections/mal/pull/post(requestMALPull)`.
@@ -3791,12 +3791,18 @@ extension APIProtocol {
     public func disconnectMAL(headers: Operations.DisconnectMAL.Input.Headers = .init()) async throws -> Operations.DisconnectMAL.Output {
         try await disconnectMAL(Operations.DisconnectMAL.Input(headers: headers))
     }
-    /// A client opened Aaru: read the MyAnimeList list back on the next pass (SCR-010). Ignored when MAL is not connected or was read in the last 10 minutes, so clients call it on every open.
+    /// A client opened Aaru: read the MyAnimeList list back on the next pass (SCR-010). Ignored when MAL is not connected or was read in the last 10 minutes, so clients call it on every open. Each open also counts the account as active today, once a day per client (OBS-001).
     ///
     /// - Remark: HTTP `POST /v1/connections/mal/pull`.
     /// - Remark: Generated from `#/paths//v1/connections/mal/pull/post(requestMALPull)`.
-    public func requestMALPull(headers: Operations.RequestMALPull.Input.Headers = .init()) async throws -> Operations.RequestMALPull.Output {
-        try await requestMALPull(Operations.RequestMALPull.Input(headers: headers))
+    public func requestMALPull(
+        query: Operations.RequestMALPull.Input.Query = .init(),
+        headers: Operations.RequestMALPull.Input.Headers = .init()
+    ) async throws -> Operations.RequestMALPull.Output {
+        try await requestMALPull(Operations.RequestMALPull.Input(
+            query: query,
+            headers: headers
+        ))
     }
     /// One import with every row and what its plan does with it.
     ///
@@ -48559,13 +48565,35 @@ public enum Operations {
             }
         }
     }
-    /// A client opened Aaru: read the MyAnimeList list back on the next pass (SCR-010). Ignored when MAL is not connected or was read in the last 10 minutes, so clients call it on every open.
+    /// A client opened Aaru: read the MyAnimeList list back on the next pass (SCR-010). Ignored when MAL is not connected or was read in the last 10 minutes, so clients call it on every open. Each open also counts the account as active today, once a day per client (OBS-001).
     ///
     /// - Remark: HTTP `POST /v1/connections/mal/pull`.
     /// - Remark: Generated from `#/paths//v1/connections/mal/pull/post(requestMALPull)`.
     public enum RequestMALPull {
         public static let id: Swift.String = "requestMALPull"
         public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/connections/mal/pull/POST/query`.
+            public struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/connections/mal/pull/POST/query/client`.
+                @frozen public enum ClientPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case ios = "ios"
+                    case mac = "mac"
+                    case web = "web"
+                    case android = "android"
+                }
+                /// Which client was opened. Builds from before OBS-001 leave it out.
+                ///
+                /// - Remark: Generated from `#/paths/v1/connections/mal/pull/POST/query/client`.
+                public var client: Operations.RequestMALPull.Input.Query.ClientPayload?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - client: Which client was opened. Builds from before OBS-001 leave it out.
+                public init(client: Operations.RequestMALPull.Input.Query.ClientPayload? = nil) {
+                    self.client = client
+                }
+            }
+            public var query: Operations.RequestMALPull.Input.Query
             /// - Remark: Generated from `#/paths/v1/connections/mal/pull/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RequestMALPull.AcceptableContentType>]
@@ -48581,8 +48609,13 @@ public enum Operations {
             /// Creates a new `Input`.
             ///
             /// - Parameters:
+            ///   - query:
             ///   - headers:
-            public init(headers: Operations.RequestMALPull.Input.Headers = .init()) {
+            public init(
+                query: Operations.RequestMALPull.Input.Query = .init(),
+                headers: Operations.RequestMALPull.Input.Headers = .init()
+            ) {
+                self.query = query
                 self.headers = headers
             }
         }

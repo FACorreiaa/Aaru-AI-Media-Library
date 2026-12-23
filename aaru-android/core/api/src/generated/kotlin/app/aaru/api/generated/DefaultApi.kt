@@ -2934,18 +2934,30 @@ public interface DefaultApi {
     @POST("v1/social/reports")
     public suspend fun reportUser(@Body reportCreate: ReportCreate): Response<Unit>
 
+
+    /**
+    * enum for parameter client
+    */
+    public enum class ClientRequestMALPull(public val value: kotlin.String) {
+        @SerialName(value = "ios") ios("ios"),
+        @SerialName(value = "mac") mac("mac"),
+        @SerialName(value = "web") web("web"),
+        @SerialName(value = "android") android("android")
+    }
+
     /**
      * POST v1/connections/mal/pull
-     * A client opened Aaru: read the MyAnimeList list back on the next pass (SCR-010). Ignored when MAL is not connected or was read in the last 10 minutes, so clients call it on every open.
+     * A client opened Aaru: read the MyAnimeList list back on the next pass (SCR-010). Ignored when MAL is not connected or was read in the last 10 minutes, so clients call it on every open. Each open also counts the account as active today, once a day per client (OBS-001).
      * 
      * Responses:
      *  - 204: Asked, or not needed.
      *  - 0: Any error, in the shared shape.
      *
+     * @param client Which client was opened. Builds from before OBS-001 leave it out. (optional)
      * @return [Unit]
      */
     @POST("v1/connections/mal/pull")
-    public suspend fun requestMALPull(): Response<Unit>
+    public suspend fun requestMALPull(@Query("client") client: ClientRequestMALPull? = null): Response<Unit>
 
     /**
      * POST v1/auth/email/link
