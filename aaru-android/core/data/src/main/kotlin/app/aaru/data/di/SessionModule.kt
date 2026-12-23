@@ -5,11 +5,14 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import app.aaru.api.AaruClient
 import app.aaru.api.generated.DefaultApi
+import app.aaru.data.auth.AuthRepository
+import app.aaru.data.auth.EmailAuth
 import app.aaru.data.session.EncryptedTokenStore
 import app.aaru.data.session.KeystoreTokenCipher
 import app.aaru.data.session.SessionManager
 import app.aaru.data.session.SessionScoped
 import app.aaru.data.session.TokenStore
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -29,10 +32,13 @@ public annotation class ApiUrl
 
 @Module
 @InstallIn(SingletonComponent::class)
-internal abstract class SessionScopedModule {
+internal abstract class SessionBindings {
     /** Empty until a repository adds itself with `@IntoSet`. */
     @Multibinds
     abstract fun scoped(): Set<SessionScoped>
+
+    @Binds
+    abstract fun emailAuth(auth: AuthRepository): EmailAuth
 }
 
 @Module

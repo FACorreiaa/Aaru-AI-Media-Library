@@ -9,8 +9,8 @@ Read first: the repo's `CLAUDE.md` (product rules, domain language), `DESIGN.md`
 
 ## 1. Where things stand
 
-The scaffold landed with AND-001, the icon with AND-002, and the shared rules and test rails with
-AND-004. CI runs every gate below except the emulator flow, which is run by hand.
+The scaffold landed with AND-001, the icon with AND-002, the shared rules and test rails with
+AND-004, and signing in by email with AND-012. CI runs every gate below except the emulator flow, which is run by hand.
 
 | Piece | State |
 | --- | --- |
@@ -20,10 +20,11 @@ AND-004. CI runs every gate below except the emulator flow, which is run by hand
 | `core/api` hand-written: `AaruJson`, `SessionInterceptor`, `TimeZoneInterceptor`, `ChatFrameParser`, `AaruClient` | Done, 11 tests pass |
 | `core/design`: `Tokens.gen.kt`, `colors.gen.xml` (light and night), `AaruTheme` on Material 3 | Done |
 | `core/rules`: Board, streak, first run, share link and assistant voice rules, with the Swift tests' cases; `koverVerify` holds 90% of lines | Done |
-| `core/data`: `SessionManager` (one sign-out per ended session, `SessionScoped.reset()` fan-out), the token sealed with a Keystore key in DataStore, the shared `OkHttpClient` and `DefaultApi`, dispatchers, `OpenedReporter` (OBS-001) | Done; no screen signs in yet (M1) |
+| `core/data`: `SessionManager` (one sign-out per ended session, `SessionScoped.reset()` fan-out), the token sealed with a Keystore key in DataStore, the shared `OkHttpClient` and `DefaultApi`, dispatchers, `OpenedReporter` (OBS-001) | Done |
+| `feature/welcome`: Welcome and email sign-in (AND-012); the app routes on the session | Done. Google and Apple join Welcome with AND-011 and AND-013. A new account goes straight to the shell until the first run (AND-014), and the shell has no sign-out until AND-016 |
 | `core/testing`: `ApiServerRule`, `MainDispatcherRule`; `ModuleBoundaryTest` in `app` | Done |
-| Screenshots of the shell (light, dark, 200% text, tablet), committed and compared in CI | Done |
-| `maestro/shell.yaml`: opens the app and taps every tab | Done, by hand on an emulator |
+| Screenshots of the shell, Welcome and email sign-in (light, dark, 200% text, small phone, phone on its side, tablet), committed and compared in CI | Done |
+| `maestro/sign-in.yaml`: signs in with a code against a local server, taps every tab, reopens the app | Done, by hand on an emulator |
 | Locked versions, checksums of every download, licences and known vulnerabilities recorded | Done |
 | R8 release build | Done, 1.8 MB unsigned |
 | `scripts/generate-tokens.mjs`: three Android outputs; `--check` covers them | Done |
@@ -35,7 +36,7 @@ AND-004. CI runs every gate below except the emulator flow, which is run by hand
 Not verified, check before relying on it:
 
 - The app has run on an emulator only (API 36, 2026-12-23: the beta debug and the R8 release build),
-  never on a phone.
+  never on a phone. Signing in was checked against a local server, never production.
 - Facts about the Apple app and the server in sections 5 to 8 come from two read-only surveys of
   the code on 2026-11-24, not from my own reading of each file. Open the named file before
   building on a detail.
@@ -294,9 +295,9 @@ Endpoints: `auth/apple`, `auth/google`, `auth/email/link`, `auth/email/verify`, 
 
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
-| AND-010 | Welcome: owl, three pillars, the three sign-in buttons. The owl is a still image until AND-096 brings the 3D one | S | Signed-out launch shows it; an ended session says so |
+| AND-010 | Welcome: owl, three pillars, the three sign-in buttons. The owl is a still image until AND-096 brings the 3D one | S | Signed-out launch shows it; an ended session says so. Done but for the Google and Apple buttons, which come with AND-011 and AND-013 |
 | AND-011 | Google sign-in through Credential Manager (id token + nonce to `auth/google`) | M | A Google account signs in on a device; hidden when no client id is configured, as on iOS |
-| AND-012 | Email code: request, type the 6 digits, verify. The app opens no link | S | Wrong and expired codes show the server's message |
+| AND-012 | Email code: request, type the 6 digits, verify. The app opens no link | S | Wrong and expired codes show the server's message. Done |
 | AND-013 | Sign in with Apple through a Custom Tab (S2) | M | An account made with Apple on iOS reaches its library on Android |
 | AND-014 | Launch gate and first run (ONB-001): kinds, picks with a status, favorites, related titles, AI sharing, alerts; Skip on every screen | L | A new account lands on Home with its picks journaled as `onboarding`; rules come from `core/rules` Onboarding |
 | AND-015 | AI sharing ask and the 403 `ai_sharing_required` path used by every later AI feature | S | Declining leaves every AI entry point asking, never failing silently |

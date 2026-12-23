@@ -3,7 +3,7 @@
 Written by `scripts/check-dependencies.py`; do not edit. Vulnerabilities are from osv.dev and
 licences from each package's POM.
 
-Checked 2026-12-23: 851 packages in the build, 143 of them in the app.
+Checked 2026-12-23: 867 packages in the build, 147 of them in the app.
 
 ## Version catalog
 
@@ -21,6 +21,7 @@ Checked 2026-12-23: 851 packages in the build, 143 of them in the app.
 | `androidx.compose.ui:ui-tooling-preview` | 1.13.0 | Apache-2.0 | none |
 | `androidx.core:core-ktx` | 1.19.1 | Apache-2.0 | none |
 | `androidx.datastore:datastore-preferences` | 1.3.0 | Apache-2.0 | none |
+| `androidx.hilt:hilt-lifecycle-viewmodel-compose` | 1.4.0 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-process` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-runtime-compose` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel-compose` | 2.11.1 | Apache-2.0 | none |
@@ -130,6 +131,7 @@ Checked 2026-12-23: 851 packages in the build, 143 of them in the app.
 | `androidx.graphics:graphics-path` | 1.1.0 | Apache-2.0 | none |
 | `androidx.graphics:graphics-shapes` | 1.0.1 | Apache-2.0 | none |
 | `androidx.graphics:graphics-shapes-android` | 1.0.1 | Apache-2.0 | none |
+| `androidx.hilt:hilt-lifecycle-viewmodel` | 1.4.0 | Apache-2.0 | none |
 | `androidx.interpolator:interpolator` | 1.0.0 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-common` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-common-java8` | 2.11.1 | Apache-2.0 | none |
@@ -144,6 +146,7 @@ Checked 2026-12-23: 851 packages in the build, 143 of them in the app.
 | `androidx.lifecycle:lifecycle-runtime-ktx-android` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel-android` | 2.11.1 | Apache-2.0 | none |
+| `androidx.lifecycle:lifecycle-viewmodel-compose-android` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel-ktx` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel-savedstate` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel-savedstate-android` | 2.11.1 | Apache-2.0 | none |

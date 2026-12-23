@@ -50,6 +50,10 @@ pinned buttons. Where it still runs on (an iPhone SE, larger text), the page scr
 copy fades into the paper over the buttons' top edge with a down chevron, until its end is in
 view (2026-12-21). At the accessibility text sizes the buttons follow the copy, not pinned.
 
+Android's Welcome (`aaru-android/feature/welcome`) is the same screen with the still owl. A phone on
+its side keeps the owl and the buttons in view on one half while the copy scrolls on the other.
+Email sign-in fills the screen there instead of a sheet.
+
 ## 0a. First run (ONB-001, owner 2026-11-09)
 
 A new account's first screens, once, before Home: say what you keep, pick what you have

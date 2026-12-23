@@ -2,8 +2,10 @@ package app.aaru.api
 
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 import java.util.UUID
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -33,7 +35,14 @@ internal object UuidSerializer : KSerializer<UUID> {
 
     override fun serialize(encoder: Encoder, value: UUID) = encoder.encodeString(value.toString())
 
-    override fun deserialize(decoder: Decoder): UUID = UUID.fromString(decoder.decodeString())
+    override fun deserialize(decoder: Decoder): UUID {
+        val text = decoder.decodeString()
+        return try {
+            UUID.fromString(text)
+        } catch (wrong: IllegalArgumentException) {
+            throw SerializationException("not an id", wrong)
+        }
+    }
 }
 
 internal object OffsetDateTimeSerializer : KSerializer<OffsetDateTime> {
@@ -42,5 +51,13 @@ internal object OffsetDateTimeSerializer : KSerializer<OffsetDateTime> {
     override fun serialize(encoder: Encoder, value: OffsetDateTime) =
         encoder.encodeString(DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(value))
 
-    override fun deserialize(decoder: Decoder): OffsetDateTime = OffsetDateTime.parse(decoder.decodeString())
+    override fun deserialize(decoder: Decoder): OffsetDateTime {
+        val text = decoder.decodeString()
+        return try {
+            OffsetDateTime.parse(text)
+        } catch (wrong: DateTimeParseException) {
+            // Unwrapped, it would pass by everything that handles an answer it cannot read.
+            throw SerializationException("not a time", wrong)
+        }
+    }
 }

@@ -27,7 +27,7 @@ PY
 ./gradlew --no-configuration-cache --no-build-cache -I scripts/resolve-all.init.gradle.kts \
     --write-locks --write-verification-metadata sha256 \
     resolveEverything spotlessCheck detekt test :core:rules:koverVerify \
-    :app:verifyRoborazziDevDebug :app:lintBetaDebug :app:assembleBetaDebug :app:assembleDevDebug \
+    :app:verifyRoborazziDevDebug :feature:welcome:verifyRoborazziDebug :app:lintBetaDebug :app:assembleBetaDebug :app:assembleDevDebug \
     :app:assembleProdRelease :core:data:assembleDebugAndroidTest
 
 aapt2=$(sed -nE 's/.*name="aapt2" version="([^"]+)".*/\1/p' gradle/verification-metadata.xml)
