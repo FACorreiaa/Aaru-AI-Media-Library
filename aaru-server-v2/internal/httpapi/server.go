@@ -172,6 +172,8 @@ type Server struct {
 	// chatStop ends when the server shuts down, and every Chat turn with it (StopChats).
 	chatStop  context.Context
 	stopChats context.CancelFunc
+	// activeDays counts each account's days of use once (OBS-001).
+	activeDays telemetry.ActiveDays
 }
 
 // New builds the handlers.

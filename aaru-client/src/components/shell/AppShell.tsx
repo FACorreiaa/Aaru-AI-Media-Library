@@ -319,7 +319,8 @@ export function AppShell(props: {
     void refreshMentions()
     checkSports(false)
     checkAssistant()
-    askMAL()
+    // A tab opened behind another is not opened yet (OBS-001): `visible` asks once it is seen.
+    if (document.visibilityState === 'visible') askMAL()
     // The page you leave is the one a detail page's back link names.
     const unsubscribe = router.subscribe('onBeforeNavigate', (event) => {
       if (!event.pathChanged || !event.fromLocation) return

@@ -4,8 +4,11 @@ import (
 	"aaru-go-api/internal/api"
 	"aaru-go-api/internal/apitime"
 	"aaru-go-api/internal/apperr"
+	"aaru-go-api/internal/reqctx"
+	"aaru-go-api/internal/telemetry"
 	"context"
 	"net/http"
+	"time"
 
 	"github.com/labstack/echo/v5"
 )
@@ -87,11 +90,19 @@ func (s *Server) GetMALConnection(ctx context.Context, _ api.GetMALConnectionReq
 	}, nil
 }
 
-func (s *Server) RequestMALPull(ctx context.Context, _ api.RequestMALPullRequestObject) (api.RequestMALPullResponseObject, error) {
+// RequestMALPull is what every client sends when it is opened or comes back to the front, and never
+// a widget, a background refresh or a player. So it is also where a day of use is counted (OBS-001),
+// whether or not MyAnimeList is connected.
+func (s *Server) RequestMALPull(ctx context.Context, req api.RequestMALPullRequestObject) (api.RequestMALPullResponseObject, error) {
 	user, err := currentUser(ctx)
 	if err != nil {
 		return nil, err
 	}
+	platform := telemetry.UnknownPlatform
+	if req.Params.Client != nil {
+		platform = string(*req.Params.Client)
+	}
+	s.activeDays.Opened(user, platform, reqctx.TimeZone(ctx), time.Now())
 	if _, err := s.MALConnect.RequestPull(ctx, user); err != nil {
 		return nil, err
 	}

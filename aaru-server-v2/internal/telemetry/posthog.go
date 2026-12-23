@@ -54,6 +54,9 @@ const (
 	ShareOpened Event = "share_opened"
 	// AssistantTurn: no properties. Someone asked Aaru from the owl; a count, never the words (ASK-009).
 	AssistantTurn Event = "assistant_turn"
+	// ActiveDay: `platform` (ios, mac, web, android, unknown). Someone opened Aaru or came back to
+	// it; once per account, platform and local day (OBS-001). Sent through ActiveDays only.
+	ActiveDay Event = "active_day"
 )
 
 // Sink is where product events go: PostHog in production, nothing until one is installed.

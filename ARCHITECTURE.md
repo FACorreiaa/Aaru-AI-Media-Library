@@ -1930,8 +1930,13 @@ window; an attempt is stamped on `titles.episodes_attempted_at` and not retried 
   no-op.
 - **PostHog, server only.** A fixed list of product events (`account_created`,
   `import_completed`, `library_action`, `list_created`, `group_created`, `friend_added`,
-  `agent_plan_decided`) with a few fixed-word properties, keyed by the account UUID, with
-  `$process_person_profile: false` and no IP. Clients send none.
+  `agent_plan_decided`, `active_day`…; the whole list is `internal/telemetry/posthog.go`) with a
+  few fixed-word properties, keyed by the account UUID, with `$process_person_profile: false` and
+  no IP. Clients send none.
+- **Return visits (OBS-001).** `active_day` counts an account once per platform and local day. Its
+  one source is `POST /v1/connections/mal/pull`, which every client sends when it is opened or
+  comes back to the front, with `client=ios|mac|web|android`. Widgets, background refreshes,
+  polls, scrobblers and agents never call it, so they never count.
 - `docs/privacy.md` states all of this, and changes before any of it does.
 - `/internal/metrics` (the `{"users": N}` count for facorreia.com/apps, `METRICS_SECRET`) is a
   separate contract and stays as it is.

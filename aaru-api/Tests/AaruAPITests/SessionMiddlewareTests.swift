@@ -84,6 +84,22 @@ struct SessionMiddlewareTests {
         #expect(transport.sent.first?.headerFields[.xTimezone] == "Asia/Tokyo")
     }
 
+    @Test("OBS-001: opening the app says which client it is")
+    func reportsOpened() async {
+        let transport = StubTransport(status: .noContent)
+        let client = Client.aaru(
+            baseURL: baseURL,
+            session: SessionMiddleware(token: { "abc" }, onUnauthorized: {}),
+            transport: transport
+        )
+        await client.reportOpened()
+        #if os(macOS)
+            #expect(transport.sent.first?.path == "/v1/connections/mal/pull?client=mac")
+        #else
+            #expect(transport.sent.first?.path == "/v1/connections/mal/pull?client=ios")
+        #endif
+    }
+
     @Test("Signed out, no Authorization header is sent")
     func noTokenNoHeader() async throws {
         let transport = StubTransport(status: .ok, body: #"{"status":"ok"}"#)
