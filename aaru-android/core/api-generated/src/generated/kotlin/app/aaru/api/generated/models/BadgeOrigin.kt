@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: live,batch,backfill
  */
-@Serializable
+@Serializable(with = BadgeOrigin.Serializer::class)
 public enum class BadgeOrigin(public val value: kotlin.String) {
 
     @SerialName(value = "live")
@@ -34,7 +34,13 @@ public enum class BadgeOrigin(public val value: kotlin.String) {
     batch("batch"),
 
     @SerialName(value = "backfill")
-    backfill("backfill");
+    backfill("backfill"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<BadgeOrigin>("BadgeOrigin", entries, unknown, BadgeOrigin::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

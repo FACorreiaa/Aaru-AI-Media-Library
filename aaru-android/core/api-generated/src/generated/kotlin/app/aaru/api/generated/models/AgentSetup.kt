@@ -64,10 +64,16 @@ public data class AgentSetup (
      *
      * Values: token,oauth
      */
-    @Serializable
+    @Serializable(with = Auth.Serializer::class)
     public enum class Auth(public val value: kotlin.String) {
         @SerialName(value = "token") token("token"),
-        @SerialName(value = "oauth") oauth("oauth");
+        @SerialName(value = "oauth") oauth("oauth"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Auth>("Auth", entries, unknown, Auth::value)
     }
 
 }

@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: stremio,claudeCode,codex,hermes,gemini,other,claude,browser,music
  */
-@Serializable
+@Serializable(with = AgentTokenKind.Serializer::class)
 public enum class AgentTokenKind(public val value: kotlin.String) {
 
     @SerialName(value = "stremio")
@@ -52,7 +52,13 @@ public enum class AgentTokenKind(public val value: kotlin.String) {
     browser("browser"),
 
     @SerialName(value = "music")
-    music("music");
+    music("music"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<AgentTokenKind>("AgentTokenKind", entries, unknown, AgentTokenKind::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

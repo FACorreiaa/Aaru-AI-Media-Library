@@ -71,11 +71,17 @@ public data class SportBout (
      *
      * Values: win,draw,noContest
      */
-    @Serializable
+    @Serializable(with = Outcome.Serializer::class)
     public enum class Outcome(public val value: kotlin.String) {
         @SerialName(value = "win") win("win"),
         @SerialName(value = "draw") draw("draw"),
-        @SerialName(value = "no_contest") noContest("no_contest");
+        @SerialName(value = "no_contest") noContest("no_contest"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Outcome>("Outcome", entries, unknown, Outcome::value)
     }
 
 }

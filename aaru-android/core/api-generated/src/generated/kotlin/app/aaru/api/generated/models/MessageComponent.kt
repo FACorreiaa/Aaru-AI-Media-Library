@@ -44,9 +44,15 @@ public data class MessageComponent (
      *
      * Values: title
      */
-    @Serializable
+    @Serializable(with = Type.Serializer::class)
     public enum class Type(public val value: kotlin.String) {
-        @SerialName(value = "title") title("title");
+        @SerialName(value = "title") title("title"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Type>("Type", entries, unknown, Type::value)
     }
 
 }

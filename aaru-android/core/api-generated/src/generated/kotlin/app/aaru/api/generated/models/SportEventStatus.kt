@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: scheduled,live,finished,postponed,cancelled
  */
-@Serializable
+@Serializable(with = SportEventStatus.Serializer::class)
 public enum class SportEventStatus(public val value: kotlin.String) {
 
     @SerialName(value = "scheduled")
@@ -40,7 +40,13 @@ public enum class SportEventStatus(public val value: kotlin.String) {
     postponed("postponed"),
 
     @SerialName(value = "cancelled")
-    cancelled("cancelled");
+    cancelled("cancelled"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<SportEventStatus>("SportEventStatus", entries, unknown, SportEventStatus::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

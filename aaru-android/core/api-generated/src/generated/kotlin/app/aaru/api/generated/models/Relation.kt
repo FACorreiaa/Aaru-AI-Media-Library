@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: prequel,sequel,sideStory,spinOff,adaptation,source,alternative,summary,parent,other
  */
-@Serializable
+@Serializable(with = Relation.Serializer::class)
 public enum class Relation(public val value: kotlin.String) {
 
     @SerialName(value = "prequel")
@@ -55,7 +55,13 @@ public enum class Relation(public val value: kotlin.String) {
     parent("parent"),
 
     @SerialName(value = "other")
-    other("other");
+    other("other"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<Relation>("Relation", entries, unknown, Relation::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

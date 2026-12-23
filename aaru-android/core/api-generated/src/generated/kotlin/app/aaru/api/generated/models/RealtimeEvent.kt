@@ -68,7 +68,7 @@ public data class RealtimeEvent (
      *
      * Values: ready,messagePeriodCreated,messagePeriodUpdated,messagePeriodDeleted,typing,read,groupPeriodUpdated,groupPeriodRemoved,invitesPeriodChanged,shelfPeriodUpdated,watchPeriodUpdated,watchPeriodReaction,agentPeriodThinking
      */
-    @Serializable
+    @Serializable(with = Type.Serializer::class)
     public enum class Type(public val value: kotlin.String) {
         @SerialName(value = "ready") ready("ready"),
         @SerialName(value = "message.created") messagePeriodCreated("message.created"),
@@ -82,7 +82,13 @@ public data class RealtimeEvent (
         @SerialName(value = "shelf.updated") shelfPeriodUpdated("shelf.updated"),
         @SerialName(value = "watch.updated") watchPeriodUpdated("watch.updated"),
         @SerialName(value = "watch.reaction") watchPeriodReaction("watch.reaction"),
-        @SerialName(value = "agent.thinking") agentPeriodThinking("agent.thinking");
+        @SerialName(value = "agent.thinking") agentPeriodThinking("agent.thinking"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Type>("Type", entries, unknown, Type::value)
     }
 
 }

@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: league,team,player
  */
-@Serializable
+@Serializable(with = SportEntityKind.Serializer::class)
 public enum class SportEntityKind(public val value: kotlin.String) {
 
     @SerialName(value = "league")
@@ -34,7 +34,13 @@ public enum class SportEntityKind(public val value: kotlin.String) {
     team("team"),
 
     @SerialName(value = "player")
-    player("player");
+    player("player"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<SportEntityKind>("SportEntityKind", entries, unknown, SportEntityKind::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

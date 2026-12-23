@@ -107,36 +107,54 @@ public data class NowPlayingItem (
      *
      * Values: episode,movie,track,video
      */
-    @Serializable
+    @Serializable(with = Kind.Serializer::class)
     public enum class Kind(public val value: kotlin.String) {
         @SerialName(value = "episode") episode("episode"),
         @SerialName(value = "movie") movie("movie"),
         @SerialName(value = "track") track("track"),
-        @SerialName(value = "video") video("video");
+        @SerialName(value = "video") video("video"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Kind>("Kind", entries, unknown, Kind::value)
     }
     /**
      * 
      *
      * Values: stremio,netflix,disneyPlus,primeVideo,listenbrainz,youtube
      */
-    @Serializable
+    @Serializable(with = Source.Serializer::class)
     public enum class Source(public val value: kotlin.String) {
         @SerialName(value = "stremio") stremio("stremio"),
         @SerialName(value = "netflix") netflix("netflix"),
         @SerialName(value = "disney_plus") disneyPlus("disney_plus"),
         @SerialName(value = "prime_video") primeVideo("prime_video"),
         @SerialName(value = "listenbrainz") listenbrainz("listenbrainz"),
-        @SerialName(value = "youtube") youtube("youtube");
+        @SerialName(value = "youtube") youtube("youtube"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Source>("Source", entries, unknown, Source::value)
     }
     /**
      * 
      *
      * Values: playing,paused
      */
-    @Serializable
+    @Serializable(with = State.Serializer::class)
     public enum class State(public val value: kotlin.String) {
         @SerialName(value = "playing") playing("playing"),
-        @SerialName(value = "paused") paused("paused");
+        @SerialName(value = "paused") paused("paused"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<State>("State", entries, unknown, State::value)
     }
 
 }

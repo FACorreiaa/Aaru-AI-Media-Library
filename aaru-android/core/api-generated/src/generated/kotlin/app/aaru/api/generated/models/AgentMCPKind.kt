@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: claude,claudeCode,codex,hermes,gemini,other,muse
  */
-@Serializable
+@Serializable(with = AgentMCPKind.Serializer::class)
 public enum class AgentMCPKind(public val value: kotlin.String) {
 
     @SerialName(value = "claude")
@@ -46,7 +46,13 @@ public enum class AgentMCPKind(public val value: kotlin.String) {
     other("other"),
 
     @SerialName(value = "muse")
-    muse("muse");
+    muse("muse"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<AgentMCPKind>("AgentMCPKind", entries, unknown, AgentMCPKind::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

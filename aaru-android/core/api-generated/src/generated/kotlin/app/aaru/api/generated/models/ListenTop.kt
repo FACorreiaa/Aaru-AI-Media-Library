@@ -70,24 +70,36 @@ public data class ListenTop (
      *
      * Values: artist,track,album
      */
-    @Serializable
+    @Serializable(with = By.Serializer::class)
     public enum class By(public val value: kotlin.String) {
         @SerialName(value = "artist") artist("artist"),
         @SerialName(value = "track") track("track"),
-        @SerialName(value = "album") album("album");
+        @SerialName(value = "album") album("album"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<By>("By", entries, unknown, By::value)
     }
     /**
      * 
      *
      * Values: month,year,all,last7,last30
      */
-    @Serializable
+    @Serializable(with = Span.Serializer::class)
     public enum class Span(public val value: kotlin.String) {
         @SerialName(value = "month") month("month"),
         @SerialName(value = "year") year("year"),
         @SerialName(value = "all") all("all"),
         @SerialName(value = "last7") last7("last7"),
-        @SerialName(value = "last30") last30("last30");
+        @SerialName(value = "last30") last30("last30"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Span>("Span", entries, unknown, Span::value)
     }
 
 }

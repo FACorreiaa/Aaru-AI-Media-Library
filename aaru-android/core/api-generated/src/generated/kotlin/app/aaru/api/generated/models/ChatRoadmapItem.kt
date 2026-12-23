@@ -65,12 +65,18 @@ public data class ChatRoadmapItem (
      *
      * Values: movie,show,book,manga
      */
-    @Serializable
+    @Serializable(with = Type.Serializer::class)
     public enum class Type(public val value: kotlin.String) {
         @SerialName(value = "movie") movie("movie"),
         @SerialName(value = "show") show("show"),
         @SerialName(value = "book") book("book"),
-        @SerialName(value = "manga") manga("manga");
+        @SerialName(value = "manga") manga("manga"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Type>("Type", entries, unknown, Type::value)
     }
 
 }

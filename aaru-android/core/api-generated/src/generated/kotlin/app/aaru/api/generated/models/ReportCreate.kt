@@ -47,12 +47,18 @@ public data class ReportCreate (
      *
      * Values: spam,harassment,impersonation,other
      */
-    @Serializable
+    @Serializable(with = Reason.Serializer::class)
     public enum class Reason(public val value: kotlin.String) {
         @SerialName(value = "spam") spam("spam"),
         @SerialName(value = "harassment") harassment("harassment"),
         @SerialName(value = "impersonation") impersonation("impersonation"),
-        @SerialName(value = "other") other("other");
+        @SerialName(value = "other") other("other"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Reason>("Reason", entries, unknown, Reason::value)
     }
 
 }

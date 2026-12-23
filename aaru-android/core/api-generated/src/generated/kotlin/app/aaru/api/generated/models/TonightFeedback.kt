@@ -39,10 +39,16 @@ public data class TonightFeedback (
      *
      * Values: rejected,notTonight
      */
-    @Serializable
+    @Serializable(with = Verdict.Serializer::class)
     public enum class Verdict(public val value: kotlin.String) {
         @SerialName(value = "rejected") rejected("rejected"),
-        @SerialName(value = "not_tonight") notTonight("not_tonight");
+        @SerialName(value = "not_tonight") notTonight("not_tonight"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Verdict>("Verdict", entries, unknown, Verdict::value)
     }
 
 }

@@ -103,12 +103,18 @@ public data class TitleDetail (
      *
      * Values: upcoming,returning,ended,canceled
      */
-    @Serializable
+    @Serializable(with = Status.Serializer::class)
     public enum class Status(public val value: kotlin.String) {
         @SerialName(value = "upcoming") upcoming("upcoming"),
         @SerialName(value = "returning") returning("returning"),
         @SerialName(value = "ended") ended("ended"),
-        @SerialName(value = "canceled") canceled("canceled");
+        @SerialName(value = "canceled") canceled("canceled"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Status>("Status", entries, unknown, Status::value)
     }
 
 }

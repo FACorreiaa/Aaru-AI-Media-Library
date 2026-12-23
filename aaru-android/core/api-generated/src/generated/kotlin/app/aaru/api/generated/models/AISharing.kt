@@ -45,11 +45,17 @@ public data class AISharing (
      *
      * Values: unanswered,allowed,declined
      */
-    @Serializable
+    @Serializable(with = State.Serializer::class)
     public enum class State(public val value: kotlin.String) {
         @SerialName(value = "unanswered") unanswered("unanswered"),
         @SerialName(value = "allowed") allowed("allowed"),
-        @SerialName(value = "declined") declined("declined");
+        @SerialName(value = "declined") declined("declined"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<State>("State", entries, unknown, State::value)
     }
 
 }

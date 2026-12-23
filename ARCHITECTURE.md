@@ -1391,10 +1391,10 @@ behaviour as the Apple app. The plan, the server work it needs and every `AND-` 
   `openapi.yaml` and committed), `core/api` (hand-written session, time zone and assistant-stream
   code around it; the two are what `aaru-api` is for Apple), `core/rules` (the `AaruCore` rules the
   clients use, in Kotlin, with the same test cases), `core/design` (tokens from
-  `design/tokens.json`, the theme), `core/testing`, later `core/data` and one module per feature
-  area. Convention plugins in `build-logic`.
+  `design/tokens.json`, the theme), `core/data` (the session, and the repositories to come),
+  `core/testing`, later one module per feature area. Convention plugins in `build-logic`.
 - Session: the same opaque bearer token, stored encrypted with a Keystore key; a 401 signs out
-  once. No refresh.
+  once, and everything that holds the user's data (`SessionScoped`) forgets it. No refresh.
 - Local cache: Room holds the last library sync and cached pages, cleared on sign-out. No
   offline write queue, as on Apple.
 - Server work Android needs (each a separate PR, promoted before the milestone that uses it):

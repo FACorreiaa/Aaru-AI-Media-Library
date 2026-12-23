@@ -85,24 +85,36 @@ public data class SeasonPage (
      *
      * Values: anime,showsNew,showsReturning,movies
      */
-    @Serializable
+    @Serializable(with = Kind.Serializer::class)
     public enum class Kind(public val value: kotlin.String) {
         @SerialName(value = "anime") anime("anime"),
         @SerialName(value = "shows_new") showsNew("shows_new"),
         @SerialName(value = "shows_returning") showsReturning("shows_returning"),
-        @SerialName(value = "movies") movies("movies");
+        @SerialName(value = "movies") movies("movies"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Kind>("Kind", entries, unknown, Kind::value)
     }
     /**
      * 
      *
      * Values: winter,spring,summer,fall
      */
-    @Serializable
+    @Serializable(with = Season.Serializer::class)
     public enum class Season(public val value: kotlin.String) {
         @SerialName(value = "winter") winter("winter"),
         @SerialName(value = "spring") spring("spring"),
         @SerialName(value = "summer") summer("summer"),
-        @SerialName(value = "fall") fall("fall");
+        @SerialName(value = "fall") fall("fall"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Season>("Season", entries, unknown, Season::value)
     }
 
 }

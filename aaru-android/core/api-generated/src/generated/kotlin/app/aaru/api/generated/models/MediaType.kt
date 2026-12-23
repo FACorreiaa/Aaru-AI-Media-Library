@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: movie,show,book,album,manga
  */
-@Serializable
+@Serializable(with = MediaType.Serializer::class)
 public enum class MediaType(public val value: kotlin.String) {
 
     @SerialName(value = "movie")
@@ -40,7 +40,13 @@ public enum class MediaType(public val value: kotlin.String) {
     album("album"),
 
     @SerialName(value = "manga")
-    manga("manga");
+    manga("manga"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<MediaType>("MediaType", entries, unknown, MediaType::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

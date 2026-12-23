@@ -49,10 +49,16 @@ public data class DeviceRegistration (
      *
      * Values: sandbox,production
      */
-    @Serializable
+    @Serializable(with = Environment.Serializer::class)
     public enum class Environment(public val value: kotlin.String) {
         @SerialName(value = "sandbox") sandbox("sandbox"),
-        @SerialName(value = "production") production("production");
+        @SerialName(value = "production") production("production"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Environment>("Environment", entries, unknown, Environment::value)
     }
 
 }

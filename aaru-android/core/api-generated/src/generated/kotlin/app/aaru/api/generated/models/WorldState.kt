@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: ready,building,none
  */
-@Serializable
+@Serializable(with = WorldState.Serializer::class)
 public enum class WorldState(public val value: kotlin.String) {
 
     @SerialName(value = "ready")
@@ -34,7 +34,13 @@ public enum class WorldState(public val value: kotlin.String) {
     building("building"),
 
     @SerialName(value = "none")
-    none("none");
+    none("none"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<WorldState>("WorldState", entries, unknown, WorldState::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

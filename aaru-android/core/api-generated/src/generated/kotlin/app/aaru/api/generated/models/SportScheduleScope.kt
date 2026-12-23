@@ -24,14 +24,20 @@ import kotlinx.serialization.Serializable
  *
  * Values: all,favorites
  */
-@Serializable
+@Serializable(with = SportScheduleScope.Serializer::class)
 public enum class SportScheduleScope(public val value: kotlin.String) {
 
     @SerialName(value = "all")
     all("all"),
 
     @SerialName(value = "favorites")
-    favorites("favorites");
+    favorites("favorites"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<SportScheduleScope>("SportScheduleScope", entries, unknown, SportScheduleScope::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

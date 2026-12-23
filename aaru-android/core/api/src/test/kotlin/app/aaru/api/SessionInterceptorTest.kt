@@ -15,7 +15,7 @@ class SessionInterceptorTest {
     val api = ApiServerRule()
     private val server get() = api.server
     private var token: String? = "first"
-    private var rejections = 0
+    private val rejected = mutableListOf<String>()
     private lateinit var http: OkHttpClient
 
     @Before
@@ -23,7 +23,7 @@ class SessionInterceptorTest {
         http =
             AaruClient.http(
                 token = { token },
-                onUnauthorized = { rejections++ },
+                onUnauthorized = { rejected += it },
                 zone = { ZoneId.of("Europe/Lisbon") }
             )
     }
@@ -46,23 +46,23 @@ class SessionInterceptorTest {
         token = null
         get(401)
         assertNull(server.takeRequest().headers["Authorization"])
-        assertEquals(0, rejections)
+        assertEquals(emptyList<String>(), rejected)
     }
 
     @Test
     fun `reports a rejected token once, and a new token again`() {
         assertEquals(401, get(401))
         get(401)
-        assertEquals(1, rejections)
+        assertEquals(listOf("first"), rejected)
         token = "second"
         get(401)
-        assertEquals(2, rejections)
+        assertEquals(listOf("first", "second"), rejected)
     }
 
     @Test
     fun `another status is not a rejection`() {
         get(403)
         get(500)
-        assertEquals(0, rejections)
+        assertEquals(emptyList<String>(), rejected)
     }
 }

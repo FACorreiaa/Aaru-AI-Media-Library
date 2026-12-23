@@ -75,12 +75,18 @@ public data class TonightPick (
      *
      * Values: `continue`,airing,reading,start
      */
-    @Serializable
+    @Serializable(with = Kind.Serializer::class)
     public enum class Kind(public val value: kotlin.String) {
         @SerialName(value = "continue") `continue`("continue"),
         @SerialName(value = "airing") airing("airing"),
         @SerialName(value = "reading") reading("reading"),
-        @SerialName(value = "start") start("start");
+        @SerialName(value = "start") start("start"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Kind>("Kind", entries, unknown, Kind::value)
     }
 
 }

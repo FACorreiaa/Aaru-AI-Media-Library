@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: series,adaptation,director,creator,studio,author,artist,leadActor,secondActor
  */
-@Serializable
+@Serializable(with = TreeBranchKind.Serializer::class)
 public enum class TreeBranchKind(public val value: kotlin.String) {
 
     @SerialName(value = "series")
@@ -52,7 +52,13 @@ public enum class TreeBranchKind(public val value: kotlin.String) {
     leadActor("lead_actor"),
 
     @SerialName(value = "second_actor")
-    secondActor("second_actor");
+    secondActor("second_actor"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<TreeBranchKind>("TreeBranchKind", entries, unknown, TreeBranchKind::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

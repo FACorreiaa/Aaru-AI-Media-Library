@@ -52,10 +52,16 @@ public data class RealtimeCommand (
      *
      * Values: typing,react
      */
-    @Serializable
+    @Serializable(with = Type.Serializer::class)
     public enum class Type(public val value: kotlin.String) {
         @SerialName(value = "typing") typing("typing"),
-        @SerialName(value = "react") react("react");
+        @SerialName(value = "react") react("react"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Type>("Type", entries, unknown, Type::value)
     }
 
 }

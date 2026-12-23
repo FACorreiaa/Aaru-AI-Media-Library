@@ -44,13 +44,19 @@ public data class SocialUserView (
      *
      * Values: none,friend,outgoing,incoming,self
      */
-    @Serializable
+    @Serializable(with = Relationship.Serializer::class)
     public enum class Relationship(public val value: kotlin.String) {
         @SerialName(value = "none") none("none"),
         @SerialName(value = "friend") friend("friend"),
         @SerialName(value = "outgoing") outgoing("outgoing"),
         @SerialName(value = "incoming") incoming("incoming"),
-        @SerialName(value = "self") self("self");
+        @SerialName(value = "self") self("self"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Relationship>("Relationship", entries, unknown, Relationship::value)
     }
 
 }

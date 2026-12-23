@@ -39,14 +39,20 @@ public data class ReactionSet (
      *
      * Values: ️,underscore,underscore2,underscore3,underscore4,underscore5
      */
-    @Serializable
+    @Serializable(with = Emoji.Serializer::class)
     public enum class Emoji(public val value: kotlin.String) {
         @SerialName(value = "❤️") heart("❤️"),
         @SerialName(value = "😂") laugh("😂"),
         @SerialName(value = "😮") wow("😮"),
         @SerialName(value = "😭") cry("😭"),
         @SerialName(value = "🔥") fire("🔥"),
-        @SerialName(value = "👏") clap("👏");
+        @SerialName(value = "👏") clap("👏"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Emoji>("Emoji", entries, unknown, Emoji::value)
     }
 
 }

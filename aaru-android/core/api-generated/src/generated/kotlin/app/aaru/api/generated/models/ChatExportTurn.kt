@@ -47,10 +47,16 @@ public data class ChatExportTurn (
      *
      * Values: user,agent
      */
-    @Serializable
+    @Serializable(with = Role.Serializer::class)
     public enum class Role(public val value: kotlin.String) {
         @SerialName(value = "user") user("user"),
-        @SerialName(value = "agent") agent("agent");
+        @SerialName(value = "agent") agent("agent"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Role>("Role", entries, unknown, Role::value)
     }
 
 }
