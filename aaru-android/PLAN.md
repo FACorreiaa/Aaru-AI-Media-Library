@@ -9,30 +9,31 @@ Read first: the repo's `CLAUDE.md` (product rules, domain language), `DESIGN.md`
 
 ## 1. Where things stand
 
-The scaffold below landed with AND-001 (branch `feat/android-m0`). It passes its own gates
-locally; see the AND-001 PR for its first CI run.
+The scaffold landed with AND-001, the icon with AND-002, and the shared rules and test rails with
+AND-004. CI runs every gate below except the emulator flow, which is run by hand.
 
 | Piece | State |
 | --- | --- |
 | Gradle project (`settings`, wrapper 9.9.2, version catalog, `build-logic` convention plugins) | Done, builds |
-| Quality gates: Spotless + ktlint 1.8.0, detekt 1.23.8 with the Compose rules, Android Lint with warnings as errors, Kotlin `allWarningsAsErrors`, explicit API in libraries | Done, green for `dev` and `beta`. One gap: `core/api` turns `allWarningsAsErrors` off for the whole module because of the generated code, so its hand-written files are not held to it (AND-004) |
-| `core/api`: Retrofit client generated from `openapi.yaml` (223 operations, 325 files, committed under `src/generated`) | Done, compiles |
+| Quality gates: Spotless + ktlint 1.8.0, detekt 1.23.8 with the Compose rules, Android Lint with warnings as errors, Kotlin `allWarningsAsErrors`, explicit API in libraries | Done, green for `dev` and `beta`. Only `core/api-generated` turns `allWarningsAsErrors` off |
+| `core/api-generated`: Retrofit client generated from `openapi.yaml` (223 operations, 325 files, committed under `src/generated`) | Done, compiles |
 | `core/api` hand-written: `AaruJson`, `SessionInterceptor`, `TimeZoneInterceptor`, `ChatFrameParser`, `AaruClient` | Done, 11 tests pass |
 | `core/design`: `Tokens.gen.kt`, `colors.gen.xml` (light and night), `AaruTheme` on Material 3 | Done |
+| `core/rules`: Board, streak, first run, share link and assistant voice rules, with the Swift tests' cases; `koverVerify` holds 90% of lines | Done |
+| `core/testing`: `ApiServerRule`, `MainDispatcherRule`; `ModuleBoundaryTest` in `app` | Done |
+| Screenshots of the shell (light, dark, 200% text, tablet), committed and compared in CI | Done |
+| `maestro/shell.yaml`: opens the app and taps every tab | Done, by hand on an emulator |
+| R8 release build | Done, 1.8 MB unsigned |
 | `scripts/generate-tokens.mjs`: three Android outputs; `--check` covers them | Done |
 | `scripts/brand-guard.sh`: Kotlin and Android XML rules, owl JSON copy path | Done |
 | `app`: flavors `dev`/`beta`/`prod`, Hilt, adaptive five-tab shell showing each tab's name, adaptive launcher icon | Done, `assembleDevDebug` builds a 38 MB debug APK |
-| `.github/workflows/ci-android.yml` | Written; first run on the AND-001 PR |
+| `.github/workflows/ci-android.yml` | Done, runs on each PR that touches Android |
 | Everything else in this file | Not started |
 
 Not verified, check before relying on it:
 
-- The app was built, never installed or launched: no emulator image is installed yet.
-- `ci-android.yml` uses `actions/setup-java@v5` and `gradle/actions/setup-gradle@v5`; confirm
-  those major versions exist, and that the runner can fetch platform 37.2.
-- `no-binaries.yml` should accept `gradle/wrapper/gradle-wrapper.jar` (it looks for ELF, Mach-O,
-  PE and `ar` archives; a jar is a zip). Confirm on the first PR.
-- Release build (`assembleProdRelease`, R8) has not been run.
+- The app has run on an emulator only (API 36, 2026-12-23: the beta debug and the R8 release build),
+  never on a phone.
 - Facts about the Apple app and the server in sections 5 to 8 come from two read-only surveys of
   the code on 2026-11-24, not from my own reading of each file. Open the named file before
   building on a detail.
@@ -81,8 +82,9 @@ cd aaru-android && ./gradlew spotlessCheck detekt :app:lintDevDebug test :app:as
 `aaru-android/local.properties` (git-ignored) holds `sdk.dir`. The system JDK is 26, which the
 Android Gradle Plugin does not accept: always set `JAVA_HOME` as above.
 
-Still to install when first needed: an emulator and a system image
-(`sdkmanager "emulator" "system-images;android-37.0;google_apis;arm64-v8a"`), and Maestro.
+The emulator is `aaru_api36` (`ANDROID_AVD_HOME=/Volumes/PortableSSD/Android/avd`, API 36, Google
+APIs). When it exits with "Failed to find memory type for ColorBuffers", start it with
+`-gpu swiftshader_indirect -feature -Vulkan`. Maestro is in `/Volumes/PortableSSD/DevTools/maestro`.
 
 The Sonatype dependency check could not be used (its token is expired). The versions in
 `libs.versions.toml` are the latest stable ones on Maven Central and Google's Maven on
@@ -96,8 +98,8 @@ before the first release build.
   `alias(libs.plugins.x)` loads it in a second classloader and breaks Spotless's shared service
   and KSP. To add a plugin: add its artifact to `build-logic/build.gradle.kts`, then a
   precompiled script plugin under `build-logic/src/main/kotlin`.
-- **Generated client.** `./gradlew :core:api:generateApi` runs the generator into `build/` and
-  syncs into `core/api/src/generated` through `MendGeneratedApi` (in `build-logic`), which fixes
+- **Generated client.** `./gradlew :core:api-generated:generateApi` runs the generator into `build/` and
+  syncs into `core/api-generated/src/generated` through `MendGeneratedApi` (in `build-logic`), which fixes
   three generator slips line by line: an import of a type it never writes
   (`CreateCaptureImportRequest1`), HTML-escaped backticks around names made from keywords, and
   the reaction emoji enum (named `heart`, `laugh`, `wow`, `cry`, `fire`, `clap`). Parameters
@@ -120,6 +122,16 @@ before the first release build.
   the file is added to git.
 - **ktlint and Composables.** `.editorconfig` lets `@Composable` functions start with a capital.
   detekt's config (`config/detekt.yml`) does the same and treats every finding as an error.
+- **`core/rules` returns facts, not sentences.** The Swift rules build English text (`reviewEffect`,
+  `upvotersLine`, `scoreWords`); the Kotlin ones return the parts, and the app words them from its
+  string resources, so it can be translated. It works on the generated types, so nothing is mapped.
+- **Regex `\w` differs by platform**: ASCII on the JVM, Unicode on Android. Spell the class out in
+  shared code, as `SpokenText` does, or a test proves nothing about the phone.
+- **Screenshots** are drawn on the JVM by Robolectric at API 36, the newest it has an image for.
+- **Tab names at 200% text** broke inside words; `TabLabel` shrinks them to one line. The
+  screenshot at that size is what found it, so every new screen gets one.
+- **Maestro and "selected"**: Compose marks the tab, not its text. Match the tab by
+  `selected: true` with `containsDescendants`.
 - **Launcher icon** (AND-002): an adaptive icon in three layers drawn by
   `docs/brand/android_icon.py`. `src/prerelease/res` holds the BETA layers and is a resource folder
   of both `dev` and `beta`; the script refuses art outside the 66 dp circle every launcher shows.
@@ -189,18 +201,19 @@ FriendStories (SOC-003), a Shortcuts surface. Out of scope because they are web-
 aaru-android/
   build-logic/        convention plugins (done)
   app/                entry, shell, navigation graph, Hilt modules, deep links
-  core/api/           generated client + hand-written transport (done: session, zone, SSE parser)
-  core/rules/         Kotlin port of the AaruCore rules the clients use (pure JVM)
+  core/api-generated/ generated client, nothing by hand (done)
+  core/api/           hand-written transport (done: session, zone, SSE parser)
+  core/rules/         Kotlin port of the AaruCore rules the clients use (pure JVM, done)
   core/data/          SessionManager, token store, repositories, Room cache, delta sync
   core/design/        tokens, theme (done); shared components; the owl
-  core/testing/       fakes, MockWebServer fixtures, a main-dispatcher rule
+  core/testing/       a stand-in server, a main-dispatcher rule (done)
   feature/<area>/     one module per area, listed with its milestone below
   widgets/            Glance widgets and their snapshot
   wear/  tv/          M10, M11
 ```
 
-- A feature depends on `core/*` only. `app` knows every feature and wires navigation. Enforce
-  with a Konsist test in `app` (AND-004).
+- A feature depends on `core/*` only. `app` knows every feature and wires navigation. `ModuleBoundaryTest`
+  in `app` enforces it by reading the imports itself, so Konsist was not needed (AND-004).
 - Each screen: a `@HiltViewModel` exposing one `StateFlow<UiState>` (a data class or sealed
   interface) and taking events as function calls; a stateless `Screen(state, onEvent)` composable
   with a `@Preview` per state; a thin `Route` composable that connects the two. Collect with
@@ -264,7 +277,7 @@ lists every Swift file of the Apple app with its line count, by folder. Each mil
 | AND-001 | Commit the scaffold, open the PR, get `ci-android.yml` green, update `CLAUDE.md`, `ARCHITECTURE.md`, `BACKLOG.md` | S | CI green on the PR; brand and no-binaries checks pass with the Android files tracked |
 | AND-002 | Adaptive launcher icon (foreground, background, monochrome) cut from the app icon's masters in `docs/brand` (the A-mark, as on iPhone), prod and beta | S | `IconLauncherShape` re-enabled and Lint clean |
 | AND-003 | Dependency check: vulnerabilities and licences for every entry in `libs.versions.toml`; turn on Gradle dependency verification and locking | S | A recorded result per dependency; `gradle/verification-metadata.xml` committed |
-| AND-004 | `core/testing`, `core/rules` (section 6), Konsist boundary test, Kover on `core/*`, the generated client moved to its own module (`core/api-generated`) so `allWarningsAsErrors` is back on for hand-written `core/api`, Roborazzi screenshot tests wired, emulator and Maestro installed, R8 release build proven | M | `./gradlew test verifyRoborazziDebug :app:assembleProdRelease` passes; one Maestro flow launches the app and taps each tab |
+| AND-004 | `core/testing`, `core/rules` (section 6), module boundary test, Kover on `core/*`, the generated client moved to its own module (`core/api-generated`) so `allWarningsAsErrors` is back on for hand-written `core/api`, Roborazzi screenshot tests wired, emulator and Maestro installed, R8 release build proven | M | `./gradlew test verifyRoborazziDebug :app:assembleProdRelease` passes; one Maestro flow launches the app and taps each tab |
 | AND-005 | `core/data`: token store (DataStore + Keystore), `SessionManager` (sign-in result, sign-out, `reset()` fan-out), Hilt module providing OkHttp, `DefaultApi`, dispatchers; lenient decoding for the enums named in section 4 | M | A test signs in against MockWebServer, gets a 401, and sees every repository reset once. The app calls `requestMALPull(client = android)` each time it comes to the front, as iOS does, so Android counts return visits (OBS-001) from its first beta |
 | AND-006 | `release-android.yml`: signed bundle to Play's internal track on merge to `main` (beta id), production by manual dispatch; Sentry (errors only, no PII, no tracing) | M | An internal-track build is installable from Play. Needs a Play Console app and an upload key (owner) |
 
@@ -439,7 +452,7 @@ Aaru plays nothing, so TV is for looking and ticking. Server: S7.
 
 - Every PR: `./gradlew spotlessCheck detekt test :app:lintBetaDebug :app:assembleBetaDebug`,
   `node scripts/generate-tokens.mjs --check`, `scripts/brand-guard.sh`, generated client not
-  stale (`./gradlew :core:api:generateApi --rerun && git diff --exit-code -- aaru-android/core/api/src/generated`).
+  stale (`./gradlew :core:api-generated:generateApi --rerun && git diff --exit-code -- aaru-android/core/api-generated/src/generated`).
 - Against a real server: `cd aaru-server-v2 && docker compose up -d && go run ./cmd/aaru`, then
   the `dev` flavor on an emulator (it reaches the host at `10.0.2.2:8080`).
 - Parity: one account on an iPhone and an Android device side by side; for each surface in the
@@ -461,7 +474,7 @@ Aaru plays nothing, so TV is for looking and ticking. Server: S7.
 
 ## Appendix A: every /v1 operation
 
-Read from `core/api/src/generated/.../DefaultApi.kt` on 2026-11-24: 223 operations, grouped by
+Read from `core/api-generated/src/generated/.../DefaultApi.kt` on 2026-11-24: 223 operations, grouped by
 the first path segment after `v1`. Regenerate the client and this list will drift; the source
 of truth is `aaru-server/Sources/AppAPI/openapi.yaml`.
 

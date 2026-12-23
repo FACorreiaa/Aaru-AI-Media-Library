@@ -2,6 +2,7 @@ plugins {
     id("aaru.android.application")
     id("aaru.android.compose")
     id("aaru.hilt")
+    id("aaru.screenshots")
 }
 
 android {
@@ -60,6 +61,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.compose.material3.adaptive.navigation.suite)
     implementation(libs.kotlinx.coroutines.android)
+}
 
-    testImplementation(libs.junit)
+// ModuleBoundaryTest reads every module's sources, so a change in any of them runs it again.
+tasks.withType<Test>().configureEach {
+    inputs
+        .files(fileTree(rootDir) { include("*/src/main/kotlin/**/*.kt", "*/*/src/main/kotlin/**/*.kt") })
+        .withPropertyName("everyModulesSources")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }

@@ -12,4 +12,6 @@ dependencies {
     implementation(libs.gradle.ksp)
     implementation(libs.gradle.hilt)
     implementation(libs.gradle.openapi)
+    implementation(libs.gradle.kover)
+    implementation(libs.gradle.roborazzi)
 }

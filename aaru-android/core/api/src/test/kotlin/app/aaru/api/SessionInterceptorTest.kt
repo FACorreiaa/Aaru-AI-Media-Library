@@ -1,25 +1,25 @@
 package app.aaru.api
 
+import app.aaru.testing.ApiServerRule
 import java.time.ZoneId
-import mockwebserver3.MockResponse
-import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 class SessionInterceptorTest {
-    private val server = MockWebServer()
+    @get:Rule
+    val api = ApiServerRule()
+    private val server get() = api.server
     private var token: String? = "first"
     private var rejections = 0
     private lateinit var http: OkHttpClient
 
     @Before
     fun start() {
-        server.start()
         http =
             AaruClient.http(
                 token = { token },
@@ -28,11 +28,8 @@ class SessionInterceptorTest {
             )
     }
 
-    @After
-    fun stop() = server.close()
-
     private fun get(code: Int): Int {
-        server.enqueue(MockResponse.Builder().code(code).build())
+        api.answer(code)
         return http.newCall(Request.Builder().url(server.url("/v1/me")).build()).execute().use { it.code }
     }
 

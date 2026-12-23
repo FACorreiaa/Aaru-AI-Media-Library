@@ -1293,8 +1293,9 @@ account or a stranger that has not happened yet.
 | SEC-001 | Documented, not scheduled | docs/audit/security.md | Low: `?token=` on validate-token reaches request logs; ingress access log keeps queries |
 | SEC-002 | Minimum done (fix/release-blockers) | docs/audit/security.md | Re-auth before delete, sign out of other devices, Sandbox behind `BILLING_ACCEPT_SANDBOX` done 2026-11-11; the rest of the hardening list stays documented |
 | SEC-003 | Documented, not scheduled | ~/security-audit-skill/aaru/run-1 | 42 of 79 coverage units deferred; no independent verification ran |
-| AND-001 | Built, unverified | `aaru-android/` scaffold, `ci-android.yml`, Android outputs in `generate-tokens.mjs` and rules in `brand-guard.sh` | Gates green locally; first CI run is this PR. App built, never launched on a device or emulator |
-| AND-002 | Built, unverified | `docs/brand/android_icon.py`, `mipmap-anydpi/ic_launcher.xml`, `src/prerelease/res` | Not seen on a device's launcher; the themed (monochrome) icon only in a drawing |
+| AND-001 | Done | `aaru-android/` scaffold, `ci-android.yml`, Android outputs in `generate-tokens.mjs` and rules in `brand-guard.sh` | Runs on an emulator (2026-12-23); not yet on a phone |
+| AND-002 | Built, unverified | `docs/brand/android_icon.py`, `mipmap-anydpi/ic_launcher.xml`, `src/prerelease/res` | Seen in an emulator's launcher (round mask); the themed (monochrome) icon only in a drawing |
+| AND-004 | Done | `core/rules`, `core/testing`, `core/api-generated`, `ModuleBoundaryTest`, `AaruShellScreenshotTest`, `maestro/shell.yaml` | Every gate and the R8 build pass; the tab flow passes on the beta debug and the release build on an emulator. CI does not run the emulator flow |
 
 ### P0 progress log (from 2026-10-09; merged in #1, deployed 2026-10-15)
 

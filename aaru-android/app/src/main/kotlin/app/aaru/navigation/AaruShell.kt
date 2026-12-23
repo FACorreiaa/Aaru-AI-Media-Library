@@ -2,7 +2,9 @@ package app.aaru.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -35,7 +37,7 @@ fun AaruShell(modifier: Modifier = Modifier) {
                     selected = tab == selected,
                     onClick = { selected = tab },
                     icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                    label = { Text(stringResource(tab.label)) }
+                    label = { TabLabel(stringResource(tab.label)) }
                 )
             }
         }
@@ -45,6 +47,23 @@ fun AaruShell(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/**
+ * A tab's name on one line. Five share a phone's width, so at large text sizes it grows only as far
+ * as its tab has room, instead of breaking inside a word.
+ */
+@Composable
+private fun TabLabel(name: String) {
+    val size = LocalTextStyle.current.fontSize
+    Text(
+        name,
+        autoSize = TextAutoSize.StepBased(minFontSize = size * SMALLEST_LABEL, maxFontSize = size),
+        maxLines = 1,
+        softWrap = false
+    )
+}
+
+private const val SMALLEST_LABEL = 0.5f
 
 @PreviewScreenSizes
 @Preview
