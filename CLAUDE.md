@@ -131,6 +131,7 @@ cd aaru-android && ./gradlew spotlessCheck detekt :app:lintBetaDebug test   # fo
 cd aaru-android && ./gradlew :app:assembleDevDebug   # dev flavor: a local server at 10.0.2.2:8080
 cd aaru-android && ./gradlew :core:api-generated:generateApi   # after any openapi.yaml change
 cd aaru-android && ./gradlew spotlessApply           # rewrites files
+cd aaru-android && ./scripts/update-dependencies.sh  # after any version change in libs.versions.toml: locks, checksums, licences, vulnerabilities
 
 # Apple
 xcodebuild build -project aaru-ios/Aaru.xcodeproj -scheme Aaru -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO

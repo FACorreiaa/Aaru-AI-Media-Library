@@ -1,10 +1,16 @@
-// Format (ktlint through Spotless) and static analysis (detekt), the same for
-// every module. Generated sources are checked for staleness, never for style.
+// Format (ktlint through Spotless), static analysis (detekt) and locked dependency versions, the
+// same for every module. Generated sources are checked for staleness, never for style.
 import io.gitlab.arturbosch.detekt.Detekt
 
 plugins {
     id("com.diffplug.spotless")
     id("io.gitlab.arturbosch.detekt")
+}
+
+// What each classpath resolved to is in the module's gradle.lockfile, transitive packages included.
+// After changing a version, see "Changing a dependency" in README.md.
+configurations.matching { it.name.endsWith("Classpath") }.configureEach {
+    resolutionStrategy.activateDependencyLocking()
 }
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
