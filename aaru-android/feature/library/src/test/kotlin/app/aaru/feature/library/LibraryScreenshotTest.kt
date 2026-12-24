@@ -12,6 +12,8 @@ import app.aaru.data.library.Shelf
 import app.aaru.design.AaruTheme
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
+import app.aaru.shelf.ShelfTitle
+import app.aaru.shelf.TitleSheetContent
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.time.ZonedDateTime
 import org.junit.Rule

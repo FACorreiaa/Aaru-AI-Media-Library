@@ -1,4 +1,4 @@
-package app.aaru.feature.library
+package app.aaru.shelf
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +46,7 @@ import app.aaru.rules.NowStep
  * [lines] are the group page's facts, which name the next episode themselves.
  */
 @Composable
-internal fun NowCard(
+public fun NowCard(
     item: NowItem,
     pending: Boolean,
     taps: TitleTaps,
@@ -137,7 +137,7 @@ private fun NowProgress(item: NowItem, showsNext: Boolean) {
 
 /** The words beside it say the same, so it is only drawn. */
 @Composable
-internal fun ProgressBar(item: NowItem, modifier: Modifier = Modifier) {
+public fun ProgressBar(item: NowItem, modifier: Modifier = Modifier) {
     val done = item.position?.done ?: return
     LinearProgressIndicator(
         progress = { done },
@@ -180,7 +180,7 @@ private fun NowSteps(item: NowItem, pending: Boolean, onStep: (NowWrite) -> Unit
 }
 
 /** Null when the user is asked something first. */
-internal val NowStep.write: NowWrite?
+public val NowStep.write: NowWrite?
     get() = when (this) {
         is NowStep.Tick -> NowWrite.Tick(episode)
         is NowStep.Chapter -> NowWrite.Chapter(number)

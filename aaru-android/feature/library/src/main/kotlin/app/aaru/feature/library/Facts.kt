@@ -10,10 +10,13 @@ import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.WatchingItem
 import app.aaru.design.BETWEEN
 import app.aaru.design.R as Design
+import app.aaru.design.airingWords
+import app.aaru.design.durationWords
 import app.aaru.design.episodeCode
 import app.aaru.rules.AiringTime
 import app.aaru.rules.NowItem
 import app.aaru.rules.Position
+import app.aaru.shelf.R as Shelf
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -31,7 +34,7 @@ internal fun factLines(item: NowItem, facts: WatchingItem?, now: ZonedDateTime):
     val first = item.run == null
     val channel = listOfNotNull(title.network, facts?.showStatus?.label?.let { stringResource(it) })
     val next = item.next?.let {
-        listOfNotNull(stringResource(R.string.now_next, episodeCode(it)), facts?.nextName?.takeIf { first })
+        listOfNotNull(stringResource(Shelf.string.now_next, episodeCode(it)), facts?.nextName?.takeIf { first })
     }
     val aired = item.position as? Position.Episodes
     val caughtUp = first && item.next == null && aired != null
@@ -51,24 +54,9 @@ private fun leftWords(facts: WatchingItem): String? {
     val minutes = facts.remainingMinutes ?: 0
     return listOfNotNull(
         pluralStringResource(R.plurals.now_left, count, count),
-        if (minutes > 0) duration(minutes) else null
+        if (minutes > 0) durationWords(minutes) else null
     ).joinToString(BETWEEN)
 }
-
-/** "45m", "5h", "5h 40m". */
-@Composable
-@ReadOnlyComposable
-private fun duration(minutes: Int): String {
-    val hours = minutes / HOUR
-    val rest = minutes % HOUR
-    return when {
-        hours == 0 -> stringResource(R.string.duration_minutes, rest)
-        rest == 0 -> stringResource(R.string.duration_hours, hours)
-        else -> stringResource(R.string.duration_hours_minutes, hours, rest)
-    }
-}
-
-private const val HOUR = 60
 
 @Composable
 @ReadOnlyComposable
@@ -84,19 +72,9 @@ private fun airsWords(facts: WatchingItem, now: ZonedDateTime): String? {
     }
     return listOfNotNull(
         stringResource(R.string.now_airs, episodeCode(EpisodeRef(airing.season, airing.number))),
-        words(AiringTime.of(airing.airsAt, airing.airTimeKnown, now)),
+        airingWords(AiringTime.of(airing.airsAt, airing.airTimeKnown, now)),
         at
     ).joinToString(BETWEEN)
-}
-
-@Composable
-@ReadOnlyComposable
-private fun words(time: AiringTime): String = when (time) {
-    is AiringTime.Minutes -> stringResource(R.string.airs_minutes, time.count)
-    is AiringTime.Hours -> pluralStringResource(R.plurals.airs_hours, time.count, time.count)
-    AiringTime.Today -> stringResource(R.string.airs_today)
-    AiringTime.Tomorrow -> stringResource(R.string.airs_tomorrow)
-    is AiringTime.Days -> pluralStringResource(R.plurals.airs_days, time.count, time.count)
 }
 
 /** Null for a status added later. */

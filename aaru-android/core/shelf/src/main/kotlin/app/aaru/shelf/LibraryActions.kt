@@ -1,4 +1,4 @@
-package app.aaru.feature.library
+package app.aaru.shelf
 
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.data.CallResult
@@ -17,41 +17,43 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 
 /** What came of a write, for the toast. */
-internal sealed interface Said {
+public sealed interface Said {
     /** The action that takes it back, when there is one. */
-    val undo: UUID? get() = null
+    public val undo: UUID? get() = null
 
-    data class Stepped(val item: NowItem, val step: NowWrite, override val undo: UUID?) : Said
+    public data class Stepped(val item: NowItem, val step: NowWrite, override val undo: UUID?) : Said
 
-    data class Marked(val result: MarkedWatched) : Said {
-        override val undo get() = result.action
+    public data class Marked(val result: MarkedWatched) : Said {
+        override val undo: UUID? get() = result.action
     }
 
-    data class Removed(val title: String) : Said
+    public data class Removed(val title: String) : Said
 
-    data object Undone : Said
+    public data object Undone : Said
 
-    data class Failed(val why: CallResult.Failure) : Said
+    public data class Failed(val why: CallResult.Failure) : Said
 }
 
 /** The writes a library screen makes: one at a time for each title, and each says what came of it. */
-internal class LibraryActions @Inject constructor(private val library: Library) {
+public class LibraryActions @Inject public constructor(private val library: Library) {
     private val writing = MutableStateFlow(emptySet<UUID>())
     private val outcomes = Channel<Said>(Channel.BUFFERED)
 
     /** The titles with a write on its way: their buttons wait. */
-    val pending: StateFlow<Set<UUID>> = writing.asStateFlow()
-    val said: Flow<Said> = outcomes.receiveAsFlow()
+    public val pending: StateFlow<Set<UUID>> = writing.asStateFlow()
+    public val said: Flow<Said> = outcomes.receiveAsFlow()
 
-    suspend fun step(item: NowItem, step: NowWrite) =
+    public suspend fun step(item: NowItem, step: NowWrite): Unit =
         write(item.entry.id, { library.write(item, step) }) { Said.Stepped(item, step, it.action) }
 
-    suspend fun markWatched(entry: LibraryEntry) = write(entry.id, { library.markWatched(entry) }, Said::Marked)
+    public suspend fun markWatched(entry: LibraryEntry): Unit = write(entry.id, {
+        library.markWatched(entry)
+    }, Said::Marked)
 
-    suspend fun remove(entry: LibraryEntry) =
+    public suspend fun remove(entry: LibraryEntry): Unit =
         write(entry.id, { library.remove(entry.id) }) { Said.Removed(entry.title.title) }
 
-    suspend fun undo(action: UUID) = write(action, { library.undo(action) }) { Said.Undone }
+    public suspend fun undo(action: UUID): Unit = write(action, { library.undo(action) }) { Said.Undone }
 
     private suspend fun <T> write(id: UUID, send: suspend () -> CallResult<T>, say: (T) -> Said) {
         if (id in writing.value) return

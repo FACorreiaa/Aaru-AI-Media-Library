@@ -1,4 +1,4 @@
-package app.aaru.feature.library
+package app.aaru.shelf
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 /** What can be done with one title from the shelf, without opening its page. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TitleSheet(
+public fun TitleSheet(
     title: ShelfTitle,
     pending: Boolean,
     onMarkWatched: () -> Unit,
@@ -76,7 +76,7 @@ internal fun TitleSheet(
 }
 
 @Composable
-internal fun TitleSheetContent(
+public fun TitleSheetContent(
     title: ShelfTitle,
     pending: Boolean,
     onMarkWatched: () -> Unit,

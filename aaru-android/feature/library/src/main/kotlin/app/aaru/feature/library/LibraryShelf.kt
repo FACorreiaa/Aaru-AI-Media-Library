@@ -52,6 +52,8 @@ import app.aaru.design.whole
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowTitles
 import app.aaru.rules.statusTabs
+import app.aaru.shelf.TitleRow
+import app.aaru.shelf.TitleTaps
 
 /** The filter, what is in progress, and the titles, in one grid so only what shows is drawn. */
 @Composable

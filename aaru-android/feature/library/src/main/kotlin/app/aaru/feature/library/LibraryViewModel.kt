@@ -18,6 +18,9 @@ import app.aaru.rules.NowTitles
 import app.aaru.rules.WordFilter
 import app.aaru.rules.kind
 import app.aaru.rules.nowTitles
+import app.aaru.shelf.LibraryActions
+import app.aaru.shelf.Said
+import app.aaru.shelf.ShelfTitle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import javax.inject.Inject
@@ -38,9 +41,6 @@ internal data class LibraryFilter(
     val status: LibraryStatus? = null,
     val words: String = ""
 )
-
-/** A library item with a kind this version knows. */
-internal data class ShelfTitle(val entry: LibraryEntry, val kind: MediaKind)
 
 internal sealed interface LibraryContent {
     data object Loading : LibraryContent

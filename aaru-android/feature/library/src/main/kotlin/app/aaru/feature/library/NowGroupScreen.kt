@@ -62,6 +62,13 @@ import app.aaru.rules.NowGroup
 import app.aaru.rules.NowItem
 import app.aaru.rules.NowSort
 import app.aaru.rules.NowStep
+import app.aaru.shelf.NowCard
+import app.aaru.shelf.ProgressBar
+import app.aaru.shelf.TitleTaps
+import app.aaru.shelf.opens
+import app.aaru.shelf.progressWords
+import app.aaru.shelf.stepWords
+import app.aaru.shelf.write
 import java.time.ZonedDateTime
 
 /** A visit to a group's page: which group, narrowed how, and whether it starts at the backlog. */

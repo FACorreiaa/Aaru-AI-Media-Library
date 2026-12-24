@@ -19,18 +19,6 @@
     <string name="library_no_match">No titles match these filters</string>
     <string name="library_no_match_body">Choose another kind or status, or see everything.</string>
     <string name="library_clear_filters">Clear filters</string>
-    <string name="library_open_title">Open its page</string>
-    <string name="library_open_actions">Show what you can do with it</string>
-
-    <plurals name="position_pages">
-        <item quantity="one">%1$d page</item>
-        <item quantity="other">%1$d pages</item>
-    </plurals>
-    <string name="position_started">Just started</string>
-    <string name="position_watching">Watching</string>
-    <string name="position_listening">Listening</string>
-    <string name="position_rewatching">Rewatching</string>
-    <string name="position_rereading">Rereading</string>
 
     <string name="now_watching">Watching</string>
     <string name="now_reading">Reading</string>
@@ -40,16 +28,7 @@
         <item quantity="one">%1$d anime in your backlog</item>
         <item quantity="other">%1$d anime in your backlog</item>
     </plurals>
-    <string name="now_next">Next %1$s</string>
-    <string name="now_mark_episode">Mark %1$s watched</string>
-    <string name="now_read_chapter">Read ch. %1$d</string>
     <string name="now_step_on">%1$s: %2$s</string>
-    <string name="now_update_page">Update page</string>
-    <string name="now_mark_watched">Mark watched</string>
-    <string name="now_mark_read">Mark read</string>
-    <string name="now_mark_listened">Mark listened</string>
-    <string name="now_page">Page</string>
-    <string name="now_page_question">Which page of %1$s are you on?</string>
 
     <string name="now_keeping_up">Keeping up</string>
     <string name="now_backlog_title">Anime backlog</string>
@@ -69,29 +48,7 @@
         <item quantity="one">%1$d left</item>
         <item quantity="other">%1$d left</item>
     </plurals>
-    <string name="duration_minutes">%1$dm</string>
-    <string name="duration_hours">%1$dh</string>
-    <string name="duration_hours_minutes">%1$dh %2$dm</string>
     <string name="now_airs">Airs %1$s</string>
-    <string name="airs_minutes">In %1$d min</string>
-    <plurals name="airs_hours">
-        <item quantity="one">In %1$d hour</item>
-        <item quantity="other">In %1$d hours</item>
-    </plurals>
-    <string name="airs_today">Today · New</string>
-    <string name="airs_tomorrow">Tomorrow</string>
-    <plurals name="airs_days">
-        <item quantity="one">In %1$d day</item>
-        <item quantity="other">In %1$d days</item>
-    </plurals>
     <string name="now_caught_up">Caught up</string>
 
-    <string name="item_mark_show">Mark show watched</string>
-    <string name="item_remove">Remove from library…</string>
-
-    <string name="said_episode">Marked %1$s of %2$s watched</string>
-    <string name="said_chapter">Read ch. %1$d of %2$s</string>
-    <string name="said_page">On page %1$d of %2$s</string>
-    <string name="said_read">Marked %1$s read</string>
-    <string name="said_listened">Marked %1$s listened</string>
 </resources>
