@@ -1,11 +1,15 @@
 package app.aaru.api
 
 import app.aaru.api.generated.DefaultApi
+import java.lang.reflect.Type
+import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import retrofit2.Converter
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
@@ -35,7 +39,21 @@ public object AaruClient {
         .Builder()
         .baseUrl(baseUrl)
         .client(http)
+        .addConverterFactory(TimesInQueries)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(DefaultApi::class.java)
+}
+
+/** The server refuses a time without seconds, which is how Kotlin writes midnight when left to itself. */
+private object TimesInQueries : Converter.Factory() {
+    override fun stringConverter(
+        type: Type,
+        annotations: Array<out Annotation>,
+        retrofit: Retrofit
+    ): Converter<*, String>? = if (type == OffsetDateTime::class.java) {
+        Converter<OffsetDateTime, String> { DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it) }
+    } else {
+        null
+    }
 }

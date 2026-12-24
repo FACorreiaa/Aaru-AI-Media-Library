@@ -16,12 +16,15 @@ import kotlinx.coroutines.flow.StateFlow
  * @property entries newest change first.
  * @property synced a sync has succeeded since the app started, so an empty shelf is an empty library.
  * @property problem why the last sync failed. What was synced before stays.
+ * @property changes grows with each change this app makes and each one a later sync brings in, so what was
+ * read before it is out of date. The first sync is not one: it catches up with what is read beside it.
  */
 public data class Shelf(
     val entries: List<LibraryEntry> = emptyList(),
     val syncing: Boolean = false,
     val synced: Boolean = false,
-    val problem: CallResult.Failure? = null
+    val problem: CallResult.Failure? = null,
+    val changes: Int = 0
 )
 
 /** A write as the server saved it. [action] takes it back, and is null when nothing changed. */

@@ -8,6 +8,8 @@ import androidx.room3.Query
 import androidx.room3.RoomDatabase
 import androidx.room3.Transaction
 import androidx.room3.Upsert
+import app.aaru.data.home.CachedPart
+import app.aaru.data.home.HomeDao
 
 /** One library item as the server gave it, kept whole: the app reads the shelf from memory. */
 @Entity(tableName = "entry")
@@ -56,7 +58,9 @@ internal abstract class LibraryDao {
 }
 
 /** A cache and nothing more: a new version starts it empty, and the next sync fills it. */
-@Database(entities = [CachedEntry::class, CachedSync::class], version = 1, exportSchema = false)
+@Database(entities = [CachedEntry::class, CachedSync::class, CachedPart::class], version = 2, exportSchema = false)
 internal abstract class LibraryDatabase : RoomDatabase() {
     abstract fun library(): LibraryDao
+
+    abstract fun home(): HomeDao
 }

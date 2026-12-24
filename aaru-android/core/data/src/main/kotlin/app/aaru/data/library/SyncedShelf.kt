@@ -98,8 +98,9 @@ internal class SyncedShelf @Inject constructor(
 
             is CallResult.Done -> {
                 token = answer.value.token
+                val first = !current.value.synced
                 current.update { it.copy(synced = true, problem = null) }
-                change(answer.value.items, answer.value.deleted)
+                change(answer.value.items, answer.value.deleted, counts = !first)
             }
         }
     }
@@ -120,13 +121,15 @@ internal class SyncedShelf @Inject constructor(
         /** The server was reached, so a shelf that says it is behind catches up now. */
         private fun written(put: List<LibraryEntry>, removed: List<UUID>): Unit = synchronized(lock) {
             if (started != session) return
-            change(put, removed)
+            change(put, removed, counts = true)
             if (current.value.problem != null) scope.launch { sync() }
         }
     }
 
-    /** Called with `lock` held. */
-    private fun change(put: List<LibraryEntry>, removed: List<UUID>) {
+    /** Called with `lock` held. A sync gives back the app's own writes, which [counts] only once. */
+    private fun change(put: List<LibraryEntry>, removed: List<UUID>, counts: Boolean) {
+        val differs = put.any { entries[it.id] != it } || removed.any { it in entries }
+        if (counts && differs) current.update { it.copy(changes = it.changes + 1) }
         entries = entries - removed.toSet() + put.associateBy { it.id }
         unsaved += removed
         unsaved += put.map { it.id }
