@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -99,4 +100,46 @@ func TestTonightEmpty(t *testing.T) {
 	var rows int
 	require.NoError(t, h.pool.QueryRow(context.Background(), `SELECT count(*)::int FROM tonight_picks`).Scan(&rows))
 	assert.Zero(t, rows, "an empty strip records nothing")
+}
+
+// Most episodes come with a date alone, kept as midnight UTC. That date is the day they air wherever
+// the user is, while an exact time falls on whichever day it is there.
+func TestTonightReadsADateOnlyEpisodeByItsDate(t *testing.T) {
+	h := newHarness(t)
+	user, bearer := h.signIn()
+	airing := func(name string, at time.Time, exact bool) {
+		show := h.seedShow(name, false, "returning", 50, 0)
+		_, err := h.pool.Exec(context.Background(), `UPDATE show_episodes SET airs_at = $2, airs_at_exact = $3 WHERE title_id = $1`, show, at, exact)
+		require.NoError(t, err)
+		h.addItem(user, show, "wishlist", true)
+	}
+	airing("Dated the 24th", time.Date(2026, 12, 24, 0, 0, 0, 0, time.UTC), false)
+	airing("Dated the 25th", time.Date(2026, 12, 25, 0, 0, 0, 0, time.UTC), false)
+	airing("At two in the morning UTC", time.Date(2026, 12, 25, 2, 0, 0, 0, time.UTC), true)
+
+	h.server.Tonight.Now = func() time.Time { return time.Date(2026, 12, 24, 23, 30, 0, 0, time.UTC) }
+	for _, tc := range []struct {
+		zone, day string
+		want      map[string]string
+	}{
+		{"America/New_York", "2026-12-24", map[string]string{
+			"Dated the 24th": "Airs today · 50 min · Premiere", "At two in the morning UTC": "Airs 21:00 · 50 min · Premiere",
+		}},
+		{"Etc/UTC", "2026-12-24", map[string]string{"Dated the 24th": "Airs today · 50 min · Premiere"}},
+		{"Asia/Tokyo", "2026-12-25", map[string]string{
+			"Dated the 25th": "Airs today · 50 min · Premiere", "At two in the morning UTC": "Airs 11:00 · 50 min · Premiere",
+		}},
+	} {
+		t.Run(tc.zone, func(t *testing.T) {
+			rec := h.do(http.MethodGet, "/v1/tonight?tz="+tc.zone, bearer, nil)
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			body := decode[obj](t, rec)
+			assert.Equal(t, tc.day, body["day"])
+			got := map[string]string{}
+			for _, p := range body["picks"].([]any) {
+				got[p.(obj)["title"].(obj)["title"].(string)] = p.(obj)["reason"].(string)
+			}
+			assert.Equal(t, tc.want, got)
+		})
+	}
 }

@@ -148,7 +148,6 @@ func (s *Service) Tonight(ctx context.Context, userID uuid.UUID, zoneName *strin
 	}
 	now := s.now()
 	day := localDay(now, zone)
-	start, end := Bounds(now, zone)
 	var (
 		library  Library
 		feedback []Feedback
@@ -159,7 +158,7 @@ func (s *Service) Tonight(ctx context.Context, userID uuid.UUID, zoneName *strin
 		return err
 	})
 	g.Go(func() (err error) {
-		library.Airing, err = s.schedule.CalendarBetween(gctx, userID, start, end)
+		library.Airing, err = s.airingOn(gctx, userID, now, zone)
 		return err
 	})
 	g.Go(func() (err error) {
@@ -461,6 +460,27 @@ func Bounds(now time.Time, zone *time.Location) (time.Time, time.Time) {
 	local := now.In(zone)
 	start := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, zone)
 	return start, start.AddDate(0, 0, 1)
+}
+
+// airingOn is what airs on the local day now falls on. An episode with a date alone is kept as
+// midnight UTC of it, which west of UTC is an instant of the day before: it goes by its date.
+func (s *Service) airingOn(ctx context.Context, userID uuid.UUID, now time.Time, zone *time.Location) ([]schedule.CalendarEntry, error) {
+	start, end := Bounds(now, zone)
+	day := localDay(now, zone)
+	from := start
+	if dated := time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, time.UTC); dated.Before(from) {
+		from = dated
+	}
+	entries, err := s.schedule.CalendarBetween(ctx, userID, from, end)
+	if err != nil {
+		return nil, err
+	}
+	return slices.DeleteFunc(entries, func(e schedule.CalendarEntry) bool {
+		if e.AirTimeKnown {
+			return e.AirsAt.Before(start)
+		}
+		return localDay(e.AirsAt, time.UTC) != day
+	}), nil
 }
 
 func localDay(t time.Time, zone *time.Location) string { return t.In(zone).Format(time.DateOnly) }
