@@ -131,6 +131,20 @@ class LibraryTest {
     }
 
     @Test
+    fun `a change that gets through ends the offline line`() = runBlocking {
+        val app = synced()
+        server.answer(503, """{"code":"unavailable","message":"Not now."}""")
+        app.library.sync()
+        assertEquals(CallResult.Refused("Not now."), app.library.shelf.value.problem)
+        server.server.takeRequest()
+
+        server.answer(204)
+        server.answer(200, file("library-sync-later.json"))
+        app.library.remove(app.entry("Piranesi").id)
+        until("level with the server again") { app.library.shelf.value.problem == null }
+    }
+
+    @Test
     fun `a sync asked for during a sync asks once more`() = runBlocking {
         val app = App()
         server.server.enqueue(

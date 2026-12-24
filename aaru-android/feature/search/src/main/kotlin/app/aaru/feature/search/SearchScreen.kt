@@ -96,7 +96,8 @@ internal fun SearchScreen(
 }
 
 private fun LazyListScope.results(state: SearchState, on: SearchCallbacks) {
-    state.problem?.let { problem ->
+    // While it is asked again, the last failure has nothing to say.
+    state.problem?.takeIf { !state.searching }?.let { problem ->
         item("problem") {
             Column {
                 Note(words(problem), AaruTheme.colors.danger)

@@ -111,11 +111,18 @@ internal class SyncedShelf @Inject constructor(
         /** The entry as the shelf holds it: only a title's own page needs each episode and run. */
         fun put(entry: LibraryEntry): LibraryEntry {
             val kept = entry.copy(watchedEpisodes = null, runs = null)
-            synchronized(lock) { if (started == session) change(listOf(kept), emptyList()) }
+            written(listOf(kept), emptyList())
             return kept
         }
 
-        fun remove(id: UUID) = synchronized(lock) { if (started == session) change(emptyList(), listOf(id)) }
+        fun remove(id: UUID) = written(emptyList(), listOf(id))
+
+        /** The server was reached, so a shelf that says it is behind catches up now. */
+        private fun written(put: List<LibraryEntry>, removed: List<UUID>): Unit = synchronized(lock) {
+            if (started != session) return
+            change(put, removed)
+            if (current.value.problem != null) scope.launch { sync() }
+        }
     }
 
     /** Called with `lock` held. */

@@ -68,6 +68,12 @@ class SearchScreenTest {
     }
 
     @Test
+    fun `an old failure goes while it searches again`() {
+        show(SearchState(asked, answered = Query("dun"), problem = CallResult.Offline))
+        compose.onNodeWithText("Try again").assertDoesNotExist()
+    }
+
+    @Test
     fun `results, light`() = capture("results-light", found)
 
     @Test
