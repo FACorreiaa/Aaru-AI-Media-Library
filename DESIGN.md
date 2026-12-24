@@ -169,8 +169,9 @@ iPhone and iPad, Manage Subscription. The web shows the same section with no but
 `NowPlayingCard` (§15) runs across the full width between the heading and Tonight, and Tonight
 and Continue watching leave that show out. The last 7 days left the side column: it is a
 horizontal strip in the main column under Tonight (four figures in a row, the week's bars with
-their days, "Insights →"). The side column keeps requests, the last import, status counts, the
-recap banner and lists.
+their days, "Insights →"). The figures stay smaller than Tonight's title, and the streak card
+beside it shows no bars of its own: the week is drawn once (web, 2026-12-24). The side column
+keeps requests, the last import, status counts, the recap banner and lists.
 
 ## 2. Intent preview (before it writes)
 
@@ -621,8 +622,11 @@ or a wrap of chips, 32 px between blocks. Achievements, Last import, Your librar
 counts) and Lists follow it; the agent's lit cards under "Waiting for you" and the recap callout
 are the two deliberate exceptions. One chip everywhere (`chipClass`, the look of `Segmented`'s
 `chip`), 44 px tall under a finger. The last import names its source ("From MyAnimeList"), never
-the file; an agent request lists five changes, then "and N more · See all". The streak says
+the file; an agent request lists five changes, then "See all N". The streak says
 "Today is still open", never asks for a tick, and the Achievements link reads the streak aloud.
+Only the side column has uppercase labels: in the main column Tonight and Last 7 days have the
+rows' own heading, Discover is one step larger because it heads rows of its own, and Now playing
+names its state in a plain line (web, 2026-12-24).
 - **Reading** (owner, 2026-10-25) — books and manga in progress as Now cards, last touched
   first, after Continue watching: the page, the chapter or "Read" in one tap, with Undo in the
   toast. The newest 12, then "All N" to the Reading page (APP-018); absent when there are none.

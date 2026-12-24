@@ -71,7 +71,10 @@ export function CalendarToolbar(props: {
       />
 
       <Show when={props.view !== 'missed'}>
-        <nav class="flex items-center gap-1" aria-label="Move through days">
+        <nav
+          class="flex flex-wrap items-center gap-1"
+          aria-label="Move through days"
+        >
           <Show when={week()}>
             <Button
               variant="quiet"

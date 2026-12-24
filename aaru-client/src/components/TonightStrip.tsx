@@ -42,7 +42,7 @@ export function TonightStrip(props: {
   const season = () => pickSeasonMarkable(primary())
   return (
     <section class="mt-8" aria-labelledby="tonight">
-      <h2 id="tonight" class="eyebrow">
+      <h2 id="tonight" class="font-display text-2xl font-medium tracking-tight">
         Tonight
       </h2>
       {/* Art above the words until the screen is wide enough for both side by side. */}
@@ -167,7 +167,7 @@ function Verdict(props: { label: string; effect: string }) {
 function AlsoLine(props: { pick: TonightPick; timeZone?: string }) {
   return (
     <div class="mt-5 border-t border-line pt-4">
-      <p class="eyebrow">Also tonight</p>
+      <p class="text-xs text-muted">Also tonight</p>
       <Link
         to="/app/title/$id"
         params={{ id: props.pick.entry.libraryItemId }}

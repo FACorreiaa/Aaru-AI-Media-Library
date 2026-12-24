@@ -61,14 +61,13 @@ export function PlanCard(props: {
             {(change) => <li class="truncate">{change.text}</li>}
           </For>
           <Show when={unlisted() > 0}>
-            <li class="text-muted">
-              and {unlisted()} more ·{' '}
+            <li>
               <Link
                 to="/app/plans/$id"
                 params={{ id: plan().id }}
                 class="text-accent hover:underline"
               >
-                See all
+                See all {plan().changes.length}
               </Link>
             </li>
           </Show>

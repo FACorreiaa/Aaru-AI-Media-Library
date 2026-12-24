@@ -45,20 +45,31 @@ export function AddToLibrary(props: {
     <Show
       when={added()}
       fallback={
-        <Button
-          variant={inline() ? 'ghost' : 'outline'}
-          size={inline() ? 'bare' : 'xs'}
-          disabled={busy()}
-          aria-label={`Add ${props.name} to my library`}
-          onClick={() => void add()}
-          class={
-            inline()
-              ? 'text-xs font-medium text-accent hover:text-accent hover:underline'
-              : 'px-2.5 py-0.5'
-          }
-        >
-          {failed() ? 'Not added · Retry' : 'Add to my library'}
-        </Button>
+        <span class="inline-flex flex-wrap items-center gap-2">
+          <Show when={failed()}>
+            <span role="alert" class="text-xs text-danger">
+              Not added.
+            </span>
+          </Show>
+          <Button
+            variant={inline() ? 'ghost' : 'outline'}
+            size={inline() ? 'bare' : 'xs'}
+            disabled={busy()}
+            aria-label={
+              failed()
+                ? `Retry adding ${props.name} to my library`
+                : `Add ${props.name} to my library`
+            }
+            onClick={() => void add()}
+            class={
+              inline()
+                ? 'text-xs font-medium text-accent hover:text-accent hover:underline'
+                : 'px-2.5 py-0.5'
+            }
+          >
+            {failed() ? 'Retry' : 'Add to my library'}
+          </Button>
+        </span>
       }
     >
       {(status) => (
