@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -51,6 +52,7 @@ import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
+import app.aaru.design.StaysAtStart
 import app.aaru.design.ToastHost
 import app.aaru.design.icon
 import app.aaru.design.label
@@ -86,7 +88,13 @@ internal fun SearchScreen(
                     onSelect = on.onKind,
                     label = stringResource(R.string.search_kinds)
                 )
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = AaruSpace.large)) {
+                val list = rememberLazyListState()
+                StaysAtStart(list, listOf(state.problem, state.incomplete, state.hits.firstOrNull()?.key))
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    state = list,
+                    contentPadding = PaddingValues(bottom = AaruSpace.large)
+                ) {
                     results(state, on)
                 }
             }

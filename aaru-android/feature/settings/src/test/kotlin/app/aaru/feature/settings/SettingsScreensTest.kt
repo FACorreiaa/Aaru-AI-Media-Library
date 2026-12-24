@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -84,6 +85,18 @@ class SettingsScreensTest {
         compose.onNodeWithText("Removed Arrival").assertIsDisplayed()
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Added 40"))
         state = state.copy(actions = listOf(imported, removed) + many)
+        compose.onNodeWithText("Added 40").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a list read further down is still there when the screen comes back`() {
+        val many = (10L..40L).map { action(it, "add", "Added $it", Duration.ofHours(it)) }
+        val back = StateRestorationTester(compose)
+        back.setContent {
+            AaruTheme { HistoryScreen(HistoryState(many, at = now), SnackbarHostState(), HistoryCallbacks()) }
+        }
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Added 40"))
+        back.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("Added 40").assertIsDisplayed()
     }
 

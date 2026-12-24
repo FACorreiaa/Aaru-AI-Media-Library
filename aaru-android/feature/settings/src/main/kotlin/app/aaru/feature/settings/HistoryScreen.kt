@@ -27,7 +27,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +47,7 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.LoadFailed
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
+import app.aaru.design.StaysAtStart
 import app.aaru.design.ToastHost
 
 /** Every library write, newest first, who made it, and Undo while it can be taken back (UX-060). */
@@ -124,12 +124,7 @@ private fun Filling(content: @Composable () -> Unit) {
 @Composable
 private fun Actions(actions: List<Action>, state: HistoryState, onAsk: (Action) -> Unit) {
     val list = rememberLazyListState()
-    // The list holds on to the row it shows first, so what was just undone would land above the top, unseen.
-    val newest = actions.first().id
-    DisposableEffect(newest) {
-        if (!list.canScrollBackward) list.requestScrollToItem(0)
-        onDispose { }
-    }
+    StaysAtStart(list, actions.first().id)
     LazyColumn(
         Modifier
             .widthIn(max = WIDEST)

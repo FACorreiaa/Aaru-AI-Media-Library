@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.aaru.design.AaruSpace
 import app.aaru.design.SectionTitle
+import app.aaru.design.StaysAtStart
 import app.aaru.rules.NowItem
 import app.aaru.rules.NowTitles
 
@@ -56,8 +58,11 @@ internal fun NowSection(titles: NowTitles, state: LibraryState, on: LibraryCallb
         }
         if (wide < WIDE) {
             val width = if (LocalDensity.current.fontScale > LARGE_TEXT) wide - 48.dp else minOf(CARD, wide - 48.dp)
+            val strip = rememberLazyListState()
+            StaysAtStart(strip, shown.firstOrNull()?.entry?.id)
             LazyRow(
                 Modifier.requiredWidth(wide),
+                state = strip,
                 contentPadding = PaddingValues(horizontal = AaruSpace.large),
                 horizontalArrangement = Arrangement.spacedBy(AaruSpace.medium)
             ) {
