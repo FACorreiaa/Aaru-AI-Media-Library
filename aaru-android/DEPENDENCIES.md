@@ -3,7 +3,7 @@
 Written by `scripts/check-dependencies.py`; do not edit. Vulnerabilities are from osv.dev and
 licences from each package's POM.
 
-Checked 2026-12-23: 867 packages in the build, 147 of them in the app.
+Checked 2026-12-24: 955 packages in the build, 209 of them in the app.
 
 ## Version catalog
 
@@ -28,6 +28,8 @@ Checked 2026-12-23: 867 packages in the build, 147 of them in the app.
 | `androidx.lifecycle:lifecycle-viewmodel-navigation3` | 2.11.1 | Apache-2.0 | none |
 | `androidx.navigation3:navigation3-runtime` | 1.2.2 | Apache-2.0 | none |
 | `androidx.navigation3:navigation3-ui` | 1.2.2 | Apache-2.0 | none |
+| `androidx.room3:room3-compiler` | 3.0.3 | Apache-2.0 | none |
+| `androidx.room3:room3-runtime` | 3.0.3 | Apache-2.0 | none |
 | `androidx.test:runner` | 1.7.0 | Apache-2.0 | none |
 | `androidx.test.ext:junit` | 1.3.0 | Apache-2.0 | none |
 | `app.cash.turbine:turbine` | 1.2.1 | Apache-2.0 | none |
@@ -42,6 +44,8 @@ Checked 2026-12-23: 867 packages in the build, 147 of them in the app.
 | `com.squareup.okhttp3:okhttp-sse` | 5.5.1 | Apache-2.0 | none |
 | `com.squareup.retrofit2:converter-kotlinx-serialization` | 3.0.0 | Apache-2.0 | none |
 | `com.squareup.retrofit2:retrofit` | 3.0.0 | Apache-2.0 | none |
+| `io.coil-kt.coil3:coil-compose` | 3.6.3 | Apache-2.0 | none |
+| `io.coil-kt.coil3:coil-network-okhttp` | 3.6.3 | Apache-2.0 | none |
 | `io.github.takahirom.roborazzi:roborazzi` | 1.83.0 | Apache-2.0 | none |
 | `io.github.takahirom.roborazzi:roborazzi-compose` | 1.83.0 | Apache-2.0 | none |
 | `io.github.takahirom.roborazzi:roborazzi-gradle-plugin` | 1.83.0 | Apache-2.0 | none |
@@ -69,6 +73,7 @@ Checked 2026-12-23: 867 packages in the build, 147 of them in the app.
 | `androidx.annotation:annotation` | 1.10.0 | Apache-2.0 | none |
 | `androidx.annotation:annotation-experimental` | 1.5.1 | Apache-2.0 | none |
 | `androidx.annotation:annotation-jvm` | 1.10.0 | Apache-2.0 | none |
+| `androidx.appcompat:appcompat-resources` | 1.7.1 | Apache-2.0 | none |
 | `androidx.arch.core:core-common` | 2.2.0 | Apache-2.0 | none |
 | `androidx.arch.core:core-runtime` | 2.2.0 | Apache-2.0 | none |
 | `androidx.autofill:autofill` | 1.0.0 | Apache-2.0 | none |
@@ -127,6 +132,7 @@ Checked 2026-12-23: 867 packages in the build, 147 of them in the app.
 | `androidx.datastore:datastore-preferences-external-protobuf` | 1.3.0 | BSD | none |
 | `androidx.datastore:datastore-preferences-proto` | 1.3.0 | Apache-2.0 | none |
 | `androidx.emoji2:emoji2` | 1.7.0 | Apache-2.0 | none |
+| `androidx.exifinterface:exifinterface` | 1.4.2 | Apache-2.0 | none |
 | `androidx.fragment:fragment` | 1.5.1 | Apache-2.0 | none |
 | `androidx.graphics:graphics-path` | 1.1.0 | Apache-2.0 | none |
 | `androidx.graphics:graphics-shapes` | 1.0.1 | Apache-2.0 | none |
@@ -148,27 +154,42 @@ Checked 2026-12-23: 867 packages in the build, 147 of them in the app.
 | `androidx.lifecycle:lifecycle-viewmodel-android` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel-compose-android` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel-ktx` | 2.11.1 | Apache-2.0 | none |
+| `androidx.lifecycle:lifecycle-viewmodel-navigation3-android` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel-savedstate` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel-savedstate-android` | 2.11.1 | Apache-2.0 | none |
 | `androidx.loader:loader` | 1.0.0 | Apache-2.0 | none |
-| `androidx.navigationevent:navigationevent` | 1.1.0 | Apache-2.0 | none |
-| `androidx.navigationevent:navigationevent-android` | 1.1.0 | Apache-2.0 | none |
-| `androidx.navigationevent:navigationevent-compose` | 1.1.0 | Apache-2.0 | none |
-| `androidx.navigationevent:navigationevent-compose-android` | 1.1.0 | Apache-2.0 | none |
-| `androidx.profileinstaller:profileinstaller` | 1.4.0 | Apache-2.0 | none |
+| `androidx.navigation3:navigation3-runtime-android` | 1.2.2 | Apache-2.0 | none |
+| `androidx.navigation3:navigation3-ui-android` | 1.2.2 | Apache-2.0 | none |
+| `androidx.navigationevent:navigationevent` | 1.1.1 | Apache-2.0 | none |
+| `androidx.navigationevent:navigationevent-android` | 1.1.1 | Apache-2.0 | none |
+| `androidx.navigationevent:navigationevent-compose` | 1.1.1 | Apache-2.0 | none |
+| `androidx.navigationevent:navigationevent-compose-android` | 1.1.1 | Apache-2.0 | none |
+| `androidx.profileinstaller:profileinstaller` | 1.4.1 | Apache-2.0 | none |
+| `androidx.room3:room3-common` | 3.0.3 | Apache-2.0 | none |
+| `androidx.room3:room3-common-jvm` | 3.0.3 | Apache-2.0 | none |
+| `androidx.room3:room3-runtime-android` | 3.0.3 | Apache-2.0 | none |
 | `androidx.savedstate:savedstate` | 1.5.0 | Apache-2.0 | none |
 | `androidx.savedstate:savedstate-android` | 1.5.0 | Apache-2.0 | none |
 | `androidx.savedstate:savedstate-compose` | 1.5.0 | Apache-2.0 | none |
 | `androidx.savedstate:savedstate-compose-android` | 1.5.0 | Apache-2.0 | none |
 | `androidx.savedstate:savedstate-ktx` | 1.5.0 | Apache-2.0 | none |
+| `androidx.sqlite:sqlite` | 2.7.1 | Apache-2.0 | none |
+| `androidx.sqlite:sqlite-android` | 2.7.1 | Apache-2.0 | none |
+| `androidx.sqlite:sqlite-async` | 2.7.1 | Apache-2.0 | none |
+| `androidx.sqlite:sqlite-async-android` | 2.7.1 | Apache-2.0 | none |
+| `androidx.sqlite:sqlite-framework` | 2.7.1 | Apache-2.0 | none |
+| `androidx.sqlite:sqlite-framework-android` | 2.7.1 | Apache-2.0 | none |
 | `androidx.startup:startup-runtime` | 1.2.0 | Apache-2.0 | none |
 | `androidx.tracing:tracing` | 2.0.1 | Apache-2.0 | none |
 | `androidx.tracing:tracing-android` | 2.0.1 | Apache-2.0 | none |
+| `androidx.vectordrawable:vectordrawable` | 1.1.0 | Apache-2.0 | none |
+| `androidx.vectordrawable:vectordrawable-animated` | 1.1.0 | Apache-2.0 | none |
 | `androidx.versionedparcelable:versionedparcelable` | 1.1.1 | Apache-2.0 | none |
 | `androidx.viewpager:viewpager` | 1.0.0 | Apache-2.0 | none |
 | `androidx.window:window` | 1.5.0 | Apache-2.0 | none |
 | `androidx.window:window-core` | 1.5.0 | Apache-2.0 | none |
 | `androidx.window:window-core-android` | 1.5.0 | Apache-2.0 | none |
+| `com.google.accompanist:accompanist-drawablepainter` | 0.37.3 | Apache-2.0 | none |
 | `com.google.code.findbugs:jsr305` | 3.0.2 | Apache-2.0 | none |
 | `com.google.dagger:dagger` | 2.60.1 | Apache-2.0 | none |
 | `com.google.dagger:dagger-lint-aar` | 2.60.1 | Apache-2.0 | none |
@@ -177,9 +198,48 @@ Checked 2026-12-23: 867 packages in the build, 147 of them in the app.
 | `com.squareup.okhttp3:okhttp-android` | 5.5.1 | Apache-2.0 | none |
 | `com.squareup.okio:okio` | 3.18.1 | Apache-2.0 | none |
 | `com.squareup.okio:okio-jvm` | 3.18.1 | Apache-2.0 | none |
+| `io.coil-kt.coil3:coil` | 3.6.3 | Apache-2.0 | none |
+| `io.coil-kt.coil3:coil-android` | 3.6.3 | Apache-2.0 | none |
+| `io.coil-kt.coil3:coil-compose-android` | 3.6.3 | Apache-2.0 | none |
+| `io.coil-kt.coil3:coil-compose-core` | 3.6.3 | Apache-2.0 | none |
+| `io.coil-kt.coil3:coil-compose-core-android` | 3.6.3 | Apache-2.0 | none |
+| `io.coil-kt.coil3:coil-core` | 3.6.3 | Apache-2.0 | none |
+| `io.coil-kt.coil3:coil-core-android` | 3.6.3 | Apache-2.0 | none |
+| `io.coil-kt.coil3:coil-network-core` | 3.6.3 | Apache-2.0 | none |
+| `io.coil-kt.coil3:coil-network-core-android` | 3.6.3 | Apache-2.0 | none |
+| `io.coil-kt.coil3:coil-network-okhttp-android` | 3.6.3 | Apache-2.0 | none |
 | `jakarta.inject:jakarta.inject-api` | 2.0.1 | Apache-2.0 | none |
 | `javax.inject:javax.inject` | 1 | Apache-2.0 | none |
 | `org.jetbrains:annotations` | 23.0.0 | Apache-2.0 | none |
+| `org.jetbrains.androidx.lifecycle:lifecycle-common` | 2.9.6 | Apache-2.0 | none |
+| `org.jetbrains.androidx.lifecycle:lifecycle-runtime` | 2.9.6 | Apache-2.0 | none |
+| `org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose` | 2.9.6 | Apache-2.0 | none |
+| `org.jetbrains.androidx.savedstate:savedstate` | 1.3.6 | Apache-2.0 | none |
+| `org.jetbrains.androidx.savedstate:savedstate-compose` | 1.3.6 | Apache-2.0 | none |
+| `org.jetbrains.compose.animation:animation` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.animation:animation-android` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.animation:animation-core` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.animation:animation-core-android` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.foundation:foundation` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.foundation:foundation-android` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.foundation:foundation-layout` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.foundation:foundation-layout-android` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.runtime:runtime` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.runtime:runtime-android` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.runtime:runtime-saveable` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.runtime:runtime-saveable-android` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.ui:ui` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.ui:ui-android` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.ui:ui-geometry` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.ui:ui-geometry-android` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.ui:ui-graphics` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.ui:ui-graphics-android` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.ui:ui-text` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.ui:ui-text-android` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.ui:ui-unit` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.ui:ui-unit-android` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.ui:ui-util` | 1.12.0 | Apache-2.0 | none |
+| `org.jetbrains.compose.ui:ui-util-android` | 1.12.0 | Apache-2.0 | none |
 | `org.jetbrains.kotlin:kotlin-stdlib` | 2.4.21 | Apache-2.0 | none |
 | `org.jetbrains.kotlinx:atomicfu` | 0.28.0 | Apache-2.0 | none |
 | `org.jetbrains.kotlinx:atomicfu-jvm` | 0.28.0 | Apache-2.0 | none |
