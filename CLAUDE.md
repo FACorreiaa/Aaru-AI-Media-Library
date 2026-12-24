@@ -25,7 +25,7 @@ This file is the working contract for anyone — human or agent — changing the
 | Shared code | `AaruCore` Swift package in `aaru-core/` (models, IDs, validation) for the Apple apps; the Go server holds the same rules in `aaru-server-v2/internal/core`. No HTTP client in either |
 | API client (Apple) | `AaruAPI` Swift package in `aaru-api/`: the `/v1` client generated from the server's `openapi.yaml` and committed, plus session middleware. Regenerate with `scripts/generate-api-client.sh`; CI fails if stale |
 | iOS + Mac | SwiftUI, one multiplatform target in `aaru-ios/`, plus one widget extension (iOS + macOS widgets, Live Activity, App Intents) |
-| Android | `aaru-android/` (owner, 2026-11-24): Kotlin, Jetpack Compose on Material 3 themed on Aaru's tokens (no dynamic colour), MVVM with one-way data flow, Navigation 3, Hilt, Retrofit + OkHttp with a `/v1` client generated from `openapi.yaml` and committed (`./gradlew :core:api:generateApi`; CI fails if stale), Room as a cache only. The same features and behaviour as the Apple app, built in milestones to a closed Play beta and then parity, then minimal Wear OS and Android TV apps. Scaffold only so far; the plan and every `AND-` item are in `aaru-android/PLAN.md` |
+| Android | `aaru-android/` (owner, 2026-11-24): Kotlin, Jetpack Compose on Material 3 themed on Aaru's tokens (no dynamic colour), MVVM with one-way data flow, Navigation 3, Hilt, Retrofit + OkHttp with a `/v1` client generated from `openapi.yaml` and committed (`./gradlew :core:api-generated:generateApi`; CI fails if stale), Room as a cache only. The same features and behaviour as the Apple app, built in milestones to a closed Play beta and then parity, then minimal Wear OS and Android TV apps. Scaffold only so far; the plan and every `AND-` item are in `aaru-android/PLAN.md` |
 | Web | `aaru-client/` — SolidJS + TanStack Start on Cloudflare Workers, a pure client of `/v1` with the same functionality as the Apple apps. Landing page + sign-in + the signed-in app in one Worker. API types generated from `openapi.yaml` (`npm run api:generate`). UI from shadcn-solid on Kobalte, every component as source in `src/components/ui` behind the `~/components/ui` barrel, themed on Aaru's tokens; animation through `motion/mini` via `src/lib/motion.ts` (DESIGN.md §17). No DB access, no business logic |
 | Browser extension | `aaru-extension/` — WXT, one Manifest V3 source for Chrome and Firefox (SCR-007). Reads the player on Netflix, Disney+ and Prime Video, and YouTube videos for Now playing (SCR-009), and calls `/v1/scrobble/*` with a scrobble-only token. A client like the others: no rules of its own |
 | Database | PostgreSQL through pgx and sqlc (queries in `internal/db/queries`), goose migrations after a baseline of the Swift server's 60 Fluent migrations; a StatefulSet on the `maat` cluster |
@@ -129,7 +129,7 @@ cd aaru-extension && npm run build   # .output/chrome-mv3, .output/firefox-mv3; 
 # Android (JDK 21 and the Android SDK; sdk.dir in aaru-android/local.properties)
 cd aaru-android && ./gradlew spotlessCheck detekt :app:lintBetaDebug test   # format, analysis, Lint, unit tests
 cd aaru-android && ./gradlew :app:assembleDevDebug   # dev flavor: a local server at 10.0.2.2:8080
-cd aaru-android && ./gradlew :core:api:generateApi   # after any openapi.yaml change
+cd aaru-android && ./gradlew :core:api-generated:generateApi   # after any openapi.yaml change
 cd aaru-android && ./gradlew spotlessApply           # rewrites files
 
 # Apple

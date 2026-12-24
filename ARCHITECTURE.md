@@ -1387,11 +1387,12 @@ Kotlin and Jetpack Compose (owner, 2026-11-24), a pure `/v1` client with the sam
 behaviour as the Apple app. The plan, the server work it needs and every `AND-` item are in
 `aaru-android/PLAN.md`; so far it is a scaffold.
 
-- Modules: `app` (shell, navigation, Hilt), `core/api` (the `/v1` client generated from
-  `openapi.yaml` and committed, plus hand-written session, time zone and assistant-stream code,
-  as `aaru-api` is for Apple), `core/design` (tokens from `design/tokens.json`, the theme),
-  later `core/data`, `core/rules` and one module per feature area. Convention plugins in
-  `build-logic`.
+- Modules: `app` (shell, navigation, Hilt), `core/api-generated` (the `/v1` client generated from
+  `openapi.yaml` and committed), `core/api` (hand-written session, time zone and assistant-stream
+  code around it; the two are what `aaru-api` is for Apple), `core/rules` (the `AaruCore` rules the
+  clients use, in Kotlin, with the same test cases), `core/design` (tokens from
+  `design/tokens.json`, the theme), `core/testing`, later `core/data` and one module per feature
+  area. Convention plugins in `build-logic`.
 - Session: the same opaque bearer token, stored encrypted with a Keystore key; a 401 signs out
   once. No refresh.
 - Local cache: Room holds the last library sync and cached pages, cleared on sign-out. No

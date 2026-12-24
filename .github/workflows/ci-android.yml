@@ -46,15 +46,25 @@ jobs:
         run: ./gradlew detekt
       - name: The /v1 client matches openapi.yaml
         run: |
-          ./gradlew :core:api:generateApi --rerun
-          [ -z "$(git status --porcelain -- core/api/src/generated)" ] || {
-            git status --porcelain -- core/api/src/generated
-            echo "::error::The Kotlin API client is stale. Run ./gradlew :core:api:generateApi and commit."
+          ./gradlew :core:api-generated:generateApi --rerun
+          [ -z "$(git status --porcelain -- core/api-generated/src/generated)" ] || {
+            git status --porcelain -- core/api-generated/src/generated
+            echo "::error::The Kotlin API client is stale. Run ./gradlew :core:api-generated:generateApi and commit."
             exit 1
           }
-      - name: Unit tests
-        run: ./gradlew test
+      - name: Unit tests, and how much of the shared rules they run
+        run: ./gradlew test :core:rules:koverVerify
+      - name: Screenshots match the committed ones
+        run: ./gradlew :app:verifyRoborazziDevDebug
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: screenshot-differences
+          path: aaru-android/**/build/outputs/roborazzi
+          if-no-files-found: ignore
       - name: Android Lint (warnings are errors)
         run: ./gradlew :app:lintBetaDebug
       - name: Build
         run: ./gradlew :app:assembleBetaDebug
+      - name: Release build (R8)
+        run: ./gradlew :app:assembleProdRelease

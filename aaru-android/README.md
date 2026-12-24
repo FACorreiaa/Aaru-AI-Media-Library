@@ -12,9 +12,11 @@ in `local.properties` (git-ignored): `sdk.dir=/path/to/sdk`.
 ./gradlew :app:assembleDevDebug        # dev: talks to a server on this machine (10.0.2.2:8080)
 ./gradlew :app:assembleBetaDebug       # beta: production API, installs beside prod
 ./gradlew test                         # unit tests
+./gradlew :app:verifyRoborazziDevDebug # screenshots against src/test/screenshots (record: recordRoborazziDevDebug)
+maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro   # on an emulator with the app installed
 ./gradlew spotlessCheck detekt :app:lintBetaDebug   # format, static analysis, Android Lint
 ./gradlew spotlessApply                # rewrites files
-./gradlew :core:api:generateApi        # after any openapi.yaml change; commit the result
+./gradlew :core:api-generated:generateApi   # after any openapi.yaml change; commit the result
 node ../scripts/generate-tokens.mjs    # after any design/tokens.json change
 ```
 
@@ -23,9 +25,12 @@ node ../scripts/generate-tokens.mjs    # after any design/tokens.json change
 | Module | What it holds |
 | --- | --- |
 | `app` | Entry point, navigation shell, Hilt graph, flavors `dev` / `beta` / `prod` |
-| `core/api` | The `/v1` client generated from `openapi.yaml` (`src/generated`, committed), plus the hand-written session, time zone and assistant-stream code |
+| `core/api-generated` | The `/v1` client generated from `openapi.yaml` (`src/generated`, committed); nothing by hand |
+| `core/api` | The hand-written session, time zone and assistant-stream code around it |
+| `core/rules` | The AaruCore rules the clients use, in Kotlin, with the same test cases |
+| `core/testing` | What every module's tests share: a stand-in server, the main-thread rule |
 | `core/design` | `Tokens.gen.kt` and `colors.gen.xml` (generated from `design/tokens.json`), `AaruTheme` |
-| `build-logic` | Convention plugins: `aaru.android.application`, `aaru.android.library`, `aaru.android.compose`, `aaru.kotlin.jvm`, `aaru.hilt`, `aaru.serialization`, `aaru.openapi`, `aaru.quality` |
+| `build-logic` | Convention plugins: `aaru.android.application`, `aaru.android.library`, `aaru.android.compose`, `aaru.kotlin.jvm`, `aaru.hilt`, `aaru.serialization`, `aaru.openapi`, `aaru.quality`, `aaru.coverage`, `aaru.screenshots` |
 
 ## Rules
 
@@ -33,5 +38,5 @@ node ../scripts/generate-tokens.mjs    # after any design/tokens.json change
 - Colours come only from the generated tokens (`AaruTheme.colors`, `@color/aaru_*`); no dynamic
   colour, no bundled fonts. `scripts/brand-guard.sh` refuses the rest.
 - Every string a person reads is a resource. No XML layouts.
-- A feature module depends on `core/*`, never on another feature.
+- A feature module depends on `core/*`, never on another feature (`ModuleBoundaryTest`).
 - Versions are written once, in `gradle/libs.versions.toml`.
