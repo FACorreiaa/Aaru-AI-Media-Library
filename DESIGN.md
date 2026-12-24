@@ -753,13 +753,16 @@ colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-
   popover; a sheet on iPhone), and Today while another day is chosen. On iPhone the chosen day's
   name sits above the strip, and a sideways swipe across the list moves one day. The web keeps
   the day in `?date=` across Favorites and All.
+- **Symbols** (SPT-016, owner 2026-12-24). A badge is Aaru's own: the sport's symbol on iPhone and
+  Mac, the name's first letter in a circle on the web, initials in the match Live Activity. No
+  crests, photos, event pictures or channel logos.
 - **Favorites.** The chosen day's events of what the user follows, grouped by league as in All:
   a followed team's games, a followed fighter's or promotion's cards, a followed league's events.
   A quiet line when nothing followed plays that day. On today, under **Following**, one card per
   follow, in follow order: badge, name, sport. Under it, a live
   game first (both sides, the score large in the display face, the clock beside a live dot),
   else the next fixture (local day and time), then the last result in muted. A UFC or WWE card
-  has no sides: its name and poster. A follow still being fetched shows a placeholder at the real
+  has no sides: its name. A follow still being fetched shows a placeholder at the real
   size, then fills in on its own. After the last card, "Find leagues and teams" opens Follow, so
   adding more never depends on the toolbar.
 - **All.** The chosen day's events of the followed leagues and the followed teams' other games,

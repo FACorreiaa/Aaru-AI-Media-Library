@@ -166,7 +166,7 @@ private struct SideLine: View {
     }
 }
 
-/// A UFC or WWE card: its poster and name, and the venue.
+/// A UFC or WWE card: its picture, or its sport's symbol without one, its name and the venue.
 private struct CardLine: View {
     let event: SportEvent
 
@@ -177,6 +177,11 @@ private struct CardLine: View {
                     image.resizable().scaledToFill()
                 } else {
                     Color(.stone)
+                        .overlay {
+                            Image(systemName: SportBadge.symbol(for: event.sport))
+                                .font(.subheadline)
+                                .foregroundStyle(Color(.muted))
+                        }
                 }
             }
             .frame(width: 56, height: 36)

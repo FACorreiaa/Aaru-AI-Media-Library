@@ -66,16 +66,16 @@ func TestSearchSendsTheKeyAsAHeaderAndAnUnderscoredSlug(t *testing.T) {
 	assert.Equal(t, "test-key", request.Header.Get("X-API-KEY"))
 	assert.NotContains(t, request.URL.String(), "test-key", "v2 keeps the key out of the URL")
 	assert.Equal(t, []Entity{{
-		Kind: KindTeam, ID: "133604", Name: "Arsenal", Sport: "Soccer", BadgeURL: str("https://r2.thesportsdb.com/b.png"),
+		Kind: KindTeam, ID: "133604", Name: "Arsenal", Sport: "Soccer",
 		Country: str("England"), LeagueID: str("4328"),
-	}}, teams, "a number id is read as text; a row without an id is skipped")
+	}}, teams, "a number id is read as text; a row without an id is skipped; its badge is not read (SPT-016)")
 
 	fighters, err := adapter(s).Search(context.Background(), KindPlayer, "Alex Pereira")
 	require.NoError(t, err)
 	require.Len(t, fighters, 1)
 	assert.Equal(t, "135481", *fighters[0].TeamID)
 	assert.Equal(t, "Fighting", fighters[0].Sport)
-	assert.Equal(t, "https://r2.thesportsdb.com/p.png", *fighters[0].BadgeURL)
+	assert.Nil(t, fighters[0].BadgeURL, "photos are not read (SPT-016)")
 }
 
 func TestSchedulesReadScoresTimestampsAndCards(t *testing.T) {
@@ -105,7 +105,7 @@ func TestSchedulesReadScoresTimestampsAndCards(t *testing.T) {
 	assert.Nil(t, card.Home)
 	assert.Nil(t, card.Away)
 	assert.Equal(t, StatusScheduled, card.Status)
-	assert.Equal(t, "https://r2.thesportsdb.com/poster.jpg", *card.ImageURL)
+	assert.Nil(t, card.ImageURL, "event pictures are not read (SPT-016)")
 
 	none, err := adapter(s).Schedule(context.Background(), Next, KindPlayer, "1")
 	require.NoError(t, err)
@@ -129,7 +129,7 @@ func TestV1CallsCarryTheKeyInThePath(t *testing.T) {
 	channels, err := adapter(s).Broadcasts(context.Background(), "42")
 	require.NoError(t, err)
 	assert.Equal(t, []Broadcast{{
-		Channel: "Sky Sports Main Event", Country: str("United Kingdom"), LogoURL: str("https://r2.thesportsdb.com/sky.png"),
+		Channel: "Sky Sports Main Event", Country: str("United Kingdom"),
 	}}, channels)
 }
 

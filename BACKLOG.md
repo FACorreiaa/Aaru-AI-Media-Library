@@ -41,6 +41,9 @@ library layer stay separate, external IDs stored whenever known, no second backe
   is €12 a month and football only; BALLDONTLIE is $9.99 a month per league. API-Sports could not be
   checked. Changing provider would also mean migrating the stored ids of follows, stars and share
   links.
+- **Sports uses Aaru's own symbols (owner, 2026-12-24, SPT-016).** The provider's badges, photos,
+  event pictures and channel logos are no longer read or shown. Scores, tables, follows and alerts
+  do not change.
 - **Charging stays for later (owner, 2026-12-24).** A subscription for everyone except early users
   was weighed and not decided; the pros, cons and start conditions are in `BUSINESS.md`.
 
@@ -3564,6 +3567,15 @@ account.
 **Needs:** SPT-014, SPT-007.
 A pinned match alerts like a followed team's (kick-off, scores, full time) and a pinned card sends
 every fight's result, with the `sports` switch on. A match both followed and pinned alerts once.
+
+### SPT-016 · Aaru's own symbols in Sports · S · owner, 2026-12-24
+**Needs:** SPT-001.
+The adapter reads no artwork and a follow's saved badge is not served, so the image fields of `/v1`
+are absent and every client draws what it already had for a missing one: the sport's symbol on iPhone
+and Mac, the first letter on the web, initials in the match Live Activity. A card's row on iPhone and
+Mac gets its sport's symbol in place of an empty box. The fields stay optional in `openapi.yaml`.
+
+**Done when:** no Sports answer, share preview or Live Activity push carries a provider image URL.
 
 ## P2 · Navigation by kind (owner, 2026-10-25)
 
