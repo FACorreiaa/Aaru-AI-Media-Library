@@ -1,17 +1,14 @@
-NEW IN SPORTS
-Pick any day: a day bar sits over Favorites and All. Scroll a month either way, jump to any day within a year from the calendar, or tap Today; on iPhone, swipe across the list to change day. Past days show their results. Favorites shows that day's games and fight cards for the teams, fighters and leagues you follow. Tap a team, fighter or league for its next fixtures and recent results, and follow it from there. Star a single match or card to see it in Favorites on its day and get its alerts.
+SPORTS
+Sports now uses Aaru's own symbols for leagues, teams, players and fight cards. Scores, tables, follows and alerts work as before.
 
-WATCH IT AGAIN
-On any film, show or anime you've finished, start or log a rewatch; on a book or manga, a reread. Aaru keeps count ("Watched 3×"), ticks a rewatch's episodes on their own, and has new badges for it.
+A SMOOTHER START
+If you began bringing your history in, the first screen now takes you back to it. Home no longer greets a new library with zeros, and offers a recap only when there is something to play.
 
-RATE FROM 0 TO 10
-Rate any title in half points on a slider. The ratings you already gave carry over: four stars is now 8/10. A 0 is a real score, and Clear takes a rating away.
+IMPORT, EASIER TO FIND
+Settings > Import shows what is under way at the top, and groups the places you can import from by what they hold.
 
-MORE TO COME
-When a new season or episode is announced for a show or anime you finished, it goes back to Watching; a manga that is still releasing goes back to Reading. You can still rewatch or reread it while you wait for more.
-
-KINDLE HIGHLIGHTS
-Connect your Kindle by USB and import its My Clippings.txt in Settings > Import. The books you highlighted come in as Reading. Aaru keeps the books, never your highlights or notes. No cable? Link Amazon in Goodreads and import your Goodreads export.
+ASKED WHEN IT MATTERS
+Aaru no longer asks about AI data sharing on opening. It asks during setup or when you use a feature that needs it, and nothing is sent until you say yes.
 
 AARU IN SHORT
 One private library for films, shows, anime, manga, books and albums. Keep what you plan to start, what you are in the middle of, and what you finished; tick episodes and chapters as you go, and see what airs this week. Bring your history from Trakt, Letterboxd, Goodreads, Kindle, MyAnimeList, AniList, IMDb, Netflix, TV Time and more. Ask Aaru in your own words, typed or spoken. Nothing you keep is shown to anyone unless you choose to share it.
