@@ -35,4 +35,39 @@
     <string name="status_plan_to_listen">Plan to listen</string>
     <string name="status_listening">Listening</string>
     <string name="status_listened">Listened</string>
+
+    <string name="episode_code">S%1$d · E%2$d</string>
+    <plurals name="position_episodes">
+        <item quantity="one">%1$d of %2$d episode</item>
+        <item quantity="other">%1$d of %2$d episodes</item>
+    </plurals>
+    <string name="position_chapter">Ch. %1$d</string>
+    <string name="position_chapter_of">Ch. %1$d of %2$d</string>
+    <string name="position_volume">Vol. %1$d</string>
+    <string name="position_page">Page %1$d</string>
+    <string name="position_page_of">Page %1$d of %2$d</string>
+    <string name="position_percent">%1$d%%</string>
+    <string name="show_upcoming">Upcoming</string>
+    <string name="show_returning">Returning series</string>
+    <string name="show_ended">Ended</string>
+    <string name="show_canceled">Canceled</string>
+    <string name="remove_title">Remove “%1$s” from your library?</string>
+    <string name="remove_body">Its status, rating, notes and progress go with it. You can undo this in History, on the web or on an iPhone.</string>
+    <string name="remove_confirm">Remove</string>
+    <plurals name="said_episodes">
+        <item quantity="one">Marked %1$d episode of %2$s</item>
+        <item quantity="other">Marked %1$d episodes of %2$s</item>
+    </plurals>
+    <plurals name="said_caught_up_on">
+        <item quantity="one">Caught up on %1$d aired episode</item>
+        <item quantity="other">Caught up on %1$d aired episodes</item>
+    </plurals>
+    <string name="said_caught_up">%1$s is caught up</string>
+    <string name="said_already">Already caught up</string>
+    <string name="said_watched">Marked %1$s watched</string>
+    <string name="said_undone">Undone</string>
+    <string name="said_not_saved">That change was not saved. Try again.</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="back">Back</string>
 </resources>

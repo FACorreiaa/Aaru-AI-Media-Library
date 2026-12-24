@@ -20,6 +20,7 @@ internal class LibraryCallbacks(
 internal class FilterCallbacks(val onKind: (MediaKind?) -> Unit = {}, val onStatus: (LibraryStatus?) -> Unit = {})
 
 internal class TitleCallbacks(
+    val onOpen: (LibraryEntry) -> Unit = {},
     val onStep: (NowItem, NowWrite) -> Unit = { _, _ -> },
     val onMarkWatched: (LibraryEntry) -> Unit = {},
     val onRemove: (LibraryEntry) -> Unit = {}

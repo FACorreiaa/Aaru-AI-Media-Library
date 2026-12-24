@@ -32,8 +32,10 @@ import app.aaru.data.library.NowWrite
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Backdrop
+import app.aaru.design.Muted
 import app.aaru.design.Poster
 import app.aaru.design.card
+import app.aaru.design.episodeCode
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowItem
 import app.aaru.rules.NowStep
@@ -46,13 +48,13 @@ import app.aaru.rules.NowStep
 internal fun NowCard(
     item: NowItem,
     pending: Boolean,
-    onOpen: (() -> Unit)?,
+    taps: TitleTaps,
     onStep: (NowWrite) -> Unit,
     modifier: Modifier = Modifier,
     lines: List<String> = emptyList()
 ) {
     Column(modifier.fillMaxWidth().card()) {
-        Box(if (onOpen == null) Modifier else Modifier.opens(onOpen)) {
+        Box(Modifier.opens(item.entry, taps)) {
             if (item.kind in reads) CoverArt(item) else WideArt(item)
         }
         Column(Modifier.padding(AaruSpace.large), verticalArrangement = Arrangement.spacedBy(AaruSpace.medium)) {

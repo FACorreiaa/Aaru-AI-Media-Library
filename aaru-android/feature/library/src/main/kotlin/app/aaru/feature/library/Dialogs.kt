@@ -22,7 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import app.aaru.design.AaruSpace
-import app.aaru.design.AaruTheme
+import app.aaru.design.R as Design
 
 @Composable
 internal fun PageDialog(title: String, page: Int?, onSave: (Int) -> Unit, onCancel: () -> Unit) {
@@ -50,23 +50,10 @@ internal fun PageDialog(title: String, page: Int?, onSave: (Int) -> Unit, onCanc
             }
         },
         confirmButton = {
-            TextButton({ typed?.let(onSave) }, enabled = typed != null) { Text(stringResource(R.string.now_save)) }
+            TextButton({ typed?.let(onSave) }, enabled = typed != null) { Text(stringResource(Design.string.save)) }
         },
-        dismissButton = { TextButton(onCancel) { Text(stringResource(R.string.now_cancel)) } }
+        dismissButton = { TextButton(onCancel) { Text(stringResource(Design.string.cancel)) } }
     )
 }
 
 private const val LONGEST_PAGE = 5
-
-@Composable
-internal fun RemoveDialog(title: String, onRemove: () -> Unit, onCancel: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onCancel,
-        title = { Text(stringResource(R.string.remove_title, title)) },
-        text = { Text(stringResource(R.string.remove_body)) },
-        confirmButton = {
-            TextButton(onRemove) { Text(stringResource(R.string.remove_confirm), color = AaruTheme.colors.danger) }
-        },
-        dismissButton = { TextButton(onCancel) { Text(stringResource(R.string.now_cancel)) } }
-    )
-}

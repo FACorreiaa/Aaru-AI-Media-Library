@@ -5,47 +5,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import app.aaru.api.generated.models.EpisodeRef
+import app.aaru.design.BETWEEN
+import app.aaru.design.episodeCode
+import app.aaru.design.positionWords
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
 import app.aaru.rules.NowItem
 import app.aaru.rules.NowStep
-import app.aaru.rules.Position
-
-internal const val BETWEEN = " · "
-
-/** "S1 · E4". */
-@Composable
-@ReadOnlyComposable
-internal fun episodeCode(episode: EpisodeRef): String =
-    stringResource(R.string.episode_code, episode.season, episode.number)
-
-/** "3 of 9 episodes", "Ch. 112 of 364 · Vol. 12", "Page 120 of 412", "43%". */
-@Composable
-@ReadOnlyComposable
-internal fun positionWords(position: Position): String = when (position) {
-    is Position.Episodes ->
-        pluralStringResource(R.plurals.position_episodes, position.aired, position.watched, position.aired)
-
-    is Position.Percent -> stringResource(R.string.position_percent, position.percent)
-
-    is Position.Page ->
-        position.pages?.let { stringResource(R.string.position_page_of, position.page, it) }
-            ?: stringResource(R.string.position_page, position.page)
-
-    is Position.Chapters -> {
-        val chapters = position.chapters
-        val chapter = position.chapter?.let {
-            if (chapters == null) {
-                stringResource(R.string.position_chapter, it)
-            } else {
-                stringResource(R.string.position_chapter_of, it, chapters)
-            }
-        }
-        val volume = position.volume?.let { stringResource(R.string.position_volume, it) }
-        listOfNotNull(chapter, volume).joinToString(BETWEEN)
-    }
-}
 
 /** A Now card's line: how far along, a rewatch saying that it is one. */
 @Composable

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,32 +19,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.design.AaruSpace
+import app.aaru.design.SectionTitle
 import app.aaru.rules.NowItem
 import app.aaru.rules.NowTitles
 
 /** One group's newest few, in a strip on a phone and a grid on anything wider. */
 @Composable
-internal fun NowSection(
-    titles: NowTitles,
-    state: LibraryState,
-    on: LibraryCallbacks,
-    onOpen: (LibraryEntry) -> Unit,
-    wide: Dp
-) {
+internal fun NowSection(titles: NowTitles, state: LibraryState, on: LibraryCallbacks, taps: TitleTaps, wide: Dp) {
     val shown = titles.active.take(MOST_SHOWN)
     val open = { backlog: Boolean -> on.onGroup(titles.group, state.filter.kind, backlog) }
     val card = @Composable { item: NowItem, size: Modifier ->
         NowCard(
             item,
             pending = item.entry.id in state.pending,
-            onOpen = { onOpen(item.entry) },
+            taps = taps,
             onStep = { on.titles.onStep(item, it) },
             modifier = size
         )
@@ -90,16 +80,6 @@ internal fun NowSection(
             TextButton({ open(true) }) { Text(pluralStringResource(R.plurals.now_backlog, count, count)) }
         }
     }
-}
-
-@Composable
-internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        modifier.semantics { heading() },
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.SemiBold
-    )
 }
 
 private const val MOST_SHOWN = 6

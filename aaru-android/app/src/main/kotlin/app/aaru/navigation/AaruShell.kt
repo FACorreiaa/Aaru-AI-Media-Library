@@ -6,16 +6,20 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,9 +29,16 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import app.aaru.R
 import app.aaru.design.AaruTheme
+import app.aaru.design.Toast
+import app.aaru.design.ToastHost
+import app.aaru.design.show
 import app.aaru.feature.library.LibraryRoute
 import app.aaru.feature.library.NowGroupRoute
+import app.aaru.feature.title.TitleRoute
+import java.util.UUID
+import kotlinx.coroutines.launch
 
 /**
  * The signed-in frame: a bottom bar on a phone, a rail or drawer on a wider window, chosen by
@@ -38,8 +49,18 @@ import app.aaru.feature.library.NowGroupRoute
 @Composable
 fun AaruShell(onSearch: () -> Unit, modifier: Modifier = Modifier) {
     var selected by rememberSaveable { mutableStateOf(AppTab.Home) }
+    val said = remember { SnackbarHostState() }
+    val words = LocalResources.current
+    val scope = rememberCoroutineScope()
+    // The page that removed it has closed, so what is under it says so.
+    val onRemoved = { title: String ->
+        scope.launch { said.show(Toast(words.getString(R.string.removed, title))) }
+        Unit
+    }
     val stacks = AppTab.entries.associateWith { tab -> key(tab) { rememberNavBackStack(TabStart(tab)) } }
-    val entries = stacks.mapValues { (tab, stack) -> key(tab) { rememberEntries(stack) { screens(stack, onSearch) } } }
+    val entries = stacks.mapValues { (tab, stack) ->
+        key(tab) { rememberEntries(stack) { screens(stack, onSearch, onRemoved) } }
+    }
     val stack = stacks.getValue(selected)
     NavigationSuiteScaffold(
         modifier = modifier,
@@ -56,28 +77,49 @@ fun AaruShell(onSearch: () -> Unit, modifier: Modifier = Modifier) {
         }
     ) {
         val under = if (selected == AppTab.Home) emptyList() else entries.getValue(AppTab.Home)
-        NavDisplay(
-            entries = under + entries.getValue(selected),
-            onBack = { if (stack.size > 1) stack.close() else selected = AppTab.Home }
-        )
-    }
-}
-
-private fun screens(stack: NavBackStack<NavKey>, onSearch: () -> Unit) = entryProvider<NavKey> {
-    entry<TabStart> { (tab) ->
-        when (tab) {
-            AppTab.Library -> LibraryRoute(
-                onSearch = onSearch,
-                onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) }
+        Box {
+            NavDisplay(
+                entries = under + entries.getValue(selected),
+                onBack = { if (stack.size > 1) stack.close() else selected = AppTab.Home }
             )
-
-            AppTab.Home, AppTab.Discover, AppTab.Calendar, AppTab.More -> TabName(tab)
+            ToastHost(said, Modifier.align(Alignment.BottomCenter))
         }
     }
-    entry<NowPage> { (group, kind, backlog) ->
-        NowGroupRoute(group, kind, backlog, onBack = { stack.close() })
-    }
 }
+
+private fun screens(stack: NavBackStack<NavKey>, onSearch: () -> Unit, onRemoved: (String) -> Unit) =
+    entryProvider<NavKey> {
+        entry<TabStart> { (tab) ->
+            when (tab) {
+                AppTab.Library -> LibraryRoute(
+                    onSearch = onSearch,
+                    onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) },
+                    onOpen = { stack.open(TitlePage(it.toString())) }
+                )
+
+                AppTab.Home, AppTab.Discover, AppTab.Calendar, AppTab.More -> TabName(tab)
+            }
+        }
+        entry<NowPage> { (group, kind, backlog) ->
+            NowGroupRoute(
+                group,
+                kind,
+                backlog,
+                onBack = { stack.close() },
+                onOpen = { stack.open(TitlePage(it.toString())) }
+            )
+        }
+        entry<TitlePage> { (id) ->
+            TitleRoute(
+                UUID.fromString(id),
+                onBack = { stack.close() },
+                onRemoved = { title ->
+                    stack.close()
+                    onRemoved(title)
+                }
+            )
+        }
+    }
 
 private fun NavBackStack<NavKey>.toStart() {
     while (size > 1) removeAt(lastIndex)

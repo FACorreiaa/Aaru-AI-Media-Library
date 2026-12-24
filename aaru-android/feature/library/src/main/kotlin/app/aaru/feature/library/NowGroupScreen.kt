@@ -45,14 +45,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.data.library.NowWrite
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.ChoiceStrip
+import app.aaru.design.Muted
 import app.aaru.design.OwlMessage
 import app.aaru.design.Poster
 import app.aaru.design.R as Design
+import app.aaru.design.SectionTitle
 import app.aaru.design.ToastHost
+import app.aaru.design.whole
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
 import app.aaru.rules.NowItem
@@ -66,6 +70,7 @@ internal data class NowVisit(val group: NowGroup, val kind: MediaKind? = null, v
 internal class NowGroupCallbacks(
     val onBack: () -> Unit = {},
     val onRows: (Boolean) -> Unit = {},
+    val onOpen: (LibraryEntry) -> Unit = {},
     val onStep: (NowItem, NowWrite) -> Unit = { _, _ -> }
 )
 
@@ -149,13 +154,14 @@ private fun LazyGridScope.nowItems(
 ) = items(items, key = { it.entry.id.toString() }, contentType = { state.showsRows }) { item ->
     val lines = factLines(item, state.facts[item.entry.id], now)
     val pending = item.entry.id in state.pending
+    val taps = TitleTaps(on.onOpen)
     val padded = Modifier
         .animateItem()
         .padding(horizontal = AaruSpace.large)
     if (state.showsRows) {
-        NowRow(item, pending, { on.onStep(item, it) }, padded, lines)
+        NowRow(item, pending, taps, { on.onStep(item, it) }, padded, lines)
     } else {
-        NowCard(item, pending, onOpen = null, { on.onStep(item, it) }, padded, lines)
+        NowCard(item, pending, taps, { on.onStep(item, it) }, padded, lines)
     }
 }
 
@@ -193,6 +199,7 @@ private fun BacklogHeader(count: Int, shown: Boolean, onToggle: () -> Unit) {
 private fun NowRow(
     item: NowItem,
     pending: Boolean,
+    taps: TitleTaps,
     onStep: (NowWrite) -> Unit,
     modifier: Modifier = Modifier,
     lines: List<String> = emptyList()
@@ -202,18 +209,26 @@ private fun NowRow(
         horizontalArrangement = Arrangement.spacedBy(AaruSpace.medium),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Poster(item.entry.title.posterUrl, item.kind, Modifier.width(44.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AaruSpace.xsmall)) {
-            Text(
-                item.entry.title.title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Muted(progressWords(item))
-            ProgressBar(item, Modifier.width(96.dp))
-            lines.forEach { Muted(it) }
+        Row(
+            Modifier
+                .weight(1f)
+                .opens(item.entry, taps),
+            horizontalArrangement = Arrangement.spacedBy(AaruSpace.medium),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Poster(item.entry.title.posterUrl, item.kind, Modifier.width(44.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(AaruSpace.xsmall)) {
+                Text(
+                    item.entry.title.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Muted(progressWords(item))
+                ProgressBar(item, Modifier.width(96.dp))
+                lines.forEach { Muted(it) }
+            }
         }
         // A book's page is asked for on its card; here a book is finished.
         val step = item.steps.first { it != NowStep.Page }
@@ -243,7 +258,7 @@ private fun GroupBar(
             Text(stringResource(group.label), Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold)
         },
         navigationIcon = {
-            IconButton(on.onBack) { Icon(painterResource(Design.drawable.ic_back), stringResource(R.string.now_back)) }
+            IconButton(on.onBack) { Icon(painterResource(Design.drawable.ic_back), stringResource(Design.string.back)) }
         },
         actions = {
             SortMenu(group, sort, onSort)

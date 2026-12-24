@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_more">More</string>
+    <string name="title_mark_show">Mark show watched</string>
+    <string name="title_remove">Remove from library…</string>
+    <string name="title_missing">This title didn\'t load</string>
+    <string name="title_offline">Offline. Showing what this device has.</string>
+    <string name="title_not_updated">This title could not be updated.</string>
+    <string name="title_minutes">%1$d min</string>
+    <string name="title_genres">Genres: %1$s</string>
+
+    <string name="mark_watched">Mark %1$s watched</string>
+    <string name="mark_rewatched">Mark %1$s rewatched</string>
+    <string name="status_of">Status: %1$s</string>
+    <string name="caught_up">Caught up</string>
+    <string name="caught_up_next">Caught up · next %1$s</string>
+
+    <string name="rating">Rating</string>
+    <string name="rating_clear">Clear</string>
+    <string name="rating_clear_description">Clear rating</string>
+    <string name="rating_none">Not rated</string>
+    <string name="rating_of">/10</string>
+    <string name="rating_spoken">%1$s out of 10</string>
+    <string name="owned">Owned</string>
+    <string name="page">Page</string>
+    <string name="percent">Percent</string>
+    <string name="chapter">Chapter</string>
+    <string name="volume">Volume</string>
+    <string name="number_of">of %1$d</string>
+    <string name="number_save">Save %1$s</string>
+    <string name="notes">Notes</string>
+    <string name="notes_hint">Anything worth remembering</string>
+    <string name="notes_save">Save note</string>
+
+    <string name="again_watch">Watch again</string>
+    <string name="again_read">Read again</string>
+    <string name="again_watched_times">Watched %1$d×</string>
+    <string name="again_read_times">Read %1$d×</string>
+    <string name="again_start_watch">Start rewatch</string>
+    <string name="again_start_read">Start reread</string>
+    <string name="again_log_watch">Log a rewatch</string>
+    <string name="again_log_read">Log a reread</string>
+    <string name="again_watching">Rewatching</string>
+    <string name="again_reading">Rereading</string>
+    <string name="again_started">Started %1$s</string>
+    <string name="again_first">Show first watch</string>
+    <string name="again_all">Mark all rewatched</string>
+    <string name="again_finish_watch">Finish rewatch</string>
+    <string name="again_finish_read">Finish reread</string>
+    <string name="again_stop_watch">Stop rewatching</string>
+    <string name="again_stop_read">Stop rereading</string>
+    <string name="again_nth_watch">Rewatch %1$d</string>
+    <string name="again_nth_read">Reread %1$d</string>
+    <string name="again_remove">Remove: %1$s</string>
+
+    <string name="about">About</string>
+    <string name="tracklist">Tracklist</string>
+    <string name="tracklist_none">Tracklist not available yet</string>
+    <string name="disc">Disc %1$d</string>
+    <plurals name="tracks">
+        <item quantity="one">%1$d track</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+
+    <string name="places">Where to watch</string>
+    <string name="places_all">All options</string>
+    <string name="places_all_description">All options, on TMDB in your browser</string>
+    <string name="places_stream">Stream</string>
+    <string name="places_rent">Rent</string>
+    <string name="places_buy">Buy</string>
+    <string name="places_credit">Streaming data from JustWatch</string>
+
+    <string name="episodes">Episodes</string>
+    <string name="episodes_failed">Episodes didn\'t load</string>
+    <string name="season">Season %1$d</string>
+    <string name="specials">Specials</string>
+    <string name="season_count">%1$d of %2$d</string>
+    <string name="season_mark">Mark watched</string>
+    <string name="season_mark_again">Mark rewatched</string>
+    <string name="season_mark_description">%1$s: %2$s</string>
+    <string name="season_show">Show the episodes of %1$s</string>
+    <string name="season_hide">Hide the episodes of %1$s</string>
+    <string name="episode">Episode %1$d</string>
+    <string name="episode_named">%1$d. %2$s</string>
+    <string name="episode_details">Episode details</string>
+    <string name="episode_watched">Watched</string>
+    <string name="episode_not_watched">Not watched</string>
+    <string name="episode_next">Up next</string>
+    <string name="episode_not_aired">Not aired yet</string>
+    <string name="episode_aired">Aired %1$s</string>
+    <string name="episode_airs">Airs %1$s</string>
+    <string name="episode_previous">Previous episode</string>
+    <string name="episode_following">Next episode</string>
+
+    <string name="told_watched">Marked %1$s watched</string>
+    <string name="told_not_watched">Marked %1$s not watched</string>
+    <string name="told_rewatched">Marked %1$s rewatched</string>
+    <string name="told_not_rewatched">Marked %1$s not rewatched</string>
+    <string name="told_season">Marked season %1$d watched</string>
+    <string name="told_season_again">Marked season %1$d rewatched</string>
+    <string name="told_status">%1$s: %2$s</string>
+    <string name="told_rated">Rated %1$s out of 10</string>
+    <string name="told_rating_cleared">Rating cleared</string>
+    <string name="told_owned">Marked as owned</string>
+    <string name="told_not_owned">Marked as not owned</string>
+    <string name="told_note">Note saved</string>
+    <string name="told_note_removed">Note removed</string>
+    <string name="told_page">On page %1$d</string>
+    <string name="told_percent">At %1$d%%</string>
+    <string name="told_chapter">On chapter %1$d</string>
+    <string name="told_volume">On volume %1$d</string>
+    <string name="told_saved">Saved</string>
+    <string name="told_logged_watch">Logged a rewatch of %1$s</string>
+    <string name="told_logged_read">Logged a reread of %1$s</string>
+    <string name="told_started_watch">Started rewatching %1$s</string>
+    <string name="told_started_read">Started rereading %1$s</string>
+    <string name="told_finished_watch">Finished rewatching %1$s</string>
+    <string name="told_finished_read">Finished rereading %1$s</string>
+    <string name="told_stopped_watch">Stopped rewatching %1$s</string>
+    <string name="told_stopped_read">Stopped rereading %1$s</string>
+    <string name="told_removed_watch">Removed a rewatch of %1$s</string>
+    <string name="told_removed_read">Removed a reread of %1$s</string>
+</resources>

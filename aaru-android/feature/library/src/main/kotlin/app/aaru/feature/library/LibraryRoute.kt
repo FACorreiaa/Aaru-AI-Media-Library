@@ -14,12 +14,14 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
+import java.util.UUID
 
 /** The Library tab. It syncs each time it comes into view. */
 @Composable
 public fun LibraryRoute(
     onSearch: () -> Unit,
     onGroup: (NowGroup, MediaKind?, backlog: Boolean) -> Unit,
+    onOpen: (UUID) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val model = hiltViewModel<LibraryViewModel>()
@@ -33,14 +35,14 @@ public fun LibraryRoute(
         state = state,
         words = words,
         toasts = toasts,
-        on = remember(model, onSearch, onGroup) {
+        on = remember(model, onSearch, onGroup, onOpen) {
             LibraryCallbacks(
                 onSearch = onSearch,
                 onRefresh = model::refresh,
                 onRows = model::showRows,
                 onGroup = onGroup,
                 filter = FilterCallbacks(model::choose, model::choose),
-                titles = TitleCallbacks(model::step, model::markWatched, model::remove)
+                titles = TitleCallbacks({ onOpen(it.id) }, model::step, model::markWatched, model::remove)
             )
         },
         modifier = modifier
@@ -54,6 +56,7 @@ public fun NowGroupRoute(
     kind: MediaKind?,
     backlog: Boolean,
     onBack: () -> Unit,
+    onOpen: (UUID) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val model = hiltViewModel<NowGroupViewModel>()
@@ -65,8 +68,10 @@ public fun NowGroupRoute(
         visit = NowVisit(group, kind, backlog),
         state = state,
         toasts = toasts,
-        on = remember(model, onBack, group) {
-            NowGroupCallbacks(onBack, model::showRows) { item, step -> model.step(item, step, group) }
+        on = remember(model, onBack, onOpen, group) {
+            NowGroupCallbacks(onBack, model::showRows, {
+                onOpen(it.id)
+            }) { item, step -> model.step(item, step, group) }
         },
         modifier = modifier
     )

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import app.aaru.rules.MediaKind
 import coil3.compose.AsyncImage
 
@@ -54,3 +56,17 @@ public fun Backdrop(url: String?, modifier: Modifier = Modifier) {
 }
 
 private const val WIDE = 16f / 9f
+
+/** A service's small mark, beside its name. */
+@Composable
+public fun Logo(url: String, modifier: Modifier = Modifier) {
+    AsyncImage(
+        url,
+        contentDescription = null,
+        modifier
+            .size(24.dp)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(AaruTheme.colors.line),
+        contentScale = ContentScale.Crop
+    )
+}

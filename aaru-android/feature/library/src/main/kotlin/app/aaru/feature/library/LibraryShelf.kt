@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -40,16 +38,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.data.CallResult
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
+import app.aaru.design.Muted
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
 import app.aaru.design.label
+import app.aaru.design.whole
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowTitles
 import app.aaru.rules.statusTabs
@@ -60,7 +59,7 @@ internal fun LibraryShelf(
     state: LibraryState,
     words: TextFieldState,
     on: LibraryCallbacks,
-    onOpen: (LibraryEntry) -> Unit,
+    taps: TitleTaps,
     modifier: Modifier = Modifier
 ) {
     // A window this short has no room for a bar that stays.
@@ -79,16 +78,18 @@ internal fun LibraryShelf(
 
             when (val content = state.content) {
                 is LibraryContent.Titles -> {
-                    now(content.now, state, on, onOpen, wide)
+                    now(content.now, state, on, taps, wide)
                     items(content.titles, key = {
                         it.entry.id.toString()
                     }, contentType = { state.showsRows }) { title ->
                         if (state.showsRows) {
-                            TitleRow(title, { onOpen(title.entry) }, Modifier.animateItem())
+                            TitleRow(title, taps, Modifier.animateItem())
                         } else {
-                            PosterCard(title, {
-                                onOpen(title.entry)
-                            }, Modifier.animateItem().padding(top = AaruSpace.small, bottom = AaruSpace.medium))
+                            PosterCard(
+                                title,
+                                taps,
+                                Modifier.animateItem().padding(top = AaruSpace.small, bottom = AaruSpace.medium)
+                            )
                         }
                     }
                 }
@@ -103,15 +104,11 @@ private fun LazyGridScope.now(
     groups: List<NowTitles>,
     state: LibraryState,
     on: LibraryCallbacks,
-    onOpen: (LibraryEntry) -> Unit,
+    taps: TitleTaps,
     wide: Dp
 ) = groups.forEach { group ->
-    whole("now ${group.group}") { NowSection(group, state, on, onOpen, wide) }
+    whole("now ${group.group}") { NowSection(group, state, on, taps, wide) }
 }
-
-/** One item across every column. */
-internal fun LazyGridScope.whole(key: String, content: @Composable LazyGridItemScope.() -> Unit) =
-    item(key, span = { GridItemSpan(maxLineSpan) }, contentType = key, content = content)
 
 /** Posters widen with the text, so titles wrap rather than clip. */
 @Composable

@@ -15,6 +15,8 @@ import app.aaru.data.library.SyncedShelf
 import app.aaru.data.session.SessionScoped
 import app.aaru.data.settings.DisplaySettings
 import app.aaru.data.settings.StoredDisplaySettings
+import app.aaru.data.title.TitlePages
+import app.aaru.data.title.TitleRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -34,6 +36,9 @@ internal abstract class LibraryBindings {
 
     @Binds
     abstract fun search(catalog: CatalogRepository): CatalogSearch
+
+    @Binds
+    abstract fun pages(titles: TitleRepository): TitlePages
 
     @Binds
     @IntoSet
