@@ -24,7 +24,8 @@ internal fun episodeCode(episode: EpisodeRef): String =
 @Composable
 @ReadOnlyComposable
 internal fun positionWords(position: Position): String = when (position) {
-    is Position.Episodes -> stringResource(R.string.position_episodes, position.watched, position.aired)
+    is Position.Episodes ->
+        pluralStringResource(R.plurals.position_episodes, position.aired, position.watched, position.aired)
 
     is Position.Percent -> stringResource(R.string.position_percent, position.percent)
 

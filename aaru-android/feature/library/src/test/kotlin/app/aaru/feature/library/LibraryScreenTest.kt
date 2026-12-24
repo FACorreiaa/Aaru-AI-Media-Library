@@ -27,6 +27,7 @@ import app.aaru.design.ToastTone
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
 import app.aaru.rules.NowItem
+import app.aaru.rules.Position
 import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -121,6 +122,13 @@ class LibraryScreenTest {
         compose.onNodeWithText("Frieren", substring = true).assertExists()
         compose.onNodeWithContentDescription("Mark S1 · E4 watched: Severance").performClick()
         assertEquals(listOf<NowWrite>(NowWrite.Tick(EpisodeRef(1, 4))), steps)
+    }
+
+    @Test
+    fun `one episode is not episodes`() {
+        val said = mutableListOf<String>()
+        compose.setContent { said += listOf(1, 9).map { positionWords(Position.Episodes(1, it)) } }
+        compose.runOnIdle { assertEquals(listOf("1 of 1 episode", "1 of 9 episodes"), said.take(2)) }
     }
 
     @Test

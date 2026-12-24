@@ -47,7 +47,7 @@ private fun leftWords(facts: WatchingItem): String? {
     val count = facts.remainingCount?.takeIf { it > 0 } ?: return null
     val minutes = facts.remainingMinutes ?: 0
     return listOfNotNull(
-        stringResource(R.string.now_left, count),
+        pluralStringResource(R.plurals.now_left, count, count),
         if (minutes > 0) duration(minutes) else null
     ).joinToString(BETWEEN)
 }

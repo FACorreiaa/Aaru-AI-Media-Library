@@ -21,7 +21,10 @@
     <string name="library_clear_filters">Clear filters</string>
     <string name="library_open_actions">Show what you can do with it</string>
 
-    <string name="position_episodes">%1$d of %2$d episodes</string>
+    <plurals name="position_episodes">
+        <item quantity="one">%1$d of %2$d episode</item>
+        <item quantity="other">%1$d of %2$d episodes</item>
+    </plurals>
     <string name="position_chapter">Ch. %1$d</string>
     <string name="position_chapter_of">Ch. %1$d of %2$d</string>
     <string name="position_volume">Vol. %1$d</string>
@@ -79,7 +82,10 @@
     <string name="show_returning">Returning series</string>
     <string name="show_ended">Ended</string>
     <string name="show_canceled">Canceled</string>
-    <string name="now_left">%1$d left</string>
+    <plurals name="now_left">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
+    </plurals>
     <string name="duration_minutes">%1$dm</string>
     <string name="duration_hours">%1$dh</string>
     <string name="duration_hours_minutes">%1$dh %2$dm</string>
