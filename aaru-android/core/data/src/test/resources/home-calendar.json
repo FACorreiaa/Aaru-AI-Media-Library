@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "airTimeKnown": false,
+      "airsAt": "2026-12-25T00:00:00Z",
+      "episodeName": "Episode 5",
+      "episodeOverview": "What happens in episode 5.",
+      "kind": "regular",
+      "libraryItemId": "0C758528-5075-4663-ADF0-01399F144551",
+      "number": 5,
+      "runtimeMinutes": 50,
+      "season": 3,
+      "title": {
+        "id": "F020986B-ED46-4843-8E22-EA33940765C3",
+        "ids": {
+          "imdb": "tt0095396",
+          "tmdb": "95396"
+        },
+        "isAnime": false,
+        "network": "HBO",
+        "posterUrl": "http://127.0.0.1:9555/img/w500/t95396.svg",
+        "title": "Severance",
+        "type": "show",
+        "year": 2022
+      },
+      "watched": false
+    },
+    {
+      "airTimeKnown": false,
+      "airsAt": "2027-01-01T00:00:00Z",
+      "episodeName": "Episode 6",
+      "episodeOverview": "What happens in episode 6.",
+      "kind": "regular",
+      "libraryItemId": "0C758528-5075-4663-ADF0-01399F144551",
+      "number": 6,
+      "runtimeMinutes": 50,
+      "season": 3,
+      "title": {
+        "id": "F020986B-ED46-4843-8E22-EA33940765C3",
+        "ids": {
+          "imdb": "tt0095396",
+          "tmdb": "95396"
+        },
+        "isAnime": false,
+        "network": "HBO",
+        "posterUrl": "http://127.0.0.1:9555/img/w500/t95396.svg",
+        "title": "Severance",
+        "type": "show",
+        "year": 2022
+      },
+      "watched": false
+    }
+  ],
+  "pendingShows": 0
+}

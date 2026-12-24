@@ -1,0 +1,75 @@
+{
+  "day": "2026-12-24",
+  "picks": [
+    {
+      "airTimeKnown": false,
+      "episode": {
+        "number": 1,
+        "season": 1
+      },
+      "episodeName": "Episode 1",
+      "kind": "continue",
+      "libraryItemId": "CBD3D6A2-429F-4274-BFA8-BADA94BEB0DC",
+      "minutes": 50,
+      "reason": "50 min · 640 left",
+      "title": {
+        "id": "389D1C47-614F-4D32-8E78-FBEFE02A768E",
+        "ids": {
+          "imdb": "tt0004607",
+          "tmdb": "4607"
+        },
+        "isAnime": false,
+        "network": "HBO",
+        "posterUrl": "http://127.0.0.1:9555/img/w500/t4607.svg",
+        "title": "A Very Long Anime",
+        "type": "show",
+        "year": 1999
+      }
+    },
+    {
+      "airTimeKnown": false,
+      "airsAt": "2026-12-25T00:00:00Z",
+      "episode": {
+        "number": 5,
+        "season": 3
+      },
+      "episodeName": "Episode 5",
+      "kind": "airing",
+      "libraryItemId": "0C758528-5075-4663-ADF0-01399F144551",
+      "minutes": 50,
+      "reason": "Airs today · 50 min",
+      "title": {
+        "id": "F020986B-ED46-4843-8E22-EA33940765C3",
+        "ids": {
+          "imdb": "tt0095396",
+          "tmdb": "95396"
+        },
+        "isAnime": false,
+        "network": "HBO",
+        "posterUrl": "http://127.0.0.1:9555/img/w500/t95396.svg",
+        "title": "Severance",
+        "type": "show",
+        "year": 2022
+      }
+    },
+    {
+      "airTimeKnown": false,
+      "kind": "start",
+      "libraryItemId": "110050CD-5481-451A-9E80-51F8FFFBE656",
+      "minutes": 120,
+      "reason": "2 h 00 · Added today",
+      "title": {
+        "id": "8064F3CB-5410-4EA1-B7DC-22EED5B2498B",
+        "ids": {
+          "imdb": "tt0000603",
+          "tmdb": "603"
+        },
+        "isAnime": false,
+        "posterUrl": "http://127.0.0.1:9555/img/w500/m603.svg",
+        "title": "The Matrix",
+        "type": "movie",
+        "year": 1999
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "continueWatching": [
+    {
+      "isFinale": false,
+      "libraryItemId": "CBD3D6A2-429F-4274-BFA8-BADA94BEB0DC",
+      "next": {
+        "number": 1,
+        "season": 1
+      },
+      "nextName": "Episode 1",
+      "nextRuntimeMinutes": 50,
+      "remainingCount": 640,
+      "remainingMinutes": 32000,
+      "title": {
+        "id": "389D1C47-614F-4D32-8E78-FBEFE02A768E",
+        "ids": {
+          "imdb": "tt0004607",
+          "tmdb": "4607"
+        },
+        "isAnime": false,
+        "network": "HBO",
+        "posterUrl": "http://127.0.0.1:9555/img/w500/t4607.svg",
+        "title": "A Very Long Anime",
+        "type": "show",
+        "year": 1999
+      }
+    }
+  ],
+  "counts": {
+    "dropped": 1,
+    "finished": 1,
+    "inProgress": 2,
+    "onHold": 1,
+    "wishlist": 2
+  },
+  "startWatching": [
+    {
+      "libraryItemId": "110050CD-5481-451A-9E80-51F8FFFBE656",
+      "runtimeMinutes": 120,
+      "title": {
+        "id": "8064F3CB-5410-4EA1-B7DC-22EED5B2498B",
+        "ids": {
+          "imdb": "tt0000603",
+          "tmdb": "603"
+        },
+        "isAnime": false,
+        "posterUrl": "http://127.0.0.1:9555/img/w500/m603.svg",
+        "title": "The Matrix",
+        "type": "movie",
+        "year": 1999
+      }
+    },
+    {
+      "libraryItemId": "B1D328C1-D374-44B1-985C-D4B3D202439D",
+      "runtimeMinutes": 120,
+      "title": {
+        "id": "65E987C5-34D3-49FC-B496-60BC0BD89EAA",
+        "ids": {
+          "imdb": "tt0329865",
+          "tmdb": "329865"
+        },
+        "isAnime": false,
+        "posterUrl": "http://127.0.0.1:9555/img/w500/m329865.svg",
+        "title": "Arrival",
+        "type": "movie",
+        "year": 2016
+      }
+    }
+  ],
+  "unfinished": [
+    {
+      "libraryItemId": "E2F71052-122F-42B9-8D1F-6DE1417E49B8",
+      "next": {
+        "number": 2,
+        "season": 1
+      },
+      "reason": "dropped",
+      "since": "2026-12-24T14:51:33Z",
+      "title": {
+        "id": "67E18001-06A4-4367-99FD-46BDA53EA765",
+        "ids": {
+          "imdb": "tt0001668",
+          "tmdb": "1668"
+        },
+        "isAnime": false,
+        "network": "HBO",
+        "posterUrl": "http://127.0.0.1:9555/img/w500/t1668.svg",
+        "title": "Friends",
+        "type": "show",
+        "year": 1994
+      }
+    }
+  ]
+}
