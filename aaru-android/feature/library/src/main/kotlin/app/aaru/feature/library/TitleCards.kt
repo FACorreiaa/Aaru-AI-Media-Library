@@ -15,26 +15,30 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.design.AaruSpace
-import app.aaru.design.AaruTheme
+import app.aaru.design.BETWEEN
+import app.aaru.design.Muted
 import app.aaru.design.Poster
 import app.aaru.design.label
 import app.aaru.design.noun
+import app.aaru.design.positionWords
 import app.aaru.rules.MediaKind
 import app.aaru.rules.position
 
 /** The grid's card: the poster, the title, and how far along it is, else its status. */
 @Composable
-internal fun PosterCard(title: ShelfTitle, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun PosterCard(title: ShelfTitle, taps: TitleTaps, modifier: Modifier = Modifier) {
     val (entry, kind) = title
     Column(
         modifier
             .fillMaxWidth()
-            .opens(onOpen),
+            .opens(entry, taps),
         verticalArrangement = Arrangement.spacedBy(AaruSpace.xsmall)
     ) {
         Poster(entry.title.posterUrl, kind, Modifier.fillMaxWidth())
@@ -54,14 +58,14 @@ internal fun PosterCard(title: ShelfTitle, onOpen: () -> Unit, modifier: Modifie
     }
 }
 
-/** The same title as a row. With no [onOpen] it is only shown. */
+/** The same title as a row. With no [taps] it is only shown. */
 @Composable
-internal fun TitleRow(title: ShelfTitle, onOpen: (() -> Unit)?, modifier: Modifier = Modifier) {
+internal fun TitleRow(title: ShelfTitle, taps: TitleTaps?, modifier: Modifier = Modifier) {
     val (entry, kind) = title
     Row(
         modifier
             .fillMaxWidth()
-            .then(if (onOpen == null) Modifier else Modifier.opens(onOpen))
+            .then(if (taps == null) Modifier else Modifier.opens(entry, taps))
             .padding(vertical = AaruSpace.small),
         horizontalArrangement = Arrangement.spacedBy(AaruSpace.medium),
         verticalAlignment = Alignment.CenterVertically
@@ -100,23 +104,21 @@ internal fun metaWords(title: ShelfTitle): String {
     return parts.filterNotNull().joinToString(BETWEEN)
 }
 
-/** A tap and a long press both show what can be done with the title, until it has a page of its own (AND-024). */
+/** A tap opens the title's page. A long press, where there is [onMore], shows what can be done with it from here. */
+internal class TitleTaps(val onOpen: (LibraryEntry) -> Unit, val onMore: ((LibraryEntry) -> Unit)? = null)
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun Modifier.opens(onOpen: () -> Unit): Modifier {
-    val label = stringResource(R.string.library_open_actions)
-    return clip(MaterialTheme.shapes.medium)
-        .combinedClickable(onClickLabel = label, onLongClick = onOpen, onClick = onOpen)
-}
-
-@Composable
-internal fun Muted(text: String, modifier: Modifier = Modifier, small: Boolean = false) {
-    Text(
-        text,
-        modifier,
-        color = AaruTheme.colors.muted,
-        style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis
+internal fun Modifier.opens(
+    entry: LibraryEntry,
+    taps: TitleTaps,
+    shape: Shape = MaterialTheme.shapes.medium
+): Modifier {
+    val more = taps.onMore
+    return clip(shape).combinedClickable(
+        onClickLabel = stringResource(R.string.library_open_title),
+        onLongClickLabel = more?.let { stringResource(R.string.library_open_actions) },
+        onLongClick = more?.let { { it(entry) } },
+        onClick = { taps.onOpen(entry) }
     )
 }

@@ -8,6 +8,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.WatchingItem
+import app.aaru.design.BETWEEN
+import app.aaru.design.R as Design
+import app.aaru.design.episodeCode
 import app.aaru.rules.AiringTime
 import app.aaru.rules.NowItem
 import app.aaru.rules.Position
@@ -100,9 +103,9 @@ private fun words(time: AiringTime): String = when (time) {
 @get:StringRes
 private val WatchingItem.ShowStatus.label: Int?
     get() = when (this) {
-        WatchingItem.ShowStatus.upcoming -> R.string.show_upcoming
-        WatchingItem.ShowStatus.returning -> R.string.show_returning
-        WatchingItem.ShowStatus.ended -> R.string.show_ended
-        WatchingItem.ShowStatus.canceled -> R.string.show_canceled
+        WatchingItem.ShowStatus.upcoming -> Design.string.show_upcoming
+        WatchingItem.ShowStatus.returning -> Design.string.show_returning
+        WatchingItem.ShowStatus.ended -> Design.string.show_ended
+        WatchingItem.ShowStatus.canceled -> Design.string.show_canceled
         WatchingItem.ShowStatus.unknown -> null
     }

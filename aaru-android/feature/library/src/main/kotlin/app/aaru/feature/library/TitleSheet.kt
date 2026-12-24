@@ -33,10 +33,11 @@ import app.aaru.api.generated.models.MediaType
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.R as Design
+import app.aaru.design.RemoveDialog
 import app.aaru.rules.canMarkWatched
 import kotlinx.coroutines.launch
 
-/** What can be done with one title from the shelf, until it has a page of its own (AND-024). */
+/** What can be done with one title from the shelf, without opening its page. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TitleSheet(
@@ -87,7 +88,7 @@ internal fun TitleSheetContent(
             .verticalScroll(rememberScrollState())
             .padding(bottom = AaruSpace.large)
     ) {
-        TitleRow(title, onOpen = null, Modifier.padding(horizontal = AaruSpace.large, vertical = AaruSpace.small))
+        TitleRow(title, taps = null, Modifier.padding(horizontal = AaruSpace.large, vertical = AaruSpace.small))
         if (title.entry.canMarkWatched) {
             val words = if (title.entry.title.type == MediaType.movie) {
                 R.string.now_mark_watched

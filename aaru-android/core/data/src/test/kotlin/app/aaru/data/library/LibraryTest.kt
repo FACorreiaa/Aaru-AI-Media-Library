@@ -56,7 +56,7 @@ class LibraryTest {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         private val api = AaruClient.api(server.url, AaruClient.http(server.url, { "t1" }, { }))
         val synced = SyncedShelf(api, LibraryCache(dao), scope)
-        val library = LibraryRepository(api, synced, scope)
+        val library = LibraryRepository(api, synced, ShelfWrites(synced, scope))
 
         val names get() = library.shelf.value.entries.map { it.title.title }.toSet()
 

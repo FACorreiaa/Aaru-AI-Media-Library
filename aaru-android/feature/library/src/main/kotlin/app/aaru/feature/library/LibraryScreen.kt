@@ -83,7 +83,7 @@ internal fun LibraryScreen(
                 }
 
                 LibraryContent.NothingMatches, is LibraryContent.Titles ->
-                    LibraryShelf(state, words, on, onOpen = { opened = it.id.toString() })
+                    LibraryShelf(state, words, on, TitleTaps(on.titles.onOpen, onMore = { opened = it.id.toString() }))
             }
         }
     }

@@ -270,6 +270,11 @@ and the user's layer (rating, owned, page, notes; About for shows) a side column
 they stack, the user's layer first on Apple. The next cell on the season map stands on Paper in
 a gold ring. Every write is the one the room already made.
 
+**Android (AND-024, 2026-12-24)** has the same room in one scroll, with a side column from 840 dp. A tap
+on a cell ticks it and a long press opens the episode sheet; a cell not aired yet has nothing to
+tick, so its tap opens the sheet. The rating is saved half a second after the last change. In the
+Library a tap opens the room, and a long press the short sheet (Mark watched, Remove).
+
 **Related titles (GRAPH-002, 2026-11-06, web, iPhone, iPad, Mac).** Under About (and the
 tracklist), above the episodes, the room, and the page of a title not in the library, show what comes before and after
 it, what it is based on and adapted into, and its side stories: small posters in a row per group,

@@ -60,6 +60,7 @@ dependencies {
     implementation(project(":core:rules"))
     implementation(project(":feature:library"))
     implementation(project(":feature:search"))
+    implementation(project(":feature:title"))
     implementation(project(":feature:welcome"))
 
     implementation(libs.androidx.core.ktx)
