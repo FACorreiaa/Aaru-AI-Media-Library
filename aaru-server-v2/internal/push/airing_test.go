@@ -167,3 +167,89 @@ func TestAiringReachesABrowserOnlyUser(t *testing.T) {
 	require.Len(t, subs, 1)
 	assert.Equal(t, live, subs[0].Endpoint)
 }
+
+// An episode with a date alone is kept as midnight UTC of it, which is still the evening before in
+// New York: its alert waits for 9 in the morning there. An exact time is out everywhere at once.
+func TestAiringWaitsForTheMorningWestOfUTC(t *testing.T) {
+	const dated, exact = "S1 E1 · “Episode 1” is out", "S1 E2 · “Episode 2” is out"
+	evening := time.Date(2026, 12, 25, 3, 0, 0, 0, time.UTC) // 22:00 on the 24th in New York.
+	for _, tc := range []struct {
+		name         string
+		zone         *string
+		first, later []string
+	}{
+		{"New York", ptr("America/New_York"), []string{exact}, []string{exact, dated}},
+		{"UTC", ptr("UTC"), []string{dated, exact}, []string{dated, exact}},
+		{"Tokyo", ptr("Asia/Tokyo"), []string{dated, exact}, []string{dated, exact}},
+		{"no zone known", nil, []string{dated, exact}, []string{dated, exact}},
+		{"a zone nobody knows", ptr("Mars/Olympus"), []string{dated, exact}, []string{dated, exact}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e := newAiringEnv(t, "Severance", 0, 0)
+			_, err := e.pool.Exec(e.ctx, `UPDATE show_episodes SET airs_at_exact = episode = 2,
+				airs_at = CASE episode WHEN 1 THEN timestamptz '2026-12-25 00:00Z' ELSE timestamptz '2026-12-25 02:00Z' END`)
+			require.NoError(t, err)
+			_, err = e.pool.Exec(e.ctx, `INSERT INTO user_progress (user_id, time_zone) VALUES ($1, $2)
+				ON CONFLICT (user_id) DO UPDATE SET time_zone = EXCLUDED.time_zone`, e.user, tc.zone)
+			require.NoError(t, err)
+			require.NoError(t, e.svc.RegisterDevice(e.ctx, e.user, deviceToken(), Production, "com.fernandocorreia.aaru"))
+			require.NoError(t, e.svc.SaveNotificationSettings(e.ctx, e.user, Settings{Airing: true}, evening.Add(-72*time.Hour)))
+
+			sender := &fakeSender{}
+			bodies := func(now time.Time) []string {
+				_, err := (&AiringNotifier{Q: e.q, APNs: sender, Now: func() time.Time { return now }}).RunOnce(e.ctx)
+				require.NoError(t, err)
+				out := []string{}
+				for _, sent := range sender.apns {
+					out = append(out, sent.m.Body)
+				}
+				return out
+			}
+			assert.Equal(t, tc.first, bodies(evening))
+			assert.Equal(t, tc.first, bodies(evening.Add(2*time.Hour)), "midnight in New York")
+			assert.Equal(t, tc.first, bodies(evening.Add(11*time.Hour-time.Minute)), "a minute before 9 in New York")
+			assert.Equal(t, tc.later, bodies(evening.Add(11*time.Hour)))
+		})
+	}
+}
+
+// Only the date whose morning has not come waits: one from the day before still goes out.
+func TestAiringSendsYesterdaysDateWhileTodaysWaits(t *testing.T) {
+	e := newAiringEnv(t, "Severance", 0, 0)
+	_, err := e.pool.Exec(e.ctx, `UPDATE show_episodes SET airs_at = timestamptz '2026-12-24 00:00Z' + episode * interval '1 day'`)
+	require.NoError(t, err)
+	_, err = e.pool.Exec(e.ctx, `INSERT INTO user_progress (user_id, time_zone) VALUES ($1, 'America/New_York')
+		ON CONFLICT (user_id) DO UPDATE SET time_zone = EXCLUDED.time_zone`, e.user)
+	require.NoError(t, err)
+	now := time.Date(2026, 12, 26, 1, 0, 0, 0, time.UTC) // 20:00 on the 25th in New York.
+	require.NoError(t, e.svc.RegisterDevice(e.ctx, e.user, deviceToken(), Production, "com.fernandocorreia.aaru"))
+	require.NoError(t, e.svc.SaveNotificationSettings(e.ctx, e.user, Settings{Airing: true}, now.Add(-72*time.Hour)))
+
+	sender := &fakeSender{}
+	_, err = (&AiringNotifier{Q: e.q, APNs: sender, Now: func() time.Time { return now }}).RunOnce(e.ctx)
+	require.NoError(t, err)
+	require.Len(t, sender.apns, 1)
+	assert.Equal(t, "S1 E1 · “Episode 1” is out", sender.apns[0].m.Body)
+}
+
+func TestZonesWaiting(t *testing.T) {
+	zones := []string{"America/New_York", "Atlantic/Azores", "Etc/GMT+12", "UTC", "Europe/Lisbon", "Asia/Tokyo", "", "Local", "Mars/Olympus"}
+	for _, tc := range []struct {
+		now  string
+		want []string
+	}{
+		{"2026-12-25T03:00:00Z", []string{"America/New_York", "Atlantic/Azores", "Etc/GMT+12"}},
+		{"2026-12-25T10:00:00Z", []string{"America/New_York", "Etc/GMT+12"}},
+		{"2026-12-25T14:00:00Z", []string{"Etc/GMT+12"}},
+		{"2026-12-25T21:00:00Z", []string{}},
+		// In summer time the Azores are on UTC, and 9 in New York is an hour earlier in UTC.
+		{"2026-07-10T03:00:00Z", []string{"America/New_York", "Etc/GMT+12"}},
+		{"2026-07-10T13:00:00Z", []string{"Etc/GMT+12"}},
+	} {
+		now, err := time.Parse(time.RFC3339, tc.now)
+		require.NoError(t, err)
+		assert.Equal(t, tc.want, zonesWaiting(zones, now), tc.now)
+	}
+}
+
+func ptr[T any](v T) *T { return &v }

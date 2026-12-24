@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Last updated 23 December 2026._
+_Last updated 24 December 2026._
 
 Aaru is a private media library: what you watch and read, kept for you. This page says what
 Aaru stores, who else sees any of it, and how to delete it. If anything here stops matching
@@ -278,7 +278,8 @@ your device's push token and those settings, and which groups you muted. A menti
 tagged you and in which group and channel, never what they wrote. In a browser, it stores the subscription your browser hands over: an address at your
 browser's push service (Google, Mozilla, Apple or Microsoft) and the keys that encrypt each alert so
 only your browser can read it. Turning alerts off in that browser, or deleting your account, removes
-it.
+it. A new-episode alert also uses the time zone Aaru already keeps for your points and streaks, so
+an episode known only by its date is not announced the evening before where you are.
 
 **Concerts.** If you choose a city for "Concerts near", Aaru stores its name, region, country and
 a position rounded to about a kilometre, until you remove it in Settings. "Use my location"
