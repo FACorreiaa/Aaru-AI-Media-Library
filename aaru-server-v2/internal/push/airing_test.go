@@ -169,8 +169,8 @@ func TestAiringReachesABrowserOnlyUser(t *testing.T) {
 }
 
 // An episode with a date alone is kept as midnight UTC of it, which is still the evening before in
-// New York: its alert waits for the date to start there. An exact time is out everywhere at once.
-func TestAiringWaitsForTheDateWhereTheUserIs(t *testing.T) {
+// New York: its alert waits for 9 in the morning there. An exact time is out everywhere at once.
+func TestAiringWaitsForTheMorningWestOfUTC(t *testing.T) {
 	const dated, exact = "S1 E1 · “Episode 1” is out", "S1 E2 · “Episode 2” is out"
 	evening := time.Date(2026, 12, 25, 3, 0, 0, 0, time.UTC) // 22:00 on the 24th in New York.
 	for _, tc := range []struct {
@@ -206,13 +206,14 @@ func TestAiringWaitsForTheDateWhereTheUserIs(t *testing.T) {
 				return out
 			}
 			assert.Equal(t, tc.first, bodies(evening))
-			assert.Equal(t, tc.first, bodies(evening.Add(119*time.Minute)), "a minute before midnight in New York")
-			assert.Equal(t, tc.later, bodies(evening.Add(2*time.Hour)))
+			assert.Equal(t, tc.first, bodies(evening.Add(2*time.Hour)), "midnight in New York")
+			assert.Equal(t, tc.first, bodies(evening.Add(11*time.Hour-time.Minute)), "a minute before 9 in New York")
+			assert.Equal(t, tc.later, bodies(evening.Add(11*time.Hour)))
 		})
 	}
 }
 
-// Only the date that has not started waits: one from the day before still goes out.
+// Only the date whose morning has not come waits: one from the day before still goes out.
 func TestAiringSendsYesterdaysDateWhileTodaysWaits(t *testing.T) {
 	e := newAiringEnv(t, "Severance", 0, 0)
 	_, err := e.pool.Exec(e.ctx, `UPDATE show_episodes SET airs_at = timestamptz '2026-12-24 00:00Z' + episode * interval '1 day'`)
@@ -231,10 +232,24 @@ func TestAiringSendsYesterdaysDateWhileTodaysWaits(t *testing.T) {
 	assert.Equal(t, "S1 E1 · “Episode 1” is out", sender.apns[0].m.Body)
 }
 
-func TestZonesBehind(t *testing.T) {
-	now := time.Date(2026, 12, 25, 3, 0, 0, 0, time.UTC)
-	zones := []string{"America/New_York", "UTC", "Asia/Tokyo", "", "Local", "Mars/Olympus"}
-	assert.Equal(t, []string{"America/New_York"}, zonesBehind(zones, now))
+func TestZonesWaiting(t *testing.T) {
+	zones := []string{"America/New_York", "Atlantic/Azores", "Etc/GMT+12", "UTC", "Europe/Lisbon", "Asia/Tokyo", "", "Local", "Mars/Olympus"}
+	for _, tc := range []struct {
+		now  string
+		want []string
+	}{
+		{"2026-12-25T03:00:00Z", []string{"America/New_York", "Atlantic/Azores", "Etc/GMT+12"}},
+		{"2026-12-25T10:00:00Z", []string{"America/New_York", "Etc/GMT+12"}},
+		{"2026-12-25T14:00:00Z", []string{"Etc/GMT+12"}},
+		{"2026-12-25T21:00:00Z", []string{}},
+		// In summer time the Azores are on UTC, and 9 in New York is an hour earlier in UTC.
+		{"2026-07-10T03:00:00Z", []string{"America/New_York", "Etc/GMT+12"}},
+		{"2026-07-10T13:00:00Z", []string{"Etc/GMT+12"}},
+	} {
+		now, err := time.Parse(time.RFC3339, tc.now)
+		require.NoError(t, err)
+		assert.Equal(t, tc.want, zonesWaiting(zones, now), tc.now)
+	}
 }
 
 func ptr[T any](v T) *T { return &v }

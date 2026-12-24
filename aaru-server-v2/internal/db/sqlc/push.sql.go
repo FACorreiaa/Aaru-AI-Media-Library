@@ -114,10 +114,10 @@ LIMIT 500
 `
 
 type DueAiringsParams struct {
-	Since       *time.Time
-	Now         *time.Time
-	Today       *time.Time
-	ZonesBehind []string
+	Since        *time.Time
+	Now          *time.Time
+	Today        *time.Time
+	ZonesWaiting []string
 }
 
 type DueAiringsRow struct {
@@ -131,13 +131,13 @@ type DueAiringsRow struct {
 }
 
 // An episode with a date alone is midnight UTC of it. `today` is the UTC date's midnight: such an
-// episode waits for users in `zones_behind`, where that date has not started yet.
+// episode waits for users in `zones_waiting`, where the morning of that date has not come yet.
 func (q *Queries) DueAirings(ctx context.Context, arg DueAiringsParams) ([]DueAiringsRow, error) {
 	rows, err := q.db.Query(ctx, dueAirings,
 		arg.Since,
 		arg.Now,
 		arg.Today,
-		arg.ZonesBehind,
+		arg.ZonesWaiting,
 	)
 	if err != nil {
 		return nil, err

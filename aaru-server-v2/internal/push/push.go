@@ -223,7 +223,7 @@ func (n *AiringNotifier) RunOnce(ctx context.Context) (int, error) {
 	}
 	today := now.UTC().Truncate(24 * time.Hour)
 	rows, err := n.Q.DueAirings(ctx, sqlc.DueAiringsParams{
-		Since: &since, Now: &now, Today: &today, ZonesBehind: zonesBehind(zones, now),
+		Since: &since, Now: &now, Today: &today, ZonesWaiting: zonesWaiting(zones, now),
 	})
 	if err != nil {
 		return 0, fmt.Errorf("due airings: %w", err)
@@ -265,20 +265,28 @@ func (n *AiringNotifier) RunOnce(ctx context.Context) (int, error) {
 	return sent, nil
 }
 
-// zonesBehind is the zones where the UTC date has not started yet. A name Go does not know is read
-// as UTC, like a user whose zone was never seen.
-func zonesBehind(zones []string, now time.Time) []string {
-	today := now.UTC().Format(time.DateOnly)
-	behind := []string{}
+// airingMorning is the local hour an alert waits for when its episode has a date and no time.
+const airingMorning = 9
+
+// zonesWaiting is the zones west of UTC where the morning of today's UTC date has not come. Midnight
+// UTC is the evening before there. A name Go does not know is read as UTC, like a zone never seen.
+func zonesWaiting(zones []string, now time.Time) []string {
+	year, month, day := now.UTC().Date()
+	waiting := []string{}
 	for _, name := range zones {
 		if name == "" || name == "Local" { // Go reads these as UTC and as the server's own zone.
 			continue
 		}
-		if zone, err := time.LoadLocation(name); err == nil && now.In(zone).Format(time.DateOnly) < today {
-			behind = append(behind, name)
+		zone, err := time.LoadLocation(name)
+		if err != nil {
+			continue
+		}
+		morning := time.Date(year, month, day, airingMorning, 0, 0, 0, zone)
+		if _, offset := morning.Zone(); offset < 0 && now.Before(morning) {
+			waiting = append(waiting, name)
 		}
 	}
-	return behind
+	return waiting
 }
 
 // AiringMessage is the alert for one aired episode.

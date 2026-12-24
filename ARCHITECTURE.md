@@ -1829,9 +1829,9 @@ server never sees plaintext.
   token, so the TestFlight `.beta` app and the App Store app share one API.
 - Notification categories (requests, messages, rooms, airing) have per-user preferences.
 - Airing alerts shipped early (2026-10-15): an in-process job every 10 minutes, each episode
-  claimed in `notifications_sent` before it goes out. An episode with a date and no time waits
-  until that date starts in the zone the user was last seen in (`user_progress.time_zone`); east of
-  UTC, and with no zone known, it goes out at midnight UTC. The payload carries `libraryItemId`,
+  claimed in `notifications_sent` before it goes out. For an episode with a date and no time,
+  a user last seen west of UTC (`user_progress.time_zone`) hears at 9 in the morning of that date;
+  anyone else, or with no zone known, at midnight UTC. The payload carries `libraryItemId`,
   which a tap opens. The other categories arrive in Phase 4; until then remote approval stays a pinned
   artifact in The Field.
 - Web push (2026-10-20): browsers subscribe with the VAPID public key (`GET /v1/web-push/key`)

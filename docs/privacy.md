@@ -279,7 +279,7 @@ tagged you and in which group and channel, never what they wrote. In a browser, 
 browser's push service (Google, Mozilla, Apple or Microsoft) and the keys that encrypt each alert so
 only your browser can read it. Turning alerts off in that browser, or deleting your account, removes
 it. A new-episode alert also uses the time zone Aaru already keeps for your points and streaks, so
-an episode known only by its date is not announced before that day starts where you are.
+an episode known only by its date is not announced the evening before where you are.
 
 **Concerts.** If you choose a city for "Concerts near", Aaru stores its name, region, country and
 a position rounded to about a kilometre, until you remove it in Settings. "Use my location"
