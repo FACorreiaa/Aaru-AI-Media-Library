@@ -1295,6 +1295,7 @@ account or a stranger that has not happened yet.
 | SEC-003 | Documented, not scheduled | ~/security-audit-skill/aaru/run-1 | 42 of 79 coverage units deferred; no independent verification ran |
 | AND-001 | Done | `aaru-android/` scaffold, `ci-android.yml`, Android outputs in `generate-tokens.mjs` and rules in `brand-guard.sh` | Runs on an emulator (2026-12-23); not yet on a phone |
 | AND-002 | Built, unverified | `docs/brand/android_icon.py`, `mipmap-anydpi/ic_launcher.xml`, `src/prerelease/res` | Seen in an emulator's launcher (round mask); the themed (monochrome) icon only in a drawing |
+| AND-003 | Done | `aaru-android/DEPENDENCIES.md`, `gradle/verification-metadata.xml`, `gradle.lockfile` per module, `scripts/update-dependencies.sh` | Nothing in the app has a known vulnerability (2026-12-23); some build tools do and are listed. Nobody is told when a new one is published: run the script again |
 | AND-004 | Done | `core/rules`, `core/testing`, `core/api-generated`, `ModuleBoundaryTest`, `AaruShellScreenshotTest`, `maestro/shell.yaml` | Every gate and the R8 build pass; the tab flow passes on the beta debug and the release build on an emulator. CI does not run the emulator flow |
 | AND-005 | Built, unverified | `core/data/session`, `SessionManagerTest`, `OpenedReporterTest`, `KeystoreTokenCipherTest` (device), `LenientEnumTest` | No screen signs in yet, so no real session or visit until M1; the `unknown` case is on every text enum but `LibraryStatus` |
 

@@ -20,12 +20,28 @@ maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro   # on an emulator 
 node ../scripts/generate-tokens.mjs    # after any design/tokens.json change
 ```
 
+## Changing a dependency
+
+Change the version in `gradle/libs.versions.toml`, then run `./scripts/update-dependencies.sh`.
+It downloads everything again into an empty cache (about ten minutes) and rewrites three things,
+all committed:
+
+- `gradle.lockfile` in each module: the version of every package, the indirect ones included.
+- `gradle/verification-metadata.xml`: the checksum of every file the build downloads. A file that
+  does not match stops the build.
+- `DEPENDENCIES.md`: licences and known vulnerabilities. The script fails when something in the
+  app has a known vulnerability or a licence other than Apache, MIT or BSD.
+
+Read the diff: a checksum is trusted the first time it is seen, so a package you did not expect
+is the thing to look for. "Dependency verification failed" without a version change means the
+file is not the one that was recorded; find out why before running the script.
+
 ## Modules
 
 | Module | What it holds |
 | --- | --- |
 | `app` | Entry point, navigation shell, Hilt graph, flavors `dev` / `beta` / `prod` |
-| `core/api-generated` | The `/v1` client generated from `openapi.yaml` (`src/generated`, committed); nothing by hand |
+| `core/api-generated` | The `/v1` client generated from `openapi.yaml` (`src/generated`, committed), and the reader its enums use |
 | `core/api` | The hand-written session, time zone and assistant-stream code around it |
 | `core/data` | The session, the token's safe place, the shared HTTP client; repositories from M1 on |
 | `core/rules` | The AaruCore rules the clients use, in Kotlin, with the same test cases |

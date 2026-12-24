@@ -24,6 +24,7 @@ AND-004. CI runs every gate below except the emulator flow, which is run by hand
 | `core/testing`: `ApiServerRule`, `MainDispatcherRule`; `ModuleBoundaryTest` in `app` | Done |
 | Screenshots of the shell (light, dark, 200% text, tablet), committed and compared in CI | Done |
 | `maestro/shell.yaml`: opens the app and taps every tab | Done, by hand on an emulator |
+| Locked versions, checksums of every download, licences and known vulnerabilities recorded | Done |
 | R8 release build | Done, 1.8 MB unsigned |
 | `scripts/generate-tokens.mjs`: three Android outputs; `--check` covers them | Done |
 | `scripts/brand-guard.sh`: Kotlin and Android XML rules, owl JSON copy path | Done |
@@ -89,8 +90,9 @@ APIs). When it exits with "Failed to find memory type for ColorBuffers", start i
 
 The Sonatype dependency check could not be used (its token is expired). The versions in
 `libs.versions.toml` are the latest stable ones on Maven Central and Google's Maven on
-2026-11-24; **none has been checked for known vulnerabilities or licence.** Do that (AND-003)
-before the first release build.
+2026-11-24. Licences and known vulnerabilities are in `DEPENDENCIES.md` (AND-003), and a change goes
+through `scripts/update-dependencies.sh`. Robolectric fetches its Android images itself, outside
+Gradle's checksums; they are used by tests only.
 
 ## 4. Things the scaffold taught, so nobody learns them twice
 
