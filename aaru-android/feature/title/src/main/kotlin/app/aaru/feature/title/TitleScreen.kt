@@ -53,6 +53,7 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.LoadFailed
 import app.aaru.design.Muted
+import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
 import app.aaru.design.RemoveDialog
 import app.aaru.design.ToastHost
@@ -93,6 +94,9 @@ internal fun TitleScreen(
         ) {
             when (content) {
                 TitleContent.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+
+                TitleContent.Gone ->
+                    OwlMessage(stringResource(R.string.title_gone), stringResource(R.string.title_gone_body))
 
                 is TitleContent.Missing ->
                     LoadFailed(stringResource(R.string.title_missing), words(content.why), on.onRetry)

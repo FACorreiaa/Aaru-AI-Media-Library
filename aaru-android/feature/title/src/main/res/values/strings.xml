@@ -3,6 +3,8 @@
     <string name="title_more">More</string>
     <string name="title_mark_show">Mark show watched</string>
     <string name="title_remove">Remove from library…</string>
+    <string name="title_gone">Not in your library</string>
+    <string name="title_gone_body">It was removed, here or on another device.</string>
     <string name="title_missing">This title didn\'t load</string>
     <string name="title_offline">Offline. Showing what this device has.</string>
     <string name="title_not_updated">This title could not be updated.</string>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -26,6 +27,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -121,10 +123,18 @@ private fun Filling(content: @Composable () -> Unit) {
 
 @Composable
 private fun Actions(actions: List<Action>, state: HistoryState, onAsk: (Action) -> Unit) {
+    val list = rememberLazyListState()
+    // The list holds on to the row it shows first, so what was just undone would land above the top, unseen.
+    val newest = actions.first().id
+    DisposableEffect(newest) {
+        if (!list.canScrollBackward) list.requestScrollToItem(0)
+        onDispose { }
+    }
     LazyColumn(
         Modifier
             .widthIn(max = WIDEST)
             .fillMaxHeight(),
+        state = list,
         contentPadding = PaddingValues(bottom = AaruSpace.xxlarge)
     ) {
         items(actions, key = { it.id.toString() }) { action ->

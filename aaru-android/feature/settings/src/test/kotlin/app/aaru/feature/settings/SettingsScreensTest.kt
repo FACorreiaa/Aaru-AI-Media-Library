@@ -2,7 +2,12 @@ package app.aaru.feature.settings
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -10,10 +15,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import app.aaru.api.generated.models.Action
 import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
 import com.github.takahirom.roborazzi.captureRoboImage
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -66,6 +73,18 @@ class SettingsScreensTest {
         history(full)
         compose.onNodeWithContentDescription("Undo: Added Inception to Plan to watch").assertDoesNotExist()
         compose.onNodeWithContentDescription("Undo: Undid: Added Inception to Plan to watch").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a new action shows at the top, and one read further down is not lost to it`() {
+        val many = (10L..40L).map { action(it, "add", "Added $it", Duration.ofHours(it)) }
+        var state by mutableStateOf(HistoryState(many, at = now))
+        show { HistoryScreen(state, SnackbarHostState(), HistoryCallbacks()) }
+        state = state.copy(actions = listOf(removed) + many)
+        compose.onNodeWithText("Removed Arrival").assertIsDisplayed()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Added 40"))
+        state = state.copy(actions = listOf(imported, removed) + many)
+        compose.onNodeWithText("Added 40").assertIsDisplayed()
     }
 
     @Test
