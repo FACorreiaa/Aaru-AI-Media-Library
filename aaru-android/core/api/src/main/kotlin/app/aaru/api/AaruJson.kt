@@ -1,6 +1,7 @@
 package app.aaru.api
 
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -33,6 +34,7 @@ public val AaruJson: Json =
             SerializersModule {
                 contextual(UuidSerializer)
                 contextual(OffsetDateTimeSerializer)
+                contextual(LocalDateSerializer)
                 contextual(DecimalSerializer)
             }
     }
@@ -65,6 +67,22 @@ internal object OffsetDateTimeSerializer : KSerializer<OffsetDateTime> {
         } catch (wrong: DateTimeParseException) {
             // Unwrapped, it would pass by everything that handles an answer it cannot read.
             throw SerializationException("not a time", wrong)
+        }
+    }
+}
+
+/** A day with no time, "2026-12-24". */
+internal object LocalDateSerializer : KSerializer<LocalDate> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("LocalDate", PrimitiveKind.STRING)
+
+    override fun serialize(encoder: Encoder, value: LocalDate) = encoder.encodeString(value.toString())
+
+    override fun deserialize(decoder: Decoder): LocalDate {
+        val text = decoder.decodeString()
+        return try {
+            LocalDate.parse(text)
+        } catch (wrong: DateTimeParseException) {
+            throw SerializationException("not a day", wrong)
         }
     }
 }

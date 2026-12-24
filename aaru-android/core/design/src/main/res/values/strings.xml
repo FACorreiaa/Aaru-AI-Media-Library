@@ -72,4 +72,27 @@
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
     <string name="back">Back</string>
+    <string name="duration_minutes">%1$dm</string>
+    <string name="duration_hours">%1$dh</string>
+    <string name="duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="airs_minutes">In %1$d min</string>
+    <plurals name="airs_hours">
+        <item quantity="one">In %1$d hour</item>
+        <item quantity="other">In %1$d hours</item>
+    </plurals>
+    <string name="airs_today">Today · New</string>
+    <string name="airs_tomorrow">Tomorrow</string>
+    <plurals name="airs_days">
+        <item quantity="one">In %1$d day</item>
+        <item quantity="other">In %1$d days</item>
+    </plurals>
+    <string name="add_title">Add %1$s: %2$s</string>
+    <string name="add_other">Choose another status</string>
+    <string name="in_library">In your library</string>
+    <string name="adding">Adding</string>
+    <string name="said_added">Added %1$s: %2$s</string>
+    <plurals name="left">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
+    </plurals>
 </resources>

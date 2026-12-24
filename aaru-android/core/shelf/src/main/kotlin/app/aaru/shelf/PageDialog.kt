@@ -1,4 +1,4 @@
-package app.aaru.feature.library
+package app.aaru.shelf
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +25,7 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.R as Design
 
 @Composable
-internal fun PageDialog(title: String, page: Int?, onSave: (Int) -> Unit, onCancel: () -> Unit) {
+public fun PageDialog(title: String, page: Int?, onSave: (Int) -> Unit, onCancel: () -> Unit) {
     val text = rememberTextFieldState(page?.toString().orEmpty())
     val focus = remember { FocusRequester() }
     val typed = text.text.toString().toIntOrNull()

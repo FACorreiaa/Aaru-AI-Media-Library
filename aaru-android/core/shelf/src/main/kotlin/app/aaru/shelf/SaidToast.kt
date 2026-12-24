@@ -1,4 +1,4 @@
-package app.aaru.feature.library
+package app.aaru.shelf
 
 import android.content.res.Resources
 import androidx.compose.material3.SnackbarHostState
@@ -13,6 +13,7 @@ import app.aaru.data.library.NowWrite
 import app.aaru.design.R as Design
 import app.aaru.design.Toast
 import app.aaru.design.ToastTone
+import app.aaru.design.label
 import app.aaru.design.markedWords
 import app.aaru.design.show
 import app.aaru.rules.MediaKind
@@ -22,12 +23,7 @@ import kotlinx.coroutines.flow.collectLatest
 
 /** Shows what each write came to, and takes back the one the user undoes. A removal is undone in History. */
 @Composable
-internal fun SaidToasts(
-    said: Flow<Said>,
-    toasts: SnackbarHostState,
-    onUndo: (UUID) -> Unit,
-    onHistory: () -> Unit = {}
-) {
+public fun SaidToasts(said: Flow<Said>, toasts: SnackbarHostState, onUndo: (UUID) -> Unit, onHistory: () -> Unit = {}) {
     val words = LocalResources.current
     val undo by rememberUpdatedState(onUndo)
     val history by rememberUpdatedState(onHistory)
@@ -38,7 +34,7 @@ internal fun SaidToasts(
     }
 }
 
-internal fun Said.toast(words: Resources): Toast {
+public fun Said.toast(words: Resources): Toast {
     val undoWord = undo?.let { words.getString(Design.string.undo) }
     return when (this) {
         is Said.Stepped -> Toast(message(words), actionLabel = undoWord)
@@ -48,6 +44,14 @@ internal fun Said.toast(words: Resources): Toast {
         } else {
             Toast(markedWords(words, result.entry, result.episodes), actionLabel = undoWord)
         }
+
+        is Said.Season -> if (undo == null) {
+            Toast(words.getString(Design.string.said_already), ToastTone.Quiet)
+        } else {
+            Toast(words.getString(R.string.said_season, number, title), actionLabel = undoWord)
+        }
+
+        is Said.Added -> Toast(words.getString(Design.string.said_added, title, words.getString(status.label(kind))))
 
         is Said.Removed -> Toast(
             words.getString(Design.string.removed, title),

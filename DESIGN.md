@@ -173,6 +173,13 @@ their days, "Insights →"). The figures stay smaller than Tonight's title, and 
 beside it shows no bars of its own: the week is drawn once (web, 2026-12-24). The side column
 keeps requests, the last import, status counts, the recap banner and lists.
 
+**Android (AND-030, 2026-12-24)** has the same page in one column: the heading and its line, Tonight, the
+user's rows, the last 7 days, the status counts (a tap opens Library on that status), then Discover. Tonight's
+art stands beside its words from 760 dp. A tick, a season and a Reading step each show the toast with Undo;
+"Not tonight" and "Not for me" say nothing, as on Apple. Offline it opens on the last load and says so. The
+composer, "Waiting for you", the last import, lists and the side column wait for their own milestones
+(`aaru-android/PLAN.md`, M3).
+
 ## 2. Intent preview (before it writes)
 
 Never let the agent mutate the library invisibly.

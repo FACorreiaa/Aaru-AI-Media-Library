@@ -9,6 +9,8 @@ import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
 import app.aaru.rules.NowItem
 import app.aaru.rules.NowSort
+import app.aaru.shelf.LibraryActions
+import app.aaru.shelf.Said
 import app.aaru.testing.MainDispatcherRule
 import app.cash.turbine.test
 import java.util.UUID
@@ -82,6 +84,17 @@ class LibraryViewModelTest {
         assertEquals(listOf("Dark"), model.state.value.content.names())
         val again = model(FakeLibrary(), saved).state.value.filter
         assertEquals(LibraryFilter(MediaKind.Show, LibraryStatus.finished), again)
+    }
+
+    @Test
+    fun `opened on a status it shows all of that, whatever was chosen before`() = runTest(main.dispatcher) {
+        val model = model(FakeLibrary(Shelf(everything)))
+        model.state.launchIn(backgroundScope)
+        model.choose(MediaKind.Book)
+        model.type("du")
+        model.open(LibraryStatus.finished)
+        assertEquals(LibraryFilter(status = LibraryStatus.finished), model.state.value.filter)
+        assertEquals(listOf("Dark", "In Rainbows"), model.state.value.content.names())
     }
 
     @Test

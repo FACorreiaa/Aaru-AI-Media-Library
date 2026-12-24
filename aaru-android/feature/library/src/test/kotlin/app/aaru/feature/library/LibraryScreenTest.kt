@@ -34,6 +34,11 @@ import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
 import app.aaru.rules.NowItem
 import app.aaru.rules.Position
+import app.aaru.shelf.Said
+import app.aaru.shelf.ShelfTitle
+import app.aaru.shelf.TitleSheet
+import app.aaru.shelf.TitleSheetContent
+import app.aaru.shelf.toast
 import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

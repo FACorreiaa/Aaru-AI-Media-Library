@@ -1,34 +1,51 @@
 package app.aaru.feature.library
 
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
+import app.aaru.shelf.SaidToasts
 import java.util.UUID
 
-/** The Library tab. It syncs each time it comes into view. */
+/**
+ * The Library tab. It syncs each time it comes into view. [asked] is a status another screen wants it opened
+ * on, every kind of it, and [onAsked] says that it has been.
+ */
 @Composable
 public fun LibraryRoute(
     onSearch: () -> Unit,
     onGroup: (NowGroup, MediaKind?, backlog: Boolean) -> Unit,
     onOpen: (UUID) -> Unit,
     onHistory: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    asked: LibraryStatus? = null,
+    onAsked: () -> Unit = {}
 ) {
     val model = hiltViewModel<LibraryViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val words = rememberTextFieldState()
     val toasts = remember { SnackbarHostState() }
+    val opened by rememberUpdatedState(onAsked)
+    LaunchedEffect(asked, model) {
+        if (asked != null) {
+            words.clearText()
+            model.open(asked)
+            opened()
+        }
+    }
     LaunchedEffect(words, model) { snapshotFlow { words.text.toString() }.collect(model::type) }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.refresh() }
     SaidToasts(model.said, toasts, model::undo, onHistory)

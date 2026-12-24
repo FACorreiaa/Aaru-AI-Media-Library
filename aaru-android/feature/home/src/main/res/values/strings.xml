@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="home_title">The Field</string>
+    <string name="home_search">Search for something to add</string>
+    <string name="home_failed">Couldn\'t load Home</string>
+    <string name="home_offline">Offline. Showing Home from the last load.</string>
+    <string name="home_not_updated">Home could not be refreshed.</string>
+    <string name="home_blank_title">Add something to see what\'s next</string>
+    <string name="home_empty_title">What\'s next?</string>
+    <string name="home_empty_body">What you are watching, reading and listening to, and what airs next, lands here.</string>
+    <string name="home_empty_search">Search</string>
+    <string name="home_empty_library">Your library</string>
+    <string name="home_open">Open its page</string>
+    <string name="home_all">All %1$d</string>
+
+    <string name="field_morning">%1$s morning</string>
+    <string name="field_evening">%1$s evening</string>
+    <string name="field_night">%1$s night</string>
+    <plurals name="field_in_progress">
+        <item quantity="one">%1$d in progress</item>
+        <item quantity="other">%1$d in progress</item>
+    </plurals>
+    <plurals name="field_airing">
+        <item quantity="one">%1$d airing today</item>
+        <item quantity="other">%1$d airing today</item>
+    </plurals>
+
+    <string name="tonight_title">Tonight</string>
+    <string name="tonight_also">Also tonight</string>
+    <string name="tonight_open">Open</string>
+    <string name="tonight_more">More for %1$s</string>
+    <string name="tonight_mark">Mark %1$s watched</string>
+    <string name="tonight_mark_of">Mark %1$s %2$s watched</string>
+    <string name="tonight_mark_season" tools:ignore="PluralsCandidate">Mark season %1$d watched</string>
+    <string name="tonight_not_tonight">Not tonight</string>
+    <string name="tonight_not_tonight_body">Set aside for today</string>
+    <string name="tonight_not_for_me">Not for me</string>
+    <string name="tonight_not_for_me_body">Ranked lower for 14 days</string>
+    <string name="last_aired">Last one aired</string>
+    <string name="season_finale">Season finale</string>
+    <string name="airs_at">Airs %1$s</string>
+    <string name="airs_at_some_time_today">Airs today</string>
+    <string name="premiere">Premiere</string>
+    <string name="finale">Finale</string>
+
+    <string name="row_continue">Continue watching</string>
+    <string name="row_reading">Reading</string>
+    <string name="row_listening">Listening</string>
+    <string name="row_airing">Airing soon</string>
+    <string name="row_start">Start watching</string>
+    <string name="row_unfinished">Unfinished</string>
+    <string name="resume_at">Resume at %1$s</string>
+    <plurals name="paused">
+        <item quantity="one">Paused %1$d week</item>
+        <item quantity="other">Paused %1$d weeks</item>
+    </plurals>
+
+    <string name="week_title">Last 7 days</string>
+    <plurals name="week_episodes">
+        <item quantity="one">episode</item>
+        <item quantity="other">episodes</item>
+    </plurals>
+    <string name="week_time">watched</string>
+    <string name="week_finished">finished</string>
+    <plurals name="week_days">
+        <item quantity="one">active day</item>
+        <item quantity="other">active days</item>
+    </plurals>
+    <string name="counts_open">Show these in Library</string>
+
+    <string name="discover_title">Discover</string>
+    <string name="discover_body">What is out there, the same for everyone.</string>
+    <string name="release_out">Out now</string>
+    <string name="release_today">Today</string>
+</resources>

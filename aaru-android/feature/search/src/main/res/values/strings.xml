@@ -14,11 +14,6 @@
     <string name="search_none_of_all">No films, shows or anime match.</string>
     <string name="search_elsewhere">Search %1$s for “%2$s”</string>
     <string name="search_add">Add</string>
-    <string name="search_add_title">Add %1$s: %2$s</string>
-    <string name="search_add_other">Choose another status</string>
-    <string name="search_in_library">In your library</string>
-    <string name="search_adding">Adding</string>
-    <string name="search_added">Added %1$s: %2$s</string>
     <string name="search_not_added">%1$s was not added. Try again.</string>
     <string name="search_open">Open its page</string>
 </resources>

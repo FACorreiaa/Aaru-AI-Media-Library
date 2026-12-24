@@ -252,7 +252,7 @@ private fun TitleBar(room: TitleContent.Room?, on: TitleCallbacks) {
         actions = {
             if (room != null) {
                 IconButton({ menu = true }) {
-                    Icon(painterResource(R.drawable.ic_more), stringResource(R.string.title_more))
+                    Icon(painterResource(Design.drawable.ic_more), stringResource(R.string.title_more))
                 }
                 DropdownMenu(menu, { menu = false }) {
                     if (room.isShow && room.run == null && room.entry.canMarkWatched) {

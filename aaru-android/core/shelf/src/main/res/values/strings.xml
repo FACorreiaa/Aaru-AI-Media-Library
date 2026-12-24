@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_open_title">Open its page</string>
+    <string name="library_open_actions">Show what you can do with it</string>
+    <plurals name="position_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="position_started">Just started</string>
+    <string name="position_watching">Watching</string>
+    <string name="position_listening">Listening</string>
+    <string name="position_rewatching">Rewatching</string>
+    <string name="position_rereading">Rereading</string>
+    <string name="now_next">Next %1$s</string>
+    <string name="now_mark_episode">Mark %1$s watched</string>
+    <string name="now_read_chapter">Read ch. %1$d</string>
+    <string name="now_update_page">Update page</string>
+    <string name="now_mark_watched">Mark watched</string>
+    <string name="now_mark_read">Mark read</string>
+    <string name="now_mark_listened">Mark listened</string>
+    <string name="now_page">Page</string>
+    <string name="now_page_question">Which page of %1$s are you on?</string>
+    <string name="item_mark_show">Mark show watched</string>
+    <string name="item_remove">Remove from library…</string>
+    <string name="said_episode">Marked %1$s of %2$s watched</string>
+    <string name="said_season">Marked season %1$d of %2$s watched</string>
+    <string name="said_chapter">Read ch. %1$d of %2$s</string>
+    <string name="said_page">On page %1$d of %2$s</string>
+    <string name="said_read">Marked %1$s read</string>
+    <string name="said_listened">Marked %1$s listened</string>
+</resources>

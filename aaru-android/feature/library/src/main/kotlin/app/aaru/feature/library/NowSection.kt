@@ -27,6 +27,8 @@ import app.aaru.design.SectionTitle
 import app.aaru.design.StaysAtStart
 import app.aaru.rules.NowItem
 import app.aaru.rules.NowTitles
+import app.aaru.shelf.NowCard
+import app.aaru.shelf.TitleTaps
 
 /** One group's newest few, in a strip on a phone and a grid on anything wider. */
 @Composable

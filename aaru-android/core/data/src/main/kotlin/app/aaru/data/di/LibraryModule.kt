@@ -9,6 +9,10 @@ import app.aaru.data.catalog.CatalogRepository
 import app.aaru.data.catalog.CatalogSearch
 import app.aaru.data.history.Journal
 import app.aaru.data.history.JournalRepository
+import app.aaru.data.home.Home
+import app.aaru.data.home.HomeDao
+import app.aaru.data.home.HomeFeed
+import app.aaru.data.home.HomeRepository
 import app.aaru.data.library.Library
 import app.aaru.data.library.LibraryDao
 import app.aaru.data.library.LibraryDatabase
@@ -26,6 +30,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import java.time.Clock
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -46,6 +51,13 @@ internal abstract class LibraryBindings {
     abstract fun pages(titles: TitleRepository): TitlePages
 
     @Binds
+    abstract fun home(home: HomeRepository): Home
+
+    @Binds
+    @IntoSet
+    abstract fun homeParts(home: HomeFeed): SessionScoped
+
+    @Binds
     @IntoSet
     abstract fun shelf(shelf: SyncedShelf): SessionScoped
 }
@@ -55,14 +67,23 @@ internal abstract class LibraryBindings {
 internal object LibraryModule {
     @Provides
     @Singleton
-    fun dao(@ApplicationContext context: Context, @IoDispatcher io: CoroutineDispatcher): LibraryDao = Room
+    fun database(@ApplicationContext context: Context, @IoDispatcher io: CoroutineDispatcher): LibraryDatabase = Room
         .databaseBuilder(context, LibraryDatabase::class.java, "library.db")
         // Android's own SQLite: nothing native to ship.
         .setDriver(AndroidSQLiteDriver())
         .setQueryCoroutineContext(io)
         .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
-        .library()
+
+    @Provides
+    fun libraryDao(database: LibraryDatabase): LibraryDao = database.library()
+
+    @Provides
+    fun homeDao(database: LibraryDatabase): HomeDao = database.home()
+
+    /** The time where the user is. */
+    @Provides
+    fun clock(): Clock = Clock.systemDefaultZone()
 
     @Provides
     @Singleton

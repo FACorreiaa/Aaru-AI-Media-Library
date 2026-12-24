@@ -48,7 +48,7 @@ public fun SearchRoute(onClose: () -> Unit, onOpen: (CatalogHit, UUID?) -> Unit,
                 when (val failure = added.failure) {
                     null -> {
                         val status = words.getString(added.status.label(added.hit.kind))
-                        Toast(words.getString(R.string.search_added, title, status))
+                        Toast(words.getString(Design.string.said_added, title, status))
                     }
 
                     CallResult.Offline -> Toast(words.getString(Design.string.offline), ToastTone.Problem)

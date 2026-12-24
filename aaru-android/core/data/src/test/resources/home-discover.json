@@ -1,0 +1,206 @@
+{
+  "rows": [
+    {
+      "id": "tv_trending",
+      "items": [
+        {
+          "ids": {
+            "tmdb": "1396"
+          },
+          "isAnime": false,
+          "libraryItemId": "D91A451F-3312-433F-8FFF-8E1213FE032B",
+          "overview": "Breaking Bad (2008).",
+          "posterUrl": "http://127.0.0.1:9555/img/w500/t1396.svg",
+          "releaseDate": "2008-01-20",
+          "title": "Breaking Bad",
+          "type": "show",
+          "year": 2008
+        },
+        {
+          "ids": {
+            "tmdb": "1399"
+          },
+          "isAnime": false,
+          "overview": "Game of Thrones (2011).",
+          "posterUrl": "http://127.0.0.1:9555/img/w500/t1399.svg",
+          "releaseDate": "2011-01-20",
+          "title": "Game of Thrones",
+          "type": "show",
+          "year": 2011
+        }
+      ],
+      "kind": "show",
+      "title": "Trending shows"
+    },
+    {
+      "id": "anime_season",
+      "items": [
+        {
+          "ids": {
+            "tmdb": "4607"
+          },
+          "isAnime": true,
+          "libraryItemId": "CBD3D6A2-429F-4274-BFA8-BADA94BEB0DC",
+          "overview": "A Very Long Anime (1999).",
+          "posterUrl": "http://127.0.0.1:9555/img/w500/t4607.svg",
+          "releaseDate": "1999-01-20",
+          "title": "A Very Long Anime",
+          "type": "show",
+          "year": 1999
+        }
+      ],
+      "kind": "anime",
+      "note": "AniList is down, so these come from TMDB for now.",
+      "title": "Fall 2026 anime"
+    },
+    {
+      "id": "movies_trending",
+      "items": [
+        {
+          "ids": {
+            "tmdb": "603"
+          },
+          "isAnime": false,
+          "libraryItemId": "110050CD-5481-451A-9E80-51F8FFFBE656",
+          "overview": "The Matrix (1999).",
+          "posterUrl": "http://127.0.0.1:9555/img/w500/m603.svg",
+          "releaseDate": "1999-06-15",
+          "title": "The Matrix",
+          "type": "movie",
+          "year": 1999
+        },
+        {
+          "ids": {
+            "tmdb": "27205"
+          },
+          "isAnime": false,
+          "overview": "Inception (2010).",
+          "posterUrl": "http://127.0.0.1:9555/img/w500/m27205.svg",
+          "releaseDate": "2010-06-15",
+          "title": "Inception",
+          "type": "movie",
+          "year": 2010
+        }
+      ],
+      "kind": "film",
+      "title": "Trending movies"
+    },
+    {
+      "id": "tv_on_air",
+      "items": [
+        {
+          "ids": {
+            "tmdb": "1396"
+          },
+          "isAnime": false,
+          "libraryItemId": "D91A451F-3312-433F-8FFF-8E1213FE032B",
+          "overview": "Breaking Bad (2008).",
+          "posterUrl": "http://127.0.0.1:9555/img/w500/t1396.svg",
+          "releaseDate": "2008-01-20",
+          "title": "Breaking Bad",
+          "type": "show",
+          "year": 2008
+        },
+        {
+          "ids": {
+            "tmdb": "1399"
+          },
+          "isAnime": false,
+          "overview": "Game of Thrones (2011).",
+          "posterUrl": "http://127.0.0.1:9555/img/w500/t1399.svg",
+          "releaseDate": "2011-01-20",
+          "title": "Game of Thrones",
+          "type": "show",
+          "year": 2011
+        }
+      ],
+      "kind": "show",
+      "title": "On the air"
+    },
+    {
+      "id": "anime_trending",
+      "items": [
+        {
+          "ids": {
+            "tmdb": "4607"
+          },
+          "isAnime": true,
+          "libraryItemId": "CBD3D6A2-429F-4274-BFA8-BADA94BEB0DC",
+          "overview": "A Very Long Anime (1999).",
+          "posterUrl": "http://127.0.0.1:9555/img/w500/t4607.svg",
+          "releaseDate": "1999-01-20",
+          "title": "A Very Long Anime",
+          "type": "show",
+          "year": 1999
+        }
+      ],
+      "kind": "anime",
+      "note": "AniList is down, so these come from TMDB for now.",
+      "title": "Trending anime"
+    },
+    {
+      "id": "tv_new",
+      "items": [
+        {
+          "ids": {
+            "tmdb": "1396"
+          },
+          "isAnime": false,
+          "libraryItemId": "D91A451F-3312-433F-8FFF-8E1213FE032B",
+          "overview": "Breaking Bad (2008).",
+          "posterUrl": "http://127.0.0.1:9555/img/w500/t1396.svg",
+          "releaseDate": "2008-01-20",
+          "title": "Breaking Bad",
+          "type": "show",
+          "year": 2008
+        },
+        {
+          "ids": {
+            "tmdb": "1399"
+          },
+          "isAnime": false,
+          "overview": "Game of Thrones (2011).",
+          "posterUrl": "http://127.0.0.1:9555/img/w500/t1399.svg",
+          "releaseDate": "2011-01-20",
+          "title": "Game of Thrones",
+          "type": "show",
+          "year": 2011
+        }
+      ],
+      "kind": "show",
+      "title": "New shows"
+    },
+    {
+      "id": "movies_in_theaters",
+      "items": [
+        {
+          "ids": {
+            "tmdb": "603"
+          },
+          "isAnime": false,
+          "libraryItemId": "110050CD-5481-451A-9E80-51F8FFFBE656",
+          "overview": "The Matrix (1999).",
+          "posterUrl": "http://127.0.0.1:9555/img/w500/m603.svg",
+          "releaseDate": "1999-06-15",
+          "title": "The Matrix",
+          "type": "movie",
+          "year": 1999
+        },
+        {
+          "ids": {
+            "tmdb": "27205"
+          },
+          "isAnime": false,
+          "overview": "Inception (2010).",
+          "posterUrl": "http://127.0.0.1:9555/img/w500/m27205.svg",
+          "releaseDate": "2010-06-15",
+          "title": "Inception",
+          "type": "movie",
+          "year": 2010
+        }
+      ],
+      "kind": "film",
+      "title": "In theaters"
+    }
+  ]
+}

@@ -29,13 +29,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
 import app.aaru.design.LoadFailed
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
 import app.aaru.design.ToastHost
 import app.aaru.rules.kind
+import app.aaru.shelf.ShelfTitle
+import app.aaru.shelf.TitleSheet
+import app.aaru.shelf.TitleTaps
+import app.aaru.shelf.failureWords
 
 /** The whole library: what the user is in the middle of, then every title, narrowed by kind, status and words. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,7 +73,7 @@ internal fun LibraryScreen(
                 LibraryContent.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
                 is LibraryContent.Failed -> Filling {
-                    LoadFailed(stringResource(R.string.library_failed_title), words(content.why), on.onRefresh)
+                    LoadFailed(stringResource(R.string.library_failed_title), failureWords(content.why), on.onRefresh)
                 }
 
                 LibraryContent.Empty -> Filling {
@@ -134,10 +137,4 @@ internal fun RowsButton(showsRows: Boolean, onRows: (Boolean) -> Unit) {
             stringResource(if (showsRows) R.string.library_show_posters else R.string.library_show_rows)
         )
     }
-}
-
-@Composable
-internal fun words(why: CallResult.Failure): String = when (why) {
-    CallResult.Offline -> stringResource(Design.string.offline)
-    is CallResult.Refused -> why.message ?: stringResource(Design.string.went_wrong)
 }
