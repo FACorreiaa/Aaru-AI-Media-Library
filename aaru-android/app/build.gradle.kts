@@ -56,6 +56,7 @@ dependencies {
     implementation(project(":core:api"))
     implementation(project(":core:data"))
     implementation(project(":core:design"))
+    implementation(project(":feature:welcome"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

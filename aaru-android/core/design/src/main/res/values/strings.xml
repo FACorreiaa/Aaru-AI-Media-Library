@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="owl_description">Aaru\'s mascot, a small white robot owl with glowing amber eyes</string>
+    <string name="wordmark_description">Aaru</string>
+    <string name="working">Working</string>
+</resources>

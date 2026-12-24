@@ -12,8 +12,8 @@ in `local.properties` (git-ignored): `sdk.dir=/path/to/sdk`.
 ./gradlew :app:assembleDevDebug        # dev: talks to a server on this machine (10.0.2.2:8080)
 ./gradlew :app:assembleBetaDebug       # beta: production API, installs beside prod
 ./gradlew test                         # unit tests
-./gradlew :app:verifyRoborazziDevDebug # screenshots against src/test/screenshots (record: recordRoborazziDevDebug)
-maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro   # on an emulator with the app installed
+./gradlew :app:verifyRoborazziDevDebug :feature:welcome:verifyRoborazziDebug   # screenshots against src/test/screenshots (record: recordRoborazzi…)
+maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro   # signs in on an emulator; the server it needs is in maestro/sign-in.yaml
 ./gradlew spotlessCheck detekt :app:lintBetaDebug   # format, static analysis, Android Lint
 ./gradlew spotlessApply                # rewrites files
 ./gradlew :core:api-generated:generateApi   # after any openapi.yaml change; commit the result
@@ -43,10 +43,11 @@ file is not the one that was recorded; find out why before running the script.
 | `app` | Entry point, navigation shell, Hilt graph, flavors `dev` / `beta` / `prod` |
 | `core/api-generated` | The `/v1` client generated from `openapi.yaml` (`src/generated`, committed), and the reader its enums use |
 | `core/api` | The hand-written session, time zone and assistant-stream code around it |
-| `core/data` | The session, the token's safe place, the shared HTTP client; repositories from M1 on |
+| `core/data` | The session, signing in, the token's safe place, the shared HTTP client; repositories |
 | `core/rules` | The AaruCore rules the clients use, in Kotlin, with the same test cases |
 | `core/testing` | What every module's tests share: a stand-in server, the main-thread rule |
-| `core/design` | `Tokens.gen.kt` and `colors.gen.xml` (generated from `design/tokens.json`), `AaruTheme` |
+| `core/design` | `Tokens.gen.kt` and `colors.gen.xml` (generated from `design/tokens.json`), `AaruTheme`, the owl and the wordmark, shared components |
+| `feature/welcome` | What a signed-out device shows: Welcome and email sign-in |
 | `build-logic` | Convention plugins: `aaru.android.application`, `aaru.android.library`, `aaru.android.compose`, `aaru.kotlin.jvm`, `aaru.hilt`, `aaru.serialization`, `aaru.openapi`, `aaru.quality`, `aaru.coverage`, `aaru.screenshots` |
 
 ## Rules

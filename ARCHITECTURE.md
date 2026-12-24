@@ -1385,7 +1385,7 @@ snapshot.
 
 Kotlin and Jetpack Compose (owner, 2026-11-24), a pure `/v1` client with the same features and
 behaviour as the Apple app. The plan, the server work it needs and every `AND-` item are in
-`aaru-android/PLAN.md`; so far it is a scaffold.
+`aaru-android/PLAN.md`; so far it signs in and shows an empty shell.
 
 - Modules: `app` (shell, navigation, Hilt), `core/api-generated` (the `/v1` client generated from
   `openapi.yaml` and committed), `core/api` (hand-written session, time zone and assistant-stream

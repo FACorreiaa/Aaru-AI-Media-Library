@@ -1,0 +1,63 @@
+# A signed-out launch shows Welcome, an emailed code signs in, and every tab answers. It needs a server
+# on this machine (its usual settings) with a review account, whose code is fixed and never emailed:
+#   cd aaru-server-v2 && REVIEW_EMAIL=reviewer@example.com REVIEW_CODE=424242 RESEND_API_KEY=unused \
+#     MAGIC_LINK_BASE_URL=http://localhost go run ./cmd/aaru
+#   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro   (the dev flavor)
+# "Selected" is on the tab, which holds its name.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Continue with email"
+    timeout: 30000
+- tapOn: "Continue with email"
+- assertVisible: "Sign in with email"
+- inputText: "reviewer@example.com"
+- tapOn: "Send code"
+- extendedWaitUntil:
+    visible: "Check your email"
+    timeout: 15000
+- inputText: "000000"
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "This code is wrong, expired, or already used."
+    timeout: 15000
+- eraseText: 6
+- inputText: "424242"
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible:
+      selected: true
+      containsDescendants:
+        - text: "Home"
+    timeout: 30000
+- tapOn: "Discover"
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: "Discover"
+- tapOn: "Library"
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: "Library"
+- tapOn: "Calendar"
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: "Calendar"
+- tapOn: "More"
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: "More"
+# The session outlives the app.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      selected: true
+      containsDescendants:
+        - text: "Home"
+    timeout: 30000

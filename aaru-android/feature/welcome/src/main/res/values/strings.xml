@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_privacy">Private by default. No ads, no feed.</string>
+    <string name="welcome_headline">Everything you watch, read and follow.</string>
+    <string name="welcome_headline_end">One calm library.</string>
+    <string name="welcome_body">TV shows, movies, anime, manga, books, music and sports in one private library. Bring your history, leave whenever you like.</string>
+    <string name="welcome_pillar_library">One library, five plain statuses</string>
+    <string name="welcome_pillar_private">Private by default. No public profile, no ads</string>
+    <string name="welcome_pillar_import">Bring your history from Trakt, IMDb, Letterboxd and Goodreads</string>
+    <string name="welcome_signed_out">You were signed out. Sign in again.</string>
+    <string name="welcome_email">Continue with email</string>
+    <string name="welcome_terms">Terms</string>
+    <string name="welcome_privacy_policy">Privacy</string>
+
+    <string name="email_cancel">Cancel</string>
+    <string name="email_title">Sign in with email</string>
+    <string name="email_body">We\'ll email you a six-digit code. No password.</string>
+    <string name="email_label">Email</string>
+    <string name="email_example">you@example.com</string>
+    <string name="email_send">Send code</string>
+    <string name="email_sent_title">Check your email</string>
+    <string name="email_sent_body">We sent a six-digit code to %1$s. It works once, for 15 minutes.</string>
+    <string name="email_code_label">Code</string>
+    <string name="email_code_example">123 456</string>
+    <string name="email_sign_in">Sign in</string>
+    <string name="email_start_over">Use a different email or send a new code</string>
+    <string name="email_offline">Aaru could not reach the server. Check your connection and try again.</string>
+    <string name="email_failed">Something went wrong. Try again.</string>
+</resources>
