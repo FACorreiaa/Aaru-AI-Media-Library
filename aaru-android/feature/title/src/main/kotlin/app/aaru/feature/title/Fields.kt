@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -26,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -33,7 +35,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import app.aaru.design.AaruSpace
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
 
@@ -65,6 +66,7 @@ internal fun NumberField(
     val field = rememberDraft(saved?.toString().orEmpty())
     val typed = field.text.toString().toIntOrNull()?.takeIf { it <= most }
     val changed = typed != null && typed != saved
+    val focus = LocalFocusManager.current
     val save = { if (typed != null && changed) onSave(typed) }
     FlowRow(
         modifier.fillMaxWidth(),
@@ -78,7 +80,11 @@ internal fun NumberField(
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (changed) {
                 val name = stringResource(R.string.number_save, label)
-                TextButton(save, Modifier.semantics { contentDescription = name }) {
+                val saveAndClose = {
+                    save()
+                    focus.clearFocus()
+                }
+                TextButton(saveAndClose, Modifier.semantics { contentDescription = name }) {
                     Text(stringResource(Design.string.save))
                 }
             }
@@ -101,11 +107,29 @@ internal fun NumberField(
     }
 }
 
+/** Its Save stands by the heading, which the keyboard leaves in view. */
 @Composable
 internal fun NotesField(saved: String, onSave: (String) -> Unit, modifier: Modifier = Modifier) {
     val field = rememberDraft(saved)
+    val focus = LocalFocusManager.current
     val name = stringResource(R.string.notes)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(AaruSpace.small)) {
+    Column(modifier) {
+        FlowRow(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
+            PanelTitle(name)
+            if (field.text.trim().toString() != saved) {
+                val save = {
+                    onSave(field.text.toString())
+                    focus.clearFocus()
+                }
+                TextButton(save) { Text(stringResource(R.string.notes_save)) }
+            }
+        }
         OutlinedTextField(
             state = field,
             modifier = Modifier
@@ -115,9 +139,6 @@ internal fun NotesField(saved: String, onSave: (String) -> Unit, modifier: Modif
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 8),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
         )
-        if (field.text.trim().toString() != saved) {
-            TextButton({ onSave(field.text.toString()) }) { Text(stringResource(R.string.notes_save)) }
-        }
     }
 }
 

@@ -80,7 +80,8 @@ internal fun TitleScreen(
         onEpisode = { shown = it.season to it.number }
     )
     Scaffold(
-        modifier,
+        // Around all of it, so a toast stands over the keyboard too.
+        modifier.imePadding(),
         topBar = { TitleBar(room, on) },
         snackbarHost = { ToastHost(toasts) },
         contentWindowInsets = WindowInsets()
@@ -89,7 +90,6 @@ internal fun TitleScreen(
             Modifier
                 .padding(inside)
                 .fillMaxSize()
-                .imePadding()
         ) {
             when (content) {
                 TitleContent.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
@@ -179,8 +179,13 @@ private fun LazyGridScope.part(key: String, content: @Composable () -> Unit) = w
 }
 
 private fun LazyGridScope.top(room: TitleContent.Room, on: TitleCallbacks, wide: Boolean) {
-    room.behind?.let { why -> part("behind") { Behind(why) } }
-    part("hero") { if (room.kind == MediaKind.Music) AlbumHeader(room) else TitleHero(room, wide) }
+    part("hero") {
+        // One item: a line put in above the first would be scrolled past before anyone saw it.
+        Column(verticalArrangement = Arrangement.spacedBy(AaruSpace.medium)) {
+            room.behind?.let { Behind(it) }
+            if (room.kind == MediaKind.Music) AlbumHeader(room) else TitleHero(room, wide)
+        }
+    }
     part("next") { NextStep(room, on) }
 }
 

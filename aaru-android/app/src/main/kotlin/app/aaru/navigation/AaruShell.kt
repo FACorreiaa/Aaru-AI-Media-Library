@@ -1,6 +1,8 @@
 package app.aaru.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
@@ -12,6 +14,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -19,6 +22,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +44,7 @@ import app.aaru.feature.library.LibraryRoute
 import app.aaru.feature.library.NowGroupRoute
 import app.aaru.feature.title.TitleRoute
 import java.util.UUID
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
@@ -77,7 +84,7 @@ fun AaruShell(onSearch: () -> Unit, modifier: Modifier = Modifier) {
         }
     ) {
         val under = if (selected == AppTab.Home) emptyList() else entries.getValue(AppTab.Home)
-        Box {
+        Box(Modifier.overTheTabs()) {
             NavDisplay(
                 entries = under + entries.getValue(selected),
                 onBack = { if (stack.size > 1) stack.close() else selected = AppTab.Home }
@@ -120,6 +127,15 @@ private fun screens(stack: NavBackStack<NavKey>, onSearch: () -> Unit, onRemoved
             )
         }
     }
+
+/** Tells the screens inside how much of the window's foot the tabs take, which the keyboard then covers first. */
+@Composable
+private fun Modifier.overTheTabs(): Modifier {
+    var tabs by remember { mutableIntStateOf(0) }
+    return onGloballyPositioned { here ->
+        tabs = (here.findRootCoordinates().size.height - here.boundsInRoot().bottom).roundToInt()
+    }.consumeWindowInsets(WindowInsets(bottom = tabs))
+}
 
 private fun NavBackStack<NavKey>.toStart() {
     while (size > 1) removeAt(lastIndex)

@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasContentDescription
@@ -231,8 +232,10 @@ class TitleScreenTest {
 
     @Test
     fun `episodes that did not load say so, and never read as none`() {
-        show(room(severance, null).copy(failed = CallResult.Offline, behind = CallResult.Offline))
-        compose.onNodeWithText("Offline. Showing what this device has.").assertExists()
+        show(room(severance, null))
+        compose.waitForIdle()
+        content = room(severance, null).copy(failed = CallResult.Offline, behind = CallResult.Offline)
+        compose.onNodeWithText("Offline. Showing what this device has.").assertIsDisplayed()
         scrollTo(hasText("Episodes didn’t load") or hasText("Episodes didn't load"))
         content = TitleContent.Missing(CallResult.Refused(null))
         compose.onNodeWithText("This title didn't load").assertExists()

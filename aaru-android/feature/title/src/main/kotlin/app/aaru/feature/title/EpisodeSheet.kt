@@ -12,7 +12,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +47,12 @@ internal fun EpisodeSheet(
     onClose: () -> Unit
 ) {
     val episode = room.title?.episode(shown) ?: return
-    ModalBottomSheet(onDismissRequest = onClose, containerColor = AaruTheme.colors.paper) {
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        // At half height the way to the next episode would be under the edge.
+        sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
+        containerColor = AaruTheme.colors.paper
+    ) {
         EpisodeSheetContent(room, episode, onTick, onShow)
     }
 }

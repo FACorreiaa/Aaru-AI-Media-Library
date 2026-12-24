@@ -93,8 +93,5 @@ internal fun SwitchRow(
 
 @Composable
 internal fun NotesPanel(notes: String?, onNote: (String) -> Unit, modifier: Modifier = Modifier) {
-    Panel(modifier) {
-        PanelTitle(stringResource(R.string.notes))
-        NotesField(notes.orEmpty(), onNote)
-    }
+    Panel(modifier) { NotesField(notes.orEmpty(), onNote) }
 }
