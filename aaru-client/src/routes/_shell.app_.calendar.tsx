@@ -469,15 +469,13 @@ function Calendar() {
             <h1 class="font-display text-4xl font-medium tracking-tight">
               Calendar
             </h1>
-            <p class="mt-1 text-sm text-muted" aria-live="polite">
+            <p class="mt-1 min-h-5 text-sm text-muted" aria-live="polite">
               <Show
                 when={view() === 'week' && weekDays().length}
                 fallback={
                   view() === 'missed'
                     ? 'Aired in the last four weeks, not watched yet'
-                    : filter().group === 'channel'
-                      ? 'Your shows, by where they air'
-                      : 'Your shows, by the day they air'
+                    : null
                 }
               >
                 {rangeLabel(weekDays()[0], weekDays()[6])}

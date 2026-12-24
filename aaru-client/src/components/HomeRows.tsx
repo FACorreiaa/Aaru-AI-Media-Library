@@ -500,12 +500,6 @@ export function DiscoverCard(props: {
           >
             <Poster url={h().posterUrl} kind={kind()} />
             <DateBadge />
-            <span
-              class="absolute top-1.5 right-1.5 grid h-6 w-6 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent"
-              aria-hidden="true"
-            >
-              ✓
-            </span>
           </Link>
         )}
       </Show>

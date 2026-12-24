@@ -140,7 +140,7 @@ function GroupsShell() {
         <NameDialog
           title="New group"
           label="Name"
-          hint="A small place to talk with friends. It starts with #general, and only friends you invite can join."
+          hint="Only friends you invite can join."
           submit="Create"
           onSubmit={async (name) => {
             const created = await createGroup({ data: { name } })

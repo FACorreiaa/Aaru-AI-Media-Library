@@ -75,10 +75,7 @@ export function MemberList(props: { class?: string }) {
         <section class="px-2 pt-4">
           <h3 class="px-2 pb-1 eyebrow">Assistant</h3>
           <details class="group/aaru rounded-lg px-2 py-1.5 hover:bg-surface open:bg-surface">
-            <summary
-              title="Aaru reads this channel's recent group messages, and your own library when it helps. It can't change anything."
-              class="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden"
-            >
+            <summary class="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
               <AaruAvatar size="sm" />
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-sm font-medium">Aaru</span>

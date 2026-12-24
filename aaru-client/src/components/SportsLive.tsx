@@ -62,7 +62,7 @@ function LockScreen() {
               </div>
               <Crest code="CHE" />
             </div>
-            <p class="mt-3 text-center text-2xs font-medium tracking-[0.14em] uppercase opacity-70">
+            <p class="mt-3 text-center text-2xs font-medium opacity-70">
               Premier League
             </p>
           </div>

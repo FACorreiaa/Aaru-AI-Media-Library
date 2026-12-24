@@ -25,10 +25,6 @@ function WorldsPage() {
         <h1 class="mt-4 font-display text-4xl font-medium tracking-tight">
           Worlds
         </h1>
-        <p class="mt-2 max-w-prose text-muted">
-          The larger stories your library is part of, across books, films, shows
-          and more, and how far you are through each.
-        </p>
         <Show
           when={worlds().length > 0}
           fallback={

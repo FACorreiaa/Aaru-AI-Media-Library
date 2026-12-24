@@ -70,7 +70,6 @@ function MusicPage() {
     <KindPage
       kind="album"
       title="Music"
-      blurb="Your albums, what is new and coming, concerts, and what you have been playing."
       entries={loaded().entries}
       rows={loaded().rows}
       rowsProblem={loaded().rowsProblem}

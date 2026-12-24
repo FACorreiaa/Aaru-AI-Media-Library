@@ -198,9 +198,6 @@ function DiscoverPage() {
         >
           Discover
         </h1>
-        <p class="mt-2 text-muted">
-          What is out, coming, and airing now. Add anything in one tap.
-        </p>
 
         <Segmented
           label="Discover view"
