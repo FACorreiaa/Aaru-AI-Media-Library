@@ -1,0 +1,233 @@
+{
+  "deleted": [],
+  "items": [
+    {
+      "addedAt": "2026-12-24T00:09:44Z",
+      "canRevisit": false,
+      "id": "D706E0FA-1BAF-436D-881F-E106FED9AFE5",
+      "inBacklog": false,
+      "isOwned": false,
+      "mangaProgress": {
+        "chapter": 112,
+        "volume": 12
+      },
+      "revisitCount": 0,
+      "status": "in_progress",
+      "title": {
+        "backdropUrl": "https://s4.anilist.co/file/anilistcdn/media/manga/banner/30002-3TuoSMl20fUX.jpg",
+        "byline": "Kentarou Miura, Studio Gaga",
+        "id": "9084B9E9-8D9B-46BE-8DAA-576F15B028F8",
+        "ids": {
+          "anilist": "30002",
+          "mal": "2"
+        },
+        "isAnime": false,
+        "originalTitle": "ベルセルク",
+        "posterUrl": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30002-Cul4OeN7bYtn.jpg",
+        "title": "Berserk",
+        "type": "manga",
+        "year": 1989
+      },
+      "updatedAt": "2026-12-24T00:10:03Z"
+    },
+    {
+      "addedAt": "2026-12-24T00:09:45Z",
+      "canRevisit": true,
+      "finishedAt": "2026-12-24T00:09:45Z",
+      "id": "FCD77BF3-91F4-4AB8-AB2C-02EAE46F2320",
+      "inBacklog": false,
+      "isOwned": false,
+      "notes": "Read twice.",
+      "rating": 8.5,
+      "revisitCount": 0,
+      "status": "finished",
+      "title": {
+        "byline": "Susanna Clarke",
+        "id": "9D8D2DE2-478A-40AC-98EB-80A31DC177ED",
+        "ids": {
+          "isbn": "9782221250242",
+          "openLibrary": "OL20893680W"
+        },
+        "isAnime": false,
+        "pageCount": 272,
+        "posterUrl": "https://covers.openlibrary.org/b/id/10226290-L.jpg",
+        "title": "Piranesi",
+        "type": "book",
+        "year": 2020
+      },
+      "updatedAt": "2026-12-24T00:10:03Z"
+    },
+    {
+      "addedAt": "2026-12-24T00:09:45Z",
+      "bookProgress": {
+        "percent": 42.5
+      },
+      "canRevisit": false,
+      "id": "79920F49-A9AD-41DB-904F-5672DBD24547",
+      "inBacklog": false,
+      "isOwned": true,
+      "revisitCount": 0,
+      "status": "in_progress",
+      "title": {
+        "byline": "Frank Herbert",
+        "id": "683B8F39-C175-437B-A36C-33CF6427E293",
+        "ids": {
+          "isbn": "9780575018648",
+          "openLibrary": "OL893414W"
+        },
+        "isAnime": false,
+        "pageCount": 604,
+        "posterUrl": "https://covers.openlibrary.org/b/id/11481354-L.jpg",
+        "title": "Dune",
+        "type": "book",
+        "year": 1965
+      },
+      "updatedAt": "2026-12-24T00:10:03Z"
+    },
+    {
+      "activeRun": {
+        "id": "ABA298A9-1082-46F0-A184-20690F084624",
+        "progress": {
+          "airedCount": 8,
+          "nextEpisode": {
+            "number": 2,
+            "season": 1
+          },
+          "watchedCount": 1
+        },
+        "startedAt": "2026-12-24T00:10:03Z"
+      },
+      "addedAt": "2026-12-24T00:10:03Z",
+      "canRevisit": true,
+      "finishedAt": "2026-12-24T00:10:03Z",
+      "id": "CFC2D573-12E6-4B58-8687-B35057D14B90",
+      "inBacklog": false,
+      "isOwned": false,
+      "progress": {
+        "airedCount": 8,
+        "watchedCount": 8
+      },
+      "revisitCount": 0,
+      "status": "finished",
+      "title": {
+        "id": "A9CD64B6-E92C-4C33-9E75-437A28C8697F",
+        "ids": {
+          "tmdb": "70523"
+        },
+        "isAnime": false,
+        "network": "Netflix",
+        "title": "Dark",
+        "type": "show",
+        "year": 2017
+      },
+      "updatedAt": "2026-12-24T00:10:03Z"
+    },
+    {
+      "addedAt": "2026-12-24T00:09:47Z",
+      "canRevisit": false,
+      "id": "844BC092-4BF8-429C-8899-DD99C9F8BAC3",
+      "inBacklog": false,
+      "isOwned": false,
+      "lastWatchedAt": "2026-12-24T00:10:03Z",
+      "progress": {
+        "airedCount": 9,
+        "nextEpisode": {
+          "number": 4,
+          "season": 1
+        },
+        "watchedCount": 3
+      },
+      "revisitCount": 0,
+      "status": "in_progress",
+      "title": {
+        "id": "562E2CC8-A623-4A2F-8969-BBE410F36B7B",
+        "ids": {
+          "tmdb": "95396"
+        },
+        "isAnime": false,
+        "network": "Apple TV+",
+        "title": "Severance",
+        "type": "show",
+        "year": 2022
+      },
+      "updatedAt": "2026-12-24T00:10:03Z"
+    },
+    {
+      "addedAt": "2026-12-24T00:09:47Z",
+      "canRevisit": false,
+      "id": "3D7DE2D7-9C48-4284-A579-D2A0D561E211",
+      "inBacklog": false,
+      "isOwned": false,
+      "revisitCount": 0,
+      "status": "wishlist",
+      "title": {
+        "id": "6E0E18B8-6880-4AE8-807E-5DC65C663521",
+        "ids": {
+          "tmdb": "329865"
+        },
+        "isAnime": false,
+        "title": "Arrival",
+        "type": "movie",
+        "year": 2016
+      },
+      "updatedAt": "2026-12-24T00:09:47Z"
+    },
+    {
+      "addedAt": "2026-12-24T00:09:47Z",
+      "canRevisit": false,
+      "finishedAt": "2026-12-24T00:09:47Z",
+      "id": "E54EE55E-FA8B-4C0E-A7D4-AAF1AE473F55",
+      "inBacklog": false,
+      "isOwned": false,
+      "revisitCount": 0,
+      "status": "finished",
+      "title": {
+        "byline": "Licking Rainbows",
+        "id": "A90CECF9-CD3E-4C0B-929D-8709A79F4C8E",
+        "ids": {
+          "musicbrainz": "518626af-d98e-4754-94e2-88c19200c7bc"
+        },
+        "isAnime": false,
+        "posterUrl": "https://coverartarchive.org/release-group/518626af-d98e-4754-94e2-88c19200c7bc/front-250",
+        "title": "Rainbows Avenue",
+        "type": "album",
+        "year": 2023
+      },
+      "updatedAt": "2026-12-24T00:09:47Z"
+    },
+    {
+      "addedAt": "2026-12-24T00:09:44Z",
+      "canRevisit": false,
+      "id": "A1E5863C-992C-48AC-AA7F-28432B0F84F9",
+      "inBacklog": false,
+      "isOwned": false,
+      "progress": {
+        "airedCount": 28,
+        "nextEpisode": {
+          "number": 1,
+          "season": 1
+        },
+        "watchedCount": 0
+      },
+      "revisitCount": 0,
+      "status": "in_progress",
+      "title": {
+        "backdropUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/154587-ivXNJ23SM1xB.jpg",
+        "id": "D2368718-993A-497B-8148-B142B6A47873",
+        "ids": {
+          "anilist": "154587",
+          "mal": "52991"
+        },
+        "isAnime": true,
+        "network": "Crunchyroll",
+        "originalTitle": "葬送のフリーレン",
+        "posterUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg",
+        "title": "Frieren: Beyond Journey’s End",
+        "type": "show",
+        "year": 2023
+      },
+      "updatedAt": "2026-12-24T00:09:44Z"
+    }
+  ],
+  "token": "MTc5ODA3MDk5ODQ1NzIyOA=="
+}

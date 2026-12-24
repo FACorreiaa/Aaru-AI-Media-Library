@@ -23,7 +23,7 @@ class AaruShellScreenshotTest {
     val compose = createComposeRule()
 
     private fun capture(name: String) {
-        compose.setContent { AaruTheme { AaruShell() } }
+        compose.setContent { AaruTheme { AaruShell(onSearch = {}) } }
         compose.onRoot().captureRoboImage("src/test/screenshots/shell-$name.png")
     }
 
@@ -46,7 +46,7 @@ class AaruShellScreenshotTest {
     @Test
     @Config(qualifiers = "w411dp-h891dp-notnight-420dpi")
     fun `a tab opens when it is tapped`() {
-        compose.setContent { AaruTheme { AaruShell() } }
+        compose.setContent { AaruTheme { AaruShell(onSearch = {}) } }
         compose.onNodeWithText("Calendar").performClick()
         // Its name is now the page as well as the tab.
         compose.onAllNodesWithText("Calendar").assertCountEquals(2)

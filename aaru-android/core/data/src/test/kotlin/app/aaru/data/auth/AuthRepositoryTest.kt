@@ -32,7 +32,7 @@ class AuthRepositoryTest {
         SessionManager(NoStore, { api }, { emptySet() }, CoroutineScope(Dispatchers.Unconfined))
     }
     private val api: DefaultApi by lazy {
-        AaruClient.api(server.url, AaruClient.http({ session.token }, { session.rejected(it) }))
+        AaruClient.api(server.url, AaruClient.http(server.url, { session.token }, { session.rejected(it) }))
     }
     private val auth by lazy { AuthRepository(api, session) }
 
@@ -75,7 +75,7 @@ class AuthRepositoryTest {
     fun `no connection says so`() = runBlocking {
         val url = server.url
         server.server.close()
-        val alone = AuthRepository(AaruClient.api(url, AaruClient.http({ null }, { })), session)
+        val alone = AuthRepository(AaruClient.api(url, AaruClient.http(url, { null }, { })), session)
         assertEquals(CallResult.Offline, alone.sendCode("a@b.example"))
     }
 

@@ -18,15 +18,17 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
  * (`retryOnConnectionFailure`), and only for requests that never reached the server.
  */
 public object AaruClient {
+    /** The token and the time zone go to [server] alone. Any other host gets a plain request. */
     public fun http(
+        server: HttpUrl,
         token: () -> String?,
         onUnauthorized: (rejected: String) -> Unit,
         zone: () -> ZoneId = { ZoneId.systemDefault() },
         base: OkHttpClient = OkHttpClient()
     ): OkHttpClient = base
         .newBuilder()
-        .addInterceptor(SessionInterceptor(token, onUnauthorized))
-        .addInterceptor(TimeZoneInterceptor(zone))
+        .addInterceptor(ServerOnly(server, SessionInterceptor(token, onUnauthorized)))
+        .addInterceptor(ServerOnly(server, TimeZoneInterceptor(zone)))
         .build()
 
     public fun api(baseUrl: HttpUrl, http: OkHttpClient, json: Json = AaruJson): DefaultApi = Retrofit

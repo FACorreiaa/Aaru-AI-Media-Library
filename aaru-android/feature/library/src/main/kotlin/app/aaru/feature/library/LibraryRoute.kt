@@ -1,0 +1,73 @@
+package app.aaru.feature.library
+
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.aaru.rules.MediaKind
+import app.aaru.rules.NowGroup
+
+/** The Library tab. It syncs each time it comes into view. */
+@Composable
+public fun LibraryRoute(
+    onSearch: () -> Unit,
+    onGroup: (NowGroup, MediaKind?, backlog: Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val model = hiltViewModel<LibraryViewModel>()
+    val state by model.state.collectAsStateWithLifecycle()
+    val words = rememberTextFieldState()
+    val toasts = remember { SnackbarHostState() }
+    LaunchedEffect(words, model) { snapshotFlow { words.text.toString() }.collect(model::type) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.refresh() }
+    SaidToasts(model.said, toasts, model::undo)
+    LibraryScreen(
+        state = state,
+        words = words,
+        toasts = toasts,
+        on = remember(model, onSearch, onGroup) {
+            LibraryCallbacks(
+                onSearch = onSearch,
+                onRefresh = model::refresh,
+                onRows = model::showRows,
+                onGroup = onGroup,
+                filter = FilterCallbacks(model::choose, model::choose),
+                titles = TitleCallbacks(model::step, model::markWatched, model::remove)
+            )
+        },
+        modifier = modifier
+    )
+}
+
+/** One Now group's own page (APP-018). */
+@Composable
+public fun NowGroupRoute(
+    group: NowGroup,
+    kind: MediaKind?,
+    backlog: Boolean,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val model = hiltViewModel<NowGroupViewModel>()
+    val state by model.state.collectAsStateWithLifecycle()
+    val toasts = remember { SnackbarHostState() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.refresh(group) }
+    SaidToasts(model.said, toasts) { model.undo(it, group) }
+    NowGroupScreen(
+        visit = NowVisit(group, kind, backlog),
+        state = state,
+        toasts = toasts,
+        on = remember(model, onBack, group) {
+            NowGroupCallbacks(onBack, model::showRows) { item, step -> model.step(item, step, group) }
+        },
+        modifier = modifier
+    )
+}

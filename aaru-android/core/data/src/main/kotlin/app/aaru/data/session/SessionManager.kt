@@ -48,6 +48,8 @@ public class SessionManager @Inject internal constructor(
             synchronized(lock) {
                 if (current.value == SessionState.Loading) {
                     token = stored
+                    // What a lost or half-ended session left behind must not greet the next user.
+                    if (stored == null) scoped.get().forEach(SessionScoped::reset)
                     current.value = if (stored == null) SessionState.SignedOut() else SessionState.SignedIn
                 }
             }

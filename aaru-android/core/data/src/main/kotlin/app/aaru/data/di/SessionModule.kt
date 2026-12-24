@@ -56,11 +56,11 @@ internal object SessionModule {
         io
     )
 
-    /** The one client everything shares, image loading and the socket included. */
+    /** The one client everything shares, image loading and the socket included. Only the server gets the session. */
     @Provides
     @Singleton
-    fun http(session: SessionManager): OkHttpClient =
-        AaruClient.http(token = session::token, onUnauthorized = session::rejected)
+    fun http(@ApiUrl url: HttpUrl, session: SessionManager): OkHttpClient =
+        AaruClient.http(server = url, token = session::token, onUnauthorized = session::rejected)
 
     @Provides
     @Singleton

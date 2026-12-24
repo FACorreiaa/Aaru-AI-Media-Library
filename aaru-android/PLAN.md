@@ -17,13 +17,15 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | Gradle project (`settings`, wrapper 9.9.2, version catalog, `build-logic` convention plugins) | Done, builds |
 | Quality gates: Spotless + ktlint 1.8.0, detekt 1.23.8 with the Compose rules, Android Lint with warnings as errors, Kotlin `allWarningsAsErrors`, explicit API in libraries | Done, green for `dev` and `beta`. Only `core/api-generated` turns `allWarningsAsErrors` off |
 | `core/api-generated`: Retrofit client generated from `openapi.yaml` (223 operations, 325 files, committed under `src/generated`) | Done, compiles |
-| `core/api` hand-written: `AaruJson`, `SessionInterceptor`, `TimeZoneInterceptor`, `ChatFrameParser`, `AaruClient` | Done, 11 tests pass |
-| `core/design`: `Tokens.gen.kt`, `colors.gen.xml` (light and night), `AaruTheme` on Material 3 | Done |
+| `core/api` hand-written: `AaruJson`, `SessionInterceptor`, `TimeZoneInterceptor`, `ServerOnly` (both run for Aaru's own server alone, since the client also loads posters), `ChatFrameParser`, `AaruClient` | Done |
+| `core/design`: `Tokens.gen.kt`, `colors.gen.xml` (light and night), `AaruTheme` on Material 3; poster, card, choice strip, toast, load-failed and owl message, kind and status words | Done |
 | `core/rules`: Board, streak, first run, share link and assistant voice rules, with the Swift tests' cases; `koverVerify` holds 90% of lines | Done |
 | `core/data`: `SessionManager` (one sign-out per ended session, `SessionScoped.reset()` fan-out), the token sealed with a Keystore key in DataStore, the shared `OkHttpClient` and `DefaultApi`, dispatchers, `OpenedReporter` (OBS-001) | Done |
 | `feature/welcome`: Welcome and email sign-in (AND-012); the app routes on the session | Done. Google and Apple join Welcome with AND-011 and AND-013. A new account goes straight to the shell until the first run (AND-014), and the shell has no sign-out until AND-016 |
+| `core/data` `library`: the shelf, level with `/v1/library/sync` and written through to Room (AND-021); `catalog`: search (AND-022) | Done |
+| `feature/library`, `feature/search`: the Library tab, the Now group pages, search with adding (AND-022, AND-023) | Done but for what the M2 table names |
 | `core/testing`: `ApiServerRule`, `MainDispatcherRule`; `ModuleBoundaryTest` in `app` | Done |
-| Screenshots of the shell, Welcome and email sign-in (light, dark, 200% text, small phone, phone on its side, tablet), committed and compared in CI | Done |
+| Screenshots of the shell, Welcome, email sign-in, Library, Now and Search (light, dark, 200% text, small phone, phone on its side, tablet), committed and compared in CI | Done |
 | `maestro/sign-in.yaml`: signs in with a code against a local server, taps every tab, reopens the app | Done, by hand on an emulator |
 | Locked versions, checksums of every download, licences and known vulnerabilities recorded | Done |
 | R8 release build | Done, 1.8 MB unsigned |
@@ -118,7 +120,10 @@ Gradle's checksums; they are used by tests only.
   leave the item out, or show it plainly. `AaruJson` already skips unknown fields.
 - **UUID and date fields** are `java.util.UUID` and `java.time.OffsetDateTime` with
   `@Contextual`; `AaruJson` registers both serializers. Always use `AaruJson`, never a bare `Json`.
-- **Nulls are left out of request bodies.** `AaruJson` has `explicitNulls = false`, so a null field is not sent. Where the API reads an explicit null as "clear this" (a rating, a note, a date), that is wrong. Before M2, check each PATCH/PUT body against what the Swift client sends and what the server does with a missing field versus a null one, and encode those bodies with nulls kept.
+- **Nulls are left out of request bodies.** `AaruJson` has `explicitNulls = false`, so a null field is not sent. That is right for the library: `PATCH /v1/library/items/{id}` and `/runs/{runId}` read a missing field as "leave it" and clear only what the body's `clear` list names. Check any other PATCH or PUT before using it.
+- **Decimals** (a rating, a percent) are `BigDecimal`, and `AaruJson` reads and writes them as numbers. Without its serializer one rated book failed the whole library.
+- **Coil and Kotlin.** Coil 3.7 brings Kotlin's 2.5 library, which Hilt 2.60 cannot read ("Provided Metadata instance has version 2.5.0"). Coil stays on 3.6 until Kotlin moves.
+- **What was cached is somebody's.** A launch that finds no session resets every `SessionScoped`, as a sign-out does: an app killed halfway through signing out would show its library to the next person.
 - **The staleness check** in `ci-android.yml` uses `git status --porcelain` on `src/generated`, so a newly generated file that nobody added fails it too. Generation is deterministic (two runs, same checksum).
 - **Raw routes are not in the generated client in a usable shape** (as on iOS): chat turns
   (SSE), voice upload, chat attachments, CSV/CAT/capture imports, the WebSocket. Each gets a
@@ -312,10 +317,10 @@ iOS reference: `Search` (4 files), `Library` (10, about 2,200 lines: `LibraryMod
 
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
-| AND-020 | Shared components in `core/design`: poster, card and well, status chips and tabs, undo toast, load-failed, problem banner, empty state with the owl | M | Each has previews and a screenshot test in light and dark |
-| AND-021 | Library repository: Room cache, delta sync by token, refresh on foreground and on write | M | Cold start shows the cached library before the network answers; a deletion on another device disappears after sync |
-| AND-022 | Search sheet and add menu (status per kind labels from `CLAUDE.md` Status) | M | Every kind can be found and added; adult works never appear (server rule, nothing to do but not filter locally) |
-| AND-023 | Library tab: kind chips, status tabs, grid and list layouts, Now cards, the Now group page (Keeping up, Anime backlog from `inBacklog`), filter with 20 per page | L | Matches iOS for an account with 1,000+ items without jank (baseline profile) |
+| AND-020 | Shared components in `core/design`: poster, card and well, status chips and tabs, undo toast, load-failed, problem banner, empty state with the owl | M | Each has previews and a screenshot test in light and dark. Done for what search and Library use; seen in their screenshots, no previews of their own |
+| AND-021 | Library repository: Room cache, delta sync by token, refresh on foreground and on write | M | Cold start shows the cached library before the network answers; a deletion on another device disappears after sync. Done. A change made offline is refused, as on iPhone: the offline queue is not built and needs an idempotency key in the API first |
+| AND-022 | Search sheet and add menu (status per kind labels from `CLAUDE.md` Status) | M | Every kind can be found and added; adult works never appear (server rule, nothing to do but not filter locally). Done, as a screen of its own. Left: opening a result (AND-025), "Add to list" and choosing a title for a list or an import (M5, M7), "Ask Aaru" (the assistant's milestone) |
+| AND-023 | Library tab: kind chips, status tabs, grid and list layouts, Now cards, the Now group page (Keeping up, Anime backlog from `inBacklog`), filter with 20 per page | L | Matches iOS for an account with 1,000+ items without jank (baseline profile). Built; left: the baseline profile, the way into Lists, and a scroll through 1,000+ items on a real phone (on the emulator 1,206 items took 6 to 8 ms of main-thread work a frame, which says little about jank). The grid draws only what shows, so it needs no pages of 20. Until AND-024 a tap opens a sheet with Mark watched and Remove; until AND-026 a removal is undone in History on the web or an iPhone |
 | AND-024 | Title room: status, owned, rating (1 to 10 in halves), notes, seasons and the episode sheet with bulk tick, whole show watched, book page/percent, manga chapter/volume, album tracklist, where to watch (link out only) | L | Every write is one journaled Action and shows the undo toast |
 | AND-025 | Catalog title page for a title not in the library (`CatalogRoute`) | S | Add from it lands in the title room |
 | AND-026 | History and undo (Settings → History, `actions`) | S | Undo from the toast and from History give the same result |

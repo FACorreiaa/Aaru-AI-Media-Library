@@ -42,7 +42,7 @@ class OpenedReporterTest {
     private val app = App()
 
     private fun start() {
-        api = AaruClient.api(server.url, AaruClient.http(session::token, session::rejected))
+        api = AaruClient.api(server.url, AaruClient.http(server.url, session::token, session::rejected))
         OpenedReporter(session, api).start(app)
     }
 

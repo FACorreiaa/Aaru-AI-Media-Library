@@ -1,0 +1,56 @@
+package app.aaru.design
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import app.aaru.rules.MediaKind
+import coil3.compose.AsyncImage
+
+/**
+ * A title's art from the catalog's address, over a quiet placeholder that stays when there is none.
+ * Decorative: what it sits in names the title.
+ */
+@Composable
+public fun Poster(url: String?, kind: MediaKind, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .aspectRatio(kind.posterAspect)
+            .clip(MaterialTheme.shapes.medium)
+            .background(AaruTheme.colors.surface)
+            // Still seen on a card, which is the same surface.
+            .background(AaruTheme.colors.accent.copy(alpha = AaruAlpha.tint)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painterResource(kind.icon),
+            contentDescription = null,
+            tint = AaruTheme.colors.muted.copy(alpha = AaruAlpha.half)
+        )
+        AsyncImage(url, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    }
+}
+
+/** Wide art across the top of a card. */
+@Composable
+public fun Backdrop(url: String?, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .aspectRatio(WIDE)
+            .background(AaruTheme.colors.accent.copy(alpha = AaruAlpha.wash))
+    ) {
+        AsyncImage(url, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    }
+}
+
+private const val WIDE = 16f / 9f

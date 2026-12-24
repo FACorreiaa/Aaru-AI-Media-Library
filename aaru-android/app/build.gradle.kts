@@ -3,6 +3,7 @@ plugins {
     id("aaru.android.compose")
     id("aaru.hilt")
     id("aaru.screenshots")
+    id("aaru.serialization")
 }
 
 android {
@@ -56,12 +57,20 @@ dependencies {
     implementation(project(":core:api"))
     implementation(project(":core:data"))
     implementation(project(":core:design"))
+    implementation(project(":core:rules"))
+    implementation(project(":feature:library"))
+    implementation(project(":feature:search"))
     implementation(project(":feature:welcome"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     implementation(libs.compose.material3.adaptive.navigation.suite)
     implementation(libs.kotlinx.coroutines.android)
 }

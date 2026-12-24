@@ -59,7 +59,9 @@ class SessionManagerTest {
         val store = MemoryStore(stored, erasing)
         val repositories = List(3) { Repository() }
         val resets get() = repositories.map { it.resets }
-        val api: DefaultApi by lazy { AaruClient.api(server.url, AaruClient.http(manager::token, manager::rejected)) }
+        val api: DefaultApi by lazy {
+            AaruClient.api(server.url, AaruClient.http(server.url, manager::token, manager::rejected))
+        }
         val manager = SessionManager(
             store = store,
             api = { api },
@@ -74,6 +76,7 @@ class SessionManagerTest {
     fun `signs in, gets a 401, and every repository resets once`() = runBlocking {
         val app = Fixture()
         assertEquals(SessionState.SignedOut(), app.manager.state.value)
+        assertEquals("nothing is left of whoever was here", listOf(1, 1, 1), app.resets)
 
         server.answer(
             200,
@@ -89,7 +92,7 @@ class SessionManagerTest {
         repeat(4) { server.answer(401, """{"code":"unauthorized","message":"Sign in again."}""") }
         List(4) { async(Dispatchers.IO) { app.api.getMe().code() } }.awaitAll()
 
-        assertEquals(listOf(1, 1, 1), app.resets)
+        assertEquals(listOf(2, 2, 2), app.resets)
         assertEquals(SessionState.SignedOut(endedByServer = true), app.manager.state.value)
         assertNull(app.manager.token)
         withTimeout(5_000) { while (app.store.token != null) delay(10) }

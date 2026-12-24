@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_close">Close search</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_kinds">What to search</string>
+    <string name="search_prompt">Title</string>
+    <string name="search_prompt_book">Title, author or ISBN</string>
+    <string name="search_prompt_manga">Manga, manhwa or light novel</string>
+    <string name="search_prompt_music">Album or artist</string>
+    <string name="search_incomplete">Some results are missing right now.</string>
+    <string name="search_unavailable">Search is not available right now.</string>
+    <string name="search_no_results">No results for “%1$s”</string>
+    <string name="search_no_results_body">Check the spelling or try a new search.</string>
+    <string name="search_none_of_all">No films, shows or anime match.</string>
+    <string name="search_elsewhere">Search %1$s for “%2$s”</string>
+    <string name="search_add">Add</string>
+    <string name="search_add_title">Add %1$s: %2$s</string>
+    <string name="search_add_other">Choose another status</string>
+    <string name="search_in_library">In your library</string>
+    <string name="search_adding">Adding</string>
+    <string name="search_added">Added %1$s: %2$s</string>
+    <string name="search_not_added">%1$s was not added. Try again.</string>
+</resources>

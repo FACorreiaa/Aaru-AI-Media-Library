@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_title">Library</string>
+    <string name="library_search">Search for a title</string>
+    <string name="library_show_rows">Show as rows</string>
+    <string name="library_show_posters">Show as posters</string>
+    <string name="library_filter">Filter your library</string>
+    <string name="library_filter_clear">Clear the filter</string>
+    <string name="library_kinds">Kind</string>
+    <string name="library_statuses">Status</string>
+    <string name="library_offline">Offline. Showing your library from the last sync.</string>
+    <string name="library_not_updated">The library could not be updated.</string>
+    <string name="library_failed_title">Your library didn\'t load</string>
+    <string name="library_empty_title">Your library is empty</string>
+    <string name="library_empty_body">Search for a film, show, anime, book or album to start it.</string>
+    <string name="library_empty_search">Search</string>
+    <string name="library_no_results">No results for “%1$s”</string>
+    <string name="library_no_results_body">Check the spelling or try fewer words.</string>
+    <string name="library_no_match">No titles match these filters</string>
+    <string name="library_no_match_body">Choose another kind or status, or see everything.</string>
+    <string name="library_clear_filters">Clear filters</string>
+    <string name="library_open_actions">Show what you can do with it</string>
+
+    <plurals name="position_episodes">
+        <item quantity="one">%1$d of %2$d episode</item>
+        <item quantity="other">%1$d of %2$d episodes</item>
+    </plurals>
+    <string name="position_chapter">Ch. %1$d</string>
+    <string name="position_chapter_of">Ch. %1$d of %2$d</string>
+    <string name="position_volume">Vol. %1$d</string>
+    <string name="position_page">Page %1$d</string>
+    <string name="position_page_of">Page %1$d of %2$d</string>
+    <string name="position_percent">%1$d%%</string>
+    <plurals name="position_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="position_started">Just started</string>
+    <string name="position_watching">Watching</string>
+    <string name="position_listening">Listening</string>
+    <string name="position_rewatching">Rewatching</string>
+    <string name="position_rereading">Rereading</string>
+    <string name="episode_code">S%1$d · E%2$d</string>
+
+    <string name="now_watching">Watching</string>
+    <string name="now_reading">Reading</string>
+    <string name="now_listening">Listening</string>
+    <string name="now_show_all">Show all %1$d</string>
+    <plurals name="now_backlog">
+        <item quantity="one">%1$d anime in your backlog</item>
+        <item quantity="other">%1$d anime in your backlog</item>
+    </plurals>
+    <string name="now_next">Next %1$s</string>
+    <string name="now_mark_episode">Mark %1$s watched</string>
+    <string name="now_read_chapter">Read ch. %1$d</string>
+    <string name="now_step_on">%1$s: %2$s</string>
+    <string name="now_update_page">Update page</string>
+    <string name="now_mark_watched">Mark watched</string>
+    <string name="now_mark_read">Mark read</string>
+    <string name="now_mark_listened">Mark listened</string>
+    <string name="now_page">Page</string>
+    <string name="now_page_question">Which page of %1$s are you on?</string>
+    <string name="now_save">Save</string>
+    <string name="now_cancel">Cancel</string>
+
+    <string name="now_back">Back</string>
+    <string name="now_keeping_up">Keeping up</string>
+    <string name="now_backlog_title">Anime backlog</string>
+    <string name="now_backlog_body">Anime that came in as watching from an import and that you have not started here. They stay in progress; tick an episode to bring one up.</string>
+    <string name="now_backlog_show">Show %1$d</string>
+    <string name="now_backlog_hide">Hide</string>
+    <string name="now_sort">Sort</string>
+    <string name="now_sort_watched">Recently watched</string>
+    <string name="now_sort_recent">Recent</string>
+    <string name="now_sort_airs">Airs next</string>
+    <string name="now_sort_title">A–Z</string>
+    <string name="now_empty_watching">Nothing watching right now</string>
+    <string name="now_empty_reading">Nothing reading right now</string>
+    <string name="now_empty_listening">Nothing listening right now</string>
+    <string name="now_empty_body">Titles you are in the middle of show up here.</string>
+    <string name="show_upcoming">Upcoming</string>
+    <string name="show_returning">Returning series</string>
+    <string name="show_ended">Ended</string>
+    <string name="show_canceled">Canceled</string>
+    <plurals name="now_left">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
+    </plurals>
+    <string name="duration_minutes">%1$dm</string>
+    <string name="duration_hours">%1$dh</string>
+    <string name="duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="now_airs">Airs %1$s</string>
+    <string name="airs_minutes">In %1$d min</string>
+    <plurals name="airs_hours">
+        <item quantity="one">In %1$d hour</item>
+        <item quantity="other">In %1$d hours</item>
+    </plurals>
+    <string name="airs_today">Today · New</string>
+    <string name="airs_tomorrow">Tomorrow</string>
+    <plurals name="airs_days">
+        <item quantity="one">In %1$d day</item>
+        <item quantity="other">In %1$d days</item>
+    </plurals>
+    <string name="now_caught_up">Caught up</string>
+
+    <string name="item_mark_show">Mark show watched</string>
+    <string name="item_remove">Remove from library…</string>
+    <string name="remove_title">Remove “%1$s” from your library?</string>
+    <string name="remove_body">Its status, rating, notes and progress go with it. You can undo this in History, on the web or on an iPhone.</string>
+    <string name="remove_confirm">Remove</string>
+
+    <string name="said_episode">Marked %1$s of %2$s watched</string>
+    <string name="said_chapter">Read ch. %1$d of %2$s</string>
+    <string name="said_page">On page %1$d of %2$s</string>
+    <string name="said_watched">Marked %1$s watched</string>
+    <string name="said_read">Marked %1$s read</string>
+    <string name="said_listened">Marked %1$s listened</string>
+    <plurals name="said_episodes">
+        <item quantity="one">Marked %1$d episode of %2$s</item>
+        <item quantity="other">Marked %1$d episodes of %2$s</item>
+    </plurals>
+    <plurals name="said_caught_up_on">
+        <item quantity="one">Caught up on %1$d aired episode</item>
+        <item quantity="other">Caught up on %1$d aired episodes</item>
+    </plurals>
+    <string name="said_caught_up">%1$s is caught up</string>
+    <string name="said_already">Already caught up</string>
+    <string name="said_removed">Removed %1$s</string>
+    <string name="said_undone">Undone</string>
+    <string name="said_not_saved">That change was not saved. Try again.</string>
+</resources>
