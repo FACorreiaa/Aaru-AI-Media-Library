@@ -271,6 +271,9 @@ func zonesBehind(zones []string, now time.Time) []string {
 	today := now.UTC().Format(time.DateOnly)
 	behind := []string{}
 	for _, name := range zones {
+		if name == "" || name == "Local" { // Go reads these as UTC and as the server's own zone.
+			continue
+		}
 		if zone, err := time.LoadLocation(name); err == nil && now.In(zone).Format(time.DateOnly) < today {
 			behind = append(behind, name)
 		}

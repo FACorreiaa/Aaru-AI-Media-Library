@@ -84,7 +84,7 @@ For every "yes" the tracking answer is **No**. Purposes use Apple's names.
 | Hands | No | | | |
 | Head | No | | | |
 | **Other Data** | | | | |
-| Other Data Types | **Yes** | App Functionality | Yes | The device's time zone, sent with each request (`aaru-api/.../TimeZoneMiddleware.swift`) and kept with points and streak days (privacy.md "Points, streaks and badges"); the country chosen for Sports' "Where to watch" |
+| Other Data Types | **Yes** | App Functionality | Yes | The device's time zone, sent with each request (`aaru-api/.../TimeZoneMiddleware.swift`) and kept with points and streak days (privacy.md "Points, streaks and badges"), also used to time new-episode alerts; the country chosen for Sports' "Where to watch" |
 
 Sixteen types are "yes": Name, Email Address, Coarse Location, Contacts, Emails or Text
 Messages, Photos or Videos, Other User Content, Search History, User ID, Device ID, Purchase

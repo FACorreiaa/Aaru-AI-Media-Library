@@ -212,4 +212,29 @@ func TestAiringWaitsForTheDateWhereTheUserIs(t *testing.T) {
 	}
 }
 
+// Only the date that has not started waits: one from the day before still goes out.
+func TestAiringSendsYesterdaysDateWhileTodaysWaits(t *testing.T) {
+	e := newAiringEnv(t, "Severance", 0, 0)
+	_, err := e.pool.Exec(e.ctx, `UPDATE show_episodes SET airs_at = timestamptz '2026-12-24 00:00Z' + episode * interval '1 day'`)
+	require.NoError(t, err)
+	_, err = e.pool.Exec(e.ctx, `INSERT INTO user_progress (user_id, time_zone) VALUES ($1, 'America/New_York')
+		ON CONFLICT (user_id) DO UPDATE SET time_zone = EXCLUDED.time_zone`, e.user)
+	require.NoError(t, err)
+	now := time.Date(2026, 12, 26, 1, 0, 0, 0, time.UTC) // 20:00 on the 25th in New York.
+	require.NoError(t, e.svc.RegisterDevice(e.ctx, e.user, deviceToken(), Production, "com.fernandocorreia.aaru"))
+	require.NoError(t, e.svc.SaveNotificationSettings(e.ctx, e.user, Settings{Airing: true}, now.Add(-72*time.Hour)))
+
+	sender := &fakeSender{}
+	_, err = (&AiringNotifier{Q: e.q, APNs: sender, Now: func() time.Time { return now }}).RunOnce(e.ctx)
+	require.NoError(t, err)
+	require.Len(t, sender.apns, 1)
+	assert.Equal(t, "S1 E1 · “Episode 1” is out", sender.apns[0].m.Body)
+}
+
+func TestZonesBehind(t *testing.T) {
+	now := time.Date(2026, 12, 25, 3, 0, 0, 0, time.UTC)
+	zones := []string{"America/New_York", "UTC", "Asia/Tokyo", "", "Local", "Mars/Olympus"}
+	assert.Equal(t, []string{"America/New_York"}, zonesBehind(zones, now))
+}
+
 func ptr[T any](v T) *T { return &v }
