@@ -58,6 +58,7 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:design"))
     implementation(project(":core:rules"))
+    implementation(project(":feature:home"))
     implementation(project(":feature:library"))
     implementation(project(":feature:search"))
     implementation(project(":feature:settings"))

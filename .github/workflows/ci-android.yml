@@ -55,7 +55,7 @@ jobs:
       - name: Unit tests, and how much of the shared rules they run
         run: ./gradlew test :core:rules:koverVerify
       - name: Screenshots match the committed ones
-        run: ./gradlew :app:verifyRoborazziDevDebug :feature:library:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug
+        run: ./gradlew :app:verifyRoborazziDevDebug :feature:home:verifyRoborazziDebug :feature:library:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

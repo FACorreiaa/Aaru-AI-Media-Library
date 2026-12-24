@@ -1,0 +1,28 @@
+package app.aaru.feature.home
+
+import app.aaru.api.generated.models.CatalogHit
+import app.aaru.api.generated.models.ContinueEntry
+import app.aaru.api.generated.models.LibraryStatus
+import app.aaru.api.generated.models.TonightFeedback.Verdict
+import app.aaru.data.library.NowWrite
+import app.aaru.rules.MediaKind
+import app.aaru.rules.NowItem
+import app.aaru.rules.Pick
+
+/** A title from the catalog to add, as what. */
+internal data class Adding(val hit: CatalogHit, val kind: MediaKind, val status: LibraryStatus)
+
+/** Marking the next episode or its season, and setting one of Tonight's two aside. */
+internal class MarkCallbacks(
+    val onTick: (ContinueEntry) -> Unit = {},
+    val onSeason: (ContinueEntry) -> Unit = {},
+    val onSetAside: (Pick, Verdict) -> Unit = { _, _ -> }
+)
+
+internal class HomeCallbacks(
+    val to: HomePlaces = HomePlaces(),
+    val onRefresh: () -> Unit = {},
+    val marks: MarkCallbacks = MarkCallbacks(),
+    val onStep: (NowItem, NowWrite) -> Unit = { _, _ -> },
+    val onAdd: (Adding) -> Unit = {}
+)

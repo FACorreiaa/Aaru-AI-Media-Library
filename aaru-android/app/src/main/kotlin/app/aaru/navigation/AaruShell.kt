@@ -33,8 +33,11 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.design.AaruTheme
 import app.aaru.design.ToastHost
+import app.aaru.feature.home.HomePlaces
+import app.aaru.feature.home.HomeRoute
 import app.aaru.feature.library.LibraryRoute
 import app.aaru.feature.library.NowGroupRoute
 import app.aaru.feature.settings.MoreScreen
@@ -44,16 +47,32 @@ import kotlin.math.roundToInt
  * The signed-in frame: a bottom bar on a phone, a rail or drawer on a wider window, chosen by
  * the window's size as the Apple app's `.sidebarAdaptable` tabs are. Each tab keeps its own screens
  * while another is open, and back from a tab's first screen goes Home. A tab whose screens have not
- * been built yet shows its name.
+ * been built yet shows its name. [home] is the Home tab's own screen, which a test can stand in for.
  */
 @Composable
-fun AaruShell(onSearch: () -> Unit, modifier: Modifier = Modifier) {
+fun AaruShell(
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+    home: @Composable (HomePlaces) -> Unit = { HomeRoute(it) }
+) {
     var selected by rememberSaveable { mutableStateOf(AppTab.Home) }
+    var asked by rememberSaveable { mutableStateOf<LibraryStatus?>(null) }
     val said = remember { SnackbarHostState() }
     val stacks = AppTab.entries.associateWith { tab -> key(tab) { rememberNavBackStack(TabStart(tab)) } }
     val onRemoved = rememberSaysRemoved(said) { stacks.getValue(selected).open(History) }
+    val between = BetweenTabs(
+        onSearch = onSearch,
+        onRemoved = onRemoved,
+        onLibrary = { status ->
+            asked = status
+            stacks.getValue(AppTab.Library).toStart()
+            selected = AppTab.Library
+        },
+        asked = { asked },
+        onAsked = { asked = null }
+    )
     val entries = stacks.mapValues { (tab, stack) ->
-        key(tab) { rememberEntries(stack) { screens(stack, onSearch, onRemoved) } }
+        key(tab) { rememberEntries(stack) { screens(stack, between, home) } }
     }
     val stack = stacks.getValue(selected)
     NavigationSuiteScaffold(
@@ -81,20 +100,41 @@ fun AaruShell(onSearch: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-private fun screens(stack: NavBackStack<NavKey>, onSearch: () -> Unit, onRemoved: (String) -> Unit) =
+/** What a tab's screens reach outside their own tab. [asked] is the status Home wants the library opened on. */
+private class BetweenTabs(
+    val onSearch: () -> Unit,
+    val onRemoved: (String) -> Unit,
+    val onLibrary: (LibraryStatus?) -> Unit,
+    val asked: () -> LibraryStatus?,
+    val onAsked: () -> Unit
+)
+
+private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Composable (HomePlaces) -> Unit) =
     entryProvider<NavKey> {
         entry<TabStart> { (tab) ->
             when (tab) {
+                AppTab.Home -> home(
+                    HomePlaces(
+                        onOpen = { stack.open(TitlePage(it.toString())) },
+                        onHit = { stack.open(CatalogTitle(it)) },
+                        onGroup = { stack.open(NowPage(it, kind = null, backlog = false)) },
+                        onLibrary = between.onLibrary,
+                        onSearch = between.onSearch
+                    )
+                )
+
                 AppTab.Library -> LibraryRoute(
-                    onSearch = onSearch,
+                    onSearch = between.onSearch,
                     onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) },
                     onOpen = { stack.open(TitlePage(it.toString())) },
-                    onHistory = { stack.open(History) }
+                    onHistory = { stack.open(History) },
+                    asked = between.asked(),
+                    onAsked = between.onAsked
                 )
 
                 AppTab.More -> MoreScreen(onHistory = { stack.open(History) })
 
-                AppTab.Home, AppTab.Discover, AppTab.Calendar -> TabName(tab)
+                AppTab.Discover, AppTab.Calendar -> TabName(tab)
             }
         }
         entry<NowPage> { (group, kind, backlog) ->
@@ -106,7 +146,7 @@ private fun screens(stack: NavBackStack<NavKey>, onSearch: () -> Unit, onRemoved
                 onOpen = { stack.open(TitlePage(it.toString())) }
             )
         }
-        pages(stack, onRemoved)
+        pages(stack, between.onRemoved)
     }
 
 /** Tells the screens inside how much of the window's foot the tabs take, which the keyboard then covers first. */
@@ -123,7 +163,7 @@ private fun NavBackStack<NavKey>.toStart() {
 }
 
 @Composable
-private fun TabName(tab: AppTab) {
+internal fun TabName(tab: AppTab) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(stringResource(tab.label), style = MaterialTheme.typography.headlineMedium)
     }
@@ -151,6 +191,6 @@ private const val SMALLEST_LABEL = 0.5f
 @Composable
 private fun AaruShellPreview() {
     AaruTheme {
-        AaruShell(onSearch = {})
+        AaruShell(onSearch = {}, home = { TabName(AppTab.Home) })
     }
 }
