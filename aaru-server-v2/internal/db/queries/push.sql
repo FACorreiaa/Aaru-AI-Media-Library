@@ -34,7 +34,15 @@ JOIN notification_settings ns ON ns.user_id = gm.user_id AND ns.group_mentions
 WHERE gm.group_id = sqlc.arg(group_id) AND NOT gm.muted
   AND gm.user_id = ANY(sqlc.arg(users)::uuid[]);
 
+-- name: AiringTimeZones :many
+-- The time zones last seen from users who asked for airing alerts.
+SELECT DISTINCT up.time_zone::text AS time_zone FROM user_progress up
+JOIN notification_settings ns ON ns.user_id = up.user_id AND ns.airing
+WHERE up.time_zone IS NOT NULL;
+
 -- name: DueAirings :many
+-- An episode with a date alone is midnight UTC of it. `today` is the UTC date's midnight: such an
+-- episode waits for users in `zones_behind`, where that date has not started yet.
 SELECT li.user_id, li.title_id, li.id AS library_item_id, t.title, se.season, se.episode, se.name
 FROM show_episodes se
 JOIN titles t ON t.id = se.title_id
@@ -43,6 +51,9 @@ JOIN notification_settings ns ON ns.user_id = li.user_id AND ns.airing
 WHERE se.season > 0
   AND se.airs_at > sqlc.arg(since) AND se.airs_at <= sqlc.arg(now)
   AND se.airs_at > ns.airing_since
+  AND (se.airs_at_exact OR se.airs_at < sqlc.arg(today)
+       OR NOT EXISTS (SELECT 1 FROM user_progress up WHERE up.user_id = li.user_id
+                      AND up.time_zone = ANY(sqlc.arg(zones_behind)::text[])))
   AND (EXISTS (SELECT 1 FROM apns_devices d WHERE d.user_id = li.user_id)
        OR EXISTS (SELECT 1 FROM web_push_subscriptions w WHERE w.user_id = li.user_id))
   AND NOT EXISTS (SELECT 1 FROM episode_progress ep WHERE ep.library_item_id = li.id

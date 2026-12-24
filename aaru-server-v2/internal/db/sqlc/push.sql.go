@@ -12,6 +12,33 @@ import (
 	"github.com/google/uuid"
 )
 
+const airingTimeZones = `-- name: AiringTimeZones :many
+SELECT DISTINCT up.time_zone::text AS time_zone FROM user_progress up
+JOIN notification_settings ns ON ns.user_id = up.user_id AND ns.airing
+WHERE up.time_zone IS NOT NULL
+`
+
+// The time zones last seen from users who asked for airing alerts.
+func (q *Queries) AiringTimeZones(ctx context.Context) ([]string, error) {
+	rows, err := q.db.Query(ctx, airingTimeZones)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var time_zone string
+		if err := rows.Scan(&time_zone); err != nil {
+			return nil, err
+		}
+		items = append(items, time_zone)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const claimAiring = `-- name: ClaimAiring :many
 INSERT INTO notifications_sent (user_id, title_id, season, episode)
 VALUES ($1, $2, $3, $4)
@@ -73,6 +100,9 @@ JOIN notification_settings ns ON ns.user_id = li.user_id AND ns.airing
 WHERE se.season > 0
   AND se.airs_at > $1 AND se.airs_at <= $2
   AND se.airs_at > ns.airing_since
+  AND (se.airs_at_exact OR se.airs_at < $3
+       OR NOT EXISTS (SELECT 1 FROM user_progress up WHERE up.user_id = li.user_id
+                      AND up.time_zone = ANY($4::text[])))
   AND (EXISTS (SELECT 1 FROM apns_devices d WHERE d.user_id = li.user_id)
        OR EXISTS (SELECT 1 FROM web_push_subscriptions w WHERE w.user_id = li.user_id))
   AND NOT EXISTS (SELECT 1 FROM episode_progress ep WHERE ep.library_item_id = li.id
@@ -84,8 +114,10 @@ LIMIT 500
 `
 
 type DueAiringsParams struct {
-	Since *time.Time
-	Now   *time.Time
+	Since       *time.Time
+	Now         *time.Time
+	Today       *time.Time
+	ZonesBehind []string
 }
 
 type DueAiringsRow struct {
@@ -98,8 +130,15 @@ type DueAiringsRow struct {
 	Name          *string
 }
 
+// An episode with a date alone is midnight UTC of it. `today` is the UTC date's midnight: such an
+// episode waits for users in `zones_behind`, where that date has not started yet.
 func (q *Queries) DueAirings(ctx context.Context, arg DueAiringsParams) ([]DueAiringsRow, error) {
-	rows, err := q.db.Query(ctx, dueAirings, arg.Since, arg.Now)
+	rows, err := q.db.Query(ctx, dueAirings,
+		arg.Since,
+		arg.Now,
+		arg.Today,
+		arg.ZonesBehind,
+	)
 	if err != nil {
 		return nil, err
 	}

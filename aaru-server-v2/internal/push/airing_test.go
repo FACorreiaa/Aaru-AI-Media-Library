@@ -167,3 +167,49 @@ func TestAiringReachesABrowserOnlyUser(t *testing.T) {
 	require.Len(t, subs, 1)
 	assert.Equal(t, live, subs[0].Endpoint)
 }
+
+// An episode with a date alone is kept as midnight UTC of it, which is still the evening before in
+// New York: its alert waits for the date to start there. An exact time is out everywhere at once.
+func TestAiringWaitsForTheDateWhereTheUserIs(t *testing.T) {
+	const dated, exact = "S1 E1 · “Episode 1” is out", "S1 E2 · “Episode 2” is out"
+	evening := time.Date(2026, 12, 25, 3, 0, 0, 0, time.UTC) // 22:00 on the 24th in New York.
+	for _, tc := range []struct {
+		name         string
+		zone         *string
+		first, later []string
+	}{
+		{"New York", ptr("America/New_York"), []string{exact}, []string{exact, dated}},
+		{"UTC", ptr("UTC"), []string{dated, exact}, []string{dated, exact}},
+		{"Tokyo", ptr("Asia/Tokyo"), []string{dated, exact}, []string{dated, exact}},
+		{"no zone known", nil, []string{dated, exact}, []string{dated, exact}},
+		{"a zone nobody knows", ptr("Mars/Olympus"), []string{dated, exact}, []string{dated, exact}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e := newAiringEnv(t, "Severance", 0, 0)
+			_, err := e.pool.Exec(e.ctx, `UPDATE show_episodes SET airs_at_exact = episode = 2,
+				airs_at = CASE episode WHEN 1 THEN timestamptz '2026-12-25 00:00Z' ELSE timestamptz '2026-12-25 02:00Z' END`)
+			require.NoError(t, err)
+			_, err = e.pool.Exec(e.ctx, `INSERT INTO user_progress (user_id, time_zone) VALUES ($1, $2)
+				ON CONFLICT (user_id) DO UPDATE SET time_zone = EXCLUDED.time_zone`, e.user, tc.zone)
+			require.NoError(t, err)
+			require.NoError(t, e.svc.RegisterDevice(e.ctx, e.user, deviceToken(), Production, "com.fernandocorreia.aaru"))
+			require.NoError(t, e.svc.SaveNotificationSettings(e.ctx, e.user, Settings{Airing: true}, evening.Add(-72*time.Hour)))
+
+			sender := &fakeSender{}
+			bodies := func(now time.Time) []string {
+				_, err := (&AiringNotifier{Q: e.q, APNs: sender, Now: func() time.Time { return now }}).RunOnce(e.ctx)
+				require.NoError(t, err)
+				out := []string{}
+				for _, sent := range sender.apns {
+					out = append(out, sent.m.Body)
+				}
+				return out
+			}
+			assert.Equal(t, tc.first, bodies(evening))
+			assert.Equal(t, tc.first, bodies(evening.Add(119*time.Minute)), "a minute before midnight in New York")
+			assert.Equal(t, tc.later, bodies(evening.Add(2*time.Hour)))
+		})
+	}
+}
+
+func ptr[T any](v T) *T { return &v }
