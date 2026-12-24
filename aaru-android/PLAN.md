@@ -21,7 +21,7 @@ locally; see the AND-001 PR for its first CI run.
 | `core/design`: `Tokens.gen.kt`, `colors.gen.xml` (light and night), `AaruTheme` on Material 3 | Done |
 | `scripts/generate-tokens.mjs`: three Android outputs; `--check` covers them | Done |
 | `scripts/brand-guard.sh`: Kotlin and Android XML rules, owl JSON copy path | Done |
-| `app`: flavors `dev`/`beta`/`prod`, Hilt, adaptive five-tab shell showing each tab's name, launcher icons from the Apple art | Done, `assembleDevDebug` builds a 38 MB debug APK |
+| `app`: flavors `dev`/`beta`/`prod`, Hilt, adaptive five-tab shell showing each tab's name, adaptive launcher icon | Done, `assembleDevDebug` builds a 38 MB debug APK |
 | `.github/workflows/ci-android.yml` | Written; first run on the AND-001 PR |
 | Everything else in this file | Not started |
 
@@ -120,8 +120,9 @@ before the first release build.
   the file is added to git.
 - **ktlint and Composables.** `.editorconfig` lets `@Composable` functions start with a capital.
   detekt's config (`config/detekt.yml`) does the same and treats every finding as an error.
-- **Launcher icon** is the Apple app's square art, resized; `IconLauncherShape` is disabled in
-  `app/build.gradle.kts` with a note. AND-002 replaces it.
+- **Launcher icon** (AND-002): an adaptive icon in three layers drawn by
+  `docs/brand/android_icon.py`. `src/prerelease/res` holds the BETA layers and is a resource folder
+  of both `dev` and `beta`; the script refuses art outside the 66 dp circle every launcher shows.
 
 ## 5. What "the same behaviour" means
 
@@ -261,7 +262,7 @@ lists every Swift file of the Apple app with its line count, by folder. Each mil
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
 | AND-001 | Commit the scaffold, open the PR, get `ci-android.yml` green, update `CLAUDE.md`, `ARCHITECTURE.md`, `BACKLOG.md` | S | CI green on the PR; brand and no-binaries checks pass with the Android files tracked |
-| AND-002 | Adaptive launcher icon (foreground, background, monochrome) cut from the owl master in `docs/brand`, prod and beta | S | `IconLauncherShape` re-enabled and Lint clean |
+| AND-002 | Adaptive launcher icon (foreground, background, monochrome) cut from the app icon's masters in `docs/brand` (the A-mark, as on iPhone), prod and beta | S | `IconLauncherShape` re-enabled and Lint clean |
 | AND-003 | Dependency check: vulnerabilities and licences for every entry in `libs.versions.toml`; turn on Gradle dependency verification and locking | S | A recorded result per dependency; `gradle/verification-metadata.xml` committed |
 | AND-004 | `core/testing`, `core/rules` (section 6), Konsist boundary test, Kover on `core/*`, the generated client moved to its own module (`core/api-generated`) so `allWarningsAsErrors` is back on for hand-written `core/api`, Roborazzi screenshot tests wired, emulator and Maestro installed, R8 release build proven | M | `./gradlew test verifyRoborazziDebug :app:assembleProdRelease` passes; one Maestro flow launches the app and taps each tab |
 | AND-005 | `core/data`: token store (DataStore + Keystore), `SessionManager` (sign-in result, sign-out, `reset()` fan-out), Hilt module providing OkHttp, `DefaultApi`, dispatchers; lenient decoding for the enums named in section 4 | M | A test signs in against MockWebServer, gets a 401, and sees every repository reset once. The app calls `requestMALPull(client = android)` each time it comes to the front, as iOS does, so Android counts return visits (OBS-001) from its first beta |

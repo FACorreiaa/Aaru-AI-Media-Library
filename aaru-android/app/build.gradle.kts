@@ -13,12 +13,6 @@ android {
         versionName = "0.1.0"
     }
 
-    lint {
-        // The launcher icon is the Apple app's square art for now. An adaptive icon cut from
-        // the owl master (docs/brand) replaces it in AND-002; remove this line with it.
-        disable += "IconLauncherShape"
-    }
-
     buildFeatures {
         buildConfig = true
     }
@@ -41,6 +35,11 @@ android {
             dimension = "channel"
             buildConfigField("String", "API_URL", "\"https://api.aaruapp.com/\"")
         }
+    }
+
+    // What installs beside the App one says so on its icon.
+    sourceSets {
+        listOf("dev", "beta").forEach { getByName(it).res.directories.add("src/prerelease/res") }
     }
 
     buildTypes {
