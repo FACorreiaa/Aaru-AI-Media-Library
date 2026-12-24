@@ -51,13 +51,19 @@ public data class AgentSetupStepsInner (
      *
      * Values: bash,json,toml,yaml,text
      */
-    @Serializable
+    @Serializable(with = Language.Serializer::class)
     public enum class Language(public val value: kotlin.String) {
         @SerialName(value = "bash") bash("bash"),
         @SerialName(value = "json") json("json"),
         @SerialName(value = "toml") toml("toml"),
         @SerialName(value = "yaml") yaml("yaml"),
-        @SerialName(value = "text") text("text");
+        @SerialName(value = "text") text("text"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Language>("Language", entries, unknown, Language::value)
     }
 
 }

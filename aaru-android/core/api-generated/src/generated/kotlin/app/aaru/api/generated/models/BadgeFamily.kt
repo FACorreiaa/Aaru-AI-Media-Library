@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: films,shows,anime,books,music,ratings,lists,imports,discovery,streaks,social
  */
-@Serializable
+@Serializable(with = BadgeFamily.Serializer::class)
 public enum class BadgeFamily(public val value: kotlin.String) {
 
     @SerialName(value = "films")
@@ -58,7 +58,13 @@ public enum class BadgeFamily(public val value: kotlin.String) {
     streaks("streaks"),
 
     @SerialName(value = "social")
-    social("social");
+    social("social"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<BadgeFamily>("BadgeFamily", entries, unknown, BadgeFamily::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

@@ -77,12 +77,18 @@ public data class LibraryItemPatch (
      *
      * Values: rating,notes,bookProgress,mangaProgress
      */
-    @Serializable
+    @Serializable(with = Clear.Serializer::class)
     public enum class Clear(public val value: kotlin.String) {
         @SerialName(value = "rating") rating("rating"),
         @SerialName(value = "notes") notes("notes"),
         @SerialName(value = "bookProgress") bookProgress("bookProgress"),
-        @SerialName(value = "mangaProgress") mangaProgress("mangaProgress");
+        @SerialName(value = "mangaProgress") mangaProgress("mangaProgress"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Clear>("Clear", entries, unknown, Clear::value)
     }
 
 }

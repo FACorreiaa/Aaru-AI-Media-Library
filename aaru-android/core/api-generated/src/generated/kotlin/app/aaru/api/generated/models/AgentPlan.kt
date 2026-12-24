@@ -79,13 +79,19 @@ public data class AgentPlan (
      *
      * Values: pending,applied,denied,stale,expired
      */
-    @Serializable
+    @Serializable(with = Status.Serializer::class)
     public enum class Status(public val value: kotlin.String) {
         @SerialName(value = "pending") pending("pending"),
         @SerialName(value = "applied") applied("applied"),
         @SerialName(value = "denied") denied("denied"),
         @SerialName(value = "stale") stale("stale"),
-        @SerialName(value = "expired") expired("expired");
+        @SerialName(value = "expired") expired("expired"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Status>("Status", entries, unknown, Status::value)
     }
 
 }

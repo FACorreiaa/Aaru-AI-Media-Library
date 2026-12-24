@@ -87,11 +87,17 @@ public data class CalendarEntry (
      *
      * Values: premiere,finale,regular
      */
-    @Serializable
+    @Serializable(with = Kind.Serializer::class)
     public enum class Kind(public val value: kotlin.String) {
         @SerialName(value = "premiere") premiere("premiere"),
         @SerialName(value = "finale") finale("finale"),
-        @SerialName(value = "regular") regular("regular");
+        @SerialName(value = "regular") regular("regular"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Kind>("Kind", entries, unknown, Kind::value)
     }
 
 }

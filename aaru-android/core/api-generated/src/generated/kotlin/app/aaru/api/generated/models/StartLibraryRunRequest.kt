@@ -52,10 +52,16 @@ public data class StartLibraryRunRequest (
      *
      * Values: start,log
      */
-    @Serializable
+    @Serializable(with = Mode.Serializer::class)
     public enum class Mode(public val value: kotlin.String) {
         @SerialName(value = "start") start("start"),
-        @SerialName(value = "log") log("log");
+        @SerialName(value = "log") log("log"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Mode>("Mode", entries, unknown, Mode::value)
     }
 
 }

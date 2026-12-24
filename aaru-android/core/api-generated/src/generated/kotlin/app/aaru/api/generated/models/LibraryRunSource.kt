@@ -24,14 +24,20 @@ import kotlinx.serialization.Serializable
  *
  * Values: live,`import`
  */
-@Serializable
+@Serializable(with = LibraryRunSource.Serializer::class)
 public enum class LibraryRunSource(public val value: kotlin.String) {
 
     @SerialName(value = "live")
     live("live"),
 
     @SerialName(value = "import")
-    `import`("import");
+    `import`("import"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<LibraryRunSource>("LibraryRunSource", entries, unknown, LibraryRunSource::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

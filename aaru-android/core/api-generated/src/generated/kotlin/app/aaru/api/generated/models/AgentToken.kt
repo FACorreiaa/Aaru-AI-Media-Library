@@ -61,12 +61,18 @@ public data class AgentToken (
      *
      * Values: libraryColonRead,libraryColonWrite,scrobbleColonWrite,importsColonWrite
      */
-    @Serializable
+    @Serializable(with = Scopes.Serializer::class)
     public enum class Scopes(public val value: kotlin.String) {
         @SerialName(value = "library:read") libraryColonRead("library:read"),
         @SerialName(value = "library:write") libraryColonWrite("library:write"),
         @SerialName(value = "scrobble:write") scrobbleColonWrite("scrobble:write"),
-        @SerialName(value = "imports:write") importsColonWrite("imports:write");
+        @SerialName(value = "imports:write") importsColonWrite("imports:write"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Scopes>("Scopes", entries, unknown, Scopes::value)
     }
 
 }

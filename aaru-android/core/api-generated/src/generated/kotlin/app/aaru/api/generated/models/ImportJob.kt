@@ -86,7 +86,7 @@ public data class ImportJob (
      *
      * Values: trakt,stremio,imdbCsv,letterboxdCsv,goodreadsCsv,kindleClippings,catList,catIcs,netflixCsv,tvtimeCsv,malXml,anilist,csv,capture,lastfm,listenbrainz,spotifyJson,youtubeTakeout
      */
-    @Serializable
+    @Serializable(with = Source.Serializer::class)
     public enum class Source(public val value: kotlin.String) {
         @SerialName(value = "trakt") trakt("trakt"),
         @SerialName(value = "stremio") stremio("stremio"),
@@ -105,21 +105,33 @@ public data class ImportJob (
         @SerialName(value = "lastfm") lastfm("lastfm"),
         @SerialName(value = "listenbrainz") listenbrainz("listenbrainz"),
         @SerialName(value = "spotify_json") spotifyJson("spotify_json"),
-        @SerialName(value = "youtube_takeout") youtubeTakeout("youtube_takeout");
+        @SerialName(value = "youtube_takeout") youtubeTakeout("youtube_takeout"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Source>("Source", entries, unknown, Source::value)
     }
     /**
      * `planned` waits for approval; nothing is written before it.
      *
      * Values: queued,running,planned,succeeded,failed,partial
      */
-    @Serializable
+    @Serializable(with = State.Serializer::class)
     public enum class State(public val value: kotlin.String) {
         @SerialName(value = "queued") queued("queued"),
         @SerialName(value = "running") running("running"),
         @SerialName(value = "planned") planned("planned"),
         @SerialName(value = "succeeded") succeeded("succeeded"),
         @SerialName(value = "failed") failed("failed"),
-        @SerialName(value = "partial") partial("partial");
+        @SerialName(value = "partial") partial("partial"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<State>("State", entries, unknown, State::value)
     }
 
 }

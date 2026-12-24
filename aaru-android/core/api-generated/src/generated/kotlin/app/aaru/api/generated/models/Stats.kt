@@ -141,27 +141,39 @@ public data class Stats (
      *
      * Values: month,year,all,last7,last30
      */
-    @Serializable
+    @Serializable(with = Span.Serializer::class)
     public enum class Span(public val value: kotlin.String) {
         @SerialName(value = "month") month("month"),
         @SerialName(value = "year") year("year"),
         @SerialName(value = "all") all("all"),
         @SerialName(value = "last7") last7("last7"),
-        @SerialName(value = "last30") last30("last30");
+        @SerialName(value = "last30") last30("last30"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Span>("Span", entries, unknown, Span::value)
     }
     /**
      * GAM-006e: one word for the period from the user's own numbers, the first rule that holds: `binger` (a day of 6+ episodes or 14 days in a row), `bookworm` (books are most of 2+ finishes), `anime` (anime is most of the time), `completionist` (24+ finished), `explorer` (3+ kinds), else `steady`. Absent when nothing happened.
      *
      * Values: binger,bookworm,anime,completionist,explorer,steady
      */
-    @Serializable
+    @Serializable(with = Persona.Serializer::class)
     public enum class Persona(public val value: kotlin.String) {
         @SerialName(value = "binger") binger("binger"),
         @SerialName(value = "bookworm") bookworm("bookworm"),
         @SerialName(value = "anime") anime("anime"),
         @SerialName(value = "completionist") completionist("completionist"),
         @SerialName(value = "explorer") explorer("explorer"),
-        @SerialName(value = "steady") steady("steady");
+        @SerialName(value = "steady") steady("steady"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Persona>("Persona", entries, unknown, Persona::value)
     }
 
 }

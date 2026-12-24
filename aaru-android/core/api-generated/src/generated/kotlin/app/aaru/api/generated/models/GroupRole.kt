@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: owner,admin,member
  */
-@Serializable
+@Serializable(with = GroupRole.Serializer::class)
 public enum class GroupRole(public val value: kotlin.String) {
 
     @SerialName(value = "owner")
@@ -34,7 +34,13 @@ public enum class GroupRole(public val value: kotlin.String) {
     admin("admin"),
 
     @SerialName(value = "member")
-    member("member");
+    member("member"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<GroupRole>("GroupRole", entries, unknown, GroupRole::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

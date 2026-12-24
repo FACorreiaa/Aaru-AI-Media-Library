@@ -27,6 +27,7 @@ node ../scripts/generate-tokens.mjs    # after any design/tokens.json change
 | `app` | Entry point, navigation shell, Hilt graph, flavors `dev` / `beta` / `prod` |
 | `core/api-generated` | The `/v1` client generated from `openapi.yaml` (`src/generated`, committed); nothing by hand |
 | `core/api` | The hand-written session, time zone and assistant-stream code around it |
+| `core/data` | The session, the token's safe place, the shared HTTP client; repositories from M1 on |
 | `core/rules` | The AaruCore rules the clients use, in Kotlin, with the same test cases |
 | `core/testing` | What every module's tests share: a stand-in server, the main-thread rule |
 | `core/design` | `Tokens.gen.kt` and `colors.gen.xml` (generated from `design/tokens.json`), `AaruTheme` |

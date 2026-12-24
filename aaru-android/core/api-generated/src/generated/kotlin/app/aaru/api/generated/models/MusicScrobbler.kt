@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: webScrobbler,panoScrobbler,navidrome,jellyfin,other
  */
-@Serializable
+@Serializable(with = MusicScrobbler.Serializer::class)
 public enum class MusicScrobbler(public val value: kotlin.String) {
 
     @SerialName(value = "web_scrobbler")
@@ -40,7 +40,13 @@ public enum class MusicScrobbler(public val value: kotlin.String) {
     jellyfin("jellyfin"),
 
     @SerialName(value = "other")
-    other("other");
+    other("other"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<MusicScrobbler>("MusicScrobbler", entries, unknown, MusicScrobbler::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

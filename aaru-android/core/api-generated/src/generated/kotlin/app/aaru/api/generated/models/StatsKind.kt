@@ -52,14 +52,20 @@ public data class StatsKind (
      *
      * Values: movie,show,anime,book,album,manga
      */
-    @Serializable
+    @Serializable(with = Kind.Serializer::class)
     public enum class Kind(public val value: kotlin.String) {
         @SerialName(value = "movie") movie("movie"),
         @SerialName(value = "show") show("show"),
         @SerialName(value = "anime") anime("anime"),
         @SerialName(value = "book") book("book"),
         @SerialName(value = "album") album("album"),
-        @SerialName(value = "manga") manga("manga");
+        @SerialName(value = "manga") manga("manga"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Kind>("Kind", entries, unknown, Kind::value)
     }
 
 }

@@ -86,11 +86,17 @@ public data class Me (
      *
      * Values: apple,email,google
      */
-    @Serializable
+    @Serializable(with = Providers.Serializer::class)
     public enum class Providers(public val value: kotlin.String) {
         @SerialName(value = "apple") apple("apple"),
         @SerialName(value = "email") email("email"),
-        @SerialName(value = "google") google("google");
+        @SerialName(value = "google") google("google"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Providers>("Providers", entries, unknown, Providers::value)
     }
 
 }

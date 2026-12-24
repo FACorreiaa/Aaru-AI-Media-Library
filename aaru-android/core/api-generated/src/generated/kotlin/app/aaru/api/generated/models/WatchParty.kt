@@ -88,12 +88,18 @@ public data class WatchParty (
      *
      * Values: lobby,countdown,live,ended
      */
-    @Serializable
+    @Serializable(with = State.Serializer::class)
     public enum class State(public val value: kotlin.String) {
         @SerialName(value = "lobby") lobby("lobby"),
         @SerialName(value = "countdown") countdown("countdown"),
         @SerialName(value = "live") live("live"),
-        @SerialName(value = "ended") ended("ended");
+        @SerialName(value = "ended") ended("ended"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<State>("State", entries, unknown, State::value)
     }
 
 }

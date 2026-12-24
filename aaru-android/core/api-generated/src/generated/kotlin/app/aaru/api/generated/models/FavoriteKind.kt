@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: film,show,anime,manga,book,album
  */
-@Serializable
+@Serializable(with = FavoriteKind.Serializer::class)
 public enum class FavoriteKind(public val value: kotlin.String) {
 
     @SerialName(value = "film")
@@ -43,7 +43,13 @@ public enum class FavoriteKind(public val value: kotlin.String) {
     book("book"),
 
     @SerialName(value = "album")
-    album("album");
+    album("album"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<FavoriteKind>("FavoriteKind", entries, unknown, FavoriteKind::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

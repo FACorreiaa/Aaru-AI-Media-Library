@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: root,next,bestKnown,series,adaptation
  */
-@Serializable
+@Serializable(with = TreePick.Serializer::class)
 public enum class TreePick(public val value: kotlin.String) {
 
     @SerialName(value = "root")
@@ -40,7 +40,13 @@ public enum class TreePick(public val value: kotlin.String) {
     series("series"),
 
     @SerialName(value = "adaptation")
-    adaptation("adaptation");
+    adaptation("adaptation"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<TreePick>("TreePick", entries, unknown, TreePick::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

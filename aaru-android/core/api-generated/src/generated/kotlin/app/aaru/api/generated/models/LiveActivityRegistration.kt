@@ -69,30 +69,48 @@ public data class LiveActivityRegistration (
      *
      * Values: start,update
      */
-    @Serializable
+    @Serializable(with = Kind.Serializer::class)
     public enum class Kind(public val value: kotlin.String) {
         @SerialName(value = "start") start("start"),
-        @SerialName(value = "update") update("update");
+        @SerialName(value = "update") update("update"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Kind>("Kind", entries, unknown, Kind::value)
     }
     /**
      * 
      *
      * Values: sandbox,production
      */
-    @Serializable
+    @Serializable(with = Environment.Serializer::class)
     public enum class Environment(public val value: kotlin.String) {
         @SerialName(value = "sandbox") sandbox("sandbox"),
-        @SerialName(value = "production") production("production");
+        @SerialName(value = "production") production("production"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Environment>("Environment", entries, unknown, Environment::value)
     }
     /**
      * Which Live Activity the token belongs to: \"Now playing\" (`NowPlayingActivityAttributes`, the default) or a sports match (`MatchActivityAttributes`, SPT-008).
      *
      * Values: nowPlaying,match
      */
-    @Serializable
+    @Serializable(with = Activity.Serializer::class)
     public enum class Activity(public val value: kotlin.String) {
         @SerialName(value = "now_playing") nowPlaying("now_playing"),
-        @SerialName(value = "match") match("match");
+        @SerialName(value = "match") match("match"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Activity>("Activity", entries, unknown, Activity::value)
     }
 
 }

@@ -67,13 +67,19 @@ public data class ChatAttachment (
      *
      * Values: image,pdf,text,export,listens
      */
-    @Serializable
+    @Serializable(with = Kind.Serializer::class)
     public enum class Kind(public val value: kotlin.String) {
         @SerialName(value = "image") image("image"),
         @SerialName(value = "pdf") pdf("pdf"),
         @SerialName(value = "text") text("text"),
         @SerialName(value = "export") export("export"),
-        @SerialName(value = "listens") listens("listens");
+        @SerialName(value = "listens") listens("listens"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Kind>("Kind", entries, unknown, Kind::value)
     }
 
 }

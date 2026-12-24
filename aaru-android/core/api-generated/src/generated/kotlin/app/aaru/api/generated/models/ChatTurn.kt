@@ -60,22 +60,34 @@ public data class ChatTurn (
      *
      * Values: user,agent
      */
-    @Serializable
+    @Serializable(with = Role.Serializer::class)
     public enum class Role(public val value: kotlin.String) {
         @SerialName(value = "user") user("user"),
-        @SerialName(value = "agent") agent("agent");
+        @SerialName(value = "agent") agent("agent"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Role>("Role", entries, unknown, Role::value)
     }
     /**
      * 
      *
      * Values: streaming,done,failed,stopped
      */
-    @Serializable
+    @Serializable(with = State.Serializer::class)
     public enum class State(public val value: kotlin.String) {
         @SerialName(value = "streaming") streaming("streaming"),
         @SerialName(value = "done") done("done"),
         @SerialName(value = "failed") failed("failed"),
-        @SerialName(value = "stopped") stopped("stopped");
+        @SerialName(value = "stopped") stopped("stopped"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<State>("State", entries, unknown, State::value)
     }
 
 }

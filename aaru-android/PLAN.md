@@ -20,6 +20,7 @@ AND-004. CI runs every gate below except the emulator flow, which is run by hand
 | `core/api` hand-written: `AaruJson`, `SessionInterceptor`, `TimeZoneInterceptor`, `ChatFrameParser`, `AaruClient` | Done, 11 tests pass |
 | `core/design`: `Tokens.gen.kt`, `colors.gen.xml` (light and night), `AaruTheme` on Material 3 | Done |
 | `core/rules`: Board, streak, first run, share link and assistant voice rules, with the Swift tests' cases; `koverVerify` holds 90% of lines | Done |
+| `core/data`: `SessionManager` (one sign-out per ended session, `SessionScoped.reset()` fan-out), the token sealed with a Keystore key in DataStore, the shared `OkHttpClient` and `DefaultApi`, dispatchers, `OpenedReporter` (OBS-001) | Done; no screen signs in yet (M1) |
 | `core/testing`: `ApiServerRule`, `MainDispatcherRule`; `ModuleBoundaryTest` in `app` | Done |
 | Screenshots of the shell (light, dark, 200% text, tablet), committed and compared in CI | Done |
 | `maestro/shell.yaml`: opens the app and taps every tab | Done, by hand on an emulator |
@@ -107,10 +108,11 @@ before the first release build.
   look there first. Use `--rerun` when only the mend changed.
 - **One API interface.** The spec has no tags, so everything is `DefaultApi` (about 3,500
   lines). Do not split it by hand; give each repository the one interface.
-- **Enums are strict.** A generated enum has no "unknown" case, so a value the server adds later
-  fails decoding of the whole body on an installed app. Before M2, decide per enum that a client
-  must survive (statuses are fixed; `RealtimeEvent` types, component types and source names are
-  not) and decode those leniently. `AaruJson` already skips unknown fields.
+- **Enums have an `unknown` case.** The generator writes closed enums, so one value the server
+  added later would fail the whole reply on an installed app. `MendGeneratedApi` gives every text
+  enum `unknown` and a lenient reader (`LenientEnumSerializer`); sending `unknown` fails. Only
+  `LibraryStatus` stays closed. A `when` over a kind must say what it does with `unknown`:
+  leave the item out, or show it plainly. `AaruJson` already skips unknown fields.
 - **UUID and date fields** are `java.util.UUID` and `java.time.OffsetDateTime` with
   `@Contextual`; `AaruJson` registers both serializers. Always use `AaruJson`, never a bare `Json`.
 - **Nulls are left out of request bodies.** `AaruJson` has `explicitNulls = false`, so a null field is not sent. Where the API reads an explicit null as "clear this" (a rating, a note, a date), that is wrong. Before M2, check each PATCH/PUT body against what the Swift client sends and what the server does with a missing field versus a null one, and encode those bodies with nulls kept.

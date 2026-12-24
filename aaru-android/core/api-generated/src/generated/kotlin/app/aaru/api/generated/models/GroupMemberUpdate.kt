@@ -39,10 +39,16 @@ public data class GroupMemberUpdate (
      *
      * Values: admin,member
      */
-    @Serializable
+    @Serializable(with = Role.Serializer::class)
     public enum class Role(public val value: kotlin.String) {
         @SerialName(value = "admin") admin("admin"),
-        @SerialName(value = "member") member("member");
+        @SerialName(value = "member") member("member"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Role>("Role", entries, unknown, Role::value)
     }
 
 }

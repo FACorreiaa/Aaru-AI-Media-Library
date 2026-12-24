@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: text,title,watch,shelf
  */
-@Serializable
+@Serializable(with = ChannelKind.Serializer::class)
 public enum class ChannelKind(public val value: kotlin.String) {
 
     @SerialName(value = "text")
@@ -37,7 +37,13 @@ public enum class ChannelKind(public val value: kotlin.String) {
     watch("watch"),
 
     @SerialName(value = "shelf")
-    shelf("shelf");
+    shelf("shelf"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<ChannelKind>("ChannelKind", entries, unknown, ChannelKind::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

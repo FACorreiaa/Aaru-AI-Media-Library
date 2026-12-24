@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: book,manga,film,show,anime,album
  */
-@Serializable
+@Serializable(with = WorldLaneKind.Serializer::class)
 public enum class WorldLaneKind(public val value: kotlin.String) {
 
     @SerialName(value = "book")
@@ -43,7 +43,13 @@ public enum class WorldLaneKind(public val value: kotlin.String) {
     anime("anime"),
 
     @SerialName(value = "album")
-    album("album");
+    album("album"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<WorldLaneKind>("WorldLaneKind", entries, unknown, WorldLaneKind::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

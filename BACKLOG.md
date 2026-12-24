@@ -1177,7 +1177,7 @@ account or a stranger that has not happened yet.
 | IMP-021 | Built, unverified | `POST /v1/imports/{id}/match-all`, `catalog/guess.go`, `imports/matchall.go`, `aaru-ios/Aaru/Capture/MatchAllButton.swift` | Web run locally: real Open Library, stub model, 8 of 10 rows filled in about 12 seconds. iOS builds and has not been tapped. Needs the API promoted |
 | PRV-001 | Done | #27 8d5ddc3; docs/providers.md, AboutView.swift | privacy@ routing not set up |
 | PRV-002 | Built, unverified | `feat/ai-sharing-consent` #296; `internal/httpapi/ai_sharing_test.go`, `lib/ai-sharing/model.test.ts`, AaruTests | Server tests run in CI only (no local Postgres); never driven in a browser, a simulator or on a device; API not promoted |
-| OBS-001 | Built, unverified | `internal/telemetry/activeday.go`, `TestOpeningAaruCountsADayOncePerPlatform` | Not seen in Aaru's PostHog project yet; Android sends it with AND-005 |
+| OBS-001 | Built, unverified | `internal/telemetry/activeday.go`, `TestOpeningAaruCountsADayOncePerPlatform` | Not seen in Aaru's PostHog project yet; Android sends it once someone can sign in (M1) |
 | CAT-011 | Done | #24 7edc80c; TVmazeAirTimes.swift | |
 | CAT-012 | Open | no Google Books code | |
 | CAT-013 | Open | no Wikidata code | |
@@ -1296,6 +1296,7 @@ account or a stranger that has not happened yet.
 | AND-001 | Done | `aaru-android/` scaffold, `ci-android.yml`, Android outputs in `generate-tokens.mjs` and rules in `brand-guard.sh` | Runs on an emulator (2026-12-23); not yet on a phone |
 | AND-002 | Built, unverified | `docs/brand/android_icon.py`, `mipmap-anydpi/ic_launcher.xml`, `src/prerelease/res` | Seen in an emulator's launcher (round mask); the themed (monochrome) icon only in a drawing |
 | AND-004 | Done | `core/rules`, `core/testing`, `core/api-generated`, `ModuleBoundaryTest`, `AaruShellScreenshotTest`, `maestro/shell.yaml` | Every gate and the R8 build pass; the tab flow passes on the beta debug and the release build on an emulator. CI does not run the emulator flow |
+| AND-005 | Built, unverified | `core/data/session`, `SessionManagerTest`, `OpenedReporterTest`, `KeystoreTokenCipherTest` (device), `LenientEnumTest` | No screen signs in yet, so no real session or visit until M1; the `unknown` case is on every text enum but `LibraryStatus` |
 
 ### P0 progress log (from 2026-10-09; merged in #1, deployed 2026-10-15)
 

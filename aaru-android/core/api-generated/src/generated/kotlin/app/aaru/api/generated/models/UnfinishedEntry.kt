@@ -59,10 +59,16 @@ public data class UnfinishedEntry (
      *
      * Values: dropped,stalled
      */
-    @Serializable
+    @Serializable(with = Reason.Serializer::class)
     public enum class Reason(public val value: kotlin.String) {
         @SerialName(value = "dropped") dropped("dropped"),
-        @SerialName(value = "stalled") stalled("stalled");
+        @SerialName(value = "stalled") stalled("stalled"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Reason>("Reason", entries, unknown, Reason::value)
     }
 
 }

@@ -24,14 +24,20 @@ import kotlinx.serialization.Serializable
  *
  * Values: near,anywhere
  */
-@Serializable
+@Serializable(with = ConcertSearchScope.Serializer::class)
 public enum class ConcertSearchScope(public val value: kotlin.String) {
 
     @SerialName(value = "near")
     near("near"),
 
     @SerialName(value = "anywhere")
-    anywhere("anywhere");
+    anywhere("anywhere"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<ConcertSearchScope>("ConcertSearchScope", entries, unknown, ConcertSearchScope::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

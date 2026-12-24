@@ -39,10 +39,16 @@ public data class Health (
      *
      * Values: ok,unavailable
      */
-    @Serializable
+    @Serializable(with = Status.Serializer::class)
     public enum class Status(public val value: kotlin.String) {
         @SerialName(value = "ok") ok("ok"),
-        @SerialName(value = "unavailable") unavailable("unavailable");
+        @SerialName(value = "unavailable") unavailable("unavailable"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Status>("Status", entries, unknown, Status::value)
     }
 
 }

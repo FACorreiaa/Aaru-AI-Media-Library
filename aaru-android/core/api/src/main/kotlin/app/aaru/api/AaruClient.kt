@@ -20,7 +20,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 public object AaruClient {
     public fun http(
         token: () -> String?,
-        onUnauthorized: () -> Unit,
+        onUnauthorized: (rejected: String) -> Unit,
         zone: () -> ZoneId = { ZoneId.systemDefault() },
         base: OkHttpClient = OkHttpClient()
     ): OkHttpClient = base

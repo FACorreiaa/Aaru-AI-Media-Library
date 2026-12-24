@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
  *
  * Values: title,sportEvent,concert
  */
-@Serializable
+@Serializable(with = ShareKind.Serializer::class)
 public enum class ShareKind(public val value: kotlin.String) {
 
     @SerialName(value = "title")
@@ -34,7 +34,13 @@ public enum class ShareKind(public val value: kotlin.String) {
     sportEvent("sport_event"),
 
     @SerialName(value = "concert")
-    concert("concert");
+    concert("concert"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<ShareKind>("ShareKind", entries, unknown, ShareKind::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

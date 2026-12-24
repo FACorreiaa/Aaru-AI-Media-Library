@@ -111,13 +111,19 @@ public data class ImportRow (
      *
      * Values: pending,create,update,skip,unmatched
      */
-    @Serializable
+    @Serializable(with = Outcome.Serializer::class)
     public enum class Outcome(public val value: kotlin.String) {
         @SerialName(value = "pending") pending("pending"),
         @SerialName(value = "create") create("create"),
         @SerialName(value = "update") update("update"),
         @SerialName(value = "skip") skip("skip"),
-        @SerialName(value = "unmatched") unmatched("unmatched");
+        @SerialName(value = "unmatched") unmatched("unmatched"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Outcome>("Outcome", entries, unknown, Outcome::value)
     }
 
 }

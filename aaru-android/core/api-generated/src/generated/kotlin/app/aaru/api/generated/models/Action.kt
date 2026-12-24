@@ -72,11 +72,17 @@ public data class Action (
      *
      * Values: user,agent,externalAgent
      */
-    @Serializable
+    @Serializable(with = Actor.Serializer::class)
     public enum class Actor(public val value: kotlin.String) {
         @SerialName(value = "user") user("user"),
         @SerialName(value = "agent") agent("agent"),
-        @SerialName(value = "external_agent") externalAgent("external_agent");
+        @SerialName(value = "external_agent") externalAgent("external_agent"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Actor>("Actor", entries, unknown, Actor::value)
     }
 
 }

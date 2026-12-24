@@ -4,7 +4,8 @@ plugins {
     id("aaru.openapi")
 }
 
-// Nothing here is written by hand: core/api holds what is, and is held to the app's own rules.
+// Nothing here is written by hand but what the generated enums are read with: core/api holds the
+// rest, and is held to the app's own rules.
 // The /v1 client, generated from the server's openapi.yaml and committed, as
 // aaru-api is for the Apple apps. `./gradlew :core:api-generated:generateApi` rewrites
 // it; CI fails when it is stale.

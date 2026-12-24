@@ -20,6 +20,7 @@ rootProject.name = "aaru-android"
 include(":app")
 include(":core:api")
 include(":core:api-generated")
+include(":core:data")
 include(":core:design")
 include(":core:rules")
 include(":core:testing")

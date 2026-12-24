@@ -24,14 +24,20 @@ import kotlinx.serialization.Serializable
  *
  * Values: release,story
  */
-@Serializable
+@Serializable(with = RelationOrder.Serializer::class)
 public enum class RelationOrder(public val value: kotlin.String) {
 
     @SerialName(value = "release")
     release("release"),
 
     @SerialName(value = "story")
-    story("story");
+    story("story"),
+
+    /** A value this version of the app does not know. Never sent. */
+    unknown("unknown");
+
+    internal object Serializer :
+        app.aaru.api.LenientEnumSerializer<RelationOrder>("RelationOrder", entries, unknown, RelationOrder::value)
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use

@@ -43,10 +43,16 @@ public data class ChatErrorFrame (
      *
      * Values: resting,tryAgain
      */
-    @Serializable
+    @Serializable(with = Code.Serializer::class)
     public enum class Code(public val value: kotlin.String) {
         @SerialName(value = "resting") resting("resting"),
-        @SerialName(value = "try_again") tryAgain("try_again");
+        @SerialName(value = "try_again") tryAgain("try_again"),
+
+        /** A value this version of the app does not know. Never sent. */
+        unknown("unknown");
+
+        internal object Serializer :
+            app.aaru.api.LenientEnumSerializer<Code>("Code", entries, unknown, Code::value)
     }
 
 }
