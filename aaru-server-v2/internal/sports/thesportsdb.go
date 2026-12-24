@@ -20,8 +20,8 @@ const TheSportsDBBaseURL = "https://www.thesportsdb.com"
 // TheSportsDB is SPT-001's provider: leagues, teams, players, schedules, livescores and TV
 // listings for every sport Aaru shows (football, basketball, American football, UFC, WWE…).
 // Premium key, 100 requests a minute. v2 sends the key in `X-API-KEY`; the two v1 calls v2
-// lacks (a league's day, an event's TV) carry it in the path. Images are referenced, never
-// hosted.
+// lacks (a league's day, an event's TV) carry it in the path. Its badges,
+// photos, event pictures and channel logos are not read (SPT-016): clients draw Aaru's own symbols.
 type TheSportsDB struct {
 	Client *provider.Client
 	APIKey string
@@ -158,7 +158,7 @@ func wireStanding(r wireRow) *StandingRow {
 		return nil
 	}
 	row := &StandingRow{
-		Rank: *rank, Team: Side{ID: r.text("idTeam"), Name: *name, BadgeURL: r.url("strBadge")},
+		Rank: *rank, Team: Side{ID: r.text("idTeam"), Name: *name},
 		Played: r.int("intPlayed"), Won: r.int("intWin"), Drawn: r.int("intDraw"), Lost: r.int("intLoss"),
 		GoalsFor: r.int("intGoalsFor"), GoalsAgainst: r.int("intGoalsAgainst"), GoalDiff: r.int("intGoalDifference"),
 		Points: r.int("intPoints"), Form: r.text("strForm"), Note: r.text("strDescription"),
@@ -179,7 +179,7 @@ func (t *TheSportsDB) Broadcasts(ctx context.Context, eventID string) ([]Broadca
 	out := []Broadcast{}
 	for _, row := range rows.rows("tvevent") {
 		if channel := row.text("strChannel"); channel != nil {
-			out = append(out, Broadcast{Channel: *channel, Country: row.text("strCountry"), LogoURL: row.url("strLogo")})
+			out = append(out, Broadcast{Channel: *channel, Country: row.text("strCountry")})
 		}
 	}
 	return out, nil
@@ -393,18 +393,6 @@ func (r wireRow) int(field string) *int {
 	return &i
 }
 
-// url is a field that is a web link.
-func (r wireRow) url(field string) *string {
-	text := r.text(field)
-	if text == nil || !strings.HasPrefix(*text, "http") || strings.ContainsAny(*text, " \t\n") {
-		return nil
-	}
-	if _, err := url.Parse(*text); err != nil {
-		return nil
-	}
-	return text
-}
-
 func or(a, b *string) *string {
 	if a != nil {
 		return a
@@ -424,7 +412,7 @@ func wireEntity(r wireRow, kind EntityKind) *Entity {
 			return nil
 		}
 		return &Entity{
-			Kind: KindLeague, ID: *id, Name: *name, Sport: sport, BadgeURL: or(r.url("strBadge"), r.url("strLogo")),
+			Kind: KindLeague, ID: *id, Name: *name, Sport: sport,
 			Country: r.text("strCountry"), LeagueID: id,
 		}
 	case KindTeam:
@@ -433,7 +421,7 @@ func wireEntity(r wireRow, kind EntityKind) *Entity {
 			return nil
 		}
 		return &Entity{
-			Kind: KindTeam, ID: *id, Name: *name, Sport: sport, BadgeURL: or(r.url("strBadge"), r.url("strLogo")),
+			Kind: KindTeam, ID: *id, Name: *name, Sport: sport,
 			Country: r.text("strCountry"), LeagueID: r.text("idLeague"),
 		}
 	case KindPlayer:
@@ -442,7 +430,7 @@ func wireEntity(r wireRow, kind EntityKind) *Entity {
 			return nil
 		}
 		return &Entity{
-			Kind: KindPlayer, ID: *id, Name: *name, Sport: sport, BadgeURL: or(r.url("strCutout"), r.url("strThumb")),
+			Kind: KindPlayer, ID: *id, Name: *name, Sport: sport,
 			Country: r.text("strNationality"), TeamID: r.text("idTeam"), TeamName: r.text("strTeam"),
 		}
 	}
@@ -476,19 +464,19 @@ func wireEvent(r wireRow) *Event {
 	}
 	e := &Event{
 		ID: *id, Name: *name, LeagueID: r.text("idLeague"), League: r.text("strLeague"),
-		LeagueBadgeURL: r.url("strLeagueBadge"), StartsAt: startsAt, Day: day,
+		StartsAt: startsAt, Day: day,
 		Status:   Status(r.text("strStatus"), r.text("strPostponed")),
-		Progress: r.text("strProgress"), Venue: r.text("strVenue"), ImageURL: or(r.url("strThumb"), r.url("strPoster")),
+		Progress: r.text("strProgress"), Venue: r.text("strVenue"),
 		Result: r.text("strResult"),
 	}
 	if s := r.text("strSport"); s != nil {
 		e.Sport = *s
 	}
 	if home := r.text("strHomeTeam"); home != nil {
-		e.Home = &Side{ID: r.text("idHomeTeam"), Name: *home, BadgeURL: r.url("strHomeTeamBadge"), Score: r.int("intHomeScore")}
+		e.Home = &Side{ID: r.text("idHomeTeam"), Name: *home, Score: r.int("intHomeScore")}
 	}
 	if away := r.text("strAwayTeam"); away != nil {
-		e.Away = &Side{ID: r.text("idAwayTeam"), Name: *away, BadgeURL: r.url("strAwayTeamBadge"), Score: r.int("intAwayScore")}
+		e.Away = &Side{ID: r.text("idAwayTeam"), Name: *away, Score: r.int("intAwayScore")}
 	}
 	if round := r.int("intRound"); round != nil && *round > 0 {
 		s := "Round " + strconv.Itoa(*round)
@@ -505,8 +493,8 @@ func wireLiveScore(r wireRow) *Event {
 	day := core.Prefix(*date, 10)
 	e := &Event{
 		ID: *id, Name: *home + " vs " + *away, LeagueID: r.text("idLeague"), League: r.text("strLeague"),
-		Home:     &Side{ID: r.text("idHomeTeam"), Name: *home, BadgeURL: r.url("strHomeTeamBadge"), Score: r.int("intHomeScore")},
-		Away:     &Side{ID: r.text("idAwayTeam"), Name: *away, BadgeURL: r.url("strAwayTeamBadge"), Score: r.int("intAwayScore")},
+		Home:     &Side{ID: r.text("idHomeTeam"), Name: *home, Score: r.int("intHomeScore")},
+		Away:     &Side{ID: r.text("idAwayTeam"), Name: *away, Score: r.int("intAwayScore")},
 		StartsAt: Instant(nil, &day, r.text("strEventTime")), Day: day,
 		// The feed puts the clock in `strProgress` and sometimes leaves `strStatus` blank.
 		Status:   Status(or(r.text("strStatus"), r.text("strProgress")), nil),

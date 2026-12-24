@@ -727,7 +727,7 @@ calls v2 lacks: a league's events on one day and an event's TV listings. Without
 `CatalogProviders.sports` is nil and every Sports answer is `unavailable` (`GET
 /v1/me/sport-settings` says `available: false`; clients hide the tab).
 
-- **Follows.** `sport_follows` (league, team or player by provider id, with a name, sport, badge,
+- **Follows.** `sport_follows` (league, team or player by provider id, with a name, sport,
   league and team snapshot; at most 100) and `sport_settings` (the "Where to watch" country).
   Following looks the entity up first; a player's league comes from their team, so a fighter's
   fixtures are the promotion's cards, by id and never by name.

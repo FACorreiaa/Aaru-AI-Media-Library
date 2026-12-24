@@ -249,7 +249,8 @@ func TestFollowingKeepsASnapshot(t *testing.T) {
 
 	fake.fail(true)
 	offline := decode[map[string]any](t, h.do(http.MethodGet, "/v1/me/sport-follows", bearer, nil))["items"].([]any)
-	assert.Equal(t, "https://r2.thesportsdb.com/arsenal.png", offline[0].(map[string]any)["badgeUrl"], "the snapshot renders while the provider is down")
+	assert.Equal(t, "Arsenal", offline[0].(map[string]any)["name"], "the snapshot renders while the provider is down")
+	assert.NotContains(t, offline[0], "badgeUrl", "a saved badge is not served (SPT-016)")
 	fake.fail(false)
 
 	assert.Equal(t, http.StatusNoContent, h.do(http.MethodDelete, "/v1/me/sport-follows/team/133604", bearer, nil).Code)

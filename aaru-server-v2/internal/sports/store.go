@@ -19,7 +19,7 @@ type Store struct {
 	Pool *pgxpool.Pool
 }
 
-// Follows is the user's follows, oldest first.
+// Follows is the user's follows, oldest first. A badge saved before SPT-016 is left out.
 func (s *Store) Follows(ctx context.Context, userID uuid.UUID) ([]Follow, error) {
 	rows, err := s.Q.SportFollows(ctx, userID)
 	if err != nil {
@@ -33,7 +33,7 @@ func (s *Store) Follows(ctx context.Context, userID uuid.UUID) ([]Follow, error)
 		}
 		out = append(out, Follow{
 			Entity: Entity{
-				Kind: kind, ID: r.ProviderID, Name: r.Name, Sport: r.Sport, BadgeURL: r.BadgeUrl, Country: r.Country,
+				Kind: kind, ID: r.ProviderID, Name: r.Name, Sport: r.Sport, Country: r.Country,
 				LeagueID: r.LeagueID, TeamID: r.TeamID, TeamName: r.TeamName,
 			},
 			CreatedAt: r.CreatedAt,
