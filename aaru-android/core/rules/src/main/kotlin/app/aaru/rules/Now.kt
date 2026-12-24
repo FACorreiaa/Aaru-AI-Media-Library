@@ -37,7 +37,13 @@ public sealed interface Position {
     public companion object {
         private const val WHOLE = 100
 
-        private fun share(part: Int, whole: Int): Float = if (whole <= 0) 0f else (part.toFloat() / whole).coerceIn(0f, 1f)
+        private fun share(part: Int, whole: Int): Float = if (whole <=
+            0
+        ) {
+            0f
+        } else {
+            (part.toFloat() / whole).coerceIn(0f, 1f)
+        }
 
         /** Null before the user has logged any. */
         internal fun of(
@@ -150,14 +156,12 @@ public fun nowTitles(entries: Collection<LibraryEntry>, kind: MediaKind? = null)
 }
 
 /** [airings]: when each show airs next, by library item id. A title with none keeps its place after those. */
-public fun List<NowItem>.sortedFor(
-    sort: NowSort,
-    airings: Map<UUID, OffsetDateTime> = emptyMap()
-): List<NowItem> = when (sort) {
-    NowSort.Recent -> this
-    NowSort.Title -> sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.entry.title.title })
-    NowSort.AirsNext -> sortedBy { airings[it.entry.id]?.toInstant() ?: Instant.MAX }
-}
+public fun List<NowItem>.sortedFor(sort: NowSort, airings: Map<UUID, OffsetDateTime> = emptyMap()): List<NowItem> =
+    when (sort) {
+        NowSort.Recent -> this
+        NowSort.Title -> sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.entry.title.title })
+        NowSort.AirsNext -> sortedBy { airings[it.entry.id]?.toInstant() ?: Instant.MAX }
+    }
 
 /** Whether "Mark watched" has anything to do. Books, manga and albums have their own words and are not offered it. */
 public val LibraryEntry.canMarkWatched: Boolean

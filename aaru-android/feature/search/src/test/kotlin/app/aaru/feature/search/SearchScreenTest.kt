@@ -1,0 +1,90 @@
+package app.aaru.feature.search
+
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import app.aaru.api.generated.models.LibraryStatus
+import app.aaru.data.CallResult
+import app.aaru.design.AaruTheme
+import app.aaru.rules.MediaKind
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w411dp-h891dp-notnight-420dpi")
+class SearchScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val asked = Query("dune")
+    private val found = SearchState(asked, hits, answered = asked)
+
+    private val focus = FocusRequester()
+
+    private fun show(state: SearchState, on: SearchCallbacks = SearchCallbacks()) = compose.setContent {
+        AaruTheme { SearchScreen(state, TextFieldState(state.query.text), focus, SnackbarHostState(), on) }
+    }
+
+    private fun capture(name: String, state: SearchState) {
+        show(state)
+        compose.onRoot().captureRoboImage("src/test/screenshots/search-$name.png")
+    }
+
+    @Test
+    fun `a tap adds as planned, holding chooses`() {
+        val added = mutableListOf<Pair<String, LibraryStatus>>()
+        show(found, SearchCallbacks(onAdd = { hit, status -> added += hit.title.title to status }))
+        compose.onNodeWithContentDescription("Add Dune: Prophecy: Plan to watch").performClick()
+        compose.onNodeWithContentDescription("Add Dune Messiah: Plan to read").performTouchInput { longClick() }
+        compose.onNodeWithText("Dropped").assertDoesNotExist()
+        compose.onNodeWithText("Read").performClick()
+        assertEquals(
+            listOf("Dune: Prophecy" to LibraryStatus.wishlist, "Dune Messiah" to LibraryStatus.finished),
+            added
+        )
+        compose.onNodeWithContentDescription("In your library").assertExists()
+    }
+
+    @Test
+    fun `books are searched on their own`() {
+        val kinds = mutableListOf<MediaKind?>()
+        show(found, SearchCallbacks(onKind = { kinds += it }))
+        compose.onNodeWithText("Search Books for “dune”").performClick()
+        assertEquals(listOf<MediaKind?>(MediaKind.Book), kinds)
+    }
+
+    @Test
+    fun `results, light`() = capture("results-light", found)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-420dpi", fontScale = 2f)
+    fun `results, dark, text at 200 percent`() = capture("results-dark-large-text", found)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
+    fun `results on a tablet`() = capture("results-tablet-dark", found)
+
+    @Test
+    fun `nothing found`() {
+        val query = Query("zzyzx", MediaKind.Book)
+        capture("nothing", SearchState(query, answered = query))
+    }
+
+    @Test
+    fun `it could not be reached`() =
+        capture("offline", SearchState(asked, answered = asked, problem = CallResult.Offline))
+}

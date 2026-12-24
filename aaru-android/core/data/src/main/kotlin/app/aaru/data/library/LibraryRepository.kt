@@ -14,8 +14,8 @@ import app.aaru.api.generated.models.WatchingItem
 import app.aaru.data.CallResult
 import app.aaru.data.call
 import app.aaru.data.di.ApplicationScope
-import app.aaru.rules.NowItem
 import app.aaru.data.library.SyncedShelf.Writer
+import app.aaru.rules.NowItem
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -42,32 +42,8 @@ internal class LibraryRepository @Inject constructor(
 
     override suspend fun write(item: NowItem, step: NowWrite): CallResult<Saved> = write({
         val run = item.run
-        if (run == null) send(item.entry.id, step) else send(item.entry.id, run, step)
+        if (run == null) api.send(item.entry.id, step) else api.send(item.entry.id, run, step)
     }) { answer -> answer.body()?.let { Saved(put(it), answer.action) } }
-
-    private suspend fun send(id: UUID, step: NowWrite): Response<LibraryEntry> = when (step) {
-        is NowWrite.Tick ->
-            api.setEpisodeWatched(id, step.episode.season, step.episode.number, EpisodeWatched(watched = true))
-
-        is NowWrite.Page -> api.updateLibraryItem(id, LibraryItemPatch(bookPage = step.number))
-
-        is NowWrite.Chapter -> api.updateLibraryItem(id, LibraryItemPatch(mangaChapter = step.number))
-
-        NowWrite.Finish -> api.updateLibraryItem(id, LibraryItemPatch(status = LibraryStatus.finished))
-    }
-
-    private suspend fun send(id: UUID, run: UUID, step: NowWrite): Response<LibraryEntry> = when (step) {
-        is NowWrite.Tick -> {
-            val episode = step.episode
-            api.setRunEpisodeWatched(id, run, episode.season, episode.number, EpisodeWatched(watched = true))
-        }
-
-        is NowWrite.Page -> api.updateLibraryRun(id, run, LibraryRunPatch(bookPage = step.number))
-
-        is NowWrite.Chapter -> api.updateLibraryRun(id, run, LibraryRunPatch(mangaChapter = step.number))
-
-        NowWrite.Finish -> api.updateLibraryRun(id, run, LibraryRunPatch(finished = true))
-    }
 
     override suspend fun markWatched(entry: LibraryEntry): CallResult<MarkedWatched> =
         if (entry.title.type == MediaType.show) {
@@ -75,7 +51,7 @@ internal class LibraryRepository @Inject constructor(
                 answer.body()?.let { MarkedWatched(put(it.entry), it.episodes, it.action?.id) }
             }
         } else {
-            write({ send(entry.id, NowWrite.Finish) }) { answer ->
+            write({ api.send(entry.id, NowWrite.Finish) }) { answer ->
                 answer.body()?.let { MarkedWatched(put(it), episodes = 0, answer.action) }
             }
         }
@@ -117,3 +93,27 @@ private val Response<*>.action: UUID?
     } catch (_: IllegalArgumentException) {
         null
     }
+
+private suspend fun DefaultApi.send(id: UUID, step: NowWrite): Response<LibraryEntry> = when (step) {
+    is NowWrite.Tick ->
+        setEpisodeWatched(id, step.episode.season, step.episode.number, EpisodeWatched(watched = true))
+
+    is NowWrite.Page -> updateLibraryItem(id, LibraryItemPatch(bookPage = step.number))
+
+    is NowWrite.Chapter -> updateLibraryItem(id, LibraryItemPatch(mangaChapter = step.number))
+
+    NowWrite.Finish -> updateLibraryItem(id, LibraryItemPatch(status = LibraryStatus.finished))
+}
+
+private suspend fun DefaultApi.send(id: UUID, run: UUID, step: NowWrite): Response<LibraryEntry> = when (step) {
+    is NowWrite.Tick -> {
+        val episode = step.episode
+        setRunEpisodeWatched(id, run, episode.season, episode.number, EpisodeWatched(watched = true))
+    }
+
+    is NowWrite.Page -> updateLibraryRun(id, run, LibraryRunPatch(bookPage = step.number))
+
+    is NowWrite.Chapter -> updateLibraryRun(id, run, LibraryRunPatch(mangaChapter = step.number))
+
+    NowWrite.Finish -> updateLibraryRun(id, run, LibraryRunPatch(finished = true))
+}

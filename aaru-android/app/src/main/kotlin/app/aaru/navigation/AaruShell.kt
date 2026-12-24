@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -19,32 +20,73 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import app.aaru.design.AaruTheme
+import app.aaru.feature.library.LibraryRoute
+import app.aaru.feature.library.NowGroupRoute
 
 /**
  * The signed-in frame: a bottom bar on a phone, a rail or drawer on a wider window, chosen by
- * the window's size as the Apple app's `.sidebarAdaptable` tabs are. Each tab's screens arrive
- * with its milestone; until then a tab shows its name.
+ * the window's size as the Apple app's `.sidebarAdaptable` tabs are. Each tab keeps its own screens
+ * while another is open, and back from a tab's first screen goes Home. A tab whose screens have not
+ * been built yet shows its name.
  */
 @Composable
-fun AaruShell(modifier: Modifier = Modifier) {
+fun AaruShell(onSearch: () -> Unit, modifier: Modifier = Modifier) {
     var selected by rememberSaveable { mutableStateOf(AppTab.Home) }
+    val stacks = AppTab.entries.associateWith { tab -> key(tab) { rememberNavBackStack(TabStart(tab)) } }
+    val entries = stacks.mapValues { (tab, stack) -> key(tab) { rememberEntries(stack) { screens(stack, onSearch) } } }
+    val stack = stacks.getValue(selected)
     NavigationSuiteScaffold(
         modifier = modifier,
         navigationSuiteItems = {
             AppTab.entries.forEach { tab ->
                 item(
                     selected = tab == selected,
-                    onClick = { selected = tab },
+                    // The open tab again goes back to its first screen.
+                    onClick = { if (tab == selected) stack.toStart() else selected = tab },
                     icon = { Icon(painterResource(tab.icon), contentDescription = null) },
                     label = { TabLabel(stringResource(tab.label)) }
                 )
             }
         }
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(stringResource(selected.label), style = MaterialTheme.typography.headlineMedium)
+        val under = if (selected == AppTab.Home) emptyList() else entries.getValue(AppTab.Home)
+        NavDisplay(
+            entries = under + entries.getValue(selected),
+            onBack = { if (stack.size > 1) stack.close() else selected = AppTab.Home }
+        )
+    }
+}
+
+private fun screens(stack: NavBackStack<NavKey>, onSearch: () -> Unit) = entryProvider<NavKey> {
+    entry<TabStart> { (tab) ->
+        when (tab) {
+            AppTab.Library -> LibraryRoute(
+                onSearch = onSearch,
+                onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) }
+            )
+
+            AppTab.Home, AppTab.Discover, AppTab.Calendar, AppTab.More -> TabName(tab)
         }
+    }
+    entry<NowPage> { (group, kind, backlog) ->
+        NowGroupRoute(group, kind, backlog, onBack = { stack.close() })
+    }
+}
+
+private fun NavBackStack<NavKey>.toStart() {
+    while (size > 1) removeAt(lastIndex)
+}
+
+@Composable
+private fun TabName(tab: AppTab) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(stringResource(tab.label), style = MaterialTheme.typography.headlineMedium)
     }
 }
 
@@ -70,6 +112,6 @@ private const val SMALLEST_LABEL = 0.5f
 @Composable
 private fun AaruShellPreview() {
     AaruTheme {
-        AaruShell()
+        AaruShell(onSearch = {})
     }
 }

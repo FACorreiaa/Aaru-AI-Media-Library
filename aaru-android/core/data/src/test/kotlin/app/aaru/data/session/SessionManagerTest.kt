@@ -59,7 +59,9 @@ class SessionManagerTest {
         val store = MemoryStore(stored, erasing)
         val repositories = List(3) { Repository() }
         val resets get() = repositories.map { it.resets }
-        val api: DefaultApi by lazy { AaruClient.api(server.url, AaruClient.http(server.url, manager::token, manager::rejected)) }
+        val api: DefaultApi by lazy {
+            AaruClient.api(server.url, AaruClient.http(server.url, manager::token, manager::rejected))
+        }
         val manager = SessionManager(
             store = store,
             api = { api },

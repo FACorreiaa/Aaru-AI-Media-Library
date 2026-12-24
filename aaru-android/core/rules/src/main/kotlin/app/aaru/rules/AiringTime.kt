@@ -31,9 +31,15 @@ public sealed interface AiringTime {
             return when {
                 airTimeKnown && airsAt.isAfter(now.toOffsetDateTime()) && minutes < HOUR ->
                     Minutes(minutes.coerceAtLeast(1).toInt())
-                airTimeKnown && airsAt.isAfter(now.toOffsetDateTime()) && minutes < SOON -> Hours((minutes / HOUR).toInt())
+
+                airTimeKnown && airsAt.isAfter(
+                    now.toOffsetDateTime()
+                ) && minutes < SOON -> Hours((minutes / HOUR).toInt())
+
                 days < 1 -> Today
+
                 days == 1L -> Tomorrow
+
                 else -> Days(days.toInt())
             }
         }
