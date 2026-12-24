@@ -146,7 +146,7 @@ class SearchViewModelTest {
             assertEquals(Added(hit, LibraryStatus.inProgress), awaitItem())
             assertEquals(listOf(LibraryStatus.inProgress), library.added)
             runCurrent()
-            assertEquals(listOf(true, false), model.state.value.hits.map { it.inLibrary })
+            assertEquals(listOf(true, false), model.state.value.hits.map { it.item != null })
 
             library.answer = CompletableDeferred(CallResult.Refused("Not now."))
             model.add(model.state.value.hits.last(), LibraryStatus.wishlist)

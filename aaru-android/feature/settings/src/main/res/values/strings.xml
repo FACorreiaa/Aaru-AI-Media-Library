@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="more_title">More</string>
+    <string name="more_history_body">What changed, with Undo</string>
+
+    <string name="history_failed">History didn\'t load</string>
+    <string name="history_empty_title">Nothing yet</string>
+    <string name="history_empty_body">What you add, change or remove shows up here, with Undo.</string>
+    <string name="history_you">You</string>
+    <string name="history_import">An import</string>
+    <string name="history_connection">A connection</string>
+    <string name="history_aaru">Aaru</string>
+    <string name="history_just_now">Just now</string>
+    <string name="history_undo_this">Undo: %1$s</string>
+    <string name="history_ask">Undo “%1$s”?</string>
+    <string name="history_ask_one">This puts it back as it was before.</string>
+    <plurals name="history_ask_many">
+        <item quantity="one">This puts back %1$d title as it was before.</item>
+        <item quantity="other">This puts back %1$d titles as they were before.</item>
+    </plurals>
+</resources>

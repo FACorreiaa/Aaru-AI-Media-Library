@@ -1,0 +1,16 @@
+{
+  "title": {
+    "id": "27A82A5C-1104-4F16-B525-3A1A4D81E1B4",
+    "ids": {
+      "imdb": "tt0027205",
+      "tmdb": "27205"
+    },
+    "isAnime": false,
+    "posterUrl": "http://127.0.0.1:9555/img/w500/m27205.svg",
+    "runtimeMinutes": 120,
+    "synopsis": "Inception (2010).",
+    "title": "Inception",
+    "type": "movie",
+    "year": 2010
+  }
+}

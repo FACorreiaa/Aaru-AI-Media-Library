@@ -17,7 +17,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -25,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,17 +33,12 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import app.aaru.R
 import app.aaru.design.AaruTheme
-import app.aaru.design.Toast
 import app.aaru.design.ToastHost
-import app.aaru.design.show
 import app.aaru.feature.library.LibraryRoute
 import app.aaru.feature.library.NowGroupRoute
-import app.aaru.feature.title.TitleRoute
-import java.util.UUID
+import app.aaru.feature.settings.MoreScreen
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
 
 /**
  * The signed-in frame: a bottom bar on a phone, a rail or drawer on a wider window, chosen by
@@ -57,14 +50,8 @@ import kotlinx.coroutines.launch
 fun AaruShell(onSearch: () -> Unit, modifier: Modifier = Modifier) {
     var selected by rememberSaveable { mutableStateOf(AppTab.Home) }
     val said = remember { SnackbarHostState() }
-    val words = LocalResources.current
-    val scope = rememberCoroutineScope()
-    // The page that removed it has closed, so what is under it says so.
-    val onRemoved = { title: String ->
-        scope.launch { said.show(Toast(words.getString(R.string.removed, title))) }
-        Unit
-    }
     val stacks = AppTab.entries.associateWith { tab -> key(tab) { rememberNavBackStack(TabStart(tab)) } }
+    val onRemoved = rememberSaysRemoved(said) { stacks.getValue(selected).open(History) }
     val entries = stacks.mapValues { (tab, stack) ->
         key(tab) { rememberEntries(stack) { screens(stack, onSearch, onRemoved) } }
     }
@@ -101,10 +88,13 @@ private fun screens(stack: NavBackStack<NavKey>, onSearch: () -> Unit, onRemoved
                 AppTab.Library -> LibraryRoute(
                     onSearch = onSearch,
                     onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) },
-                    onOpen = { stack.open(TitlePage(it.toString())) }
+                    onOpen = { stack.open(TitlePage(it.toString())) },
+                    onHistory = { stack.open(History) }
                 )
 
-                AppTab.Home, AppTab.Discover, AppTab.Calendar, AppTab.More -> TabName(tab)
+                AppTab.More -> MoreScreen(onHistory = { stack.open(History) })
+
+                AppTab.Home, AppTab.Discover, AppTab.Calendar -> TabName(tab)
             }
         }
         entry<NowPage> { (group, kind, backlog) ->
@@ -116,16 +106,7 @@ private fun screens(stack: NavBackStack<NavKey>, onSearch: () -> Unit, onRemoved
                 onOpen = { stack.open(TitlePage(it.toString())) }
             )
         }
-        entry<TitlePage> { (id) ->
-            TitleRoute(
-                UUID.fromString(id),
-                onBack = { stack.close() },
-                onRemoved = { title ->
-                    stack.close()
-                    onRemoved(title)
-                }
-            )
-        }
+        pages(stack, onRemoved)
     }
 
 /** Tells the screens inside how much of the window's foot the tabs take, which the keyboard then covers first. */

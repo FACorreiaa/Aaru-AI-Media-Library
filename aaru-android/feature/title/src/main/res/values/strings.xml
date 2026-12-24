@@ -53,6 +53,18 @@
     <string name="again_nth_read">Reread %1$d</string>
     <string name="again_remove">Remove: %1$s</string>
 
+    <string name="catalog_add">Add: %1$s</string>
+    <string name="catalog_add_other">Another status</string>
+    <string name="catalog_not_added">%1$s was not added. Try again.</string>
+    <plurals name="seasons">
+        <item quantity="one">%1$d season</item>
+        <item quantity="other">%1$d seasons</item>
+    </plurals>
+    <plurals name="episodes">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
+
     <string name="about">About</string>
     <string name="tracklist">Tracklist</string>
     <string name="tracklist_none">Tracklist not available yet</string>

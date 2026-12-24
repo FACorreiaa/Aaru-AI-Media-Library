@@ -2,6 +2,7 @@ package app.aaru.feature.search
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,19 +52,18 @@ import app.aaru.rules.MediaKind
 import app.aaru.rules.addableStatuses
 
 @Composable
-internal fun HitRow(hit: Hit, onAdd: (LibraryStatus) -> Unit, modifier: Modifier = Modifier) {
+internal fun HitRow(hit: Hit, on: SearchCallbacks, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
+            .clickable(onClickLabel = stringResource(R.string.search_open)) { on.onOpen(hit) }
             .padding(horizontal = AaruSpace.large, vertical = AaruSpace.small),
         horizontalArrangement = Arrangement.spacedBy(AaruSpace.medium),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Poster(hit.title.posterUrl, hit.kind, Modifier.width(52.dp))
         Column(
-            Modifier
-                .weight(1f)
-                .semantics(mergeDescendants = true) { },
+            Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(AaruSpace.xsmall)
         ) {
             Text(
@@ -84,7 +84,7 @@ internal fun HitRow(hit: Hit, onAdd: (LibraryStatus) -> Unit, modifier: Modifier
         Box(Modifier.defaultMinSize(48.dp, 48.dp), contentAlignment = Alignment.Center) {
             val adding = stringResource(R.string.search_adding)
             when {
-                hit.inLibrary -> Icon(
+                hit.item != null -> Icon(
                     painterResource(Design.drawable.ic_check),
                     stringResource(R.string.search_in_library),
                     tint = AaruTheme.colors.accent
@@ -97,7 +97,7 @@ internal fun HitRow(hit: Hit, onAdd: (LibraryStatus) -> Unit, modifier: Modifier
                     strokeWidth = 2.dp
                 )
 
-                else -> AddButton(hit, onAdd)
+                else -> AddButton(hit) { on.onAdd(hit, it) }
             }
         }
     }

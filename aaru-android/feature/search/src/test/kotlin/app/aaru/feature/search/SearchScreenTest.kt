@@ -60,6 +60,19 @@ class SearchScreenTest {
     }
 
     @Test
+    fun `a result opens, in the library or not, and Add beside it does not open it`() {
+        val opened = mutableListOf<Hit>()
+        val added = mutableListOf<Hit>()
+        show(found, SearchCallbacks(onAdd = { hit, _ -> added += hit }, onOpen = { opened += it }))
+        compose.onNodeWithText("Dune").performClick()
+        compose.onNodeWithText("Dune: Prophecy").performClick()
+        assertEquals(hits.take(2), opened)
+        compose.onNodeWithContentDescription("Add Dune: Prophecy: Plan to watch").performClick()
+        assertEquals(listOf(hits[1]), added)
+        assertEquals(2, opened.size)
+    }
+
+    @Test
     fun `books are searched on their own`() {
         val kinds = mutableListOf<MediaKind?>()
         show(found, SearchCallbacks(onKind = { kinds += it }))

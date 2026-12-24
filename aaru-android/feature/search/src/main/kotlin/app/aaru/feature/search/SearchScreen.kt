@@ -110,7 +110,7 @@ private fun LazyListScope.results(state: SearchState, on: SearchCallbacks) {
     if (state.incomplete) {
         item("incomplete") { Note(state.notice ?: stringResource(R.string.search_incomplete), AaruTheme.colors.muted) }
     }
-    items(state.hits, key = { it.key }, contentType = { "hit" }) { HitRow(it, { status -> on.onAdd(it, status) }) }
+    items(state.hits, key = { it.key }, contentType = { "hit" }) { HitRow(it, on) }
     when {
         state.query.kind == null && state.query.asks && (!state.searching || state.hits.isNotEmpty()) ->
             item("elsewhere") { SearchElsewhere(state.query.text, state.nothingFound, on.onKind) }

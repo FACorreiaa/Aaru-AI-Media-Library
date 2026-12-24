@@ -8,5 +8,6 @@ internal class SearchCallbacks(
     val onClose: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onKind: (MediaKind?) -> Unit = {},
-    val onAdd: (Hit, LibraryStatus) -> Unit = { _, _ -> }
+    val onAdd: (Hit, LibraryStatus) -> Unit = { _, _ -> },
+    val onOpen: (Hit) -> Unit = {}
 )

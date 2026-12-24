@@ -270,10 +270,37 @@ class LibraryTest {
         assertEquals(LibraryStatus.finished, app.entry("Severance").status)
 
         server.answer(200, journaled)
-        server.answer(200, severance.dropLast(1) + ""","watchedEpisodes":[{"season":1,"number":1}],"runs":[]}""")
+        server.answer(200, """{"items":[$severance],"deleted":[],"token":"after"}""")
         assertEquals(CallResult.Done(Unit), app.library.undo(action))
         assertEquals(LibraryStatus.inProgress, app.entry("Severance").status)
-        assertNull("the shelf leaves each episode out", app.entry("Severance").watchedEpisodes)
+        assertEquals("POST /v1/actions/$action/undo", asked().first)
+        assertEquals("GET /v1/library/sync", asked().first)
+    }
+
+    @Test
+    fun `an undone add leaves the shelf, and many titles are one more request`() = runBlocking {
+        val app = synced()
+        val added = app.entry("Arrival").id
+        val others = app.names - "Arrival"
+        val action = UUID.randomUUID()
+        val touched = app.library.shelf.value.entries.joinToString { "\"${it.id}\"" }
+        server.answer(
+            200,
+            """{"id":"$action","actor":"user","kind":"undo","summary":"","itemIds":[$touched],
+            "createdAt":"2026-12-24T00:00:00Z"}"""
+        )
+        server.answer(200, """{"items":[],"deleted":["$added"],"token":"after"}""")
+        assertEquals(CallResult.Done(Unit), app.library.undo(action))
+        assertEquals(others, app.names)
+        assertEquals("the undo and one sync, after the first", 3, server.server.requestCount)
+    }
+
+    @Test
+    fun `an undo the server refuses says why and asks for nothing more`() = runBlocking {
+        val app = synced()
+        server.answer(409, """{"code":"conflict","message":"That action was already undone."}""")
+        assertEquals(CallResult.Refused("That action was already undone."), app.library.undo(UUID.randomUUID()))
+        assertEquals(2, server.server.requestCount)
     }
 
     @Test

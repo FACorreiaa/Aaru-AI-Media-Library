@@ -1,13 +1,16 @@
 package app.aaru.data.title
 
 import app.aaru.api.generated.DefaultApi
+import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.EpisodeWatched
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.StartLibraryRunRequest
 import app.aaru.api.generated.models.TitleDetail
+import app.aaru.api.generated.models.TitlePreview
 import app.aaru.api.generated.models.TitleWatch
 import app.aaru.data.CallResult
 import app.aaru.data.call
+import app.aaru.data.catalog.ref
 import app.aaru.data.library.ShelfWrites
 import app.aaru.data.library.action
 import java.util.UUID
@@ -26,6 +29,9 @@ internal class TitleRepository @Inject constructor(private val api: DefaultApi, 
     override suspend fun entry(id: UUID): CallResult<LibraryEntry> = call({ api.getLibraryItem(id) }) { it.body() }
 
     override suspend fun title(id: UUID): CallResult<TitleDetail> = call({ api.getTitle(id) }) { it.body() }
+
+    override suspend fun resolve(hit: CatalogHit): CallResult<TitlePreview> =
+        call({ api.resolveTitle(hit.ref) }) { it.body() }
 
     override suspend fun places(id: UUID, region: String): CallResult<TitleWatch> =
         call({ api.getTitleWatch(id, region) }) { it.body() }

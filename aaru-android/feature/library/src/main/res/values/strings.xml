@@ -94,5 +94,4 @@
     <string name="said_page">On page %1$d of %2$s</string>
     <string name="said_read">Marked %1$s read</string>
     <string name="said_listened">Marked %1$s listened</string>
-    <string name="said_removed">Removed %1$s</string>
 </resources>

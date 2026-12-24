@@ -20,13 +20,13 @@ public fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-public fun Muted(text: String, modifier: Modifier = Modifier, small: Boolean = false) {
+public fun Muted(text: String, modifier: Modifier = Modifier, small: Boolean = false, lines: Int = 2) {
     Text(
         text,
         modifier,
         color = AaruTheme.colors.muted,
         style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
-        maxLines = 2,
+        maxLines = lines,
         overflow = TextOverflow.Ellipsis
     )
 }

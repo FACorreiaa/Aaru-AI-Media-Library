@@ -4,6 +4,7 @@ import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.TitleDetail
+import app.aaru.api.generated.models.TitlePreview
 import app.aaru.api.generated.models.TitleWatch
 import app.aaru.data.CallResult
 import app.aaru.data.library.Library
@@ -43,6 +44,15 @@ internal class FakePages(
     }
 
     override suspend fun title(id: UUID) = detail
+
+    var preview: CallResult<TitlePreview> = CallResult.Offline
+    var resolved = 0
+
+    override suspend fun resolve(hit: CatalogHit): CallResult<TitlePreview> {
+        resolved++
+        readGate.await()
+        return preview
+    }
 
     override suspend fun places(id: UUID, region: String): CallResult<TitleWatch> =
         CallResult.Done(places.copy(region = region))
@@ -85,7 +95,18 @@ internal class FakeLibrary(override val shelf: MutableStateFlow<Shelf>) : Librar
         return CallResult.Done(Unit)
     }
 
-    override suspend fun add(hit: CatalogHit, status: LibraryStatus) = error("not from a title's page")
+    /** What the server answers an add with, once [addGate] opens. */
+    var added: LibraryEntry? = null
+    var addGate = CompletableDeferred(Unit)
+
+    override suspend fun add(hit: CatalogHit, status: LibraryStatus): CallResult<LibraryEntry> {
+        asked += "add ${hit.title} $status"
+        addGate.await()
+        failure?.let { return it }
+        val entry = checkNotNull(added)
+        shelf.value = shelf.value.copy(entries = shelf.value.entries + entry)
+        return CallResult.Done(entry)
+    }
 
     override suspend fun write(item: NowItem, step: NowWrite) = error("not from a title's page")
 

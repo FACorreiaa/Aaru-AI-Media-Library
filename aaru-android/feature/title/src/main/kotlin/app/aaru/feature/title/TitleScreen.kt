@@ -183,11 +183,16 @@ private fun LazyGridScope.top(room: TitleContent.Room, on: TitleCallbacks, wide:
         // One item: a line put in above the first would be scrolled past before anyone saw it.
         Column(verticalArrangement = Arrangement.spacedBy(AaruSpace.medium)) {
             room.behind?.let { Behind(it) }
-            if (room.kind == MediaKind.Music) AlbumHeader(room) else TitleHero(room, wide)
+            if (room.kind == MediaKind.Music) AlbumHeader(room.album) else TitleHero(room, wide)
         }
     }
     part("next") { NextStep(room, on) }
 }
+
+private val TitleContent.Room.album: Album
+    get() = with(entry.title) {
+        Album(this.title, posterUrl, this@album.title?.byline ?: byline, year, this@album.title?.genres.orEmpty())
+    }
 
 @Composable
 private fun Behind(why: CallResult.Failure) {
@@ -282,7 +287,7 @@ private fun TitleBar(room: TitleContent.Room?, on: TitleCallbacks) {
 }
 
 @Composable
-private fun words(why: CallResult.Failure): String = when (why) {
+internal fun words(why: CallResult.Failure): String = when (why) {
     CallResult.Offline -> stringResource(Design.string.offline)
     is CallResult.Refused -> why.message ?: stringResource(Design.string.went_wrong)
 }
