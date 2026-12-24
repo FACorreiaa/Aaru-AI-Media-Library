@@ -10,11 +10,14 @@ import retrofit2.Response
 public sealed interface CallResult<out T> {
     public data class Done<T>(val value: T) : CallResult<T>
 
+    /** Why it did not happen. */
+    public sealed interface Failure : CallResult<Nothing>
+
     /** The server said no, in words meant for the user, or null when its answer could not be read. */
-    public data class Refused(val message: String?) : CallResult<Nothing>
+    public data class Refused(val message: String?) : Failure
 
     /** The server was not reached. */
-    public data object Offline : CallResult<Nothing>
+    public data object Offline : Failure
 }
 
 /** Makes [request] and sorts its outcome. [value] reads the answer; null means it was not usable. */

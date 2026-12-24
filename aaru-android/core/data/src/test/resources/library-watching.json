@@ -1,0 +1,88 @@
+{
+  "items": [
+    {
+      "entry": {
+        "addedAt": "2026-12-24T00:09:47Z",
+        "canRevisit": false,
+        "id": "844BC092-4BF8-429C-8899-DD99C9F8BAC3",
+        "inBacklog": false,
+        "isOwned": false,
+        "lastWatchedAt": "2026-12-24T00:10:03Z",
+        "progress": {
+          "airedCount": 9,
+          "nextEpisode": {
+            "number": 4,
+            "season": 1
+          },
+          "watchedCount": 3
+        },
+        "revisitCount": 0,
+        "status": "in_progress",
+        "title": {
+          "id": "562E2CC8-A623-4A2F-8969-BBE410F36B7B",
+          "ids": {
+            "tmdb": "95396"
+          },
+          "isAnime": false,
+          "network": "Apple TV+",
+          "title": "Severance",
+          "type": "show",
+          "year": 2022
+        },
+        "updatedAt": "2026-12-24T00:10:03Z"
+      },
+      "nextAiring": {
+        "airTimeKnown": true,
+        "airsAt": "2026-12-25T06:10:03Z",
+        "episodeName": "Hello, Ms. Cobel",
+        "number": 1,
+        "season": 2
+      },
+      "nextName": "Episode 4",
+      "nextRuntimeMinutes": 50,
+      "remainingCount": 6,
+      "remainingMinutes": 300,
+      "showStatus": "returning"
+    },
+    {
+      "entry": {
+        "addedAt": "2026-12-24T00:09:44Z",
+        "canRevisit": false,
+        "id": "A1E5863C-992C-48AC-AA7F-28432B0F84F9",
+        "inBacklog": false,
+        "isOwned": false,
+        "progress": {
+          "airedCount": 28,
+          "nextEpisode": {
+            "number": 1,
+            "season": 1
+          },
+          "watchedCount": 0
+        },
+        "revisitCount": 0,
+        "status": "in_progress",
+        "title": {
+          "backdropUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/154587-ivXNJ23SM1xB.jpg",
+          "id": "D2368718-993A-497B-8148-B142B6A47873",
+          "ids": {
+            "anilist": "154587",
+            "mal": "52991"
+          },
+          "isAnime": true,
+          "network": "Crunchyroll",
+          "originalTitle": "葬送のフリーレン",
+          "posterUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg",
+          "title": "Frieren: Beyond Journey’s End",
+          "type": "show",
+          "year": 2023
+        },
+        "updatedAt": "2026-12-24T00:09:44Z"
+      },
+      "nextName": "The Journey's End",
+      "nextRuntimeMinutes": 24,
+      "remainingCount": 28,
+      "remainingMinutes": 672,
+      "showStatus": "ended"
+    }
+  ]
+}

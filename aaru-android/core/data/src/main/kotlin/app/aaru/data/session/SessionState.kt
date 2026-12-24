@@ -13,6 +13,6 @@ public sealed interface SessionState {
 
 /** Something that holds the signed-in user's data. A signed-out device keeps none of it. */
 public fun interface SessionScoped {
-    /** Forgets everything of the last user's. Called once for each session that ends. */
+    /** Forgets everything of the last user's. Called once for each session that ends, and when the app opens signed out. */
     public fun reset()
 }

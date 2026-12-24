@@ -1,9 +1,11 @@
 package app.aaru.api
 
+import java.math.BigDecimal
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.UUID
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.descriptors.PrimitiveKind
@@ -12,6 +14,10 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonEncoder
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonUnquotedLiteral
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.contextual
 
@@ -27,6 +33,7 @@ public val AaruJson: Json =
             SerializersModule {
                 contextual(UuidSerializer)
                 contextual(OffsetDateTimeSerializer)
+                contextual(DecimalSerializer)
             }
     }
 
@@ -59,5 +66,20 @@ internal object OffsetDateTimeSerializer : KSerializer<OffsetDateTime> {
             // Unwrapped, it would pass by everything that handles an answer it cannot read.
             throw SerializationException("not a time", wrong)
         }
+    }
+}
+
+/** A rating or a percent: a JSON number, never text, and never through a Double that would round it. */
+internal object DecimalSerializer : KSerializer<BigDecimal> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("BigDecimal", PrimitiveKind.DOUBLE)
+
+    @OptIn(ExperimentalSerializationApi::class)
+    override fun serialize(encoder: Encoder, value: BigDecimal) =
+        (encoder as JsonEncoder).encodeJsonElement(JsonUnquotedLiteral(value.toPlainString()))
+
+    override fun deserialize(decoder: Decoder): BigDecimal {
+        val number = (decoder as JsonDecoder).decodeJsonElement() as? JsonPrimitive
+        return number?.takeUnless { it.isString }?.content?.toBigDecimalOrNull()
+            ?: throw SerializationException("not a number")
     }
 }

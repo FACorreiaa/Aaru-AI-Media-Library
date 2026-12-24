@@ -2,6 +2,8 @@ package app.aaru.api
 
 import app.aaru.testing.ApiServerRule
 import java.time.ZoneId
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.junit.Assert.assertEquals
@@ -22,6 +24,7 @@ class SessionInterceptorTest {
     fun start() {
         http =
             AaruClient.http(
+                server = api.url,
                 token = { token },
                 onUnauthorized = { rejected += it },
                 zone = { ZoneId.of("Europe/Lisbon") }
@@ -63,6 +66,19 @@ class SessionInterceptorTest {
     fun `another status is not a rejection`() {
         get(403)
         get(500)
+        assertEquals(emptyList<String>(), rejected)
+    }
+
+    @Test
+    fun `another host gets neither the token nor the time zone, and cannot end the session`() {
+        MockWebServer().use { posters ->
+            posters.start()
+            posters.enqueue(MockResponse.Builder().code(401).build())
+            http.newCall(Request.Builder().url(posters.url("/poster.jpg")).build()).execute().close()
+            val request = posters.takeRequest()
+            assertNull(request.headers["Authorization"])
+            assertNull(request.headers["X-Timezone"])
+        }
         assertEquals(emptyList<String>(), rejected)
     }
 }
