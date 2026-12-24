@@ -61,6 +61,45 @@ Later, if it is ever warranted: a household plan.
 **Do not:** ads, data sale, or streaming affiliate links. All three contradict
 the private-first claim, which is the only story Aaru has.
 
+### A subscription for everyone except early users
+
+Weighed 2026-12-24. Thinking, not a decision: charging stays for later.
+
+**For:**
+
+- Fair to the people who tried Aaru first, and a reason for others to join before the date.
+- Early access needs no new table: `users.created_at` before a cutoff date is enough.
+- The Apple purchase code exists (BIL-001…004), though no real purchase has been tested.
+- Charging new users from their first day is easier than taking away something that was free.
+
+**Against:**
+
+- Every account so far would be exempt, so it earns nothing until new people arrive.
+- A price at sign-up slows the one thing still unproven: whether people come back.
+- The first payer brings the TMDB question: a commercial agreement, reported by third parties at
+  $149 a month and not confirmed.
+- Plus is sold only in the Apple apps, so new web and Android users could not pay.
+- Plus unlocks nothing today: every account has the same 30 captures a day.
+- Early users cost money for as long as the promise lasts.
+
+At $2.99 a month, about $2.54 after Apple's 15% and before VAT:
+
+| To cover | Paying users |
+| --- | --- |
+| TheSportsDB, $9 a month | 4 |
+| TheSportsDB and TMDB at the reported $149 | 63 |
+
+AniList requires a commercial licence above $150 of revenue a month, about 50 payers.
+
+**If it happens:** keep the tracker free and sell Plus for what costs money to run (the assistant,
+captures, sports alerts), with Plus free for accounts created before the launch date. A paywall on
+the whole app is the weaker choice, because free trackers already exist. Until then, never promise
+"free forever".
+
+**Start only when all three are true:** people beyond the owner's circle return week after week
+(`active_day`, OBS-001), TMDB has given a written price, and one sandbox purchase has worked from
+start to finish.
+
 ## Expected size
 
 Letterboxd Pro is about £19/yr against a very large audience. Serializd and

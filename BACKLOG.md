@@ -34,6 +34,16 @@ library layer stay separate, external IDs stored whenever known, no second backe
 - **Anime is first-class from P1** (AniList catalog, `anilist`/`mal`/`anidb` external IDs).
 - DMs are **Signal-grade (libsignal)**. Licence and web support are OPEN — see DM-003, DM-004.
 
+## Decisions recorded 2026-12-24
+
+- **Sports stays on TheSportsDB, unchanged (owner, 2026-12-24).** The $9 a month was compared with
+  other sources. The free key is not allowed in a published app; football-data.org with live scores
+  is €12 a month and football only; BALLDONTLIE is $9.99 a month per league. API-Sports could not be
+  checked. Changing provider would also mean migrating the stored ids of follows, stars and share
+  links.
+- **Charging stays for later (owner, 2026-12-24).** A subscription for everyone except early users
+  was weighed and not decided; the pros, cons and start conditions are in `BUSINESS.md`.
+
 ## Decisions recorded 2026-12-23
 
 Owner, 2026-12-23: fix the six gaps a walk through the web app as a new account found, on every
