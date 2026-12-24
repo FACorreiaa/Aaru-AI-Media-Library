@@ -150,15 +150,12 @@ function SignIn() {
             Check your email
           </Show>
         </h1>
-        <p class="mt-4 text-lg leading-relaxed text-muted">
-          <Show
-            when={step() === 'code'}
-            fallback="Films, shows, anime and books in one calm library."
-          >
+        <Show when={step() === 'code'}>
+          <p class="mt-4 text-lg leading-relaxed text-muted">
             We sent a six-digit code to {email()}. It works once, for 15
             minutes.
-          </Show>
-        </p>
+          </p>
+        </Show>
 
         <div class="mt-10 flex flex-col gap-3">
           <Show when={step() === 'choose'}>

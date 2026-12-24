@@ -203,14 +203,9 @@ function SportsPage() {
     <div class="flex-1">
       <div class="w-full min-w-0 px-4 pt-6 pb-16 md:px-8 lg:pt-8 2xl:px-12">
         <div class="mt-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 class="font-display text-4xl font-medium tracking-tight">
-              Sports
-            </h1>
-            <p class="mt-2 text-muted">
-              Live scores, fixtures and results for what you follow.
-            </p>
-          </div>
+          <h1 class="font-display text-4xl font-medium tracking-tight">
+            Sports
+          </h1>
           <Show when={available()}>
             <Button variant="outline" onClick={() => setSearching(true)}>
               Follow

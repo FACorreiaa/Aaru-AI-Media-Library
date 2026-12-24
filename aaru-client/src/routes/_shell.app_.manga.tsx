@@ -17,7 +17,6 @@ function MangaPage() {
     <KindPage
       kind="manga"
       title="Manga"
-      blurb="The series you are reading, the ones you plan to, and what is trending now."
       entries={loaded().entries}
       rows={loaded().rows}
       rowsProblem={loaded().rowsProblem}

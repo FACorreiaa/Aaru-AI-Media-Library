@@ -140,22 +140,15 @@ export function AccountPage(props: { data: AccountPageData }) {
 
       <AppearanceSection />
 
-      <SettingsSection
-        title="Sign out"
-        description="Signs this browser out. Your library stays as it is."
-      >
-        <Button variant="outline" onClick={() => void leave()}>
-          Sign out
-        </Button>
-      </SettingsSection>
-
-      <SettingsSection
-        title="Sign out of other devices"
-        description="Signs out every other browser and phone. You stay signed in here."
-      >
-        <Button variant="outline" onClick={() => setConfirmingOthers(true)}>
-          Sign out of other devices
-        </Button>
+      <SettingsSection title="Sign out">
+        <div class="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => void leave()}>
+            Sign out
+          </Button>
+          <Button variant="outline" onClick={() => setConfirmingOthers(true)}>
+            Sign out of other devices
+          </Button>
+        </div>
         <Show when={othersDone()}>
           <p class="mt-2 text-sm text-muted" role="status">
             Done. Your other devices are signed out.

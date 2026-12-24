@@ -76,10 +76,7 @@ export function ChannelHeader(props: {
         <span class="hidden flex-1 md:block" />
       </Show>
       <Show when={reconnecting()}>
-        <span
-          role="status"
-          class="shrink-0 text-xs text-muted motion-safe:animate-pulse"
-        >
+        <span role="status" class="shrink-0 text-xs text-muted">
           Reconnecting…
         </span>
       </Show>

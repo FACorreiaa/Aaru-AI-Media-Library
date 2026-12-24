@@ -20,7 +20,7 @@ function Count(props: { value: number }) {
 
 function Eyebrow(props: { children: JSX.Element }) {
   return (
-    <p class="recap-rise text-sm font-medium tracking-[0.14em] uppercase opacity-80">
+    <p class="recap-rise eyebrow text-sm text-inherit opacity-80">
       {props.children}
     </p>
   )

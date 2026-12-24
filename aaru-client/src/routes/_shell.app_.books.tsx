@@ -16,7 +16,6 @@ function BooksPage() {
     <KindPage
       kind="book"
       title="Books"
-      blurb="What you are reading, what is next, and what readers are picking up this week."
       entries={loaded().entries}
       rows={loaded().rows}
       rowsProblem={loaded().rowsProblem}

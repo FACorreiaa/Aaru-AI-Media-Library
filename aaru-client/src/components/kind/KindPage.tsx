@@ -40,7 +40,6 @@ const SEARCH_LABEL: Record<PageKind, string> = {
 export function KindPage(props: {
   kind: PageKind
   title: string
-  blurb: string
   entries: LibraryEntry[]
   /** Every Discover row; the page keeps its kind's. */
   rows: DiscoverRow[]
@@ -74,12 +73,9 @@ export function KindPage(props: {
     <div class="flex-1">
       <div class="w-full min-w-0 px-4 pt-6 pb-16 md:px-8 lg:pt-8 2xl:px-12">
         <div class="mt-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 class="font-display text-4xl font-medium tracking-tight">
-              {props.title}
-            </h1>
-            <p class="mt-2 text-muted">{props.blurb}</p>
-          </div>
+          <h1 class="font-display text-4xl font-medium tracking-tight">
+            {props.title}
+          </h1>
           <div class="flex flex-wrap gap-2">
             <Show when={props.kind === 'book' && !shelfEmpty()}>
               <BooksImportButton />

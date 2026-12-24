@@ -16,11 +16,10 @@ import {
 
 type SettingKey = keyof NotificationSettings
 
-const switches: { key: SettingKey; label: string; detail: string }[] = [
+const switches: { key: SettingKey; label: string; detail?: string }[] = [
   {
     key: 'airing',
     label: 'New episodes',
-    detail: 'When a show you are watching airs a new episode.',
   },
   {
     key: 'groupMentions',
@@ -31,7 +30,6 @@ const switches: { key: SettingKey; label: string; detail: string }[] = [
   {
     key: 'groupInvites',
     label: 'Group invites',
-    detail: 'When a friend invites you into a group.',
   },
   {
     key: 'sports',
@@ -134,9 +132,13 @@ export function NotificationsSection(props: { setup: PushSetup }) {
                   <SwitchLabel class="cursor-pointer font-normal">
                     {item.label}
                   </SwitchLabel>
-                  <SwitchDescription class="block text-xs">
-                    {item.detail}
-                  </SwitchDescription>
+                  <Show when={item.detail}>
+                    {(detail) => (
+                      <SwitchDescription class="block text-xs">
+                        {detail()}
+                      </SwitchDescription>
+                    )}
+                  </Show>
                 </span>
               </Switch>
             )}
