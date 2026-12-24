@@ -13,7 +13,10 @@ export function WeekStripCard(props: { week: WeekStrip }) {
   return (
     <section class="mt-8" aria-labelledby="home-week">
       <div class="flex items-baseline justify-between gap-4">
-        <h2 id="home-week" class="eyebrow">
+        <h2
+          id="home-week"
+          class="font-display text-2xl font-medium tracking-tight"
+        >
           Last 7 days
         </h2>
         <Link
@@ -35,7 +38,7 @@ export function WeekStripCard(props: { week: WeekStrip }) {
             {(figure) => (
               <div class="flex flex-col-reverse">
                 <dt class="text-sm text-muted">{figure.label}</dt>
-                <dd class="font-display text-3xl leading-none font-medium tabular-nums">
+                <dd class="font-display text-xl leading-none font-medium tabular-nums">
                   {figure.value}
                 </dd>
               </div>

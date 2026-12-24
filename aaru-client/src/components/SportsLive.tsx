@@ -115,7 +115,7 @@ export function SportsLive() {
           <dl class="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2">
             <For each={POINTS}>
               {([title, detail]) => (
-                <div class="border-l-2 border-gold/60 pl-4">
+                <div>
                   <dt class="font-medium">{title}</dt>
                   <dd class="mt-1 text-sm leading-relaxed text-muted">
                     {detail}

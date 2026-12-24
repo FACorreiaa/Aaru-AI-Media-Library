@@ -42,7 +42,7 @@ export function NowPlayingCard(props: {
             <span class="veil absolute inset-x-0 bottom-0 h-1/3 md:hidden" />
           </div>
           <div class="flex min-w-0 flex-col p-5 md:p-6">
-            <h2 id="now-playing" class="eyebrow">
+            <h2 id="now-playing" class="text-sm text-muted">
               {eyebrow(lead())}
             </h2>
             <h3 class="mt-2 line-clamp-2 font-display text-3xl leading-tight font-medium text-balance">

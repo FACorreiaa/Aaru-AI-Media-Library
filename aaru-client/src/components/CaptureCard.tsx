@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/solid-router'
 import { Show } from 'solid-js'
+import { buttonVariants } from '~/components/ui'
+import { cn } from '~/lib/utils'
 import { captureHeadline } from '../lib/capture/model'
 import { stateLabel } from '../lib/imports/model'
 import type { ImportJob } from '../lib/imports/server'
@@ -29,7 +31,16 @@ export function CaptureCard(props: { job: ImportJob; from?: 'books' }) {
               {headline()}
             </span>
             <span class="mt-1 block text-sm text-muted">
-              Nothing changes until you approve · Review
+              Nothing changes until you approve
+            </span>
+            {/* The whole card is the link, so this only looks like the button. */}
+            <span
+              class={cn(
+                buttonVariants({ variant: 'outline', size: 'sm' }),
+                'mt-3',
+              )}
+            >
+              Review
             </span>
           </>
         )}

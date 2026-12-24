@@ -1031,7 +1031,10 @@ function Home() {
               >
                 <div class="flex items-baseline justify-between gap-4">
                   <div>
-                    <h2 id="home-discover" class="eyebrow">
+                    <h2
+                      id="home-discover"
+                      class="font-display text-3xl font-medium tracking-tight"
+                    >
                       Discover
                     </h2>
                     <p class="mt-1 text-sm text-muted">

@@ -8,7 +8,8 @@ import {
 import type { StreakState } from '../../lib/achievements/model'
 
 // `StreakBar` (VIEWS.md, GAM-003): the streak's day count and the last seven days as ticks.
-// Calm: no countdown, no red. Today's tick is outlined until something lands on it.
+// Calm: no countdown, no red. Today's tick is outlined until something lands on it. `compact` is
+// Home's: the day count alone, because the last 7 days are drawn in the week strip there.
 export function StreakBar(props: { streak: StreakState; compact?: boolean }) {
   const last = () => props.streak.days.length - 1
   return (
@@ -42,29 +43,31 @@ export function StreakBar(props: { streak: StreakState; compact?: boolean }) {
           </Show>
         </div>
       </div>
-      <ol
-        class="flex shrink-0 gap-1.5"
-        aria-label={`Last 7 days: ${props.streak.days.filter((d) => d.active).length} with progress`}
-      >
-        <For each={props.streak.days}>
-          {(day, i) => (
-            <li class="flex flex-col items-center gap-1">
-              <span
-                class="block h-6 w-2.5 rounded-xs"
-                classList={{
-                  'bg-accent': day.active,
-                  'bg-line': !day.active && i() !== last(),
-                  'border border-dashed border-line-strong':
-                    !day.active && i() === last(),
-                }}
-              />
-              <span class="text-2xs text-muted" aria-hidden="true">
-                {weekdayLetter(day.date)}
-              </span>
-            </li>
-          )}
-        </For>
-      </ol>
+      <Show when={!props.compact}>
+        <ol
+          class="flex shrink-0 gap-1.5"
+          aria-label={`Last 7 days: ${props.streak.days.filter((d) => d.active).length} with progress`}
+        >
+          <For each={props.streak.days}>
+            {(day, i) => (
+              <li class="flex flex-col items-center gap-1">
+                <span
+                  class="block h-6 w-2.5 rounded-xs"
+                  classList={{
+                    'bg-accent': day.active,
+                    'bg-line': !day.active && i() !== last(),
+                    'border border-dashed border-line-strong':
+                      !day.active && i() === last(),
+                  }}
+                />
+                <span class="text-2xs text-muted" aria-hidden="true">
+                  {weekdayLetter(day.date)}
+                </span>
+              </li>
+            )}
+          </For>
+        </ol>
+      </Show>
     </div>
   )
 }

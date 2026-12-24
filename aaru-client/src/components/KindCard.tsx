@@ -2,17 +2,10 @@ import { For, Show, createSignal } from 'solid-js'
 import type { Cover, KindCard as Kind, TypeTile } from '../lib/landing/art'
 import { COLORS } from '../lib/tokens.gen'
 
-// Blue → amber, the brand gradient, in three steps so a stack of type tiles reads as three. Light
-// token values in either appearance: the tiles are fixed brand art with Paper text. A shade of
-// Ink rises from the foot so the title, which sits there, passes AA on every step.
-const shade = `linear-gradient(to top, ${COLORS.ink.light}73, transparent 60%)`
-const tileTints = [
-  [COLORS.ink.light, COLORS.accent.light],
-  [COLORS.accent.light, COLORS.gold.light],
-  [COLORS.accent.light, COLORS.gold.light],
-].map(
-  ([from, to]) => `${shade}, linear-gradient(160deg, ${from} 0%, ${to} 100%)`,
-)
+// Three flat brand colours, so a stack of type tiles reads as three. Light token values in either
+// appearance: the tiles are fixed brand art with Paper text, which passes AA on each. Never gold,
+// which is edge light and fills nothing (DESIGN.md "Mindspace").
+const tileColors = [COLORS.ink.light, COLORS.muted.light, COLORS.accent.light]
 
 // Back, middle, front: fanned slightly, front on top, the stack centred in the card.
 const placement = {
@@ -50,12 +43,10 @@ function TypeCover(props: { tile: TypeTile; index: number }) {
       class="absolute inset-0 flex flex-col justify-between p-3"
       style={{
         color: COLORS.paper.light,
-        'background-image': tileTints[props.index % tileTints.length],
+        'background-color': tileColors[props.index % tileColors.length],
       }}
     >
-      <span class="text-2xs font-semibold opacity-80">
-        {props.tile.caption}
-      </span>
+      <span class="text-2xs font-semibold">{props.tile.caption}</span>
       <span class="font-display text-base leading-tight font-medium">
         {props.tile.title}
       </span>

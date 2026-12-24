@@ -689,8 +689,8 @@ export function MessageList(props: {
                               <p class="text-sm text-muted italic">Deleted</p>
                             </Match>
                             <Match when={hidden()}>
-                              <p class="text-sm text-muted">
-                                Hidden: from someone you blocked ·{' '}
+                              <p class="flex flex-wrap items-baseline gap-x-3 text-sm text-muted">
+                                Hidden: from someone you blocked
                                 <Button
                                   variant="link"
                                   size="bare"
@@ -1001,8 +1001,8 @@ function EditBox(props: {
           class="min-h-0 w-full resize-none rounded-xl border-0 bg-surface px-3 py-2 text-md leading-6 md:text-md"
         />
       </TextField>
-      <p class="text-xs text-muted">
-        Enter to save · Esc to cancel ·{' '}
+      <p class="flex flex-wrap items-baseline gap-x-3 text-xs text-muted">
+        Enter to save, Esc to cancel
         <Button
           variant="link"
           size="bare"
