@@ -2,6 +2,7 @@ package app.aaru.feature.title
 
 import app.aaru.api.generated.models.AlbumTrack
 import app.aaru.api.generated.models.BookProgress
+import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.Episode
 import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.ExternalIds
@@ -118,3 +119,11 @@ internal val places = TitleWatch(
 
 internal fun room(entry: LibraryEntry, title: TitleDetail? = detail(entry)) =
     TitleContent.Room(entry, checkNotNull(entry.title.kind), now, title)
+
+private fun hit(entry: LibraryEntry, tmdb: String) = with(entry.title) {
+    CatalogHit(type, title, isAnime, ExternalIds(tmdb = tmdb), year = year, byline = byline)
+}
+
+internal val severanceHit = hit(severance, "95396")
+internal val albumHit = hit(album, "1")
+internal val manga = hit(berserk, "2").copy(originalTitle = "ベルセルク")

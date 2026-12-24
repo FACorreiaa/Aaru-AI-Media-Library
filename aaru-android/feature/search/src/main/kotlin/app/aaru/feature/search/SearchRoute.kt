@@ -15,16 +15,19 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalResources
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.aaru.api.generated.models.CatalogHit
 import app.aaru.data.CallResult
 import app.aaru.design.R as Design
 import app.aaru.design.Toast
 import app.aaru.design.ToastTone
 import app.aaru.design.label
 import app.aaru.design.show
+import java.util.UUID
 import kotlinx.coroutines.flow.collectLatest
 
+/** [onOpen] is told the result, and its library item when it has one. */
 @Composable
-public fun SearchRoute(onClose: () -> Unit, modifier: Modifier = Modifier) {
+public fun SearchRoute(onClose: () -> Unit, onOpen: (CatalogHit, UUID?) -> Unit, modifier: Modifier = Modifier) {
     val model = hiltViewModel<SearchViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val text = rememberTextFieldState()
@@ -61,7 +64,9 @@ public fun SearchRoute(onClose: () -> Unit, modifier: Modifier = Modifier) {
         text = text,
         focus = focus,
         toasts = toasts,
-        on = remember(model, onClose) { SearchCallbacks(onClose, model::retry, model::choose, model::add) },
+        on = remember(model, onClose, onOpen) {
+            SearchCallbacks(onClose, model::retry, model::choose, model::add) { onOpen(it.title, it.item) }
+        },
         modifier = modifier
     )
 }

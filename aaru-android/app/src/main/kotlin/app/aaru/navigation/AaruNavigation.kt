@@ -1,6 +1,11 @@
 package app.aaru.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -11,22 +16,40 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import app.aaru.design.ToastHost
 import app.aaru.feature.search.SearchRoute
 
 /** Everything a signed-in device shows: the tabs, and over them what takes the whole window. */
 @Composable
 fun AaruNavigation(modifier: Modifier = Modifier) {
     val stack = rememberNavBackStack(Tabs)
-    NavDisplay(
-        entries = rememberEntries(stack) {
-            entryProvider {
-                entry<Tabs> { AaruShell(onSearch = { stack.open(Search) }) }
-                entry<Search> { SearchRoute(onClose = { stack.close() }) }
-            }
-        },
-        modifier = modifier,
-        onBack = { stack.close() }
-    )
+    val said = remember { SnackbarHostState() }
+    val onRemoved = rememberSaysRemoved(said) { stack.open(History) }
+    Box(modifier) {
+        NavDisplay(
+            entries = rememberEntries(stack) {
+                entryProvider {
+                    entry<Tabs> { AaruShell(onSearch = { stack.open(Search) }) }
+                    entry<Search> {
+                        SearchRoute(
+                            onClose = { stack.close() },
+                            onOpen = { hit, item ->
+                                stack.open(if (item == null) CatalogTitle(hit) else TitlePage(item.toString()))
+                            }
+                        )
+                    }
+                    pages(stack, onRemoved, Modifier.safeDrawingPadding())
+                }
+            },
+            onBack = { stack.close() }
+        )
+        ToastHost(
+            said,
+            Modifier
+                .align(Alignment.BottomCenter)
+                .safeDrawingPadding()
+        )
+    }
 }
 
 /** A stack's screens, each keeping its own state and view models for as long as it is on the stack. */

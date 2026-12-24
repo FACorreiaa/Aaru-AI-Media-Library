@@ -22,6 +22,7 @@ public fun LibraryRoute(
     onSearch: () -> Unit,
     onGroup: (NowGroup, MediaKind?, backlog: Boolean) -> Unit,
     onOpen: (UUID) -> Unit,
+    onHistory: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val model = hiltViewModel<LibraryViewModel>()
@@ -30,7 +31,7 @@ public fun LibraryRoute(
     val toasts = remember { SnackbarHostState() }
     LaunchedEffect(words, model) { snapshotFlow { words.text.toString() }.collect(model::type) }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.refresh() }
-    SaidToasts(model.said, toasts, model::undo)
+    SaidToasts(model.said, toasts, model::undo, onHistory)
     LibraryScreen(
         state = state,
         words = words,
@@ -63,7 +64,7 @@ public fun NowGroupRoute(
     val state by model.state.collectAsStateWithLifecycle()
     val toasts = remember { SnackbarHostState() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.refresh(group) }
-    SaidToasts(model.said, toasts) { model.undo(it, group) }
+    SaidToasts(model.said, toasts, { model.undo(it, group) })
     NowGroupScreen(
         visit = NowVisit(group, kind, backlog),
         state = state,

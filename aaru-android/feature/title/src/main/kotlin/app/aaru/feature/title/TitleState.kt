@@ -28,7 +28,10 @@ import java.util.UUID
 internal sealed interface TitleContent {
     data object Loading : TitleContent
 
-    /** Not in the library, or it never loaded here. */
+    /** Not in the library: removed on another device, or its add undone in History. */
+    data object Gone : TitleContent
+
+    /** It never loaded here. */
     data class Missing(val why: CallResult.Failure) : TitleContent
 
     /**
@@ -133,7 +136,11 @@ internal fun titleContent(onShelf: LibraryEntry?, held: Held, now: ZonedDateTime
     val kind = saved?.title?.kind
     if (saved == null || kind == null) {
         val why = held.entryProblem ?: CallResult.Refused(null)
-        return if (held.loading) TitleContent.Loading else TitleContent.Missing(why)
+        return when {
+            held.loading -> TitleContent.Loading
+            held.gone -> TitleContent.Gone
+            else -> TitleContent.Missing(why)
+        }
     }
     val expected = held.sending.fold(saved) { entry, sent ->
         entry.expecting(sent.write, held.title, now.toInstant())

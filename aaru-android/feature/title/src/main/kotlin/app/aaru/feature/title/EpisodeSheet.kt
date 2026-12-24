@@ -31,6 +31,7 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.BETWEEN
 import app.aaru.design.Backdrop
 import app.aaru.design.Muted
+import app.aaru.design.R as Design
 import app.aaru.design.episodeCode
 import app.aaru.rules.episode
 import app.aaru.rules.neighbour
@@ -96,7 +97,7 @@ internal fun EpisodeSheetContent(
                 Icon(painterResource(R.drawable.ic_previous), stringResource(R.string.episode_previous))
             }
             IconButton({ after?.let(onShow) }, enabled = after != null) {
-                Icon(painterResource(R.drawable.ic_next), stringResource(R.string.episode_following))
+                Icon(painterResource(Design.drawable.ic_next), stringResource(R.string.episode_following))
             }
         }
     }

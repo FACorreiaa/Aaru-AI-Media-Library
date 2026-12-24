@@ -15,6 +15,7 @@ import app.aaru.rules.MediaKind
 import app.aaru.rules.key
 import app.aaru.rules.kind
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -45,8 +46,8 @@ internal data class Query(val text: String = "", val kind: MediaKind? = null, va
     }
 }
 
-/** A search result with a kind this version knows. */
-internal data class Hit(val title: CatalogHit, val kind: MediaKind, val inLibrary: Boolean, val adding: Boolean) {
+/** A search result with a kind this version knows. [item]: the library's own, when the title is in it. */
+internal data class Hit(val title: CatalogHit, val kind: MediaKind, val item: UUID?, val adding: Boolean) {
     val key: String get() = title.key
 }
 
@@ -109,7 +110,7 @@ internal class SearchViewModel @Inject constructor(
             query = query,
             hits = found?.items.orEmpty()
                 .distinctBy { it.key }
-                .mapNotNull { hit -> hit.kind?.let { Hit(hit, it, library.find(hit) != null, hit.key in adding) } },
+                .mapNotNull { hit -> hit.kind?.let { Hit(hit, it, library.find(hit), hit.key in adding) } },
             answered = answer.query,
             incomplete = found?.incomplete ?: false,
             notice = found?.notice,

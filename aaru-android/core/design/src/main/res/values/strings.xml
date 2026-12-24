@@ -52,8 +52,10 @@
     <string name="show_ended">Ended</string>
     <string name="show_canceled">Canceled</string>
     <string name="remove_title">Remove “%1$s” from your library?</string>
-    <string name="remove_body">Its status, rating, notes and progress go with it. You can undo this in History, on the web or on an iPhone.</string>
+    <string name="remove_body">Its status, rating, notes and progress go with it. You can undo this in History.</string>
     <string name="remove_confirm">Remove</string>
+    <string name="removed">Removed %1$s</string>
+    <string name="history">History</string>
     <plurals name="said_episodes">
         <item quantity="one">Marked %1$d episode of %2$s</item>
         <item quantity="other">Marked %1$d episodes of %2$s</item>

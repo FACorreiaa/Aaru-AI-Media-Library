@@ -41,6 +41,7 @@ import app.aaru.design.Poster
 import app.aaru.design.R as Design
 import app.aaru.design.noun
 import app.aaru.design.positionWords
+import app.aaru.rules.MediaKind
 import app.aaru.rules.position
 
 /** The backdrop, the poster standing over its lower edge, the name, and how far along it is. */
@@ -82,7 +83,7 @@ internal fun TitleHero(room: TitleContent.Room, wide: Boolean, modifier: Modifie
                 verticalArrangement = Arrangement.spacedBy(AaruSpace.small)
             ) {
                 Name(about.title)
-                Muted(metaWords(room))
+                Muted(metaWords(about.year, room.kind, room.title), lines = 4)
                 if (room.isRead) about.byline?.let { Muted(it) }
                 HowFar(room)
             }
@@ -91,7 +92,7 @@ internal fun TitleHero(room: TitleContent.Room, wide: Boolean, modifier: Modifie
 }
 
 @Composable
-private fun Name(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) {
+internal fun Name(text: String, modifier: Modifier = Modifier, align: TextAlign? = null) {
     Text(
         text,
         modifier.semantics { heading() },
@@ -122,11 +123,11 @@ private fun HowFar(room: TitleContent.Room) {
 
 /** "2022 · Show · 48 min · Returning series". */
 @Composable
-private fun metaWords(room: TitleContent.Room): String = listOfNotNull(
-    room.entry.title.year?.toString(),
-    stringResource(room.kind.noun),
-    room.title?.runtimeMinutes?.let { stringResource(R.string.title_minutes, it) },
-    room.title?.status?.label?.let { stringResource(it) }
+internal fun metaWords(year: Int?, kind: MediaKind, title: TitleDetail?): String = listOfNotNull(
+    year?.toString(),
+    stringResource(kind.noun),
+    title?.runtimeMinutes?.let { stringResource(R.string.title_minutes, it) },
+    title?.status?.label?.let { stringResource(it) }
 ).joinToString(BETWEEN)
 
 /** Null for a status added later. */
@@ -140,10 +141,17 @@ private val TitleDetail.Status.label: Int?
         TitleDetail.Status.unknown -> null
     }
 
+internal class Album(
+    val name: String,
+    val posterUrl: String?,
+    val artist: String?,
+    val year: Int?,
+    val genres: List<String>
+)
+
 /** An album leads with its square cover, the artist under the name, and its genres (MUS-001). */
 @Composable
-internal fun AlbumHeader(room: TitleContent.Room, modifier: Modifier = Modifier) {
-    val about = room.entry.title
+internal fun AlbumHeader(about: Album, modifier: Modifier = Modifier) {
     Column(
         modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -151,13 +159,13 @@ internal fun AlbumHeader(room: TitleContent.Room, modifier: Modifier = Modifier)
     ) {
         Poster(
             about.posterUrl,
-            room.kind,
+            MediaKind.Music,
             Modifier
                 .widthIn(max = 280.dp)
                 .padding(bottom = AaruSpace.medium)
         )
-        Name(about.title, align = TextAlign.Center)
-        (room.title?.byline ?: about.byline)?.let {
+        Name(about.name, align = TextAlign.Center)
+        about.artist?.let {
             Text(
                 it,
                 color = AaruTheme.colors.muted,
@@ -166,8 +174,7 @@ internal fun AlbumHeader(room: TitleContent.Room, modifier: Modifier = Modifier)
             )
         }
         about.year?.let { Muted(it.toString()) }
-        val genres = room.title?.genres.orEmpty()
-        if (genres.isNotEmpty()) Genres(genres)
+        if (about.genres.isNotEmpty()) Genres(about.genres)
     }
 }
 

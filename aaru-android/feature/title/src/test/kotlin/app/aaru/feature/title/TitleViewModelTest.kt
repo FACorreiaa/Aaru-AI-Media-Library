@@ -226,7 +226,7 @@ class TitleViewModelTest {
         page.pages.readFailure = CallResult.Refused("Not found.")
         page.shelf.value = Shelf(synced = true)
         page.model.refresh("US")
-        assertEquals(TitleContent.Missing(CallResult.Refused("Not found.")), page.model.content.value)
+        assertEquals(TitleContent.Gone, page.model.content.value)
     }
 
     @Test

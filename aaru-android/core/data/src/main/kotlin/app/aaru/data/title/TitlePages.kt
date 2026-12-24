@@ -1,10 +1,12 @@
 package app.aaru.data.title
 
+import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryItemPatch
 import app.aaru.api.generated.models.LibraryRunPatch
 import app.aaru.api.generated.models.TitleDetail
+import app.aaru.api.generated.models.TitlePreview
 import app.aaru.api.generated.models.TitleWatch
 import app.aaru.data.CallResult
 import java.util.UUID
@@ -44,6 +46,9 @@ public interface TitlePages {
 
     /** The title from the catalog, with its seasons or tracks. [id] is the title's, not the item's. */
     public suspend fun title(id: UUID): CallResult<TitleDetail>
+
+    /** The page of a search result, which may be in the library already. Asking adds nothing to it. */
+    public suspend fun resolve(hit: CatalogHit): CallResult<TitlePreview>
 
     /** Where a film or show can be watched in [region], two letters. Asked for each time and kept nowhere. */
     public suspend fun places(id: UUID, region: String): CallResult<TitleWatch>

@@ -20,13 +20,21 @@ import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 
-/** Shows what each write came to, and takes back the one the user undoes. */
+/** Shows what each write came to, and takes back the one the user undoes. A removal is undone in History. */
 @Composable
-internal fun SaidToasts(said: Flow<Said>, toasts: SnackbarHostState, onUndo: (UUID) -> Unit) {
+internal fun SaidToasts(
+    said: Flow<Said>,
+    toasts: SnackbarHostState,
+    onUndo: (UUID) -> Unit,
+    onHistory: () -> Unit = {}
+) {
     val words = LocalResources.current
     val undo by rememberUpdatedState(onUndo)
+    val history by rememberUpdatedState(onHistory)
     LaunchedEffect(said, toasts, words) {
-        said.collectLatest { came -> if (toasts.show(came.toast(words))) came.undo?.let(undo) }
+        said.collectLatest { came ->
+            if (toasts.show(came.toast(words))) if (came is Said.Removed) history() else came.undo?.let(undo)
+        }
     }
 }
 
@@ -41,7 +49,10 @@ internal fun Said.toast(words: Resources): Toast {
             Toast(markedWords(words, result.entry, result.episodes), actionLabel = undoWord)
         }
 
-        is Said.Removed -> Toast(words.getString(R.string.said_removed, title))
+        is Said.Removed -> Toast(
+            words.getString(Design.string.removed, title),
+            actionLabel = words.getString(Design.string.history)
+        )
 
         Said.Undone -> Toast(words.getString(Design.string.said_undone), ToastTone.Quiet)
 

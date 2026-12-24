@@ -275,6 +275,9 @@ a gold ring. Every write is the one the room already made.
 on a cell ticks it and a long press opens the episode sheet; a cell not aired yet has nothing to
 tick, so its tap opens the sheet. The rating is saved half a second after the last change. In the
 Library a tap opens the room, and a long press the short sheet (Mark watched, Remove).
+A search result opens the room, or for a title not in the library its catalog page (AND-025): **+ Plan to
+watch** adds in one tap, **Another status** holds the others, and once added the room takes its place.
+History (AND-026) is a row on More until Android has Settings; the toast after a removal leads to it.
 
 **Related titles (GRAPH-002, 2026-11-06, web, iPhone, iPad, Mac).** Under About (and the
 tracklist), above the episodes, the room, and the page of a title not in the library, show what comes before and after

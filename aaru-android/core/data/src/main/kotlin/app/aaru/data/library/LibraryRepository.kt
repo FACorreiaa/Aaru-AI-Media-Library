@@ -8,11 +8,11 @@ import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryItemPatch
 import app.aaru.api.generated.models.LibraryRunPatch
 import app.aaru.api.generated.models.LibraryStatus
-import app.aaru.api.generated.models.MediaRef
 import app.aaru.api.generated.models.MediaType
 import app.aaru.api.generated.models.WatchingItem
 import app.aaru.data.CallResult
 import app.aaru.data.call
+import app.aaru.data.catalog.ref
 import app.aaru.rules.NowItem
 import java.util.UUID
 import javax.inject.Inject
@@ -31,12 +31,8 @@ internal class LibraryRepository @Inject constructor(
 
     override suspend fun sync() = synced.sync()
 
-    override suspend fun add(hit: CatalogHit, status: LibraryStatus): CallResult<LibraryEntry> {
-        val title = MediaRef(type = hit.type, ids = hit.ids, title = hit.title, year = hit.year)
-        return writes.write({
-            api.addLibraryItem(AddLibraryItem(title, status))
-        }) { answer -> answer.body()?.let(::put) }
-    }
+    override suspend fun add(hit: CatalogHit, status: LibraryStatus): CallResult<LibraryEntry> =
+        writes.write({ api.addLibraryItem(AddLibraryItem(hit.ref, status)) }) { answer -> answer.body()?.let(::put) }
 
     override suspend fun write(item: NowItem, step: NowWrite): CallResult<Saved> = writes.write({
         val run = item.run
@@ -56,16 +52,15 @@ internal class LibraryRepository @Inject constructor(
 
     override suspend fun remove(id: UUID): CallResult<Unit> = writes.write({ api.deleteLibraryItem(id) }) { remove(id) }
 
-    /** What the action touched is read again, so the shelf shows it as it was before. */
+    /** The next sync names all it touched: what it put back, what it changed and what it took away. */
     override suspend fun undo(action: UUID): CallResult<Unit> = writes.outlivingTheScreen {
-        val writer = synced.writer()
-        val undone = call({ api.undoAction(action) }) { it.body() }
-        if (undone is CallResult.Done) {
-            undone.value.itemIds.forEach { id -> call({ api.getLibraryItem(id) }) { it.body()?.let(writer::put) } }
-        }
-        when (undone) {
-            is CallResult.Done -> CallResult.Done(Unit)
+        when (val undone = call({ api.undoAction(action) }) { it.body() }) {
             is CallResult.Failure -> undone
+
+            is CallResult.Done -> {
+                synced.sync()
+                CallResult.Done(Unit)
+            }
         }
     }
 

@@ -3,7 +3,11 @@ package app.aaru.feature.library
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
@@ -18,6 +22,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.LibraryStatus
+import app.aaru.api.generated.models.ShowProgress
 import app.aaru.data.CallResult
 import app.aaru.data.library.MarkedWatched
 import app.aaru.data.library.NowWrite
@@ -63,6 +68,21 @@ class LibraryScreenTest {
         tap("Mark S1 · E4 watched")
         assertEquals(listOf("Severance" to NowWrite.Tick(EpisodeRef(1, 4))), steps)
         compose.onAllNodesWithText("Mark S1 · E2 watched").onFirst().assertIsNotEnabled()
+    }
+
+    @Test
+    fun `the title just changed goes first, where it is seen`() {
+        val others = (1..4).map {
+            severance.copy(id = UUID(9, it.toLong()), progress = ShowProgress(8, 9, EpisodeRef(1, 9)))
+        }
+        var shelf by mutableStateOf(Shelf(others))
+        show {
+            val state = libraryState(shelf, LibraryFilter(), rows = false, pending = emptySet())
+            LibraryScreen(state, TextFieldState(), SnackbarHostState(), LibraryCallbacks())
+        }
+        compose.onAllNodesWithText("Mark S1 · E9 watched").onFirst().assertIsDisplayed()
+        shelf = Shelf(listOf(severance) + others)
+        compose.onNodeWithText("Mark S1 · E4 watched").assertIsDisplayed()
     }
 
     @Test

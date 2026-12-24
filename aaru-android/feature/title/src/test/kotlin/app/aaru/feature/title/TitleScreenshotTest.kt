@@ -99,6 +99,10 @@ class TitleScreenshotTest {
         page("offline", room(severance, null).copy(failed = CallResult.Offline, behind = CallResult.Offline))
 
     @Test
+    @Config(qualifiers = PHONE)
+    fun `no longer in the library`() = page("gone", TitleContent.Gone)
+
+    @Test
     @Config(qualifiers = PHONE_DARK)
     fun `an episode`() = capture("episode-dark") {
         EpisodeSheetContent(show, checkNotNull(severanceTitle.seasons)[1].episodes[3], {}, {})

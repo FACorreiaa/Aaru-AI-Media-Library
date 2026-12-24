@@ -3,9 +3,12 @@ package app.aaru.data.title
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import app.aaru.api.AaruClient
+import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.EpisodeRef
+import app.aaru.api.generated.models.ExternalIds
 import app.aaru.api.generated.models.LibraryItemPatch
 import app.aaru.api.generated.models.LibraryRunPatch
+import app.aaru.api.generated.models.MediaType
 import app.aaru.data.CallResult
 import app.aaru.data.library.LibraryCache
 import app.aaru.data.library.LibraryDatabase
@@ -94,6 +97,18 @@ class TitleRepositoryTest {
         assertEquals(2, places.buy.size)
         val request = server.server.takeRequest()
         assertEquals("/v1/titles/$id/watch?region=US", "${request.url.encodedPath}?${request.url.encodedQuery}")
+    }
+
+    @Test
+    fun `a search result is resolved by what names it`() = runBlocking {
+        server.answer(200, file("title-preview.json"))
+        val hit =
+            CatalogHit(MediaType.movie, "Inception", false, ExternalIds(tmdb = "27205"), year = 2010, byline = "x")
+        val preview = (pages.resolve(hit) as CallResult.Done).value
+        assertEquals("Inception", preview.title.title)
+        assertNull("not in the library", preview.libraryItemId)
+        val named = """{"type":"movie","ids":{"tmdb":"27205"},"title":"Inception","year":2010}"""
+        assertEquals("POST /v1/titles/resolve" to named, asked())
     }
 
     @Test

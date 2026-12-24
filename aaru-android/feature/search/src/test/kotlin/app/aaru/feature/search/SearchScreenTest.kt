@@ -2,7 +2,11 @@ package app.aaru.feature.search
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +15,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import app.aaru.api.generated.models.LibraryStatus
+import app.aaru.api.generated.models.MediaType
 import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
 import app.aaru.rules.MediaKind
@@ -57,6 +62,31 @@ class SearchScreenTest {
             added
         )
         compose.onNodeWithContentDescription("In your library").assertExists()
+    }
+
+    @Test
+    fun `a result opens, in the library or not, and Add beside it does not open it`() {
+        val opened = mutableListOf<Hit>()
+        val added = mutableListOf<Hit>()
+        show(found, SearchCallbacks(onAdd = { hit, _ -> added += hit }, onOpen = { opened += it }))
+        compose.onNodeWithText("Dune").performClick()
+        compose.onNodeWithText("Dune: Prophecy").performClick()
+        assertEquals(hits.take(2), opened)
+        compose.onNodeWithContentDescription("Add Dune: Prophecy: Plan to watch").performClick()
+        assertEquals(listOf(hits[1]), added)
+        assertEquals(2, opened.size)
+    }
+
+    @Test
+    fun `better results show at the top, above what was found before`() {
+        val old = (1..20).map { Hit(catalogHit("Old $it", MediaType.movie, "$it", 2000), MediaKind.Film, null, false) }
+        var state by mutableStateOf(SearchState(asked, old, answered = asked))
+        compose.setContent {
+            AaruTheme { SearchScreen(state, TextFieldState("dune"), focus, SnackbarHostState(), SearchCallbacks()) }
+        }
+        compose.onNodeWithText("Old 1").assertIsDisplayed()
+        state = state.copy(hits = hits + old)
+        compose.onNodeWithText("Dune").assertIsDisplayed()
     }
 
     @Test

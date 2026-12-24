@@ -7,6 +7,8 @@ import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import app.aaru.data.catalog.CatalogRepository
 import app.aaru.data.catalog.CatalogSearch
+import app.aaru.data.history.Journal
+import app.aaru.data.history.JournalRepository
 import app.aaru.data.library.Library
 import app.aaru.data.library.LibraryDao
 import app.aaru.data.library.LibraryDatabase
@@ -36,6 +38,9 @@ internal abstract class LibraryBindings {
 
     @Binds
     abstract fun search(catalog: CatalogRepository): CatalogSearch
+
+    @Binds
+    abstract fun journal(journal: JournalRepository): Journal
 
     @Binds
     abstract fun pages(titles: TitleRepository): TitlePages
