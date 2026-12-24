@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="title_more">More</string>
     <string name="title_mark_show">Mark show watched</string>
     <string name="title_remove">Remove from library…</string>
@@ -100,8 +100,9 @@
     <string name="told_not_watched">Marked %1$s not watched</string>
     <string name="told_rewatched">Marked %1$s rewatched</string>
     <string name="told_not_rewatched">Marked %1$s not rewatched</string>
-    <string name="told_season">Marked season %1$d watched</string>
-    <string name="told_season_again">Marked season %1$d rewatched</string>
+    <!-- Which season, not how many. -->
+    <string name="told_season" tools:ignore="PluralsCandidate">Marked season %1$d watched</string>
+    <string name="told_season_again" tools:ignore="PluralsCandidate">Marked season %1$d rewatched</string>
     <string name="told_status">%1$s: %2$s</string>
     <string name="told_rated">Rated %1$s out of 10</string>
     <string name="told_rating_cleared">Rating cleared</string>

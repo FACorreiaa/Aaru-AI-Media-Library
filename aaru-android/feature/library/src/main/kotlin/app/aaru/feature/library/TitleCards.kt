@@ -15,6 +15,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -108,9 +109,13 @@ internal class TitleTaps(val onOpen: (LibraryEntry) -> Unit, val onMore: ((Libra
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun Modifier.opens(entry: LibraryEntry, taps: TitleTaps): Modifier {
+internal fun Modifier.opens(
+    entry: LibraryEntry,
+    taps: TitleTaps,
+    shape: Shape = MaterialTheme.shapes.medium
+): Modifier {
     val more = taps.onMore
-    return clip(MaterialTheme.shapes.medium).combinedClickable(
+    return clip(shape).combinedClickable(
         onClickLabel = stringResource(R.string.library_open_title),
         onLongClickLabel = more?.let { stringResource(R.string.library_open_actions) },
         onLongClick = more?.let { { it(entry) } },

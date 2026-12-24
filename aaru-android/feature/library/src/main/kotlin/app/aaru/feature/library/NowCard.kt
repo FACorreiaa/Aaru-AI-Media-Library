@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -54,7 +55,8 @@ internal fun NowCard(
     lines: List<String> = emptyList()
 ) {
     Column(modifier.fillMaxWidth().card()) {
-        Box(Modifier.opens(item.entry, taps)) {
+        // The card rounds its own corners; the art ends straight where the words begin.
+        Box(Modifier.opens(item.entry, taps, RectangleShape)) {
             if (item.kind in reads) CoverArt(item) else WideArt(item)
         }
         Column(Modifier.padding(AaruSpace.large), verticalArrangement = Arrangement.spacedBy(AaruSpace.medium)) {
