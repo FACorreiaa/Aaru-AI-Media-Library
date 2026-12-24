@@ -44,10 +44,6 @@
     <string name="now_empty_reading">Nothing reading right now</string>
     <string name="now_empty_listening">Nothing listening right now</string>
     <string name="now_empty_body">Titles you are in the middle of show up here.</string>
-    <plurals name="now_left">
-        <item quantity="one">%1$d left</item>
-        <item quantity="other">%1$d left</item>
-    </plurals>
     <string name="now_airs">Airs %1$s</string>
     <string name="now_caught_up">Caught up</string>
 

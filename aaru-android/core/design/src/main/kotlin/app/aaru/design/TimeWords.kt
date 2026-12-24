@@ -2,9 +2,14 @@ package app.aaru.design
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.aaru.rules.AiringTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 /** "45m", "5h", "5h 40m". */
 @Composable
@@ -31,3 +36,16 @@ public fun airingWords(time: AiringTime): String = when (time) {
     AiringTime.Tomorrow -> stringResource(R.string.airs_tomorrow)
     is AiringTime.Days -> pluralStringResource(R.plurals.airs_days, time.count, time.count)
 }
+
+/** "9:00 PM", where the user is. */
+@Composable
+@ReadOnlyComposable
+public fun clockWords(at: OffsetDateTime, zone: ZoneId): String = DateTimeFormatter
+    .ofLocalizedTime(FormatStyle.SHORT)
+    .withLocale(LocalLocale.current.platformLocale)
+    .format(at.atZoneSameInstant(zone))
+
+/** "6 left". */
+@Composable
+@ReadOnlyComposable
+public fun leftWords(count: Int): String = pluralStringResource(R.plurals.left, count, count)

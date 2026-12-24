@@ -13,6 +13,7 @@ import app.aaru.data.library.NowWrite
 import app.aaru.design.R as Design
 import app.aaru.design.Toast
 import app.aaru.design.ToastTone
+import app.aaru.design.label
 import app.aaru.design.markedWords
 import app.aaru.design.show
 import app.aaru.rules.MediaKind
@@ -43,6 +44,14 @@ public fun Said.toast(words: Resources): Toast {
         } else {
             Toast(markedWords(words, result.entry, result.episodes), actionLabel = undoWord)
         }
+
+        is Said.Season -> if (undo == null) {
+            Toast(words.getString(Design.string.said_already), ToastTone.Quiet)
+        } else {
+            Toast(words.getString(R.string.said_season, number, title), actionLabel = undoWord)
+        }
+
+        is Said.Added -> Toast(words.getString(Design.string.said_added, title, words.getString(status.label(kind))))
 
         is Said.Removed -> Toast(
             words.getString(Design.string.removed, title),

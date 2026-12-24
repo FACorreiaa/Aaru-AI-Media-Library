@@ -3,23 +3,21 @@ package app.aaru.feature.library
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.WatchingItem
 import app.aaru.design.BETWEEN
 import app.aaru.design.R as Design
 import app.aaru.design.airingWords
+import app.aaru.design.clockWords
 import app.aaru.design.durationWords
 import app.aaru.design.episodeCode
+import app.aaru.design.leftWords
 import app.aaru.rules.AiringTime
 import app.aaru.rules.NowItem
 import app.aaru.rules.Position
 import app.aaru.shelf.R as Shelf
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /**
  * What the group page says under a title's progress, a line each and empty ones left out: "Apple TV+ ·
@@ -41,7 +39,7 @@ internal fun factLines(item: NowItem, facts: WatchingItem?, now: ZonedDateTime):
     return listOfNotNull(
         channel.joinToString(BETWEEN).ifEmpty { null },
         next?.joinToString(BETWEEN),
-        facts?.takeIf { first }?.let { leftWords(it) },
+        facts?.takeIf { first }?.let { remainsWords(it) },
         facts?.let { airsWords(it, now) },
         if (caughtUp) stringResource(R.string.now_caught_up) else null
     )
@@ -49,11 +47,11 @@ internal fun factLines(item: NowItem, facts: WatchingItem?, now: ZonedDateTime):
 
 @Composable
 @ReadOnlyComposable
-private fun leftWords(facts: WatchingItem): String? {
+private fun remainsWords(facts: WatchingItem): String? {
     val count = facts.remainingCount?.takeIf { it > 0 } ?: return null
     val minutes = facts.remainingMinutes ?: 0
     return listOfNotNull(
-        pluralStringResource(R.plurals.now_left, count, count),
+        leftWords(count),
         if (minutes > 0) durationWords(minutes) else null
     ).joinToString(BETWEEN)
 }
@@ -63,10 +61,7 @@ private fun leftWords(facts: WatchingItem): String? {
 private fun airsWords(facts: WatchingItem, now: ZonedDateTime): String? {
     val airing = facts.nextAiring ?: return null
     val at = if (airing.airTimeKnown) {
-        DateTimeFormatter
-            .ofLocalizedTime(FormatStyle.SHORT)
-            .withLocale(LocalLocale.current.platformLocale)
-            .format(airing.airsAt.atZoneSameInstant(now.zone))
+        clockWords(airing.airsAt, now.zone)
     } else {
         null
     }

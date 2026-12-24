@@ -86,4 +86,13 @@
         <item quantity="one">In %1$d day</item>
         <item quantity="other">In %1$d days</item>
     </plurals>
+    <string name="add_title">Add %1$s: %2$s</string>
+    <string name="add_other">Choose another status</string>
+    <string name="in_library">In your library</string>
+    <string name="adding">Adding</string>
+    <string name="said_added">Added %1$s: %2$s</string>
+    <plurals name="left">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
+    </plurals>
 </resources>

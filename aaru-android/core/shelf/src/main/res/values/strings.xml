@@ -23,6 +23,7 @@
     <string name="item_mark_show">Mark show watched</string>
     <string name="item_remove">Remove from library…</string>
     <string name="said_episode">Marked %1$s of %2$s watched</string>
+    <string name="said_season">Marked season %1$d of %2$s watched</string>
     <string name="said_chapter">Read ch. %1$d of %2$s</string>
     <string name="said_page">On page %1$d of %2$s</string>
     <string name="said_read">Marked %1$s read</string>

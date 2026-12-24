@@ -1,10 +1,12 @@
 package app.aaru.shelf
 
 import app.aaru.api.generated.models.LibraryEntry
+import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.data.CallResult
 import app.aaru.data.library.Library
 import app.aaru.data.library.MarkedWatched
 import app.aaru.data.library.NowWrite
+import app.aaru.rules.MediaKind
 import app.aaru.rules.NowItem
 import java.util.UUID
 import javax.inject.Inject
@@ -26,6 +28,12 @@ public sealed interface Said {
     public data class Marked(val result: MarkedWatched) : Said {
         override val undo: UUID? get() = result.action
     }
+
+    /** Every aired episode of a season. */
+    public data class Season(val title: String, val number: Int, override val undo: UUID?) : Said
+
+    /** From the catalog. History takes it back. */
+    public data class Added(val title: String, val kind: MediaKind, val status: LibraryStatus) : Said
 
     public data class Removed(val title: String) : Said
 
@@ -55,16 +63,16 @@ public class LibraryActions @Inject public constructor(private val library: Libr
 
     public suspend fun undo(action: UUID): Unit = write(action, { library.undo(action) }) { Said.Undone }
 
-    private suspend fun <T> write(id: UUID, send: suspend () -> CallResult<T>, say: (T) -> Said) {
+    /** Any other write to the title [id]. Null from [say] is a write that says nothing when it works. */
+    public suspend fun <T> write(id: UUID, send: suspend () -> CallResult<T>, say: (T) -> Said?) {
         if (id in writing.value) return
         writing.update { it + id }
         try {
-            outcomes.send(
-                when (val result = send()) {
-                    is CallResult.Done -> say(result.value)
-                    is CallResult.Failure -> Said.Failed(result)
-                }
-            )
+            val said = when (val result = send()) {
+                is CallResult.Done -> say(result.value)
+                is CallResult.Failure -> Said.Failed(result)
+            }
+            if (said != null) outcomes.send(said)
         } finally {
             writing.update { it - id }
         }

@@ -176,7 +176,7 @@ private fun AddRow(page: CatalogPage, onAdd: (LibraryStatus) -> Unit) {
             if (page.adding) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             } else {
-                Icon(painterResource(R.drawable.ic_add), contentDescription = null, Modifier.size(20.dp))
+                Icon(painterResource(Design.drawable.ic_add), contentDescription = null, Modifier.size(20.dp))
             }
             Text(planned, Modifier.padding(start = AaruSpace.small))
         }
