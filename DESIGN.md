@@ -503,8 +503,8 @@ Ribbon at the top. One tap reverts. Action audit is a first-class view, not a lo
 
 **Undo toast (PROG-005, 2026-10-22).** Until the ribbon exists, a bulk tap undoes from a toast
 at the bottom: "Marked 62 episodes of Severance · Undo", about six seconds, a success haptic on
-iOS, read out by VoiceOver and the web's live region. A running show says "Caught up on 18 aired
-episodes · Undo"; nothing to tick says "Already caught up", with no Undo.
+iOS, read out by VoiceOver and the web's live region. A show that stays Watching says "Caught up on
+18 aired episodes · Undo"; nothing to tick says "Already caught up", with no Undo.
 
 **Home's taps (web, 2026-10-25).** Every write on the Field offers the same toast: a tick on a
 Continue watching card or Tonight ("Marked S1 · E3 of Blue Box · Undo"), Tonight's season tick
@@ -518,8 +518,9 @@ apps offer the Reading row's toast; their ticks and verdicts have not followed y
 **Mark show watched.** A long press on a show's card (iOS: Library, Home's rows) or its card
 menu on the web (⋯, right-click, long press) offers "Mark show watched"; a film offers "Mark
 watched". It applies at once, with the toast above, never a dialog. Choosing Watched for a show
-on its page does the same. A running show stays Watching and its page shows "Caught up" beside
-the status.
+on its page does the same. A show with an episode dated ahead, or one that aired its newest within
+ten days, stays Watching and its page shows "Caught up" beside the status; any other fully watched
+show reads Watched, running or not (PROG-008, owner 2026-12-25).
 
 ## 10. Mac companion
 

@@ -414,8 +414,10 @@ Both are derived reads over the user's library. Neither has its own table.
   ended one monthly, one airing near now daily. It also asks AniList weekly for the status of
   manga someone is reading or has read (PROG-007). The `library-reopen` worker, and every
   committed write and import on the items it touched, move a finished item with more to come back
-  to `in_progress`: an unticked episode that aired since, one still to air, a season TMDB lists
-  with no episodes yet (`titles.latest_season`), or a manga still releasing (PROG-007). `pendingShows` counts tracked shows never
+  to `in_progress`: an unticked episode that aired since, one dated ahead, or a manga still
+  releasing (PROG-007, PROG-008). They also do the reverse: an `in_progress` show with every aired
+  episode ticked and nothing dated ahead becomes `finished`, ten days after its newest episode if
+  it still runs (PROG-008). `pendingShows` counts tracked shows never
   attempted, so a client waiting on an import asks again until it reaches 0.
 - **UPN-001 `GET /v1/up-next`** returns, per `in_progress` show, the next unwatched aired
   episode, runtime, episodes left and time left ("10 left · 8h 40m"), and a finale flag

@@ -81,7 +81,7 @@ func TestOnlyFriendsSeeAProfileAndHidingTheLibraryLeavesTheName(t *testing.T) {
 func TestActivityIsDatedTicksAndFinishesOneRowPerTitleAndDay(t *testing.T) {
 	e := newSocialEnv(t)
 	ana := e.friendsByInvite()
-	show := e.addItem("show", e.stubShow("Andor", catalog.StatusReturning, 1, 3, false), "in_progress", ana.token)
+	show := e.addItem("show", e.stubShow("Andor", catalog.StatusReturning, 1, 4, true), "in_progress", ana.token)
 	for episode := 1; episode <= 3; episode++ {
 		e.send(http.MethodPut, "/v1/library/items/"+show+"/episodes/1/"+string(rune('0'+episode)), map[string]any{"watched": true}, ana.token)
 	}

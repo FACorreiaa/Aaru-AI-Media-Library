@@ -132,13 +132,14 @@ func (s *Store) applyTx(ctx context.Context, tx pgx.Tx, op Op, user uuid.UUID, c
 }
 
 // Committed counts a write ApplyTx made, once the caller's transaction has committed, and moves
-// any item it finished that has more to come back to in progress (PROG-007), so a tap or an import
-// never leaves it Watched until the reopen worker's next pass. Neither fails the write: a reopen
-// that errs here is the worker's to do.
+// the items it touched to where they belong (PROG-007, PROG-008): Watched with more to come goes back
+// to in progress, and in progress with nothing left is finished, so a tap or an import never waits
+// for the reopen worker's next pass. Neither fails the write: a settle that errs here is the
+// worker's to do.
 func (s *Store) Committed(ctx context.Context, op Op, kind string, actor Actor, user uuid.UUID) {
 	ids := op.ItemIDs()
-	if _, err := s.ReopenItems(ctx, ids); err != nil {
-		slog.WarnContext(ctx, "Reopen after a write failed", "error", err.Error())
+	if err := s.SettleItems(ctx, ids); err != nil {
+		slog.WarnContext(ctx, "Settling after a write failed", "error", err.Error())
 	}
 	s.countWrite(ctx, ids, kind, actor, user)
 }

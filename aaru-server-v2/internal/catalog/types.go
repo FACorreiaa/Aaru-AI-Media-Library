@@ -98,8 +98,8 @@ type Episodes struct {
 	// reports them now, saved with the episodes so older titles fill in on refresh.
 	BackdropURL *string
 	Network     *string
-	// LatestSeason is the highest regular season the provider lists, episodes or not, so a season
-	// announced with no episodes yet still says more is to come (PROG-007). Nil when the provider
+	// LatestSeason is the highest regular season the provider lists, episodes or not. Kept as a
+	// catalog fact: a season with no dated episode moves no status (PROG-008). Nil when the provider
 	// does not list seasons (AniList: its future episodes are rows already).
 	LatestSeason *int
 }

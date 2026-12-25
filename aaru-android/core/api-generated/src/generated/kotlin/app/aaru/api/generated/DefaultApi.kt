@@ -2600,7 +2600,7 @@ public interface DefaultApi {
 
     /**
      * POST v1/library/items/{id}/watched
-     * Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while more is to come: an episode still to air or a season the catalog lists with no episodes yet (PROG-007). 422 for anything but a show.
+     * Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while an episode it has not ticked has an air date ahead (PROG-008). 422 for anything but a show.
      * 
      * Responses:
      *  - 200: The item, the action to undo it with, and how many episodes it ticked.
