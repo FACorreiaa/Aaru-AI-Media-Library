@@ -1,5 +1,6 @@
 package app.aaru.design
 
+import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalLocale
@@ -10,6 +11,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.temporal.Temporal
 
 /** "45m", "5h", "5h 40m". */
 @Composable
@@ -44,6 +46,14 @@ public fun clockWords(at: OffsetDateTime, zone: ZoneId): String = DateTimeFormat
     .ofLocalizedTime(FormatStyle.SHORT)
     .withLocale(LocalLocale.current.platformLocale)
     .format(at.atZoneSameInstant(zone))
+
+/** [day] as the reader's language orders its parts. [parts] is a skeleton: "EEEdMMM" is "Thu, Dec 24". */
+@Composable
+@ReadOnlyComposable
+public fun dayWords(day: Temporal, parts: String): String {
+    val locale = LocalLocale.current.platformLocale
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, parts), locale).format(day)
+}
 
 /** "6 left". */
 @Composable

@@ -45,6 +45,12 @@ public fun Said.toast(words: Resources): Toast {
             Toast(markedWords(words, result.entry, result.episodes), actionLabel = undoWord)
         }
 
+        is Said.Episode -> {
+            val code = words.getString(Design.string.episode_code, episode.season, episode.number)
+            val said = if (watched) R.string.said_episode else R.string.said_episode_not
+            Toast(words.getString(said, code, title), actionLabel = undoWord)
+        }
+
         is Said.Season -> if (undo == null) {
             Toast(words.getString(Design.string.said_already), ToastTone.Quiet)
         } else {

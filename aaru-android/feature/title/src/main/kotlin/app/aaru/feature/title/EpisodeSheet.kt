@@ -32,6 +32,7 @@ import app.aaru.design.BETWEEN
 import app.aaru.design.Backdrop
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
+import app.aaru.design.SwitchRow
 import app.aaru.design.episodeCode
 import app.aaru.rules.episode
 import app.aaru.rules.neighbour
@@ -94,7 +95,7 @@ internal fun EpisodeSheetContent(
             val before = room.title?.neighbour(episode.ref, -1)
             val after = room.title?.neighbour(episode.ref, 1)
             IconButton({ before?.let(onShow) }, enabled = before != null) {
-                Icon(painterResource(R.drawable.ic_previous), stringResource(R.string.episode_previous))
+                Icon(painterResource(Design.drawable.ic_previous), stringResource(R.string.episode_previous))
             }
             IconButton({ after?.let(onShow) }, enabled = after != null) {
                 Icon(painterResource(Design.drawable.ic_next), stringResource(R.string.episode_following))
