@@ -15,5 +15,8 @@
     <string name="search_elsewhere">Search %1$s for “%2$s”</string>
     <string name="search_add">Add</string>
     <string name="search_not_added">%1$s was not added. Try again.</string>
+    <string name="search_into">Adding to %1$s</string>
+    <string name="search_the_list">the list</string>
+    <string name="search_add_to_list">Add %1$s to %2$s</string>
     <string name="search_open">Open its page</string>
 </resources>
