@@ -476,6 +476,12 @@ two."
 
 ICS import lands here first, then the agent offers to add the missing shows to the library.
 
+**Android (AND-031, 2026-12-25)** has all of it in one tab: Week, Month and Missed over what they show, the way
+through time and the filters in the top bar. A phone's week is a strip of seven days over one day at a time, swiped;
+from 760 dp it is seven columns, and the month has its agenda beside it. A day of a phone's month opens a sheet over the
+agenda. What has not aired cannot be marked, on a row or up close. Home's "Airing soon" opens the same episode sheet, and its
+"See calendar" leads here.
+
 ## 8. Import studio
 
 A dedicated canvas for migrations. Chat is the brief. The canvas is the map.
