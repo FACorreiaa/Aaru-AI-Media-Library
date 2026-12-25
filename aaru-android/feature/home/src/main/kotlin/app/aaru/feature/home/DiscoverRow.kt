@@ -27,6 +27,7 @@ import app.aaru.api.generated.models.MediaType
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.AddTitle
+import app.aaru.design.ArtChip
 import app.aaru.design.Muted
 import app.aaru.design.Poster
 import app.aaru.design.R as Design

@@ -2,10 +2,12 @@ package app.aaru.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.aaru.api.generated.models.CalendarEntry
 import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.ContinueEntry
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.TonightFeedback.Verdict
+import app.aaru.data.CallResult
 import app.aaru.data.di.DefaultDispatcher
 import app.aaru.data.home.Home
 import app.aaru.data.library.Library
@@ -13,6 +15,7 @@ import app.aaru.data.library.NowWrite
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowItem
 import app.aaru.rules.Pick
+import app.aaru.rules.key
 import app.aaru.rules.kind
 import app.aaru.shelf.LibraryActions
 import app.aaru.shelf.Said
@@ -24,6 +27,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -31,6 +35,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -41,15 +46,16 @@ internal class HomeViewModel @Inject constructor(
     private val clock: Clock,
     @DefaultDispatcher computation: CoroutineDispatcher
 ) : ViewModel() {
+    private val opened = MutableStateFlow<CalendarEntry?>(null)
+
     val state: StateFlow<HomeState> =
         combine(
             home.parts,
-            library.shelf.map {
-                it.entries
-            }.distinctUntilChanged(),
-            actions.pending
-        ) { parts, entries, pending ->
-            homeState(parts, entries, pending, ZonedDateTime.now(clock))
+            library.shelf.map { it.entries }.distinctUntilChanged(),
+            actions.pending,
+            opened
+        ) { parts, entries, pending, opened ->
+            homeState(parts, entries, pending, ZonedDateTime.now(clock), opened)
         }.flowOn(computation)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MILLIS), HomeState(ZonedDateTime.now(clock)))
 
@@ -78,6 +84,21 @@ internal class HomeViewModel @Inject constructor(
         }
     }
 
+    /** Shows an airing up close, or with null closes it. */
+    fun open(airing: CalendarEntry?) {
+        opened.value = airing
+    }
+
+    fun mark(airing: CalendarEntry, watched: Boolean) = write {
+        actions.mark(airing, watched) {
+            home.mark(airing, watched).also { result ->
+                if (result is CallResult.Done) {
+                    opened.update { if (it?.key == airing.key) airing.copy(watched = watched) else it }
+                }
+            }
+        }
+    }
+
     /** It leaves Tonight at once, which says enough. */
     fun setAside(pick: Pick, verdict: Verdict) = write {
         actions.write(pick.item, { home.setAside(pick.item, verdict) }) { null }
@@ -91,11 +112,11 @@ internal class HomeViewModel @Inject constructor(
 
     fun undo(action: UUID) = write { actions.undo(action) }
 
-    private fun write(work: suspend () -> Unit) {
-        viewModelScope.launch { work() }
-    }
-
     private companion object {
         const val STAYS_MILLIS = 5_000L
     }
+}
+
+private fun ViewModel.write(work: suspend () -> Unit) {
+    viewModelScope.launch { work() }
 }

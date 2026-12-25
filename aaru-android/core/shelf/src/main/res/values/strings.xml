@@ -23,9 +23,23 @@
     <string name="item_mark_show">Mark show watched</string>
     <string name="item_remove">Remove from library…</string>
     <string name="said_episode">Marked %1$s of %2$s watched</string>
+    <string name="said_episode_not">Marked %1$s of %2$s not watched</string>
     <string name="said_season">Marked season %1$d of %2$s watched</string>
     <string name="said_chapter">Read ch. %1$d of %2$s</string>
     <string name="said_page">On page %1$d of %2$s</string>
     <string name="said_read">Marked %1$s read</string>
     <string name="said_listened">Marked %1$s listened</string>
+
+    <string name="airing_open">Show the episode</string>
+    <string name="airing_premiere">Premiere</string>
+    <string name="airing_new_season">New season</string>
+    <string name="airing_finale">Finale</string>
+    <string name="airing_unnamed">Episode %1$d</string>
+    <string name="airing_day_and_time">%1$s, %2$s</string>
+    <string name="airing_to_come">Airs %1$s</string>
+    <string name="airing_on_channel">%1$s on %2$s</string>
+    <string name="airing_mark">Mark watched</string>
+    <string name="airing_watched">Watched</string>
+    <string name="airing_not_yet">Not aired yet</string>
+    <string name="airing_show">Open show</string>
 </resources>

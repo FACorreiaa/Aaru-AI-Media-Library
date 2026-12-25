@@ -33,7 +33,8 @@ public fun HomeRoute(places: HomePlaces, modifier: Modifier = Modifier) {
                 onRefresh = model::refresh,
                 marks = MarkCallbacks(model::tick, model::markSeason, model::setAside),
                 onStep = model::step,
-                onAdd = { model.add(it.hit, it.kind, it.status) }
+                onAdd = { model.add(it.hit, it.kind, it.status) },
+                airing = AiringCallbacks(model::open, model::mark)
             )
         },
         modifier = modifier

@@ -1,6 +1,7 @@
 package app.aaru.data.home
 
 import app.aaru.api.generated.DefaultApi
+import app.aaru.api.generated.models.CalendarEntry
 import app.aaru.api.generated.models.ContinueEntry
 import app.aaru.api.generated.models.TonightFeedback
 import app.aaru.api.generated.models.TonightFeedback.Verdict
@@ -10,6 +11,8 @@ import app.aaru.data.library.ShelfWrites
 import app.aaru.data.title.TitlePages
 import app.aaru.data.title.TitleWrite
 import app.aaru.data.title.Written
+import app.aaru.rules.episode
+import app.aaru.rules.key
 import app.aaru.rules.ticked
 import java.time.Clock
 import java.util.UUID
@@ -54,6 +57,17 @@ internal class HomeRepository @Inject constructor(
 
     override suspend fun markSeason(card: ContinueEntry): CallResult<Written> =
         titles.write(card.libraryItemId, TitleWrite.Season(card.next.season))
+
+    override suspend fun mark(entry: CalendarEntry, watched: Boolean): CallResult<Written> = writes.outlivingTheScreen {
+        val home = feed.writer()
+        fun show(watched: Boolean) = home.put { parts ->
+            parts.copy(airing = parts.airing?.map { if (it.key == entry.key) it.copy(watched = watched) else it })
+        }
+        show(watched)
+        val result = titles.write(entry.libraryItemId, TitleWrite.Tick(entry.episode, watched))
+        if (result is CallResult.Failure) show(!watched)
+        result
+    }
 
     override suspend fun setAside(item: UUID, verdict: Verdict): CallResult<Unit> = writes.outlivingTheScreen {
         val home = feed.writer()

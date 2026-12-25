@@ -223,7 +223,7 @@ private fun EpisodeRow(room: TitleContent.Room, episode: Episode, onTick: () -> 
     ) {
         IconToggleButton(watched, { onTick() }, enabled = can && !room.isTicking(episode.ref)) {
             Icon(
-                painterResource(if (watched) Design.drawable.ic_check_circle else R.drawable.ic_circle),
+                painterResource(if (watched) Design.drawable.ic_check_circle else Design.drawable.ic_circle),
                 name,
                 Modifier.semantics { stateDescription = state },
                 tint = when {

@@ -36,6 +36,8 @@ import androidx.navigation3.ui.NavDisplay
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.design.AaruTheme
 import app.aaru.design.ToastHost
+import app.aaru.feature.calendar.CalendarPlaces
+import app.aaru.feature.calendar.CalendarRoute
 import app.aaru.feature.home.HomePlaces
 import app.aaru.feature.home.HomeRoute
 import app.aaru.feature.library.LibraryRoute
@@ -67,6 +69,10 @@ fun AaruShell(
             asked = status
             stacks.getValue(AppTab.Library).toStart()
             selected = AppTab.Library
+        },
+        onCalendar = {
+            stacks.getValue(AppTab.Calendar).toStart()
+            selected = AppTab.Calendar
         },
         asked = { asked },
         onAsked = { asked = null }
@@ -105,6 +111,7 @@ private class BetweenTabs(
     val onSearch: () -> Unit,
     val onRemoved: (String) -> Unit,
     val onLibrary: (LibraryStatus?) -> Unit,
+    val onCalendar: () -> Unit,
     val asked: () -> LibraryStatus?,
     val onAsked: () -> Unit
 )
@@ -119,6 +126,7 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
                         onHit = { stack.open(CatalogTitle(it)) },
                         onGroup = { stack.open(NowPage(it, kind = null, backlog = false)) },
                         onLibrary = between.onLibrary,
+                        onCalendar = between.onCalendar,
                         onSearch = between.onSearch
                     )
                 )
@@ -134,7 +142,11 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
 
                 AppTab.More -> MoreScreen(onHistory = { stack.open(History) })
 
-                AppTab.Discover, AppTab.Calendar -> TabName(tab)
+                AppTab.Calendar -> CalendarRoute(
+                    CalendarPlaces(onOpen = { stack.open(TitlePage(it.toString())) }, onSearch = between.onSearch)
+                )
+
+                AppTab.Discover -> TabName(tab)
             }
         }
         entry<NowPage> { (group, kind, backlog) ->

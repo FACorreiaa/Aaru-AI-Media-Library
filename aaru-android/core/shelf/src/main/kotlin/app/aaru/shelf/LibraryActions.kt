@@ -1,13 +1,18 @@
 package app.aaru.shelf
 
+import app.aaru.api.generated.models.CalendarEntry
+import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.data.CallResult
 import app.aaru.data.library.Library
 import app.aaru.data.library.MarkedWatched
 import app.aaru.data.library.NowWrite
+import app.aaru.data.title.Written
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowItem
+import app.aaru.rules.episode
+import app.aaru.rules.key
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
@@ -29,6 +34,14 @@ public sealed interface Said {
         override val undo: UUID? get() = result.action
     }
 
+    /** One episode of the first watch, marked or not any more. */
+    public data class Episode(
+        val title: String,
+        val episode: EpisodeRef,
+        val watched: Boolean,
+        override val undo: UUID?
+    ) : Said
+
     /** Every aired episode of a season. */
     public data class Season(val title: String, val number: Int, override val undo: UUID?) : Said
 
@@ -41,6 +54,9 @@ public sealed interface Said {
 
     public data class Failed(val why: CallResult.Failure) : Said
 }
+
+/** What a mark of this episode waits under. */
+public val CalendarEntry.writing: UUID get() = UUID.nameUUIDFromBytes(key.toString().toByteArray())
 
 /** The writes a library screen makes: one at a time for each title, and each says what came of it. */
 public class LibraryActions @Inject public constructor(private val library: Library) {
@@ -62,6 +78,10 @@ public class LibraryActions @Inject public constructor(private val library: Libr
         write(entry.id, { library.remove(entry.id) }) { Said.Removed(entry.title.title) }
 
     public suspend fun undo(action: UUID): Unit = write(action, { library.undo(action) }) { Said.Undone }
+
+    /** One at a time for each episode, so two of one show can be marked one after the other. */
+    public suspend fun mark(entry: CalendarEntry, watched: Boolean, send: suspend () -> CallResult<Written>): Unit =
+        write(entry.writing, send) { Said.Episode(entry.title.title, entry.episode, watched, it.action) }
 
     /** Any other write to the title [id]. Null from [say] is a write that says nothing when it works. */
     public suspend fun <T> write(id: UUID, send: suspend () -> CallResult<T>, say: (T) -> Said?) {

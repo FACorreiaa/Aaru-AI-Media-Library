@@ -12,7 +12,7 @@ in `local.properties` (git-ignored): `sdk.dir=/path/to/sdk`.
 ./gradlew :app:assembleDevDebug        # dev: talks to a server on this machine (10.0.2.2:8080)
 ./gradlew :app:assembleBetaDebug       # beta: production API, installs beside prod
 ./gradlew test                         # unit tests
-./gradlew :app:verifyRoborazziDevDebug :feature:home:verifyRoborazziDebug :feature:library:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug   # screenshots against src/test/screenshots (record: recordRoborazzi…)
+./gradlew :app:verifyRoborazziDevDebug :feature:calendar:verifyRoborazziDebug :feature:home:verifyRoborazziDebug :feature:library:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug   # screenshots against src/test/screenshots (record: recordRoborazzi…)
 maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro   # signs in on an emulator; the server it needs is in maestro/sign-in.yaml
 ./gradlew spotlessCheck detekt :app:lintBetaDebug   # format, static analysis, Android Lint
 ./gradlew spotlessApply                # rewrites files
@@ -43,11 +43,12 @@ file is not the one that was recorded; find out why before running the script.
 | `app` | Entry point, navigation shell, Hilt graph, flavors `dev` / `beta` / `prod` |
 | `core/api-generated` | The `/v1` client generated from `openapi.yaml` (`src/generated`, committed), and the reader its enums use |
 | `core/api` | The hand-written session, time zone and assistant-stream code around it |
-| `core/data` | The session, signing in, the token's safe place, the shared HTTP client, the library (synced, cached in Room), Home's parts (cached too), a title's page, catalog search and the action journal |
-| `core/rules` | The AaruCore rules the clients use, in Kotlin, with the same test cases, and the library's: kinds, Now, the word filter, Tonight and Home's rows |
+| `core/data` | The session, signing in, the token's safe place, the shared HTTP client, the library (synced, cached in Room), Home's parts (cached too), the calendar's episodes, a title's page, catalog search and the action journal |
+| `core/rules` | The AaruCore rules the clients use, in Kotlin, with the same test cases, and the library's: kinds, Now, the word filter, Tonight, Home's rows and the calendar's days and filters |
 | `core/testing` | What every module's tests share: a stand-in server, the main-thread rule |
 | `core/design` | `Tokens.gen.kt` and `colors.gen.xml` (generated from `design/tokens.json`), `AaruTheme`, the owl and the wordmark, shared components |
-| `core/shelf` | What Home and Library both show and do with a title: the Now card, its page dialog, the actions sheet, a write with its toast and undo |
+| `core/shelf` | What the tabs show and do alike with a title: the Now card, its page dialog, the actions sheet, an episode's sheet, a write with its toast and undo |
+| `feature/calendar` | The Calendar tab: what the user's shows air by week and by month, and what was missed |
 | `feature/home` | The Home tab, "The Field": what to watch, read and listen to next, and what is out there |
 | `feature/library` | The Library tab and the Now group pages |
 | `feature/search` | Search, and adding from it |

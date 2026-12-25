@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_view">View</string>
+    <string name="calendar_week">Week</string>
+    <string name="calendar_month">Month</string>
+    <string name="calendar_missed">Missed</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_previous_day">Previous day</string>
+    <string name="calendar_next_day">Next day</string>
+    <string name="calendar_previous_week">Previous week</string>
+    <string name="calendar_next_week">Next week</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+
+    <string name="calendar_offline">Offline. Showing the calendar from the last load.</string>
+    <string name="calendar_not_updated">Could not update the calendar. Showing the last load.</string>
+    <string name="calendar_failed">The calendar didn\'t load</string>
+    <plurals name="calendar_loading_shows">
+        <item quantity="one">Loading episodes for %1$d show…</item>
+        <item quantity="other">Loading episodes for %1$d shows…</item>
+    </plurals>
+
+    <string name="calendar_filters">Filters</string>
+    <string name="calendar_filters_on">On</string>
+    <string name="calendar_group_by">Group by</string>
+    <string name="calendar_by_day">Day</string>
+    <string name="calendar_by_channel">Channel</string>
+    <string name="calendar_hide_watched">Hide watched</string>
+    <string name="calendar_episodes">Episodes</string>
+    <string name="calendar_all_episodes">All episodes</string>
+    <string name="calendar_premieres">Premieres</string>
+    <string name="calendar_finales">Finales</string>
+    <string name="calendar_kind">Kind</string>
+    <string name="calendar_all_kinds">Shows and anime</string>
+    <string name="calendar_shows">Shows</string>
+    <string name="calendar_anime">Anime</string>
+    <string name="calendar_clear">Clear filters</string>
+
+    <plurals name="calendar_count">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
+    <string name="calendar_no_episodes">No episodes</string>
+    <string name="calendar_more">+%1$d</string>
+    <string name="calendar_other_channel">Other</string>
+    <string name="calendar_not_watched">Not watched</string>
+    <string name="calendar_aired">Aired %1$s</string>
+    <string name="calendar_open_show">Open the show</string>
+
+    <string name="calendar_search">Search</string>
+    <string name="calendar_empty_week">Nothing from your shows airs this week</string>
+    <string name="calendar_empty_body">Add shows you follow and their new episodes appear here.</string>
+    <string name="calendar_filtered">No episodes match these filters</string>
+    <string name="calendar_filtered_body">Clear them to see everything your shows air.</string>
+    <string name="calendar_empty_day">Nothing from your shows airs this day.</string>
+    <string name="calendar_filtered_day">No episodes match these filters this day.</string>
+    <string name="calendar_empty_month">Nothing from your shows airs this month.</string>
+    <string name="calendar_filtered_month">No episodes this month match these filters.</string>
+    <string name="calendar_rest_empty">Nothing more from your shows this month.</string>
+    <string name="calendar_rest_filtered">No more episodes this month match these filters.</string>
+    <string name="calendar_caught_up">You are all caught up</string>
+    <string name="calendar_caught_up_body">Nothing from your shows aired in the last four weeks without a tick.</string>
+    <string name="calendar_missed_filtered">No missed episodes match these filters</string>
+</resources>
