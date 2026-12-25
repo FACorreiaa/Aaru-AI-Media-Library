@@ -90,8 +90,8 @@ export function NowSection(props: {
                   class="mt-3 inline-block text-sm text-muted hover:text-ink hover:underline"
                 >
                   {section.backlogCount === 1
-                    ? '1 anime in your backlog →'
-                    : `${section.backlogCount} anime in your backlog →`}
+                    ? '1 in your backlog →'
+                    : `${section.backlogCount} in your backlog →`}
                 </Link>
               </Show>
             </section>

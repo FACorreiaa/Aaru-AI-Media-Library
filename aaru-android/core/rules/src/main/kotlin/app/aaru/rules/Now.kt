@@ -132,7 +132,7 @@ public enum class NowGroup(public val kinds: List<MediaKind>) {
 
 public enum class NowSort { Recent, AirsNext, Title }
 
-/** One group's titles: what the user keeps up with, and apart from it the anime backlog. */
+/** One group's titles: what the user keeps up with, and apart from it the backlog. */
 public data class NowTitles(val group: NowGroup, val active: List<NowItem>, val backlog: List<NowItem>)
 
 /** When the user last moved it: their newest tick in Aaru, else the item's last change. */
@@ -140,7 +140,7 @@ private val LibraryEntry.recentAt: OffsetDateTime get() = lastWatchedAt ?: updat
 
 /**
  * Titles in progress and open rewatches, newest activity first, in the groups that hold any. A chosen
- * [kind] keeps only that kind. Anime the user never touched in Aaru (the server's `inBacklog`) is told
+ * [kind] keeps only that kind. Imports the user never touched in Aaru (the server's `inBacklog`) is told
  * apart from the rest.
  */
 public fun nowTitles(entries: Collection<LibraryEntry>, kind: MediaKind? = null): List<NowTitles> {

@@ -218,7 +218,7 @@ extension LibraryModel {
     }
 
     /// In-progress items grouped as the user would say it, newest first; a chosen kind keeps only
-    /// that kind, and empty groups are left out. Anime the user never touched in Aaru (the
+    /// that kind, and empty groups are left out. Imports the user never touched in Aaru (the
     /// server's `inBacklog`) wait on the Watching page instead.
     func nowGroups(kind: MediaKind?) -> [NowGroup] {
         let items = nowItems(kind: kind)
@@ -230,7 +230,7 @@ extension LibraryModel {
         .filter { !$0.items.isEmpty || $0.backlogCount > 0 }
     }
 
-    /// One group's page: what the user keeps up with, and the anime backlog apart.
+    /// One group's page: what the user keeps up with, and the backlog apart.
     func groupItems(_ group: NowGroupID, kind: MediaKind?) -> (active: [NowItem], backlog: [NowItem]) {
         let all = nowItems(kind: kind).filter { group.kinds.contains($0.kind) }
         return (all.filter { !$0.entry.inBacklog }, all.filter(\.entry.inBacklog))

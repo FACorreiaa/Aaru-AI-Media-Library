@@ -6,8 +6,8 @@ import type { NowGroup } from './now-groups'
 // APP-017: "Now" at the top of Library — what the user is in the middle of, grouped the way they
 // would say it: watching, reading, listening. Derived from the shelf already loaded; nothing extra is
 // fetched. Newest activity first.
-// APP-018: each group has its own page, and anime the user never touched in Aaru (`inBacklog`, the
-// server's rule) leave Watching for that page's Anime backlog.
+// APP-018: each group has its own page, and imports the user never touched in Aaru (`inBacklog`, the
+// server's rule) leave Watching for that page's Backlog (APP-019).
 
 export { GROUP_KINDS, NOW_GROUPS, groupTitle, isNowGroup } from './now-groups'
 export type { NowGroup } from './now-groups'
@@ -191,7 +191,7 @@ export function nowSections(
 
 export type NowSort = 'recent' | 'airs' | 'title'
 
-/** One group's page: what the user keeps up with, and the anime backlog apart. */
+/** One group's page: what the user keeps up with, and the backlog apart. */
 export function groupItems(
   entries: LibraryEntry[],
   group: NowGroup,

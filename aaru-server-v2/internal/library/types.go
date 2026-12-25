@@ -165,6 +165,9 @@ type Entry struct {
 	// LastWatchedAt is the newest episode tick made live in Aaru; imported, pulled and restored
 	// ticks do not count.
 	LastWatchedAt *time.Time
+	// NextAiredAt is when a show's next unwatched episode aired; nil when it has none, or when the
+	// provider never dated it.
+	NextAiredAt *time.Time
 	// StatusByHand: the status was chosen by a tap, not an import.
 	StatusByHand bool
 	// Reopened: the item was finished, and Aaru moved it back to in progress because more is to
@@ -176,10 +179,22 @@ type Entry struct {
 	ActiveRun *RunSummary
 }
 
-// InBacklog (APP-018) is an anime in progress the user never touched in Aaru: an imported status
-// and no live tick. Derived, never stored, never a status.
+// InBacklog (APP-018; every Watching kind since APP-019, owner 2026-12-25) is a film, show or anime
+// in progress the user never touched in Aaru: an imported status, no live tick, no rewatch. A show
+// they had begun is not one while it has news for them: Aaru reopened it, its next episode aired
+// after it was added, or it is caught up. Derived, never stored, never a status.
+// ScheduleContinueWatching holds the same rule in SQL.
 func (e Entry) InBacklog() bool {
-	return e.Title.IsAnime && e.Item.Status == core.StatusInProgress && !e.StatusByHand && e.LastWatchedAt == nil
+	if e.Title.Type != core.MediaMovie && e.Title.Type != core.MediaShow {
+		return false
+	}
+	if e.Item.Status != core.StatusInProgress || e.StatusByHand || e.LastWatchedAt != nil || e.Reopened || e.ActiveRun != nil {
+		return false
+	}
+	if p := e.Progress; p != nil && p.WatchedCount > 0 && p.AiredCount > 0 {
+		return p.NextEpisode != nil && (e.NextAiredAt == nil || !e.NextAiredAt.After(e.Item.AddedAt))
+	}
+	return true
 }
 
 // CanRevisit is whether a rewatch or reread can start (LIB-008): a finished title, or one in

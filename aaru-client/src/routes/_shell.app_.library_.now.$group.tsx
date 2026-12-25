@@ -35,7 +35,7 @@ import { libraryQuery, watchingQuery } from '../lib/queries'
 // progress, as big cards (Grid) or dense rows (List), sorted by the last tick, the next airing
 // (Watching) or A–Z, and narrowed by kind. Watching carries each show's facts from
 // `GET /v1/library/watching`; anime the user never touched in Aaru sit apart, collapsed, in the
-// Anime backlog (`#backlog` opens it). Reading and Listening need nothing past the library.
+// Backlog (`#backlog` opens it). Reading and Listening need nothing past the library.
 
 const SORTS = ['recent', 'airs', 'title'] as const
 const KIND_VALUES = ['film', 'show', 'anime', 'manga', 'book', 'album'] as const
@@ -336,7 +336,7 @@ function NowGroupPage() {
                   ref={backlogHeading}
                   class="scroll-mt-20 font-display text-2xl font-medium tracking-tight"
                 >
-                  Anime backlog
+                  Backlog
                 </h2>
                 <Button
                   variant="link"
@@ -350,7 +350,7 @@ function NowGroupPage() {
                 </Button>
               </div>
               <p class="mt-1 text-sm text-muted">
-                Anime that came in as watching from an import and that you have
+                Titles that came in as watching from an import and that you have
                 not started here. They stay in progress; tick an episode to
                 bring one up.
               </p>

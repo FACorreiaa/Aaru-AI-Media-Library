@@ -57,7 +57,7 @@ type entryRow struct {
 	mal, anidb, musicbrainz                             *string
 	watchedCount, airedCount                            int32
 	nextSeason, nextEpisode                             *int32
-	lastWatchedAt                                       *time.Time
+	nextAiredAt, lastWatchedAt                          *time.Time
 	revisitCount                                        int32
 	activeRunID                                         *uuid.UUID
 	activeRunStartedAt                                  *time.Time
@@ -92,7 +92,7 @@ SELECT li.id, li.title_id, li.status, li.rating, li.notes, li.is_owned, li.added
         AS watched_count,
     (SELECT count(*)::int FROM show_episodes se WHERE se.title_id = li.title_id AND se.season > 0
         AND ` + aired + `) AS aired_count,
-    next.season AS next_season, next.episode AS next_episode,
+    next.season AS next_season, next.episode AS next_episode, next.airs_at AS next_aired_at,
     (SELECT max(ep.watched_at) FROM episode_progress ep WHERE ep.library_item_id = li.id
         AND ep.watched_at_known) AS last_watched_at,
     (SELECT count(*)::int FROM library_runs lr WHERE lr.library_item_id = li.id AND lr.finished_at IS NOT NULL)
@@ -105,7 +105,7 @@ SELECT li.id, li.title_id, li.status, li.rating, li.notes, li.is_owned, li.added
 FROM library_items li
 JOIN titles t ON t.id = li.title_id
 LEFT JOIN LATERAL (
-    SELECT se.season, se.episode FROM show_episodes se
+    SELECT se.season, se.episode, se.airs_at FROM show_episodes se
     WHERE se.title_id = li.title_id AND se.season > 0 AND ` + aired + `
       AND NOT EXISTS (SELECT 1 FROM episode_progress ep WHERE ep.library_item_id = li.id
                       AND ep.season = se.season AND ep.episode = se.episode)
@@ -145,7 +145,7 @@ ORDER BY li.updated_at DESC, li.id DESC LIMIT ` + limitParam + `::bigint`
 			&r.typ, &r.title, &r.originalTitle, &r.year, &r.synopsis, &r.posterURL, &r.backdropURL, &r.network, &r.isAnime,
 			&r.byline, &r.pageCount, &r.chapterCount, &r.volumeCount, &r.tmdb, &r.imdb, &r.trakt, &r.tvdb, &r.isbn,
 			&r.openLibrary, &r.anilist, &r.mal, &r.anidb, &r.musicbrainz,
-			&r.watchedCount, &r.airedCount, &r.nextSeason, &r.nextEpisode, &r.lastWatchedAt,
+			&r.watchedCount, &r.airedCount, &r.nextSeason, &r.nextEpisode, &r.nextAiredAt, &r.lastWatchedAt,
 			&r.revisitCount, &r.activeRunID, &r.activeRunStartedAt, &r.activeRunNotes,
 			&r.activeRunPage, &r.activeRunPercent, &r.activeRunChapter, &r.activeRunVolume,
 			&r.activeRunWatchedCount, &r.activeRunNextSeason, &r.activeRunNextEpisode,
@@ -196,8 +196,9 @@ func (r entryRow) entry(user uuid.UUID) (Entry, bool) {
 		IsAnime: r.isAnime,
 	}
 	e := Entry{
-		Item: item, Title: title, LastWatchedAt: utcPtr(r.lastWatchedAt), StatusByHand: r.statusByHand,
-		Reopened: r.reopened, RevisitCount: int(r.revisitCount),
+		Item: item, Title: title, LastWatchedAt: utcPtr(r.lastWatchedAt), NextAiredAt: utcPtr(r.nextAiredAt),
+		StatusByHand: r.statusByHand,
+		Reopened:     r.reopened, RevisitCount: int(r.revisitCount),
 	}
 	switch typ {
 	case core.MediaBook:

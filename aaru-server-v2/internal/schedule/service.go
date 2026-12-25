@@ -127,7 +127,7 @@ func (s *Service) UpNext(ctx context.Context, userID uuid.UUID) (UpNext, error) 
 	return out, nil
 }
 
-// Watching is films and shows in progress, newest change first (APP-018). Backlog anime are kept;
+// Watching is films and shows in progress, newest change first (APP-018). The backlog is kept;
 // clients split them out by the entry's inBacklog.
 func (s *Service) Watching(ctx context.Context, userID uuid.UUID) ([]WatchingRow, error) {
 	now := s.now()
@@ -157,7 +157,7 @@ func (s *Service) Watching(ctx context.Context, userID uuid.UUID) ([]WatchingRow
 		return err
 	})
 	g.Go(func() (err error) {
-		continuing, err = s.ContinueWatching(gctx, userID, now, max(len(shows), 1))
+		continuing, err = s.continueWatching(gctx, userID, now, max(len(shows), 1), true)
 		return err
 	})
 	if err := g.Wait(); err != nil {
@@ -183,10 +183,16 @@ func (s *Service) Watching(ctx context.Context, userID uuid.UUID) ([]WatchingRow
 	return out, nil
 }
 
-// ContinueWatching is UPN-001's row: in-progress shows with an aired, unwatched episode, newest change first.
+// ContinueWatching is UPN-001's row: in-progress shows with an aired, unwatched episode, newest
+// change first. Imports the user never touched (Entry.InBacklog) are left out (APP-019).
 func (s *Service) ContinueWatching(ctx context.Context, userID uuid.UUID, now time.Time, limit int) ([]ContinueEntry, error) {
+	return s.continueWatching(ctx, userID, now, limit, false)
+}
+
+func (s *Service) continueWatching(ctx context.Context, userID uuid.UUID, now time.Time, limit int, backlog bool) ([]ContinueEntry, error) {
 	rows, err := s.q.ScheduleContinueWatching(ctx, sqlc.ScheduleContinueWatchingParams{
 		Now: &now, UserID: userID, MaxRows: int32(min(limit, WatchingLimit)), //nolint:gosec // bounded above
+		IncludeBacklog: backlog,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("continue watching: %w", err)
@@ -198,7 +204,12 @@ func (s *Service) ContinueWatching(ctx context.Context, userID uuid.UUID, now ti
 		if !ok || err != nil {
 			continue
 		}
+		var latest *time.Time
+		if row.LatestAired.Valid {
+			latest = &row.LatestAired.Time
+		}
 		out = append(out, ContinueEntry{
+			LatestAiredAt: latest,
 			LibraryItemID: row.ItemID, Title: title, Next: next, NextName: row.NextName,
 			NextRuntimeMinutes: intPtr(row.NextRuntime), RemainingCount: int(row.RemainingCount),
 			RemainingMinutes: int(row.RemainingMinutes), IsFinale: row.IsFinale,

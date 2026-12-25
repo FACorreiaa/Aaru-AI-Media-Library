@@ -63,8 +63,8 @@ struct NowSection: View {
                         NavigationLink(value: NowGroupRoute(group: group.id, kind: kind, opensBacklog: true)) {
                             Text(
                                 group.backlogCount == 1
-                                    ? "1 anime in your backlog →"
-                                    : "\(group.backlogCount) anime in your backlog →"
+                                    ? "1 in your backlog →"
+                                    : "\(group.backlogCount) in your backlog →"
                             )
                         }
                         .font(.footnote)
