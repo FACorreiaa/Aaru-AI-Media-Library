@@ -7,6 +7,7 @@ import app.aaru.rules.CalendarView
 import app.aaru.rules.DaySpan
 import app.aaru.rules.weekFrom
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,6 +41,18 @@ class CalendarStateTest {
         assertEquals("a date alone has aired from midnight UTC", Standing.Full, anime.missedStanding())
         assertEquals(Standing.Empty(filtered = true), finales.missedStanding())
         assertEquals(Standing.Empty(filtered = false), state(airings = loaded(listOf(severance))).missedStanding())
+    }
+
+    @Test
+    fun `what was missed is of four weeks, whatever else is loaded`() {
+        fun on(day: String) = andor.copy(airsAt = OffsetDateTime.parse("${day}T00:00:00Z"))
+        val missed = { day: String -> state(airings = loaded(listOf(on(day)))).missed.size }
+        assertEquals(listOf(0, 1, 1), listOf("2026-11-25", "2026-11-26", "2026-12-24").map(missed))
+        assertEquals("tomorrow's date, which UTC has reached", 0, missed("2026-12-25"))
+        assertEquals(
+            Standing.Empty(filtered = false),
+            state(airings = loaded(listOf(on("2026-11-25")))).missedStanding()
+        )
     }
 
     @Test

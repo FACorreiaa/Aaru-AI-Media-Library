@@ -11,6 +11,7 @@ import app.aaru.rules.byDay
 import app.aaru.rules.day
 import app.aaru.rules.key
 import app.aaru.rules.missed
+import app.aaru.rules.missedDays
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.util.UUID
@@ -60,7 +61,7 @@ internal data class CalendarState(
 
     fun missedStanding(): Standing = unread(place.shows(CalendarView.Missed, today)) ?: when {
         missed.isNotEmpty() -> Standing.Full
-        else -> Standing.Empty(filtered = airings.entries.missed(now.toInstant()).isNotEmpty())
+        else -> Standing.Empty(filtered = airings.entries.missed(now).isNotEmpty())
     }
 
     private fun unread(span: DaySpan): Standing? {
@@ -71,6 +72,12 @@ internal data class CalendarState(
             else -> Standing.Loading
         }
     }
+}
+
+/** Of the days Missed looks back over, whatever else is loaded: more may be, for a month or for another time zone. */
+private fun List<CalendarEntry>.missed(now: ZonedDateTime): List<MissedShow> {
+    val days = missedDays(now.toLocalDate())
+    return filter { it.day(now.zone) in days }.missed(now.toInstant())
 }
 
 internal fun calendarState(
@@ -88,7 +95,7 @@ internal fun calendarState(
         look = look,
         airings = airings,
         days = matching.byDay(now.zone),
-        missed = matching.missed(now.toInstant()),
+        missed = matching.missed(now),
         pending = pending,
         // One that has left the calendar since, as when other days were loaded, stays as it was last seen.
         opened = opened?.let { last -> airings.entries.find { it.key == last.key } ?: last }
