@@ -69,8 +69,10 @@ class LibraryViewModelTest {
         assertEquals(LibraryContent.NothingMatches, content(shelf, LibraryFilter(status = LibraryStatus.dropped)))
     }
 
+    private val lists = FakeLists(friday, bookClub)
+
     private fun model(library: FakeLibrary, saved: SavedStateHandle = SavedStateHandle()) =
-        LibraryViewModel(library, FakeDisplay(), LibraryActions(library), saved, Dispatchers.Main)
+        LibraryViewModel(library, lists, FakeDisplay(), LibraryActions(library), saved, Dispatchers.Main)
 
     @Test
     fun `the kind, the status and the layout are kept`() = runTest(main.dispatcher) {
@@ -84,6 +86,16 @@ class LibraryViewModelTest {
         assertEquals(listOf("Dark"), model.state.value.content.names())
         val again = model(FakeLibrary(), saved).state.value.filter
         assertEquals(LibraryFilter(MediaKind.Show, LibraryStatus.finished), again)
+    }
+
+    @Test
+    fun `it counts the lists, and reads them with the library`() = runTest(main.dispatcher) {
+        val library = FakeLibrary(Shelf(everything))
+        val model = model(library)
+        model.state.launchIn(backgroundScope)
+        model.refresh()
+        assertEquals(2, model.state.value.lists)
+        assertEquals(listOf("sync") to 1, library.asked to lists.reads)
     }
 
     @Test

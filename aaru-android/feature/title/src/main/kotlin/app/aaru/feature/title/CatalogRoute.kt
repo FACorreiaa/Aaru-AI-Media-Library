@@ -17,6 +17,9 @@ import app.aaru.design.R as Design
 import app.aaru.design.Toast
 import app.aaru.design.ToastTone
 import app.aaru.design.show
+import app.aaru.shelf.AddToListSheet
+import app.aaru.shelf.AddToListViewModel
+import app.aaru.shelf.Listable
 import kotlinx.coroutines.flow.collectLatest
 
 /** The page of a search result. Once it is in the library, its own page is what this shows. */
@@ -34,6 +37,7 @@ public fun CatalogRoute(
         TitleRoute(item, onBack, onRemoved, modifier)
         return
     }
+    val listing = hiltViewModel<AddToListViewModel>()
     val toasts = remember { SnackbarHostState() }
     val words = LocalResources.current
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.load() }
@@ -49,7 +53,10 @@ public fun CatalogRoute(
     CatalogScreen(
         page = page,
         toasts = toasts,
-        on = remember(model, onBack) { CatalogCallbacks(onBack, model::load, model::add) },
+        on = remember(model, listing, onBack) {
+            CatalogCallbacks(onBack, model::load, model::add) { listing.open(Listable(hit)) }
+        },
         modifier = modifier
     )
+    AddToListSheet(listing)
 }

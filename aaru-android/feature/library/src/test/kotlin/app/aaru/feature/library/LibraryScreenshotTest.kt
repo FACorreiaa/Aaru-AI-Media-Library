@@ -41,7 +41,7 @@ class LibraryScreenshotTest {
         filter: LibraryFilter = LibraryFilter(),
         rows: Boolean = false
     ) = capture("library-$name") {
-        val state = libraryState(shelf, filter, rows, emptySet())
+        val state = libraryState(shelf, filter, rows, emptySet()).copy(lists = 3)
         LibraryScreen(state, TextFieldState(filter.words), SnackbarHostState(), LibraryCallbacks())
     }
 
@@ -104,7 +104,7 @@ class LibraryScreenshotTest {
     @Test
     @Config(qualifiers = "w411dp-h891dp-notnight-420dpi")
     fun `what can be done with a title`() =
-        capture("title-sheet") { TitleSheetContent(ShelfTitle(severance, MediaKind.Show), false, {}, {}) }
+        capture("title-sheet") { TitleSheetContent(ShelfTitle(severance, MediaKind.Show), false, {}, {}, {}) }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-notnight-420dpi")

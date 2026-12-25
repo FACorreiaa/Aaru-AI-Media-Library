@@ -10,6 +10,7 @@ import app.aaru.data.di.DefaultDispatcher
 import app.aaru.data.library.Library
 import app.aaru.data.library.NowWrite
 import app.aaru.data.library.Shelf
+import app.aaru.data.lists.Lists
 import app.aaru.data.settings.DisplaySettings
 import app.aaru.data.settings.RowsSetting
 import app.aaru.rules.MediaKind
@@ -56,7 +57,7 @@ internal sealed interface LibraryContent {
     data class Titles(val titles: List<ShelfTitle>, val now: List<NowTitles> = emptyList()) : LibraryContent
 }
 
-/** [counts]: how many of the chosen kind are in each status. [behind]: why what shows may be out of date. */
+/** [counts]: how many of the chosen kind are in each status. [behind]: why what shows may be out of date. [lists]: how many there are. */
 internal data class LibraryState(
     val filter: LibraryFilter = LibraryFilter(),
     val content: LibraryContent = LibraryContent.Loading,
@@ -64,12 +65,14 @@ internal data class LibraryState(
     val showsRows: Boolean = false,
     val syncing: Boolean = false,
     val behind: CallResult.Failure? = null,
-    val pending: Set<UUID> = emptySet()
+    val pending: Set<UUID> = emptySet(),
+    val lists: Int? = null
 )
 
 @HiltViewModel
 internal class LibraryViewModel @Inject constructor(
     private val library: Library,
+    private val lists: Lists,
     private val display: DisplaySettings,
     private val actions: LibraryActions,
     private val saved: SavedStateHandle,
@@ -83,7 +86,15 @@ internal class LibraryViewModel @Inject constructor(
     )
 
     val state: StateFlow<LibraryState> =
-        combine(library.shelf, filter, display.showsRows(RowsSetting.Library), actions.pending, ::libraryState)
+        combine(library.shelf, filter, display.showsRows(RowsSetting.Library), actions.pending, lists.index) {
+                shelf,
+                filter,
+                rows,
+                pending,
+                lists
+            ->
+            libraryState(shelf, filter, rows, pending).copy(lists = lists.lists?.size)
+        }
             .flowOn(computation)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MILLIS), LibraryState(filter.value))
 
@@ -91,6 +102,7 @@ internal class LibraryViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch { library.sync() }
+        viewModelScope.launch { lists.refresh() }
     }
 
     fun choose(kind: MediaKind?) {

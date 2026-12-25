@@ -34,7 +34,7 @@ import app.aaru.shelf.TitleTaps
 @Composable
 internal fun NowSection(titles: NowTitles, state: LibraryState, on: LibraryCallbacks, taps: TitleTaps, wide: Dp) {
     val shown = titles.active.take(MOST_SHOWN)
-    val open = { backlog: Boolean -> on.onGroup(titles.group, state.filter.kind, backlog) }
+    val open = { backlog: Boolean -> on.to.onGroup(titles.group, state.filter.kind, backlog) }
     val card = @Composable { item: NowItem, size: Modifier ->
         NowCard(
             item,

@@ -60,7 +60,14 @@ class TitleScreenTest {
     private val told = mutableListOf<Any?>()
     private val on = TitleCallbacks(
         onOpenPage = { told += it },
-        item = ItemCallbacks({ told += it }, { told += it }, { told += it }, { told += it }, { told += "removed" }),
+        item = ItemCallbacks(
+            onStatus = { told += it },
+            onRate = { told += it },
+            onNote = { told += it },
+            onChange = { told += it },
+            onList = { told += "list" },
+            onRemove = { told += "removed" }
+        ),
         episodes = EpisodeCallbacks({ told += it }, { told += it }, { told += "show" }),
         again = AgainCallbacks({ told += it }, { told += it })
     )
@@ -131,10 +138,14 @@ class TitleScreenTest {
     }
 
     @Test
-    fun `removing asks first`() {
+    fun `a title goes on a list, and removing it asks first`() {
         show(room(arrival))
         compose.onNodeWithContentDescription("More").performClick()
         compose.onNodeWithText("Mark show watched").assertDoesNotExist()
+        tap("Add to a list…")
+        assertEquals(listOf<Any?>("list"), told)
+        told.clear()
+        compose.onNodeWithContentDescription("More").performClick()
         tap("Remove from library…")
         assertTrue(told.isEmpty())
         tap("Remove")

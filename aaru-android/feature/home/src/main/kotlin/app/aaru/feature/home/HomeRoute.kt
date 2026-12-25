@@ -11,12 +11,16 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import app.aaru.shelf.AddToListSheet
+import app.aaru.shelf.AddToListViewModel
+import app.aaru.shelf.Listable
 import app.aaru.shelf.SaidToasts
 
 /** The Home tab. */
 @Composable
 public fun HomeRoute(places: HomePlaces, modifier: Modifier = Modifier) {
     val model = hiltViewModel<HomeViewModel>()
+    val listing = hiltViewModel<AddToListViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val toasts = remember { SnackbarHostState() }
     val lifecycle = LocalLifecycleOwner.current
@@ -27,16 +31,17 @@ public fun HomeRoute(places: HomePlaces, modifier: Modifier = Modifier) {
     HomeScreen(
         state = state,
         toasts = toasts,
-        on = remember(model, places) {
+        on = remember(model, listing, places) {
             HomeCallbacks(
                 places,
                 onRefresh = model::refresh,
                 marks = MarkCallbacks(model::tick, model::markSeason, model::setAside),
                 onStep = model::step,
-                onAdd = { model.add(it.hit, it.kind, it.status) },
+                discover = DiscoverCallbacks({ model.add(it.hit, it.kind, it.status) }) { listing.open(Listable(it)) },
                 airing = AiringCallbacks(model::open, model::mark)
             )
         },
         modifier = modifier
     )
+    AddToListSheet(listing)
 }

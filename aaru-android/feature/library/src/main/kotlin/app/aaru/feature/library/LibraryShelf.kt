@@ -1,6 +1,7 @@
 package app.aaru.feature.library
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -25,16 +27,21 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -44,6 +51,7 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
+import app.aaru.design.FilterField
 import app.aaru.design.Muted
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
@@ -54,6 +62,7 @@ import app.aaru.rules.NowTitles
 import app.aaru.rules.statusTabs
 import app.aaru.shelf.TitleRow
 import app.aaru.shelf.TitleTaps
+import java.text.NumberFormat
 
 /** The filter, what is in progress, and the titles, in one grid so only what shows is drawn. */
 @Composable
@@ -73,7 +82,9 @@ internal fun LibraryShelf(
             contentPadding = PaddingValues(horizontal = AaruSpace.large, vertical = AaruSpace.small),
             horizontalArrangement = Arrangement.spacedBy(AaruSpace.large)
         ) {
-            whole("filter") { FilterField(words) }
+            whole("filter") { FilterField(words, stringResource(R.string.library_filter)) }
+            // What is typed looks for a title.
+            if (words.text.isEmpty()) whole("lists") { ListsLine(state.lists, on.to.onLists) }
             whole("kinds") { KindStrip(state, on, Modifier.requiredWidth(wide)) }
             val statuses: @Composable () -> Unit = { StatusBar(state, on, Modifier.requiredWidth(wide)) }
             if (pinned) stickyHeader("statuses") { statuses() } else whole("statuses") { statuses() }
@@ -121,26 +132,24 @@ private val POSTER_WIDEST = 160.dp
 internal val ROW_WIDTH = 320.dp
 private val TALL_ENOUGH = 480.dp
 
+/** The way to the user's lists, with how many there are once that is known. */
 @Composable
-private fun FilterField(words: TextFieldState) {
-    OutlinedTextField(
-        state = words,
-        modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text(stringResource(R.string.library_filter)) },
-        leadingIcon = { Icon(painterResource(Design.drawable.ic_search), contentDescription = null) },
-        trailingIcon = if (words.text.isEmpty()) {
-            null
-        } else {
-            {
-                IconButton({ words.clearText() }) {
-                    Icon(painterResource(Design.drawable.ic_close), stringResource(R.string.library_filter_clear))
-                }
-            }
-        },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
-        shape = CircleShape
-    )
+private fun ListsLine(count: Int?, onOpen: () -> Unit) = Row(
+    Modifier
+        .fillMaxWidth()
+        .padding(vertical = AaruSpace.small)
+        .clip(MaterialTheme.shapes.large)
+        .background(AaruTheme.colors.surface)
+        .clickable(role = Role.Button, onClick = onOpen)
+        .heightIn(min = 48.dp)
+        .padding(horizontal = AaruSpace.large),
+    horizontalArrangement = Arrangement.spacedBy(AaruSpace.medium),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Icon(painterResource(Design.drawable.ic_lists), contentDescription = null, tint = AaruTheme.colors.accent)
+    Text(stringResource(R.string.library_lists), Modifier.weight(1f), fontWeight = FontWeight.Medium)
+    count?.let { Muted(NumberFormat.getIntegerInstance(LocalLocale.current.platformLocale).format(it)) }
+    Icon(painterResource(Design.drawable.ic_next), contentDescription = null, tint = AaruTheme.colors.muted)
 }
 
 @Composable
