@@ -42,7 +42,7 @@ class ListsScreenshotTest {
         }
         // Not a touch: its ripple would be in the picture, and sparkles at random.
         if (tap != null) compose.onNodeWithText(tap).performSemanticsAction(SemanticsActions.OnClick)
-        // The first frame of a screen where nothing moves can be missing from the picture, which is then blank.
+        // Without a second frame the title's sheet comes out blank most of the time. Why only that one is not known.
         compose.runOnIdle { view.invalidate() }
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
