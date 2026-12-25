@@ -148,7 +148,8 @@ progress · 2 airing today"). **Tonight** (§5) leads, then the user's rows, the
 wide screen (web ≥1024px, iPad and Mac at regular width) a side column holds what Aaru is doing
 for the user: requests waiting for an answer, the **last import** (collapsed `JobLedger`, the
 owl while it matches, opens the import), the last 7 days, status counts, the recap banner and
-the user's lists. On a phone the same blocks follow the rows. The nav label stays "Home".
+the user's lists. A phone has its own, shorter Home since 2026-12-25 (§13, HOME-001). The nav
+label stays "Home".
 
 **The composer, 2026-10-23 (AG-006, capture only):** one field under the heading, above Now
 playing and Tonight: "Paste titles, a link or a screenshot", a picture button (the photo picker
@@ -659,6 +660,26 @@ place on Home and an add shows up in the rows without a reload.
 
 Rows are the Field's artifacts, not new chrome. The composer still sits on top.
 
+**iPhone (HOME-001, owner 2026-12-25).** Fifteen stacked blocks hid what the user was watching, so
+a phone's Home is a short list first. In order: Now playing while something plays, Waiting for you
+while something waits, then **TV shows** and **Anime** (`WatchingList`), the backlog in one line,
+Reading, Listening, Airing soon, and the composer last.
+
+- The section watched last comes first, four rows each, then "All N" to the Watching page for that
+  kind. A film in progress sits with TV, and the heading then reads "TV & films".
+- A row is a small poster, the title, `S4 · E1 · The Arrival · 10 left` and one check. A tick
+  offers Undo in the toast. A long press has Mark watched and "Watching now…".
+- An episode aired in the last 7 days wears "New" and leads; the rest follow by last watched. An up
+  to date show sits last, dimmed, with "S2 · E3 airs Tuesday" and no check.
+- "Backlog · N" opens the untouched imports (APP-019) on the Watching page.
+- Left off a phone's Home, each with its own place: Tonight (the order replaces it), Plan to
+  watch, Unfinished and the counts (Library), the streak, the last 7 days and recaps (Insights),
+  lists (Lists), the last import (Settings → Imports) and Discover's rows (Discover). A phone with nothing
+  under way and nothing airing still gets Discover's rows, and a new account the welcome above them.
+- The Watching page opens as rows on an iPhone, as cards elsewhere, until the user picks.
+
+iPad, Mac and web keep the layout above. Android's Home follows once the owner has used this one.
+
 ## 13a. Discover (pulled forward 2026-10-20)
 
 Something to add without typing. The Discover tab/page (APP-012) is DISC-001's rows, the ones
@@ -729,7 +750,7 @@ The Recap's numbers, browsable instead of played. `StatsPanel`: a 7 days / 30 da
 year / all time switch, totals, bars per bucket, by kind (films, shows, anime, books), the top titles, a
 ratings histogram, and the longest run. "Play as story" hands a month or year to the Recap.
 Since 2026-10-21 (§18) a destination in the sidebar's bottom group on the web, iPad and Mac;
-on iPhone it opens from Home's stats strip and Library's More menu, not a tab.
+on iPhone it opens from Library's More menu and the profile, not a tab.
 
 The rolling windows (GAM-006d) add a line "Oct 15 – Oct 21 · Private to you", and each tile
 shows its change against the window just before as an arrow and an absolute number (`↗ +3`,
@@ -1334,8 +1355,8 @@ bottom, Insights and Settings (owner, 2026-10-25).
   2026-10-25, reversing the five-tab call below). More is Aaru's own list with one navigation
   stack (`MoreScreen`, NAV-005), not iOS's generated More: that one wraps each page in its own
   navigation controller, so any page with a stack showed two bars and two back buttons. Lists opens from Library (a "Lists" row on
-  top and in the toolbar) and from Home's lists; Friends from a Friends button in Groups'
-  toolbar and from Settings → Friends & privacy; Insights from Home's Last 7 days and Library's
+  top and in the toolbar); Friends from a Friends button in Groups'
+  toolbar and from Settings → Friends & privacy; Insights from the profile and Library's
   More menu; Settings from an account button (`person.crop.circle`, top trailing on Home and
   Library), presented as a sheet with Done.
 

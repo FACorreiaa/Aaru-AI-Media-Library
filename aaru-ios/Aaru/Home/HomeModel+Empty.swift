@@ -8,7 +8,13 @@ extension HomeModel {
     /// Nothing of the user's own: no rows from the library. Discover's rows may still be there.
     var isEmpty: Bool {
         continueWatching.isEmpty && startWatching.isEmpty && upcoming.isEmpty && unfinished.isEmpty
-            && listening.isEmpty && reading.isEmpty
+            && listening.isEmpty && reading.isEmpty && watching.isEmpty
+    }
+
+    /// Nothing for a phone's Home to list: no title under way and nothing airing. It leaves out Plan
+    /// to watch and Unfinished, so either alone still gets Discover's rows.
+    var isPhoneEmpty: Bool {
+        watching.isEmpty && upcoming.isEmpty && listening.isEmpty && reading.isEmpty
     }
 
     /// A new account: nothing in the library at all. Unknown counts are not a guess at empty.

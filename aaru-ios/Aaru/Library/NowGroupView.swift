@@ -20,12 +20,21 @@ struct NowGroupView: View {
     let library: LibraryModel
     let api: Client?
 
-    @AppStorage("library.now.layout") private var layout = LibraryLayout.grid
+    @AppStorage("library.now.layout") private var layout = Self.defaultLayout
     @State private var kind: MediaKind?
     @State private var sort = NowSort.recent
     @State private var facts: [String: WatchingItem] = [:]
     @State private var showsBacklog: Bool
     @State private var problem: String?
+
+    /// Rows on an iPhone, where one card fills the screen; cards everywhere wider.
+    private static var defaultLayout: LibraryLayout {
+        #if os(iOS)
+            UIDevice.current.userInterfaceIdiom == .phone ? .list : .grid
+        #else
+            .grid
+        #endif
+    }
 
     init(route: NowGroupRoute, library: LibraryModel, api: Client?) {
         self.route = route

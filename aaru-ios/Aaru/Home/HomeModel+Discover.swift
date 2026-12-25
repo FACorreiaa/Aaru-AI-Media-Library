@@ -4,6 +4,11 @@ import Foundation
 // MARK: Discover
 
 extension HomeModel {
+    nonisolated static func fetchDiscover(_ api: Client) async -> [DiscoverRow]? {
+        guard case let .ok(response) = try? await api.getDiscover() else { return nil }
+        return try? response.body.json.rows
+    }
+
     /// Discover rows Home shows; the rest wait on the Discover tab.
     nonisolated static let discoverLimit = 3
 
