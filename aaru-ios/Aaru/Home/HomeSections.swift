@@ -80,7 +80,7 @@ extension HomeScreen {
     }
 
     @ViewBuilder var welcome: some View {
-        if model.isEmpty, model.isBlank || model.hasLoaded {
+        if isEmpty, model.isBlank || model.hasLoaded {
             HomeWelcome(
                 isBlank: model.isBlank,
                 onSearch: { router.showsSearch = true },
@@ -164,7 +164,7 @@ extension HomeScreen {
         }
         shelfRows
         composer
-        if model.isPhoneEmpty, model.hasLoaded || model.loadFailed {
+        if model.isPhoneEmpty(watching), model.hasLoaded || model.loadFailed {
             discoverRows
         }
     }

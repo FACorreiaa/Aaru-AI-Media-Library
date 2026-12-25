@@ -101,6 +101,7 @@ struct HomeScreen: View {
                 // while Home is open and the app is in front; the card's clock runs in between.
                 .task(id: scenePhase) {
                     guard scenePhase == .active else { return }
+                    await model.loadIfStale()
                     while !Task.isCancelled {
                         await model.loadNowPlaying()
                         try? await Task.sleep(for: .seconds(30))
@@ -167,14 +168,20 @@ struct HomeScreen: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 
+    /// Nothing of the user's own to show. A phone also lists what the rows leave out: up to date
+    /// shows and the backlog.
+    var isEmpty: Bool {
+        model.isEmpty && (!compact || model.watching.isEmpty)
+    }
+
     @ViewBuilder
     private var content: some View {
-        if model.loadFailed, model.isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty {
+        if model.loadFailed, isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty {
             LoadFailedView(
                 title: String(localized: "Couldn't load Home"),
                 message: String(localized: "Aaru could not reach the server. Check your connection and try again.")
             ) { await reload() }
-        } else if model.isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty, model.hasLoaded {
+        } else if isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty, model.hasLoaded {
             OwlUnavailableView(
                 title: model.isBlank ? HomeEmptyCopy.headline : HomeEmptyCopy.nextHeadline,
                 message: String(
@@ -192,7 +199,7 @@ struct HomeScreen: View {
             }
         } else {
             ScrollView {
-                if model.isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty {
+                if isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty {
                     // The first load, inside the scroll view so pull to refresh works already.
                     ProgressView()
                         .frame(maxWidth: .infinity)

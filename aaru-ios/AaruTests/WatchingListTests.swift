@@ -145,6 +145,57 @@ struct WatchingListTests {
         #expect(row.nextName == nil)
     }
 
+    @MainActor
+    private static func shelf(_ entries: [LibraryEntry]) -> LibraryModel {
+        let library = LibraryModel(cache: LibraryCache(
+            url: FileManager.default.temporaryDirectory.appendingPathComponent("watching-\(UUID().uuidString).json")
+        ))
+        for entry in entries {
+            library.upsert(entry, restore: true)
+        }
+        return library
+    }
+
+    /// A sync does not send a show again when an episode airs or it leaves the backlog.
+    @MainActor
+    @Test func freshEntriesBringANewEpisodeAndTheBacklogUpToDate() {
+        var untouched = Self.item("Andor").entry
+        let library = Self.shelf([Self.item("FROM", watched: 3).entry, untouched])
+        let revision = library.revision
+        untouched.inBacklog = true
+
+        library.refresh([Self.item("FROM", watched: 3, aired: 4).entry, untouched, Self.item("Elsewhere").entry])
+        let shelf = library.groupItems(.watching, kind: nil)
+
+        #expect(shelf.active.map(\.id) == ["FROM"])
+        #expect(shelf.active.first?.next == .init(season: 1, number: 4))
+        #expect(shelf.backlog.map(\.id) == ["Andor"])
+        #expect(library.revision == revision)
+    }
+
+    @MainActor
+    @Test func freshEntriesNeverUndoALaterTick() {
+        var ticked = Self.item("FROM", watched: 2).entry
+        ticked.updatedAt = Self.now
+        let library = Self.shelf([ticked])
+
+        library.refresh([Self.item("FROM", watched: 1).entry])
+
+        #expect(library.entry("FROM")?.progress?.watchedCount == 2)
+    }
+
+    @MainActor
+    @Test func whatIsPlayingLeavesTheLists() {
+        var playing = NowPlayingItem.sampleTrack
+        playing.libraryItemId = "FROM"
+        let home = HomeModel(
+            preview: .init(upNext: .init(continueWatching: [], startWatching: []), airing: []),
+            nowPlaying: [playing], watching: [Self.item("FROM"), Self.item("Andor")], now: Self.now
+        )
+
+        #expect(home.watching.sections.flatMap(\.rows).map(\.id) == ["Andor"])
+    }
+
     /// A Home saved by an older build has no `watching`, and still opens.
     @Test func anOlderCacheStillOpens() throws {
         let old = Data(#"{"upNext":{"continueWatching":[],"startWatching":[]},"airing":[]}"#.utf8)

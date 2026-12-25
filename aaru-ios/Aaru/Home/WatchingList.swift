@@ -163,6 +163,24 @@ extension WatchingList.Row {
 }
 
 extension HomeModel {
+    nonisolated static let staleAfter: TimeInterval = 30 * 60
+
+    func loadIfNeeded() async {
+        guard !hasLoaded else { return }
+        await load()
+    }
+
+    /// Back in front after a while: episodes have aired and other devices have ticked since.
+    func loadIfStale() async {
+        guard let loadedAt, now().timeIntervalSince(loadedAt) > Self.staleAfter else { return }
+        await load()
+    }
+
+    /// Library items playing now: Tonight, Continue watching and the phone's lists leave them out.
+    var playingItemIds: Set<String> {
+        Set(nowPlaying.compactMap(\.libraryItemId))
+    }
+
     /// The phone's lists, from the shelf and the last facts.
     var watching: WatchingList {
         let shelf = previewWatching.map { items in

@@ -276,6 +276,7 @@ struct NowGroupView: View {
         guard group == .watching, let api, case let .ok(response) = try? await api.listWatching(),
               let body = try? response.body.json
         else { return }
+        library.refresh(body.items.map(\.entry))
         facts = Dictionary(body.items.map { ($0.entry.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 }

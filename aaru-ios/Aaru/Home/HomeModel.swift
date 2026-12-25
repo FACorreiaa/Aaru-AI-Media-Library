@@ -69,6 +69,7 @@ final class HomeModel {
     @ObservationIgnored private var snapshot: HomeCache.Snapshot?
     /// The library revision the last load started at: a write after it means Home is stale.
     @ObservationIgnored private var loadedRevision: Int?
+    @ObservationIgnored private(set) var loadedAt: Date?
     /// A shelf change arrived while a load was running; run once more when it ends.
     @ObservationIgnored private var reloadQueued = false
 
@@ -130,11 +131,6 @@ final class HomeModel {
 
     // MARK: Loading
 
-    func loadIfNeeded() async {
-        guard !hasLoaded else { return }
-        await load()
-    }
-
     /// The library changed (an add, a tick, a sync). Refetches unless a load already started after
     /// the change; one arriving mid-load runs once more when that load ends. Before the first
     /// load has been tried there is nothing to refresh: that load is on its way.
@@ -144,15 +140,19 @@ final class HomeModel {
             reloadQueued = true
             return
         }
-        await load()
+        await load(syncsShelf: false)
     }
 
-    /// Every part at once. Any one failing keeps whatever is on screen for it; Discover failing
-    /// never touches the user's own rows.
-    func load() async {
+    /// The shelf first, since the phone's lists and Reading are drawn from it, then every part at
+    /// once. Any one failing keeps whatever is on screen for it; Discover failing never touches the
+    /// user's own rows.
+    func load(syncsShelf: Bool = true) async {
         guard let api, !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
+        if syncsShelf {
+            await library?.sync(api: api)
+        }
         repeat {
             reloadQueued = false
             loadedRevision = library?.revision ?? 0
@@ -169,6 +169,7 @@ final class HomeModel {
             }
             // A failure keeps the last facts; the rows themselves are the shelf's.
             if let items = await watchingItems {
+                library?.refresh(items.map(\.entry))
                 watchingFacts = Self.byItem(items)
                 snapshot?.watching = items
             }
@@ -199,11 +200,6 @@ final class HomeModel {
         #endif
     }
 
-    /// Library items playing now: Tonight and Continue watching leave them out.
-    var playingItemIds: Set<String> {
-        Set(nowPlaying.compactMap(\.libraryItemId))
-    }
-
     /// Up next and the calendar together: the rows that are the user's own. False when they failed.
     private func loadCore(_ api: Client) async -> Bool {
         // The widgets' window: from this week's Monday (or yesterday — a date-only air date is
@@ -230,6 +226,7 @@ final class HomeModel {
             snapshot = next
             apply(next)
             hasLoaded = true
+            loadedAt = now()
             loadFailed = false
             problem = nil
             return true
