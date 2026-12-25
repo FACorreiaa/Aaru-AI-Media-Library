@@ -173,6 +173,22 @@ class HomeRepositoryTest {
     }
 
     @Test
+    fun `an airing is marked at once, and goes back when it is not saved`() = runBlocking {
+        val app = App().refresh()
+        fun marked() = app.parts.airing?.map { it.watched }
+        val entry = checkNotNull(app.parts.airing).first()
+        val path = "/v1/library/items/${entry.libraryItemId}/episodes/3/5"
+        answers.by[path] = refused.newBuilder().headersDelay(300, TimeUnit.MILLISECONDS).build()
+        val mark = async(start = CoroutineStart.UNDISPATCHED) { app.home.mark(entry, watched = true) }
+        assertEquals(listOf(true, false), marked())
+        assertEquals(CallResult.Refused("Not now."), mark.await())
+        assertEquals(listOf(false, false), marked())
+        answers.by[path] = answer("title-item")
+        assertTrue(app.home.mark(entry, watched = true) is CallResult.Done)
+        assertEquals(listOf(true, false), marked())
+    }
+
+    @Test
     fun `asks again only for a reason`() {
         val app = App().refresh()
         fun asked() = answers.count("/v1/up-next")

@@ -45,6 +45,9 @@ public interface Home {
     /** Marks what has aired of the season the card is in. */
     public suspend fun markSeason(card: ContinueEntry): CallResult<Written>
 
+    /** Marks an episode of [HomeParts.airing], as the calendar does. */
+    public suspend fun mark(entry: CalendarEntry, watched: Boolean): CallResult<Written>
+
     /** Takes a pick off Tonight at once, for today or for longer, and asks for the next. */
     public suspend fun setAside(item: UUID, verdict: Verdict): CallResult<Unit>
 }

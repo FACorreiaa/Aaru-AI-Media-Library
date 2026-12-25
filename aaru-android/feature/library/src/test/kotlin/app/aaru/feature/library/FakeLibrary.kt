@@ -12,6 +12,7 @@ import app.aaru.data.library.Saved
 import app.aaru.data.library.Shelf
 import app.aaru.data.settings.DisplaySettings
 import app.aaru.data.settings.RowsSetting
+import app.aaru.rules.CalendarLook
 import app.aaru.rules.NowItem
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
@@ -60,4 +61,8 @@ internal class FakeDisplay : DisplaySettings {
     override suspend fun setShowsRows(on: RowsSetting, rows: Boolean) {
         this.rows.value = if (rows) this.rows.value + on else this.rows.value - on
     }
+
+    override val calendar: Flow<CalendarLook> get() = error("not from the library")
+
+    override suspend fun setCalendar(change: (CalendarLook) -> CalendarLook) = error("not from the library")
 }

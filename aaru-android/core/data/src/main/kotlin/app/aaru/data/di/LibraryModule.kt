@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import app.aaru.data.calendar.AiringCalendar
+import app.aaru.data.calendar.AiringRepository
 import app.aaru.data.catalog.CatalogRepository
 import app.aaru.data.catalog.CatalogSearch
 import app.aaru.data.history.Journal
@@ -52,6 +54,9 @@ internal abstract class LibraryBindings {
 
     @Binds
     abstract fun home(home: HomeRepository): Home
+
+    @Binds
+    abstract fun calendar(calendar: AiringRepository): AiringCalendar
 
     @Binds
     @IntoSet
