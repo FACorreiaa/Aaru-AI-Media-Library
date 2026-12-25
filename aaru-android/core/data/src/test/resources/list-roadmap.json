@@ -1,0 +1,285 @@
+{
+  "createdAt": "2026-12-25T22:07:53Z",
+  "id": "DD713E96-6807-4F48-BF2E-BC9B2FB3505E",
+  "items": [
+    {
+      "entry": {
+        "addedAt": "2026-12-25T22:07:53Z",
+        "canRevisit": true,
+        "finishedAt": "2026-12-25T22:07:53Z",
+        "id": "31C407E7-0693-42C4-A537-E1B443F44C73",
+        "inBacklog": false,
+        "isOwned": false,
+        "revisitCount": 0,
+        "status": "finished",
+        "title": {
+          "byline": "Jonathan Hickman",
+          "id": "543EBC35-5DA0-400A-9F01-0934F6971F5F",
+          "ids": {
+            "openLibrary": "OL1W"
+          },
+          "isAnime": false,
+          "pageCount": 200,
+          "title": "Fantastic Four by Jonathan Hickman, Vol. 1",
+          "type": "book",
+          "year": 2010
+        },
+        "updatedAt": "2026-12-25T22:07:53Z"
+      },
+      "title": {
+        "byline": "Jonathan Hickman",
+        "id": "543EBC35-5DA0-400A-9F01-0934F6971F5F",
+        "ids": {
+          "openLibrary": "OL1W"
+        },
+        "isAnime": false,
+        "pageCount": 200,
+        "title": "Fantastic Four by Jonathan Hickman, Vol. 1",
+        "type": "book",
+        "year": 2010
+      }
+    },
+    {
+      "title": {
+        "byline": "Jonathan Hickman",
+        "id": "09AACDDA-123C-4E4E-A17D-D0DF983D2EDA",
+        "ids": {
+          "openLibrary": "OL2W"
+        },
+        "isAnime": false,
+        "pageCount": 200,
+        "title": "S.H.I.E.L.D.: Architects of Forever",
+        "type": "book",
+        "year": 2011
+      }
+    },
+    {
+      "entry": {
+        "addedAt": "2026-12-25T22:07:53Z",
+        "canRevisit": false,
+        "id": "07C5FD72-72E5-446D-9CA3-46DFFDDED503",
+        "inBacklog": false,
+        "isOwned": false,
+        "revisitCount": 0,
+        "status": "in_progress",
+        "title": {
+          "byline": "Jonathan Hickman",
+          "id": "C9C0A134-BEC8-4181-9457-A359D3EB7A11",
+          "ids": {
+            "openLibrary": "OL3W"
+          },
+          "isAnime": false,
+          "pageCount": 200,
+          "title": "FF, Vol. 1: Tomorrow",
+          "type": "book",
+          "year": 2011
+        },
+        "updatedAt": "2026-12-25T22:07:53Z"
+      },
+      "title": {
+        "byline": "Jonathan Hickman",
+        "id": "C9C0A134-BEC8-4181-9457-A359D3EB7A11",
+        "ids": {
+          "openLibrary": "OL3W"
+        },
+        "isAnime": false,
+        "pageCount": 200,
+        "title": "FF, Vol. 1: Tomorrow",
+        "type": "book",
+        "year": 2011
+      }
+    },
+    {
+      "title": {
+        "byline": "Jonathan Hickman",
+        "id": "E90B541A-33E4-46C5-9E51-1B75934D588C",
+        "ids": {
+          "openLibrary": "OL4W"
+        },
+        "isAnime": false,
+        "pageCount": 200,
+        "title": "The Ultimates, Vol. 1",
+        "type": "book",
+        "year": 2012
+      }
+    },
+    {
+      "title": {
+        "byline": "Jonathan Hickman",
+        "id": "51D09F9A-1825-4A4C-A9C1-6A854E95E707",
+        "ids": {
+          "openLibrary": "OL5W"
+        },
+        "isAnime": false,
+        "pageCount": 200,
+        "title": "Avengers: Avengers World",
+        "type": "book",
+        "year": 2013
+      }
+    },
+    {
+      "title": {
+        "byline": "Jonathan Hickman",
+        "id": "95723BB6-EF31-45BD-A673-03E95165198B",
+        "ids": {
+          "openLibrary": "OL6W"
+        },
+        "isAnime": false,
+        "pageCount": 200,
+        "title": "New Avengers: Everything Dies",
+        "type": "book",
+        "year": 2013
+      }
+    },
+    {
+      "title": {
+        "byline": "Jonathan Hickman",
+        "id": "E52B8FB1-4086-41A8-9C78-3AEAD7964A27",
+        "ids": {
+          "openLibrary": "OL7W"
+        },
+        "isAnime": false,
+        "pageCount": 200,
+        "title": "Secret Wars",
+        "type": "book",
+        "year": 2016
+      }
+    }
+  ],
+  "name": "Hickman’s Marvel, in order",
+  "roadmap": {
+    "steps": [
+      {
+        "heading": "The Fantastic Four",
+        "items": [
+          {
+            "note": "FF #570-588",
+            "titleId": "543EBC35-5DA0-400A-9F01-0934F6971F5F"
+          },
+          {
+            "optional": true,
+            "titleId": "09AACDDA-123C-4E4E-A17D-D0DF983D2EDA"
+          },
+          {
+            "note": "#1-11",
+            "titleId": "C9C0A134-BEC8-4181-9457-A359D3EB7A11"
+          }
+        ],
+        "note": "Where the long story begins."
+      },
+      {
+        "heading": "Avengers",
+        "items": [
+          {
+            "note": "#1-23",
+            "pair": 1,
+            "titleId": "51D09F9A-1825-4A4C-A9C1-6A854E95E707"
+          },
+          {
+            "pair": 1,
+            "titleId": "95723BB6-EF31-45BD-A673-03E95165198B"
+          }
+        ],
+        "missing": [
+          "Infinity (#1-6)",
+          "Avengers: Time Runs Out"
+        ]
+      },
+      {
+        "heading": "The end",
+        "items": [
+          {
+            "titleId": "E52B8FB1-4086-41A8-9C78-3AEAD7964A27"
+          }
+        ]
+      }
+    ]
+  },
+  "titles": [
+    {
+      "byline": "Jonathan Hickman",
+      "id": "543EBC35-5DA0-400A-9F01-0934F6971F5F",
+      "ids": {
+        "openLibrary": "OL1W"
+      },
+      "isAnime": false,
+      "pageCount": 200,
+      "title": "Fantastic Four by Jonathan Hickman, Vol. 1",
+      "type": "book",
+      "year": 2010
+    },
+    {
+      "byline": "Jonathan Hickman",
+      "id": "09AACDDA-123C-4E4E-A17D-D0DF983D2EDA",
+      "ids": {
+        "openLibrary": "OL2W"
+      },
+      "isAnime": false,
+      "pageCount": 200,
+      "title": "S.H.I.E.L.D.: Architects of Forever",
+      "type": "book",
+      "year": 2011
+    },
+    {
+      "byline": "Jonathan Hickman",
+      "id": "C9C0A134-BEC8-4181-9457-A359D3EB7A11",
+      "ids": {
+        "openLibrary": "OL3W"
+      },
+      "isAnime": false,
+      "pageCount": 200,
+      "title": "FF, Vol. 1: Tomorrow",
+      "type": "book",
+      "year": 2011
+    },
+    {
+      "byline": "Jonathan Hickman",
+      "id": "E90B541A-33E4-46C5-9E51-1B75934D588C",
+      "ids": {
+        "openLibrary": "OL4W"
+      },
+      "isAnime": false,
+      "pageCount": 200,
+      "title": "The Ultimates, Vol. 1",
+      "type": "book",
+      "year": 2012
+    },
+    {
+      "byline": "Jonathan Hickman",
+      "id": "51D09F9A-1825-4A4C-A9C1-6A854E95E707",
+      "ids": {
+        "openLibrary": "OL5W"
+      },
+      "isAnime": false,
+      "pageCount": 200,
+      "title": "Avengers: Avengers World",
+      "type": "book",
+      "year": 2013
+    },
+    {
+      "byline": "Jonathan Hickman",
+      "id": "95723BB6-EF31-45BD-A673-03E95165198B",
+      "ids": {
+        "openLibrary": "OL6W"
+      },
+      "isAnime": false,
+      "pageCount": 200,
+      "title": "New Avengers: Everything Dies",
+      "type": "book",
+      "year": 2013
+    },
+    {
+      "byline": "Jonathan Hickman",
+      "id": "E52B8FB1-4086-41A8-9C78-3AEAD7964A27",
+      "ids": {
+        "openLibrary": "OL7W"
+      },
+      "isAnime": false,
+      "pageCount": 200,
+      "title": "Secret Wars",
+      "type": "book",
+      "year": 2016
+    }
+  ],
+  "updatedAt": "2026-12-25T22:07:53Z"
+}

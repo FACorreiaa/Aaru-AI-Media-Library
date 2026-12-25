@@ -1,0 +1,238 @@
+{
+  "createdAt": "2026-12-25T22:07:53Z",
+  "id": "F9A84A4E-DCB7-4099-A1E9-1ABB9A6E849F",
+  "items": [
+    {
+      "entry": {
+        "addedAt": "2026-12-25T22:07:53Z",
+        "canRevisit": false,
+        "id": "0CA06964-CE86-4320-9C27-FB85A64D5FA7",
+        "inBacklog": false,
+        "isOwned": false,
+        "progress": {
+          "airedCount": 1,
+          "nextEpisode": {
+            "number": 1,
+            "season": 2
+          },
+          "watchedCount": 0
+        },
+        "revisitCount": 0,
+        "status": "in_progress",
+        "title": {
+          "id": "A4E0420B-2A6F-4CC1-8247-626ABB81763A",
+          "ids": {
+            "tmdb": "95396"
+          },
+          "isAnime": false,
+          "network": "Apple TV+",
+          "title": "Severance",
+          "type": "show",
+          "year": 2022
+        },
+        "updatedAt": "2026-12-25T22:07:53Z"
+      },
+      "nextAiring": {
+        "airTimeKnown": true,
+        "airsAt": "2026-12-28T01:07:52Z",
+        "episodeName": "Part 2",
+        "number": 2,
+        "season": 2
+      },
+      "showStatus": "returning",
+      "title": {
+        "id": "A4E0420B-2A6F-4CC1-8247-626ABB81763A",
+        "ids": {
+          "tmdb": "95396"
+        },
+        "isAnime": false,
+        "network": "Apple TV+",
+        "title": "Severance",
+        "type": "show",
+        "year": 2022
+      }
+    },
+    {
+      "entry": {
+        "addedAt": "2026-12-25T22:07:53Z",
+        "canRevisit": false,
+        "id": "C0C51D74-7C08-4B67-B9B9-F07C955723B6",
+        "inBacklog": false,
+        "isOwned": false,
+        "revisitCount": 0,
+        "status": "wishlist",
+        "title": {
+          "id": "923EA6AC-CE59-4272-AD32-71354E4CCDB4",
+          "ids": {
+            "tmdb": "329865"
+          },
+          "isAnime": false,
+          "title": "Arrival",
+          "type": "movie",
+          "year": 2016
+        },
+        "updatedAt": "2026-12-25T22:07:53Z"
+      },
+      "title": {
+        "id": "923EA6AC-CE59-4272-AD32-71354E4CCDB4",
+        "ids": {
+          "tmdb": "329865"
+        },
+        "isAnime": false,
+        "title": "Arrival",
+        "type": "movie",
+        "year": 2016
+      }
+    },
+    {
+      "nextAiring": {
+        "airTimeKnown": true,
+        "airsAt": "2026-12-26T03:07:52Z",
+        "episodeName": "Part 2",
+        "number": 2,
+        "season": 5
+      },
+      "showStatus": "returning",
+      "title": {
+        "id": "CC75F623-039D-4C8C-9916-F6ADDFB05342",
+        "ids": {
+          "tmdb": "95480"
+        },
+        "isAnime": false,
+        "network": "Apple TV+",
+        "title": "Slow Horses",
+        "type": "show",
+        "year": 2022
+      }
+    },
+    {
+      "entry": {
+        "addedAt": "2026-12-25T22:07:53Z",
+        "canRevisit": false,
+        "finishedAt": "2026-12-25T22:07:53Z",
+        "id": "8E565829-894D-44A3-ACFE-99B8DB5CF3A7",
+        "inBacklog": false,
+        "isOwned": false,
+        "revisitCount": 0,
+        "status": "finished",
+        "title": {
+          "byline": "Radiohead",
+          "id": "4696643D-7333-48A2-BB3B-349697CA2D02",
+          "ids": {
+            "musicbrainz": "6e335887-60ba-38f0-95af-fae7774336bf"
+          },
+          "isAnime": false,
+          "title": "In Rainbows",
+          "type": "album",
+          "year": 2007
+        },
+        "updatedAt": "2026-12-25T22:07:53Z"
+      },
+      "title": {
+        "byline": "Radiohead",
+        "id": "4696643D-7333-48A2-BB3B-349697CA2D02",
+        "ids": {
+          "musicbrainz": "6e335887-60ba-38f0-95af-fae7774336bf"
+        },
+        "isAnime": false,
+        "title": "In Rainbows",
+        "type": "album",
+        "year": 2007
+      }
+    },
+    {
+      "showStatus": "ended",
+      "title": {
+        "id": "9A98F6A0-AFF6-469E-829A-082A9CC5A059",
+        "ids": {
+          "tmdb": "1438"
+        },
+        "isAnime": false,
+        "network": "HBO",
+        "title": "The Wire",
+        "type": "show",
+        "year": 2002
+      }
+    },
+    {
+      "title": {
+        "id": "C7157AC6-B166-4079-A1B6-30E3954230B9",
+        "ids": {
+          "tmdb": "438631"
+        },
+        "isAnime": false,
+        "title": "Dune",
+        "type": "movie",
+        "year": 2021
+      }
+    }
+  ],
+  "name": "Friday nights",
+  "titles": [
+    {
+      "id": "A4E0420B-2A6F-4CC1-8247-626ABB81763A",
+      "ids": {
+        "tmdb": "95396"
+      },
+      "isAnime": false,
+      "network": "Apple TV+",
+      "title": "Severance",
+      "type": "show",
+      "year": 2022
+    },
+    {
+      "id": "923EA6AC-CE59-4272-AD32-71354E4CCDB4",
+      "ids": {
+        "tmdb": "329865"
+      },
+      "isAnime": false,
+      "title": "Arrival",
+      "type": "movie",
+      "year": 2016
+    },
+    {
+      "id": "CC75F623-039D-4C8C-9916-F6ADDFB05342",
+      "ids": {
+        "tmdb": "95480"
+      },
+      "isAnime": false,
+      "network": "Apple TV+",
+      "title": "Slow Horses",
+      "type": "show",
+      "year": 2022
+    },
+    {
+      "byline": "Radiohead",
+      "id": "4696643D-7333-48A2-BB3B-349697CA2D02",
+      "ids": {
+        "musicbrainz": "6e335887-60ba-38f0-95af-fae7774336bf"
+      },
+      "isAnime": false,
+      "title": "In Rainbows",
+      "type": "album",
+      "year": 2007
+    },
+    {
+      "id": "9A98F6A0-AFF6-469E-829A-082A9CC5A059",
+      "ids": {
+        "tmdb": "1438"
+      },
+      "isAnime": false,
+      "network": "HBO",
+      "title": "The Wire",
+      "type": "show",
+      "year": 2002
+    },
+    {
+      "id": "C7157AC6-B166-4079-A1B6-30E3954230B9",
+      "ids": {
+        "tmdb": "438631"
+      },
+      "isAnime": false,
+      "title": "Dune",
+      "type": "movie",
+      "year": 2021
+    }
+  ],
+  "updatedAt": "2026-12-25T22:07:53Z"
+}
