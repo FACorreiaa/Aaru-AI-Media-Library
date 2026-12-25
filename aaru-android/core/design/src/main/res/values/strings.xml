@@ -88,6 +88,8 @@
     </plurals>
     <string name="add_title">Add %1$s: %2$s</string>
     <string name="add_other">Choose another status</string>
+    <string name="filter_clear">Clear the filter</string>
+    <string name="add_to_list">Add to a list…</string>
     <string name="in_library">In your library</string>
     <string name="adding">Adding</string>
     <string name="said_added">Added %1$s: %2$s</string>
