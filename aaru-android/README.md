@@ -12,7 +12,7 @@ in `local.properties` (git-ignored): `sdk.dir=/path/to/sdk`.
 ./gradlew :app:assembleDevDebug        # dev: talks to a server on this machine (10.0.2.2:8080)
 ./gradlew :app:assembleBetaDebug       # beta: production API, installs beside prod
 ./gradlew test                         # unit tests
-./gradlew :app:verifyRoborazziDevDebug :feature:calendar:verifyRoborazziDebug :feature:home:verifyRoborazziDebug :feature:library:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug   # screenshots against src/test/screenshots (record: recordRoborazzi…)
+./gradlew :app:verifyRoborazziDevDebug :feature:calendar:verifyRoborazziDebug :feature:home:verifyRoborazziDebug :feature:library:verifyRoborazziDebug :feature:lists:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug   # screenshots against src/test/screenshots (record: recordRoborazzi…)
 maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro   # signs in on an emulator; the server it needs is in maestro/sign-in.yaml
 ./gradlew spotlessCheck detekt :app:lintBetaDebug   # format, static analysis, Android Lint
 ./gradlew spotlessApply                # rewrites files
@@ -51,6 +51,7 @@ file is not the one that was recorded; find out why before running the script.
 | `feature/calendar` | The Calendar tab: what the user's shows air by week and by month, and what was missed |
 | `feature/home` | The Home tab, "The Field": what to watch, read and listen to next, and what is out there |
 | `feature/library` | The Library tab and the Now group pages |
+| `feature/lists` | Every list, and one list: in order, and by step when Aaru planned it |
 | `feature/search` | Search, and adding from it |
 | `feature/settings` | The More tab, and History with its undo |
 | `feature/title` | A library item's own page (status, rating, notes, seasons, rewatches), and the page of a title not in the library |
