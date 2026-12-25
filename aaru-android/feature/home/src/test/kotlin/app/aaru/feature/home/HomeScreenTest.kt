@@ -41,6 +41,7 @@ class HomeScreenTest {
             onHit = { did += "hit ${it.title}" },
             onGroup = { did += "group $it" },
             onLibrary = { did += "library $it" },
+            onCalendar = { did += "calendar" },
             onSearch = { did += "search" }
         ),
         marks = MarkCallbacks(
@@ -49,7 +50,11 @@ class HomeScreenTest {
             onSetAside = { pick, verdict -> did += "aside ${pick.title.title} ${verdict.value}" }
         ),
         onStep = { item, step -> did += "${item.entry.title.title} $step" },
-        onAdd = { did += "add ${it.hit.title} ${it.status}" }
+        onAdd = { did += "add ${it.hit.title} ${it.status}" },
+        airing = AiringCallbacks(
+            onOpen = { did += "airing ${it?.title?.title}" },
+            onMark = { entry, watched -> did += "mark ${entry.title.title} $watched" }
+        )
     )
     private val shown = mutableStateOf(state())
 
@@ -105,6 +110,19 @@ class HomeScreenTest {
             listOf("group ${NowGroup.Watching}", "open ${id("Lost")}", "library ${LibraryStatus.finished}"),
             did
         )
+    }
+
+    @Test
+    fun `an airing opens up close, and the row leads to the calendar`() {
+        show()
+        scrollTo("Airing soon")
+        tap("See calendar")
+        tap("Slow Horses")
+        shown.value = state().copy(opened = airings.first())
+        compose.onNodeWithText("Not aired yet").assertIsNotEnabled()
+        tap("Open show")
+        val expected = listOf("calendar", "airing Slow Horses", "airing null", "open ${id("Slow Horses")}")
+        assertEquals(expected, did)
     }
 
     @Test

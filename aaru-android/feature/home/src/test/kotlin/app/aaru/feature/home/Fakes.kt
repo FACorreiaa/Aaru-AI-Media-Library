@@ -1,5 +1,6 @@
 package app.aaru.feature.home
 
+import app.aaru.api.generated.models.CalendarEntry
 import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.ContinueEntry
 import app.aaru.api.generated.models.LibraryEntry
@@ -41,6 +42,9 @@ internal class FakeHome(parts: HomeParts = everything) : Home {
 
     override suspend fun markSeason(card: ContinueEntry) =
         write("season ${card.next.season}", Written(dune.copy(title = card.title), action))
+
+    override suspend fun mark(entry: CalendarEntry, watched: Boolean) =
+        write("mark ${entry.title.title} $watched", Written(dune.copy(title = entry.title), action))
 
     override suspend fun setAside(item: UUID, verdict: Verdict) = write("aside $verdict", Unit)
 }

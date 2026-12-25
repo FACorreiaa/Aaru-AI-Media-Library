@@ -52,7 +52,9 @@ import app.aaru.design.Owl
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
 import app.aaru.design.ToastHost
+import app.aaru.shelf.AiringSheet
 import app.aaru.shelf.failureWords
+import app.aaru.shelf.writing
 
 /** What to watch, read and listen to next, from the user's own library, and then what is out there. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,6 +93,19 @@ internal fun HomeScreen(state: HomeState, toasts: SnackbarHostState, on: HomeCal
                 is HomeContent.Rows -> Rows(state, content, on)
             }
         }
+    }
+    state.opened?.let { airing ->
+        AiringSheet(
+            airing,
+            state.now,
+            pending = airing.writing in state.pending,
+            onMark = { on.airing.onMark(airing, it) },
+            onShow = {
+                on.airing.onOpen(null)
+                on.to.onOpen(airing.libraryItemId)
+            },
+            onClose = { on.airing.onOpen(null) }
+        )
     }
 }
 

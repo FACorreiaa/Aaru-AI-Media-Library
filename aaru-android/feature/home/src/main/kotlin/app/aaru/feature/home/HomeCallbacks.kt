@@ -1,5 +1,6 @@
 package app.aaru.feature.home
 
+import app.aaru.api.generated.models.CalendarEntry
 import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.ContinueEntry
 import app.aaru.api.generated.models.LibraryStatus
@@ -19,10 +20,17 @@ internal class MarkCallbacks(
     val onSetAside: (Pick, Verdict) -> Unit = { _, _ -> }
 )
 
+/** An airing seen up close, or null to close it, and its mark. */
+internal class AiringCallbacks(
+    val onOpen: (CalendarEntry?) -> Unit = {},
+    val onMark: (CalendarEntry, Boolean) -> Unit = { _, _ -> }
+)
+
 internal class HomeCallbacks(
     val to: HomePlaces = HomePlaces(),
     val onRefresh: () -> Unit = {},
     val marks: MarkCallbacks = MarkCallbacks(),
     val onStep: (NowItem, NowWrite) -> Unit = { _, _ -> },
-    val onAdd: (Adding) -> Unit = {}
+    val onAdd: (Adding) -> Unit = {},
+    val airing: AiringCallbacks = AiringCallbacks()
 )

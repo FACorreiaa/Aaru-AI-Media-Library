@@ -1,5 +1,6 @@
 package app.aaru.feature.home
 
+import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.LibraryCounts
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.MediaType
@@ -135,6 +136,24 @@ class HomeViewModelTest {
         assertEquals(2, home.asked.size)
         model.refresh()
         assertEquals("refresh, asked", home.asked.last())
+    }
+
+    @Test
+    fun `an airing marked up close stays there, even when it has left the list`() = runTest(main.dispatcher) {
+        val home = FakeHome()
+        val model = model(home)
+        model.state.launchIn(backgroundScope)
+        model.said.test {
+            model.open(airings.first())
+            assertEquals(airings.first(), model.state.value.opened)
+            model.mark(airings.first(), watched = true)
+            assertEquals("mark Slow Horses true", home.asked.last())
+            assertEquals(Said.Episode("Slow Horses", EpisodeRef(2, 1), true, home.action), awaitItem())
+            home.parts.update { it.copy(airing = emptyList()) }
+            assertEquals(true, model.state.value.opened?.watched)
+            model.open(null)
+            assertNull(model.state.value.opened)
+        }
     }
 
     @Test

@@ -5,7 +5,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import app.aaru.api.generated.models.CalendarEntry
 import app.aaru.api.generated.models.ContinueEntry
 import app.aaru.api.generated.models.UnfinishedEntry
 import app.aaru.design.BETWEEN
@@ -16,7 +15,9 @@ import app.aaru.design.leftWords
 import app.aaru.rules.Daypart
 import app.aaru.rules.Pick
 import app.aaru.rules.Release
+import app.aaru.rules.badge
 import app.aaru.rules.weeks
+import app.aaru.shelf.badgeWords
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -71,7 +72,7 @@ internal fun reasonWords(pick: Pick, now: ZonedDateTime): String = when (pick) {
             stringResource(R.string.airs_at_some_time_today)
         },
         length(pick.entry.runtimeMinutes),
-        badgeWords(pick.entry)
+        pick.entry.badge?.let { badgeWords(it) }
     ).line()
 }
 
@@ -85,14 +86,6 @@ internal fun length(minutes: Int?): String? = minutes?.takeIf { it > 0 }?.let { 
 @ReadOnlyComposable
 internal fun remainsWords(card: ContinueEntry): String =
     listOf(leftWords(card.remainingCount), length(card.remainingMinutes)).line()
-
-@Composable
-@ReadOnlyComposable
-internal fun badgeWords(entry: CalendarEntry): String? = when (entry.kind) {
-    CalendarEntry.Kind.premiere -> stringResource(R.string.premiere)
-    CalendarEntry.Kind.finale -> stringResource(R.string.finale)
-    CalendarEntry.Kind.regular, CalendarEntry.Kind.unknown -> null
-}
 
 /** "Dropped", "Paused 6 weeks". */
 @Composable

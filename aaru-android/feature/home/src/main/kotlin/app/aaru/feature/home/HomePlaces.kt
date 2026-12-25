@@ -11,5 +11,6 @@ public class HomePlaces(
     public val onHit: (CatalogHit) -> Unit = {},
     public val onGroup: (NowGroup) -> Unit = {},
     public val onLibrary: (LibraryStatus?) -> Unit = {},
+    public val onCalendar: () -> Unit = {},
     public val onSearch: () -> Unit = {}
 )

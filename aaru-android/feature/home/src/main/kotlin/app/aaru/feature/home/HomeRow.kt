@@ -27,7 +27,7 @@ import app.aaru.design.Muted
 import app.aaru.design.SectionTitle
 import app.aaru.design.StaysAtStart
 
-/** A heading and a strip of cards. [all] is how many there are where [onAll] leads, when not all of them are here. */
+/** A heading and a strip of cards. [more] says what is where [onMore] leads. */
 @Composable
 internal fun <T> HomeRow(
     title: String,
@@ -35,8 +35,8 @@ internal fun <T> HomeRow(
     key: (T) -> String,
     modifier: Modifier = Modifier,
     note: String? = null,
-    all: Int? = null,
-    onAll: () -> Unit = {},
+    more: String? = null,
+    onMore: () -> Unit = {},
     card: @Composable (T) -> Unit
 ) {
     val strip = rememberLazyListState()
@@ -50,7 +50,7 @@ internal fun <T> HomeRow(
             itemVerticalAlignment = Alignment.CenterVertically
         ) {
             SectionTitle(title)
-            all?.let { TextButton(onAll) { Text(stringResource(R.string.home_all, it)) } }
+            more?.let { TextButton(onMore) { Text(it) } }
         }
         note?.let { Muted(it, Modifier.padding(horizontal = AaruSpace.large)) }
         LazyRow(
@@ -61,24 +61,6 @@ internal fun <T> HomeRow(
             items(items, key = key) { card(it) }
         }
     }
-}
-
-/** A few words over a card's art. [strong] for what is about to happen. */
-@Composable
-internal fun ArtChip(text: String, modifier: Modifier = Modifier, strong: Boolean = false) {
-    val colors = AaruTheme.colors
-    Text(
-        text,
-        modifier
-            .padding(AaruSpace.small)
-            .clip(MaterialTheme.shapes.medium)
-            .background(if (strong) colors.accent else colors.scrim)
-            .padding(horizontal = AaruSpace.small, vertical = 2.dp),
-        color = if (strong) colors.onAccent else colors.onScrim,
-        style = MaterialTheme.typography.labelMedium,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis
-    )
 }
 
 @Composable

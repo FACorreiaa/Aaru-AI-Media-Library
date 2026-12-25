@@ -81,6 +81,7 @@ internal data class DiscoverCard(
 /**
  * @property behind why the rows are from an earlier load.
  * @property pending the titles with a write on its way.
+ * @property opened the airing seen up close.
  * @property now what the rows were made for: today's airings are not tomorrow's.
  */
 internal data class HomeState(
@@ -88,7 +89,8 @@ internal data class HomeState(
     val content: HomeContent = HomeContent.Loading,
     val loading: Boolean = false,
     val behind: CallResult.Failure? = null,
-    val pending: Set<UUID> = emptySet()
+    val pending: Set<UUID> = emptySet(),
+    val opened: CalendarEntry? = null
 )
 
 private const val MOST_IN_A_ROW = 12
@@ -100,7 +102,8 @@ internal fun homeState(
     parts: HomeParts,
     entries: List<LibraryEntry>,
     pending: Set<UUID>,
-    now: ZonedDateTime
+    now: ZonedDateTime,
+    opened: CalendarEntry? = null
 ): HomeState {
     val upNext = parts.upNext
     val problem = parts.problem
@@ -109,7 +112,9 @@ internal fun homeState(
         problem != null && !parts.loading -> HomeContent.Failed(problem)
         else -> HomeContent.Loading
     }
-    return HomeState(now, content, parts.loading, problem.takeIf { upNext != null }, pending)
+    // One that has left the list since, as when its mark finished the show, stays as it was last seen.
+    val airing = opened?.let { last -> parts.airing?.find { it.key == last.key } ?: last }
+    return HomeState(now, content, parts.loading, problem.takeIf { upNext != null }, pending, airing)
 }
 
 private fun rows(

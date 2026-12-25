@@ -24,24 +24,28 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.aaru.api.generated.models.CalendarEntry
 import app.aaru.api.generated.models.ContinueEntry
-import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.TitleSummary
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.ArtChip
 import app.aaru.design.BETWEEN
 import app.aaru.design.Backdrop
 import app.aaru.design.Muted
 import app.aaru.design.Poster
 import app.aaru.design.R as Design
 import app.aaru.design.airingWords
-import app.aaru.design.clockWords
 import app.aaru.design.episodeCode
 import app.aaru.rules.AiringTime
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
+import app.aaru.rules.badge
+import app.aaru.rules.episode
 import app.aaru.rules.kind
 import app.aaru.shelf.NowCard
+import app.aaru.shelf.R as Shelf
 import app.aaru.shelf.TitleTaps
+import app.aaru.shelf.badgeWords
+import app.aaru.shelf.whereWords
 import java.time.ZonedDateTime
 import java.util.UUID
 
@@ -53,8 +57,8 @@ internal fun LazyListScope.ownRows(rows: HomeContent.Rows, state: HomeState, siz
             stringResource(R.string.row_continue),
             cards,
             { it.libraryItemId.toString() },
-            all = rows.watching.all.takeIf { rows.watching.hasMore },
-            onAll = { on.to.onGroup(NowGroup.Watching) }
+            more = if (rows.watching.hasMore) stringResource(R.string.home_all, rows.watching.all) else null,
+            onMore = { on.to.onGroup(NowGroup.Watching) }
         ) { card ->
             ContinueCard(card, card.libraryItemId in state.pending, open, {
                 on.marks.onTick(card)
@@ -66,8 +70,8 @@ internal fun LazyListScope.ownRows(rows: HomeContent.Rows, state: HomeState, siz
             stringResource(R.string.row_reading),
             items,
             { it.entry.id.toString() },
-            all = rows.reading.all.takeIf { rows.reading.hasMore },
-            onAll = { on.to.onGroup(NowGroup.Reading) }
+            more = if (rows.reading.hasMore) stringResource(R.string.home_all, rows.reading.all) else null,
+            onMore = { on.to.onGroup(NowGroup.Reading) }
         ) { item ->
             NowCard(
                 item,
@@ -83,8 +87,8 @@ internal fun LazyListScope.ownRows(rows: HomeContent.Rows, state: HomeState, siz
             stringResource(R.string.row_listening),
             items,
             { it.entry.id.toString() },
-            all = rows.listening.all.takeIf { rows.listening.hasMore },
-            onAll = { on.to.onGroup(NowGroup.Listening) }
+            more = if (rows.listening.hasMore) stringResource(R.string.home_all, rows.listening.all) else null,
+            onMore = { on.to.onGroup(NowGroup.Listening) }
         ) { (entry) ->
             PosterCard(entry.title, sizes.poster, entry.title.year?.toString(), entry.title.byline) { open(entry.id) }
         }
@@ -93,8 +97,10 @@ internal fun LazyListScope.ownRows(rows: HomeContent.Rows, state: HomeState, siz
         HomeRow(
             stringResource(R.string.row_airing),
             airings,
-            { "${it.libraryItemId} ${it.season} ${it.number}" }
-        ) { AiringCard(it, state.now, open, Modifier.width(sizes.banner)) }
+            { "${it.libraryItemId} ${it.season} ${it.number}" },
+            more = stringResource(R.string.home_calendar),
+            onMore = on.to.onCalendar
+        ) { AiringCard(it, state.now, on.airing.onOpen, Modifier.width(sizes.banner)) }
     }
     laterRows(rows, state, sizes, open)
 }
@@ -141,7 +147,7 @@ private fun ContinueCard(
                 Backdrop(card.title.backdropUrl ?: card.title.posterUrl, Modifier.clip(MaterialTheme.shapes.large))
                 Row(Modifier.align(Alignment.BottomStart)) {
                     length(card.nextRuntimeMinutes)?.let { ArtChip(it) }
-                    if (card.isFinale) ArtChip(stringResource(R.string.finale), strong = true)
+                    if (card.isFinale) ArtChip(stringResource(Shelf.string.airing_finale), strong = true)
                 }
             }
         }
@@ -169,15 +175,15 @@ private fun ContinueCard(
     }
 }
 
-/** An episode of the user's shows still to air. */
+/** An episode of the user's shows still to air. It opens up close, as the calendar's do. */
 @Composable
-private fun AiringCard(entry: CalendarEntry, now: ZonedDateTime, onOpen: (UUID) -> Unit, modifier: Modifier) {
+private fun AiringCard(entry: CalendarEntry, now: ZonedDateTime, onOpen: (CalendarEntry) -> Unit, modifier: Modifier) {
     val time = AiringTime.of(entry.airsAt, entry.airTimeKnown, now)
     val soon = time is AiringTime.Minutes || time is AiringTime.Hours || time == AiringTime.Today
     Column(
         modifier
             .clip(MaterialTheme.shapes.medium)
-            .opens { onOpen(entry.libraryItemId) },
+            .clickable(onClickLabel = stringResource(Shelf.string.airing_open)) { onOpen(entry) },
         verticalArrangement = Arrangement.spacedBy(AaruSpace.small)
     ) {
         Box {
@@ -189,16 +195,13 @@ private fun AiringCard(entry: CalendarEntry, now: ZonedDateTime, onOpen: (UUID) 
             )
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 ArtChip(airingWords(time), strong = soon)
-                badgeWords(entry)?.let { ArtChip(it) }
+                entry.badge?.let { ArtChip(badgeWords(it)) }
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             CardName(entry.title.title)
-            val code = episodeCode(EpisodeRef(entry.season, entry.number))
-            Muted(listOfNotNull(code, entry.episodeName).joinToString(BETWEEN), small = true)
-            val at = if (entry.airTimeKnown) clockWords(entry.airsAt, now.zone) else null
-            listOfNotNull(entry.title.network, at).takeIf { it.isNotEmpty() }
-                ?.let { Muted(it.joinToString(BETWEEN), small = true) }
+            Muted(listOfNotNull(episodeCode(entry.episode), entry.episodeName).joinToString(BETWEEN), small = true)
+            whereWords(entry, now.zone)?.let { Muted(it, small = true) }
         }
     }
 }

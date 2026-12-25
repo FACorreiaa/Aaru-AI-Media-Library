@@ -12,6 +12,7 @@
     <string name="home_empty_library">Your library</string>
     <string name="home_open">Open its page</string>
     <string name="home_all">All %1$d</string>
+    <string name="home_calendar">See calendar</string>
 
     <string name="field_morning">%1$s morning</string>
     <string name="field_evening">%1$s evening</string>
@@ -40,8 +41,6 @@
     <string name="season_finale">Season finale</string>
     <string name="airs_at">Airs %1$s</string>
     <string name="airs_at_some_time_today">Airs today</string>
-    <string name="premiere">Premiere</string>
-    <string name="finale">Finale</string>
 
     <string name="row_continue">Continue watching</string>
     <string name="row_reading">Reading</string>
