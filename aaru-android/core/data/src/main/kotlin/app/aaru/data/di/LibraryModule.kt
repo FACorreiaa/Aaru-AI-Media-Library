@@ -88,7 +88,7 @@ internal object LibraryModule {
 
     /** The time where the user is. */
     @Provides
-    fun clock(): Clock = Clock.systemDefaultZone()
+    fun clock(): Clock = LocalClock
 
     @Provides
     @Singleton
