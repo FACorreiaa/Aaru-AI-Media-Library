@@ -1,14 +1,11 @@
-SPORTS
-Sports now uses Aaru's own symbols for leagues, teams, players and fight cards. Scores, tables, follows and alerts work as before.
+WHAT YOU ARE WATCHING, FIRST
+Home on iPhone now opens on two short lists, TV shows and Anime. New episodes come first, then what you watched last. Tap once to mark an episode, and undo it if you did not mean to. Shows you are up to date with sit at the end, with the day the next episode airs.
 
-A SMOOTHER START
-If you began bringing your history in, the first screen now takes you back to it. Home no longer greets a new library with zeros, and offers a recap only when there is something to play.
+WATCHED MEANS WATCHED
+A show you have finished no longer waits in Watching because another season might come. It moves back when a new episode has an air date.
 
-IMPORT, EASIER TO FIND
-Settings > Import shows what is under way at the top, and groups the places you can import from by what they hold.
-
-ASKED WHEN IT MATTERS
-Aaru no longer asks about AI data sharing on opening. It asks during setup or when you use a feature that needs it, and nothing is sent until you say yes.
+A BACKLOG FOR WHAT YOU IMPORTED
+Films and shows that came in from another app and that you have not touched here now wait in your backlog, as anime did, so Watching holds only what you are in the middle of.
 
 AARU IN SHORT
 One private library for films, shows, anime, manga, books and albums. Keep what you plan to start, what you are in the middle of, and what you finished; tick episodes and chapters as you go, and see what airs this week. Bring your history from Trakt, Letterboxd, Goodreads, Kindle, MyAnimeList, AniList, IMDb, Netflix, TV Time and more. Ask Aaru in your own words, typed or spoken. Nothing you keep is shown to anyone unless you choose to share it.

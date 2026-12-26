@@ -3,7 +3,7 @@ Sign in with the demo account above: on the first screen choose "Continue with e
 What Aaru is: a private library for films, shows, anime, manga, books and albums. It plays nothing and sells nothing. Aaru Plus is not on sale in this version, so there is no purchase to test and no paywall is shown.
 
 Where to look:
-- Home: Up Next, the week, and three public rows from the catalog.
+- Home: on iPhone, the TV shows and anime in progress, then what is being read, listened to and airing soon. On iPad and Mac, Tonight, Up Next, the week, and three public rows from the catalog.
 - A title's page: status, rating, notes, episodes, Related, and "From here".
 - The owl in the top bar opens the assistant. It reads only this account's own library and the public catalog; replies are written by Anthropic's Claude through its API, as the privacy policy says.
 - Search: "Ask Aaru" under the results sends what was typed to the owl, for example "the roadmap to watch Dune". A roadmap is reviewed as an import before it is saved as a list.
