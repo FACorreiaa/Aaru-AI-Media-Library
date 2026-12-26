@@ -177,8 +177,9 @@ keeps requests, the last import, status counts, the recap banner and lists.
 user's rows, the last 7 days, the status counts (a tap opens Library on that status), then Discover. Tonight's
 art stands beside its words from 760 dp. A tick, a season and a Reading step each show the toast with Undo;
 "Not tonight" and "Not for me" say nothing, as on Apple. Offline it opens on the last load and says so. The
-user's lists are chips after the counts (AND-032). The composer, "Waiting for you", the last import and the side
-column wait for their own milestones (`aaru-android/PLAN.md`, M3).
+user's lists are chips after the counts (AND-032), and the last import is a card above the last 7 days, with its bar while
+Aaru matches (AND-033). The composer, "Waiting for you" and the side column wait for their own milestones
+(`aaru-android/PLAN.md`, M3).
 
 ## 2. Intent preview (before it writes)
 
@@ -498,6 +499,12 @@ right TMDB title. That human correction is gold for later imports.
 
 Seenr already does "paste a note, AI turns it into an import." Aaru should make that the
 *main* onboarding, not a buried tool.
+
+**Android (AND-033, 2026-12-26)** has the page the Apple apps have: what is under way first, then Trakt, then a
+row per source under its kind, then what is done. A file goes through the system picker, a username through a
+small dialog that stays until its import is under way, and CAT and Stremio have pages of their own. An import
+shows its steps (IMP-017), then the counts with one filled button, "Approve and import", then its rows: not
+matched first, with "Match all" and "Find it", which opens Search on the row's words. Discarding a plan asks once.
 
 ## 9. Undo ribbon
 

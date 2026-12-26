@@ -12,7 +12,7 @@ in `local.properties` (git-ignored): `sdk.dir=/path/to/sdk`.
 ./gradlew :app:assembleDevDebug        # dev: talks to a server on this machine (10.0.2.2:8080)
 ./gradlew :app:assembleBetaDebug       # beta: production API, installs beside prod
 ./gradlew test                         # unit tests
-./gradlew :app:verifyRoborazziDevDebug :feature:calendar:verifyRoborazziDebug :feature:home:verifyRoborazziDebug :feature:library:verifyRoborazziDebug :feature:lists:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug   # screenshots against src/test/screenshots (record: recordRoborazzi…)
+./gradlew :app:verifyRoborazziDevDebug :feature:calendar:verifyRoborazziDebug :feature:home:verifyRoborazziDebug :feature:imports:verifyRoborazziDebug :feature:library:verifyRoborazziDebug :feature:lists:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug   # screenshots against src/test/screenshots (record: recordRoborazzi…)
 maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro   # signs in on an emulator; the server it needs is in maestro/sign-in.yaml
 ./gradlew spotlessCheck detekt :app:lintBetaDebug   # format, static analysis, Android Lint
 ./gradlew spotlessApply                # rewrites files
