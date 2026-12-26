@@ -11,8 +11,6 @@ import app.aaru.data.CallResult
 import app.aaru.data.catalog.CatalogSearch
 import app.aaru.data.catalog.ref
 import app.aaru.data.di.DefaultDispatcher
-import app.aaru.data.library.Library
-import app.aaru.data.lists.ListPages
 import app.aaru.rules.LibraryIndex
 import app.aaru.rules.MediaKind
 import app.aaru.rules.holds
@@ -74,7 +72,8 @@ internal data class Hit(
 /**
  * [hits] are the last answer's, and stay while a new one is on its way. [answered] is the query they
  * are for: until it is the one asked, nothing is said about there being none. [into] is null when titles
- * are added to the library, as they are unless the search was opened from a list.
+ * are added to the library, as they are unless the search was opened from a list. [row] is the import's row
+ * that a title is searched for, and then the results of its year come first.
  */
 internal data class SearchState(
     val query: Query = Query(),
@@ -83,39 +82,48 @@ internal data class SearchState(
     val incomplete: Boolean = false,
     val notice: String? = null,
     val problem: CallResult.Failure? = null,
-    val into: Into? = null
+    val into: Into? = null,
+    val row: SearchPurpose.Import? = null
 ) {
     val searching: Boolean get() = query.asks && answered != query
     val nothingFound: Boolean get() = query.asks && !searching && problem == null && hits.isEmpty()
 }
 
-/** What came of adding a title, to the library with a [status] or to [list]. A null [failure] is that it was added. */
+/**
+ * What came of adding a title, to the library with a [status], to [list], or as what an import's row means.
+ * A null [failure] is that it was added.
+ */
 internal data class Added(
     val hit: Hit,
     val status: LibraryStatus? = null,
     val list: Into? = null,
+    val matched: Boolean = false,
     val failure: CallResult.Failure? = null
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = SearchViewModel.Factory::class)
 internal class SearchViewModel @AssistedInject constructor(
-    @Assisted private val into: UUID?,
+    @Assisted private val purpose: SearchPurpose,
     private val catalog: CatalogSearch,
-    private val library: Library,
-    private val pages: ListPages,
+    private val to: Destinations,
     private val saved: SavedStateHandle,
     @DefaultDispatcher computation: CoroutineDispatcher
 ) : ViewModel() {
     @AssistedFactory
     interface Factory {
-        /** [into]: the list titles are searched for, or null for the library. */
-        fun create(into: UUID?): SearchViewModel
+        fun create(purpose: SearchPurpose): SearchViewModel
     }
 
     private data class Answer(val query: Query? = null, val result: CallResult<SearchResults>? = null)
 
-    private val query = MutableStateFlow(Query(kind = MediaKind.entries.find { it.name == saved[KIND] }))
+    private val into: UUID? = (purpose as? SearchPurpose.List)?.id
+    private val row: SearchPurpose.Import? = purpose as? SearchPurpose.Import
+
+    /** All kinds are a choice too. */
+    private val query = MutableStateFlow(
+        Query(kind = if (KIND in saved) MediaKind.entries.find { it.name == saved[KIND] } else row?.kind)
+    )
     private val adding = MutableStateFlow(emptySet<String>())
     private val outcomes = Channel<Added>(Channel.BUFFERED)
 
@@ -132,9 +140,9 @@ internal class SearchViewModel @AssistedInject constructor(
     }
 
     private val index: Flow<LibraryIndex> =
-        library.shelf.map { it.entries }.distinctUntilChanged { old, new -> old === new }.map(::LibraryIndex)
+        to.library.shelf.map { it.entries }.distinctUntilChanged { old, new -> old === new }.map(::LibraryIndex)
 
-    private val list: Flow<ListDetail?> = into?.let(pages::list) ?: flowOf(null)
+    private val list: Flow<ListDetail?> = into?.let(to.lists::list) ?: flowOf(null)
 
     val state: StateFlow<SearchState> =
         combine(query, answers.onStart { emit(Answer()) }, index, adding, list, ::searchState)
@@ -142,17 +150,12 @@ internal class SearchViewModel @AssistedInject constructor(
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STAYS_MILLIS),
-                SearchState(
-                    query.value,
-                    into = into?.let {
-                        Into(null)
-                    }
-                )
+                SearchState(query.value, into = into?.let { Into(null) }, row = row)
             )
 
     init {
         // It is there already, unless the app was closed on this screen.
-        if (into != null) viewModelScope.launch { if (list.first() == null) pages.read(into) }
+        if (into != null) viewModelScope.launch { if (list.first() == null) to.lists.read(into) }
     }
 
     private fun searchState(
@@ -169,12 +172,15 @@ internal class SearchViewModel @AssistedInject constructor(
                 .distinctBy { it.key }
                 .mapNotNull { hit ->
                     hit.kind?.let { Hit(hit, it, library.find(hit), hit.key in adding, list?.holds(hit.ref) == true) }
-                },
+                }
+                // The rest stay in the catalog's order.
+                .sortedByDescending { row?.year != null && it.title.year == row.year },
             answered = answer.query,
             incomplete = found?.incomplete ?: false,
             notice = found?.notice,
             problem = answer.result as? CallResult.Failure,
-            into = into?.let { Into(list?.name) }
+            into = into?.let { Into(list?.name) },
+            row = row
         )
     }
 
@@ -187,11 +193,16 @@ internal class SearchViewModel @AssistedInject constructor(
 
     fun retry() = query.update { it.copy(attempt = it.attempt + 1) }
 
-    fun add(hit: Hit, status: LibraryStatus) = add(hit, Added(hit, status)) { library.add(hit.title, status) }
+    fun add(hit: Hit, status: LibraryStatus) = add(hit, Added(hit, status)) { to.library.add(hit.title, status) }
 
     /** To the list, and not to the library. */
     fun addToList(hit: Hit) {
-        if (into != null) add(hit, Added(hit, list = state.value.into)) { pages.add(into, hit.title.ref) }
+        if (into != null) add(hit, Added(hit, list = state.value.into)) { to.lists.add(into, hit.title.ref) }
+    }
+
+    /** It is what the import's row means. */
+    fun match(hit: Hit) {
+        if (row != null) add(hit, Added(hit, matched = true)) { to.imports.match(row.id, row.row, hit.title) }
     }
 
     /** A second tap while one is on its way adds nothing. */

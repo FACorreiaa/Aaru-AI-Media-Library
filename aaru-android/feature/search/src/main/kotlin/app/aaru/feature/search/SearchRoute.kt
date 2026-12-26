@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -30,24 +31,27 @@ import java.util.UUID
 import kotlinx.coroutines.flow.collectLatest
 
 /**
- * [onOpen] is told the result, and its library item when it has one. [into] is the list a result is added to,
- * and without one it is added to the library.
+ * [onOpen] is told the result, and its library item when it has one. Searching for an import's row closes once
+ * a result was chosen.
  */
 @Composable
 public fun SearchRoute(
     onClose: () -> Unit,
     onOpen: (CatalogHit, UUID?) -> Unit,
     modifier: Modifier = Modifier,
-    into: UUID? = null
+    purpose: SearchPurpose = SearchPurpose.Library
 ) {
-    val model = hiltViewModel<SearchViewModel, SearchViewModel.Factory> { it.create(into) }
+    val model = hiltViewModel<SearchViewModel, SearchViewModel.Factory> { it.create(purpose) }
     val listing = hiltViewModel<AddToListViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
-    val text = rememberTextFieldState()
+    val row = purpose as? SearchPurpose.Import
+    val text = rememberTextFieldState(row?.title.orEmpty())
     val toasts = remember { SnackbarHostState() }
     val focus = remember { FocusRequester() }
     val words = LocalResources.current
-    var opened by rememberSaveable { mutableStateOf(false) }
+    val close by rememberUpdatedState(onClose)
+    // What an import says is searched for already.
+    var opened by rememberSaveable { mutableStateOf(row != null) }
     LaunchedEffect(text, model) { snapshotFlow { text.text.toString() }.collect(model::type) }
     LaunchedEffect(Unit) {
         // It opens to type into, once: turning the phone does not bring the keyboard back.
@@ -55,16 +59,25 @@ public fun SearchRoute(
         opened = true
     }
     LaunchedEffect(model, words) {
-        model.added.collectLatest { toasts.show(it.toast(words)) }
+        model.added.collectLatest {
+            if (it.matched && it.failure == null) close() else toasts.show(it.toast(words))
+        }
     }
     SearchScreen(
         state = state,
         text = text,
         focus = focus,
         toasts = toasts,
-        on = remember(model, listing, onClose, onOpen) {
+        on = remember(model, purpose, listing, onClose, onOpen) {
             val lists = ListCallbacks(model::addToList) { listing.open(Listable(it.title)) }
-            SearchCallbacks(onClose, model::retry, model::choose, model::add, lists) { onOpen(it.title, it.item) }
+            SearchCallbacks(
+                onClose = onClose,
+                onRetry = model::retry,
+                onKind = model::choose,
+                onAdd = model::add,
+                lists = lists,
+                onOpen = { if (purpose is SearchPurpose.Import) model.match(it) else onOpen(it.title, it.item) }
+            )
         },
         modifier = modifier
     )
@@ -83,7 +96,9 @@ internal fun Added.toast(words: Resources): Toast {
 
         CallResult.Offline -> Toast(words.getString(Design.string.offline), ToastTone.Problem)
 
-        is CallResult.Refused ->
-            Toast(failure.message ?: words.getString(R.string.search_not_added, title), ToastTone.Problem)
+        is CallResult.Refused -> {
+            val otherwise = if (matched) R.string.search_not_matched else R.string.search_not_added
+            Toast(failure.message ?: words.getString(otherwise, title), ToastTone.Problem)
+        }
     }
 }

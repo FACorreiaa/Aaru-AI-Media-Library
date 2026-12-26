@@ -3,7 +3,11 @@ package app.aaru.feature.search
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.rules.MediaKind
 
-/** What the user can do on Search. The empty defaults are for previews and pictures. */
+/**
+ * What the user can do on Search. The empty defaults are for previews and pictures.
+ *
+ * @property onOpen a tap on a result: opens it, or for an import's row says that this is the one.
+ */
 internal class SearchCallbacks(
     val onClose: () -> Unit = {},
     val onRetry: () -> Unit = {},

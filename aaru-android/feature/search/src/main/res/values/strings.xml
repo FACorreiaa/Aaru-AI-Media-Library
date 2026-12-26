@@ -18,5 +18,9 @@
     <string name="search_into">Adding to %1$s</string>
     <string name="search_the_list">the list</string>
     <string name="search_add_to_list">Add %1$s to %2$s</string>
+    <string name="search_for_row">“%1$s” in your import. Choose the title it means.</string>
+    <string name="search_row_name">%1$s (%2$d)</string>
+    <string name="search_choose">Choose this title</string>
+    <string name="search_not_matched">%1$s could not be matched to that row. Try again.</string>
     <string name="search_open">Open its page</string>
 </resources>

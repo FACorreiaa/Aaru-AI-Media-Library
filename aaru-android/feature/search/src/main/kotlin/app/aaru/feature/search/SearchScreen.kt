@@ -88,6 +88,17 @@ internal fun SearchScreen(
                         Modifier.padding(horizontal = AaruSpace.large, vertical = AaruSpace.xsmall)
                     )
                 }
+                state.row?.let {
+                    val name = if (it.year == null) {
+                        it.title
+                    } else {
+                        stringResource(R.string.search_row_name, it.title, it.year)
+                    }
+                    Muted(
+                        stringResource(R.string.search_for_row, name),
+                        Modifier.padding(horizontal = AaruSpace.large, vertical = AaruSpace.xsmall)
+                    )
+                }
                 ChoiceStrip(
                     choices = listOf(Choice<MediaKind?>(null, stringResource(Design.string.kind_all))) +
                         MediaKind.entries.map { Choice(it, stringResource(it.label)) },
@@ -125,7 +136,7 @@ private fun LazyListScope.results(state: SearchState, on: SearchCallbacks) {
     if (state.incomplete) {
         item("incomplete") { Note(state.notice ?: stringResource(R.string.search_incomplete), AaruTheme.colors.muted) }
     }
-    items(state.hits, key = { it.key }, contentType = { "hit" }) { HitRow(it, state.into, on) }
+    items(state.hits, key = { it.key }, contentType = { "hit" }) { HitRow(it, state, on) }
     when {
         state.query.kind == null && state.query.asks && (!state.searching || state.hits.isNotEmpty()) ->
             item("elsewhere") { SearchElsewhere(state.query.text, state.nothingFound, on.onKind) }
