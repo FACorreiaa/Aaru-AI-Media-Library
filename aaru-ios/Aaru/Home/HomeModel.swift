@@ -27,6 +27,8 @@ final class HomeModel {
     private(set) var unfinished: [UnfinishedEntry] = []
     private(set) var counts: LibraryCounts?
     private(set) var weekStats: Stats?
+    /// What is left of each title in progress and what airs next, by item (HOME-001).
+    private(set) var watchingFacts: [String: WatchingItem] = [:]
     /// The recap of the moment, once it has something to play (`loadOfferedRecap`).
     var offeredRecap: RecapPeriod?
     /// Trending and this-season rows, the same for everyone. Below the user's own rows, and
@@ -55,6 +57,8 @@ final class HomeModel {
 
     /// Previews only: the Listening row without a shelf behind it.
     @ObservationIgnored private var previewListening: [LibraryRow]?
+    /// Previews only: the phone's lists without a shelf behind them.
+    @ObservationIgnored private(set) var previewWatching: [NowItem]?
 
     @ObservationIgnored let api: Client?
     @ObservationIgnored let library: LibraryModel?
@@ -65,6 +69,7 @@ final class HomeModel {
     @ObservationIgnored private var snapshot: HomeCache.Snapshot?
     /// The library revision the last load started at: a write after it means Home is stale.
     @ObservationIgnored private var loadedRevision: Int?
+    @ObservationIgnored private(set) var loadedAt: Date?
     /// A shelf change arrived while a load was running; run once more when it ends.
     @ObservationIgnored private var reloadQueued = false
 
@@ -100,6 +105,7 @@ final class HomeModel {
         discover: [DiscoverRow] = [],
         listening: [LibraryRow] = [],
         nowPlaying: [NowPlayingItem] = [],
+        watching: [WatchingItem] = [],
         now: Date = .now
     ) {
         self.init(api: nil, library: nil, cache: nil, now: { now })
@@ -107,6 +113,8 @@ final class HomeModel {
         self.discover = discover
         self.nowPlaying = nowPlaying
         previewListening = listening
+        previewWatching = watching.map { NowItem($0.entry) }
+        watchingFacts = Self.byItem(watching)
         hasLoaded = true
     }
 
@@ -123,11 +131,6 @@ final class HomeModel {
 
     // MARK: Loading
 
-    func loadIfNeeded() async {
-        guard !hasLoaded else { return }
-        await load()
-    }
-
     /// The library changed (an add, a tick, a sync). Refetches unless a load already started after
     /// the change; one arriving mid-load runs once more when that load ends. Before the first
     /// load has been tried there is nothing to refresh: that load is on its way.
@@ -137,27 +140,38 @@ final class HomeModel {
             reloadQueued = true
             return
         }
-        await load()
+        await load(syncsShelf: false)
     }
 
-    /// Every part at once. Any one failing keeps whatever is on screen for it; Discover failing
-    /// never touches the user's own rows.
-    func load() async {
+    /// The shelf first, since the phone's lists and Reading are drawn from it, then every part at
+    /// once. Any one failing keeps whatever is on screen for it; Discover failing never touches the
+    /// user's own rows.
+    func load(syncsShelf: Bool = true) async {
         guard let api, !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
+        if syncsShelf {
+            await library?.sync(api: api)
+        }
         repeat {
             reloadQueued = false
             loadedRevision = library?.revision ?? 0
             async let discoverRows = Self.fetchDiscover(api)
             async let stats: Void = loadWeekStats(api)
             async let recap: Void = loadOfferedRecap(api)
+            async let watchingItems = Self.fetchWatching(api)
             async let tonight: Void = tonightFeed.load()
             let coreLoaded = await loadCore(api)
             await (stats, recap, tonight)
             if let rows = await discoverRows {
                 discover = rows
                 cache?.saveDiscover(rows)
+            }
+            // A failure keeps the last facts; the rows themselves are the shelf's.
+            if let items = await watchingItems {
+                library?.refresh(items.map(\.entry))
+                watchingFacts = Self.byItem(items)
+                snapshot?.watching = items
             }
             if let snapshot, let cache {
                 cache.save(snapshot)
@@ -186,16 +200,6 @@ final class HomeModel {
         #endif
     }
 
-    /// Library items playing now: Tonight and Continue watching leave them out.
-    var playingItemIds: Set<String> {
-        Set(nowPlaying.compactMap(\.libraryItemId))
-    }
-
-    private nonisolated static func fetchDiscover(_ api: Client) async -> [DiscoverRow]? {
-        guard case let .ok(response) = try? await api.getDiscover() else { return nil }
-        return try? response.body.json.rows
-    }
-
     /// Up next and the calendar together: the rows that are the user's own. False when they failed.
     private func loadCore(_ api: Client) async -> Bool {
         // The widgets' window: from this week's Monday (or yesterday — a date-only air date is
@@ -218,9 +222,11 @@ final class HomeModel {
                 airing: airingResponse.body.json.items
             )
             next.weekStats = snapshot?.weekStats
+            next.watching = snapshot?.watching
             snapshot = next
             apply(next)
             hasLoaded = true
+            loadedAt = now()
             loadFailed = false
             problem = nil
             return true
@@ -252,6 +258,9 @@ final class HomeModel {
         unfinished = snapshot.upNext.unfinished ?? []
         counts = snapshot.upNext.counts
         weekStats = snapshot.weekStats
+        if let items = snapshot.watching {
+            watchingFacts = Self.byItem(items)
+        }
         let today = CalendarDay(calendar.dateComponents([.year, .month, .day], from: now()))
         upcoming = snapshot.airing
             .filter { !$0.watched && $0.day(in: calendar) >= today }
@@ -308,17 +317,6 @@ final class HomeModel {
             problem = String(localized: "\(Self.notSaved(entry)) Aaru could not reach the server.")
         }
     }
-
-    #if os(iOS)
-        /// Starts the "Now watching" Live Activity for the card's next episode (WID-005).
-        func startWatching(_ entry: ContinueEntry) async {
-            problem = await NowWatchingStart.start(NowWatchingAttributes(
-                libraryItemId: entry.libraryItemId, title: entry.title.title, season: entry.next.season,
-                episode: entry.next.number, episodeName: entry.nextName, posterURL: entry.title.posterUrl,
-                runtimeMinutes: NowWatchingStart.runtime(entry.nextRuntimeMinutes)
-            ))
-        }
-    #endif
 
     /// The optimistic step: next episode in the same season, one fewer left.
     private func advance(_ id: String) {

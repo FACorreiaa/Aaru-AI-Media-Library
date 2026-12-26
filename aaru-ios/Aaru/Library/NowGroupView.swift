@@ -12,20 +12,29 @@ struct NowGroupRoute: Hashable {
 
 /// APP-018 · one Now group on its own page: every title in progress, as big cards (Grid) or dense
 /// rows (List), sorted by the last tick, the next airing (Watching) or A–Z, and narrowed by kind.
-/// Watching carries each show's facts from `GET /v1/library/watching`; anime the user never
-/// touched in Aaru sit apart, collapsed, in the Anime backlog. Matches the web's
+/// Watching carries each show's facts from `GET /v1/library/watching`; imports the user
+/// never touched in Aaru sit apart, collapsed, in the Backlog (APP-019). Matches the web's
 /// `/app/library/now/{group}`.
 struct NowGroupView: View {
     let route: NowGroupRoute
     let library: LibraryModel
     let api: Client?
 
-    @AppStorage("library.now.layout") private var layout = LibraryLayout.grid
+    @AppStorage("library.now.layout") private var layout = Self.defaultLayout
     @State private var kind: MediaKind?
     @State private var sort = NowSort.recent
     @State private var facts: [String: WatchingItem] = [:]
     @State private var showsBacklog: Bool
     @State private var problem: String?
+
+    /// Rows on an iPhone, where one card fills the screen; cards everywhere wider.
+    private static var defaultLayout: LibraryLayout {
+        #if os(iOS)
+            UIDevice.current.userInterfaceIdiom == .phone ? .list : .grid
+        #else
+            .grid
+        #endif
+    }
 
     init(route: NowGroupRoute, library: LibraryModel, api: Client?) {
         self.route = route
@@ -150,7 +159,7 @@ struct NowGroupView: View {
     private func backlogHeader(count: Int) -> some View {
         VStack(alignment: .leading, spacing: AaruSpace.xsmall) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Anime backlog")
+                Text("Backlog")
                     .font(.aaruDisplay(.title2, weight: .semibold))
                     .foregroundStyle(Color(.ink))
                     .accessibilityAddTraits(.isHeader)
@@ -162,7 +171,7 @@ struct NowGroupView: View {
                 .accessibilityHint(showsBacklog ? "Hides the backlog" : "Shows the backlog")
             }
             Text(String(localized: """
-            Anime that came in as watching from an import and that you have not started here. \
+            Titles that came in as watching from an import and that you have not started here. \
             They stay in progress; tick an episode to bring one up.
             """))
             .font(.footnote)
@@ -267,6 +276,7 @@ struct NowGroupView: View {
         guard group == .watching, let api, case let .ok(response) = try? await api.listWatching(),
               let body = try? response.body.json
         else { return }
+        library.refresh(body.items.map(\.entry))
         facts = Dictionary(body.items.map { ($0.entry.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 }

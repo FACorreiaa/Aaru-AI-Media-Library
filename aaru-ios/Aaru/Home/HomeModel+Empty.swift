@@ -11,6 +11,12 @@ extension HomeModel {
             && listening.isEmpty && reading.isEmpty
     }
 
+    /// Nothing for a phone's Home to list: no title under way and nothing airing. It leaves out Plan
+    /// to watch and Unfinished, so either alone still gets Discover's rows.
+    func isPhoneEmpty(_ watching: WatchingList) -> Bool {
+        watching.isEmpty && upcoming.isEmpty && listening.isEmpty && reading.isEmpty
+    }
+
     /// A new account: nothing in the library at all. Unknown counts are not a guess at empty.
     var isBlank: Bool {
         counts?.total == 0

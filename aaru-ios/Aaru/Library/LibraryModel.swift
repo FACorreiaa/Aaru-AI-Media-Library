@@ -238,6 +238,25 @@ final class LibraryModel {
         onWrite?()
     }
 
+    /// Entries just read from another endpoint (`GET /v1/library/watching`). A sync sends an item
+    /// when its row changes, and an episode airing changes none, so what the server derives (the
+    /// next episode, the backlog) goes stale here without this. Never adds an item, never puts back
+    /// one older than a write made here, and leaves `revision` alone: nothing was written.
+    func refresh(_ fresh: [LibraryEntry]) {
+        var changed = false
+        for entry in fresh {
+            guard let held = entries[entry.id], held != entry, held.updatedAt <= entry.updatedAt,
+                  !nowPending.contains(entry.id)
+            else { continue }
+            entries[entry.id] = entry
+            changed = true
+        }
+        if changed {
+            publish()
+            persist()
+        }
+    }
+
     func reset() {
         entries = [:]
         token = nil

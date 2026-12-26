@@ -11,6 +11,8 @@ struct HomeCache {
         /// The last 7 days' numbers for the week strip (GAM-006d). A new key, so an older
         /// build's month numbers are never shown as a week.
         var weekStats: Stats?
+        /// What the phone's lists say about each title in progress (HOME-001).
+        var watching: [WatchingItem]?
     }
 
     let url: URL

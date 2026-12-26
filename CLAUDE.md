@@ -255,9 +255,10 @@ Use these words in code, APIs, and UI:
   text. Steps sit beside membership, never in `list_items`; the list's order still rules inside a step
 - **Shelf** — a *saved query* over library items (`saved_queries`), not membership. Shares a
   renderer with List; never shares a table. Users "pin a shelf" and "add to a list"
-- **Anime backlog** — an anime in progress the user never touched in Aaru: status from an
-  import (not set by hand) and no live tick. It stays `in_progress` but leaves Now for its
-  group page. Derived on the server (`inBacklog`), never stored, never a status (APP-018)
+- **Backlog** — a film, show or anime in progress the user never touched in Aaru: status from an
+  import (not set by hand) and no live tick (every Watching kind since APP-019, owner 2026-12-25;
+  "Anime backlog" before). It stays `in_progress` but leaves Now, Up Next and Tonight for its group
+  page. Not one: a show they had begun whose next episode aired after it was added, or is to come. Derived on the server (`inBacklog`), never stored, never a status (APP-018)
 - **Action** — one journaled, undoable library write, whether the user or the agent made it
 - **Import job** — one run of Trakt or a CSV/list ingest
 - **Chat file** — one file attached to a chat with Aaru (ASK-010), or a paste too long to be a

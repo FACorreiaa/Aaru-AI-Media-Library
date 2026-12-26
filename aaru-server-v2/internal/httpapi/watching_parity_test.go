@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -80,23 +81,67 @@ func TestAnImportedAnimeIsBacklogUntilTheFirstLiveTick(t *testing.T) {
 	assert.Equal(t, "in_progress", body["status"], "the status never moves")
 }
 
-// WatchingTests.notBacklog: an anime set to watching by hand, an imported show and a later import
-// never count as backlog.
-func TestByHandImportedShowsAndLaterImportsAreNotBacklog(t *testing.T) {
+// APP-019 (owner, 2026-12-25): shows are backlog as anime are, and one tap here ends it.
+func TestAnUntouchedImportedShowIsBacklogToo(t *testing.T) {
 	env := newLibEnv(t)
+	tmdb := env.stubShowDaysParity("Severance", false, -30, -23, -16)
+	show := env.importShowParity(tmdb, 1)
+	env.loadEpisodes(show)
+	backlog := func(id string) any { return env.json(http.MethodGet, patchPath(id), nil)["inBacklog"] }
+	upNext := func() []string {
+		items := env.json(http.MethodGet, "/v1/up-next", nil)["continueWatching"].([]any)
+		out := make([]string, 0, len(items))
+		for _, i := range items {
+			out = append(out, strings.ToLower(i.(map[string]any)["libraryItemId"].(string)))
+		}
+		return out
+	}
+	assert.Equal(t, true, backlog(show))
+	assert.Empty(t, upNext())
+	watching := env.json(http.MethodGet, "/v1/library/watching", nil)["items"].([]any)
+	require.Len(t, watching, 1, "the Watching page still has it, to show apart")
+	assert.InDelta(t, 2, watching[0].(map[string]any)["remainingCount"], 0)
+	assert.NotEmpty(t, watching[0].(map[string]any)["latestAiredAt"])
+
+	// A season tick carries no date, and still says the user watches it here.
+	env.addEpisode(show, 2, 1, new(time.Now().Add(-10*24*time.Hour)))
+	env.json(http.MethodPost, patchPath(show)+"/seasons/1/watched", nil)
+	require.Equal(t, "in_progress", env.status(show))
+	assert.Equal(t, false, backlog(show))
+	assert.Equal(t, []string{show}, upNext())
+	env.undo(env.latestAction())
+	assert.Equal(t, true, backlog(show), "Undo takes it back whole")
+
+	// Set to Watching by hand, and started here then imported again.
 	byHand := env.add("show", env.stubShowDaysParity("Dandadan", true, -9, -2), "in_progress")
-	assert.Equal(t, false, env.json(http.MethodGet, patchPath(byHand), nil)["inBacklog"])
-
-	show := env.importShowParity(env.stubShowDaysParity("Severance", false, -30, -23), 1)
-	assert.Equal(t, false, env.json(http.MethodGet, patchPath(show), nil)["inBacklog"])
-
-	// Started in Aaru, then the same title imported again: still active.
-	tmdb := env.stubShowDaysParity("Mushishi", true, -60, -53, -46)
-	started := env.importShowParity(tmdb)
+	assert.Equal(t, false, backlog(byHand))
+	again := env.stubShowDaysParity("Mushishi", true, -60, -53, -46)
+	started := env.importShowParity(again)
 	env.json(http.MethodPut, patchPath(started)+"/episodes/1/1", map[string]any{"watched": true})
-	again := env.importShowParity(tmdb, 1, 2)
-	assert.Equal(t, started, again)
-	assert.Equal(t, false, env.json(http.MethodGet, patchPath(started), nil)["inBacklog"])
+	assert.Equal(t, started, env.importShowParity(again, 1, 2))
+	assert.Equal(t, false, backlog(started))
+}
+
+// APP-019: a show the user had begun before the import is theirs to follow once it has news.
+func TestAnImportedShowWithANewEpisodeIsNotBacklog(t *testing.T) {
+	env := newLibEnv(t)
+	backlog := func(id string) any { return env.json(http.MethodGet, patchPath(id), nil)["inBacklog"] }
+	// One-Punch Man: watched to date, back in two weeks.
+	caughtUp := env.importShowParity(env.stubShowDaysParity("One-Punch Man", true, -300, -293, 15), 1, 2)
+	env.loadEpisodes(caughtUp)
+	assert.Equal(t, false, backlog(caughtUp))
+	env.exec(`UPDATE library_items SET added_at = now() - interval '60 days' WHERE id = $1`, uuid.MustParse(caughtUp))
+	env.exec(`UPDATE show_episodes SET airs_at = now() - interval '1 hour' FROM library_items li
+		WHERE li.id = $1 AND show_episodes.title_id = li.title_id AND episode = 3`, uuid.MustParse(caughtUp))
+	assert.Equal(t, false, backlog(caughtUp), "S1E3 aired after it was added")
+	assert.Len(t, env.json(http.MethodGet, "/v1/up-next", nil)["continueWatching"], 1)
+
+	// Never begun: a new episode is no news.
+	unbegun := env.importShowParity(env.stubShowDaysParity("Detective Conan", true, -300, -1))
+	env.loadEpisodes(unbegun)
+	env.exec(`UPDATE library_items SET added_at = now() - interval '60 days' WHERE id = $1`, uuid.MustParse(unbegun))
+	assert.Equal(t, true, backlog(unbegun))
+	assert.Len(t, env.json(http.MethodGet, "/v1/up-next", nil)["continueWatching"], 1)
 }
 
 // ScheduleTests.pending (CAL-004): the calendar never loads episodes; it counts shows still waiting

@@ -75,6 +75,10 @@ func (s *Server) ListWatching(ctx context.Context, _ api.ListWatchingRequestObje
 		if n := row.Next; n != nil {
 			item.NextName, item.NextRuntimeMinutes = n.NextName, n.NextRuntimeMinutes
 			item.RemainingCount, item.RemainingMinutes = &n.RemainingCount, &n.RemainingMinutes
+			if n.LatestAiredAt != nil {
+				at := apitime.From(*n.LatestAiredAt)
+				item.LatestAiredAt = &at
+			}
 		}
 		items = append(items, item)
 	}

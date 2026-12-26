@@ -150,7 +150,12 @@ extension HomeModel {
 
     /// The Field's line under its heading: "Tuesday evening · 3 in progress · 2 airing today".
     var fieldLine: String {
-        let inProgress = counts?.inProgress ?? 0
+        fieldLine(countsInProgress: true)
+    }
+
+    /// The phone leaves the count out: its lists say what is in progress.
+    func fieldLine(countsInProgress: Bool) -> String {
+        let inProgress = countsInProgress ? counts?.inProgress ?? 0 : 0
         let airing = airingToday.count
         let parts: [String?] = [
             Daypart(hour: calendar.component(.hour, from: now())).heading(on: now()),

@@ -306,6 +306,12 @@ func (s *Service) PrepareProgress(ctx context.Context, watch, unwatch []core.Epi
 		fields.Status = core.StatusInProgress
 		fields.FinishedAt = nil
 	}
+	// A season tick carries no date, so nothing else would say the user watches an imported show
+	// here (InBacklog).
+	if kind == "season" && fields.Status == core.StatusInProgress && !current.StatusByHand {
+		byHand := true
+		fields.StatusByHand = &byHand
+	}
 	ops := []Op{op}
 	if !fields.Equal(current.Fields()) {
 		ops = append(ops, SetFields(id, fields))
