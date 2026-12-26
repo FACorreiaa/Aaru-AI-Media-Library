@@ -13,12 +13,15 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aaru.data.title.TitleWrite
 import app.aaru.rules.watchRegion
+import app.aaru.shelf.AddToListSheet
+import app.aaru.shelf.AddToListViewModel
 import java.util.UUID
 
 /** The page of library item [id]. [onRemoved] is told the title's name once it has left the library. */
 @Composable
 public fun TitleRoute(id: UUID, onBack: () -> Unit, onRemoved: (String) -> Unit, modifier: Modifier = Modifier) {
     val model = hiltViewModel<TitleViewModel, TitleViewModel.Factory> { it.create(id) }
+    val listing = hiltViewModel<AddToListViewModel>()
     val content by model.content.collectAsStateWithLifecycle()
     val toasts = remember { SnackbarHostState() }
     val browser = LocalUriHandler.current
@@ -28,7 +31,7 @@ public fun TitleRoute(id: UUID, onBack: () -> Unit, onRemoved: (String) -> Unit,
     TitleScreen(
         content = content,
         toasts = toasts,
-        on = remember(model, browser, onBack, region) {
+        on = remember(model, listing, browser, onBack, region) {
             TitleCallbacks(
                 onBack = onBack,
                 onRetry = { model.refresh(region) },
@@ -39,6 +42,7 @@ public fun TitleRoute(id: UUID, onBack: () -> Unit, onRemoved: (String) -> Unit,
                     onRate = model::rate,
                     onNote = model::note,
                     onChange = { model.send(TitleWrite.Item(it)) },
+                    onList = { model.listable?.let(listing::open) },
                     onRemove = model::remove
                 ),
                 episodes = EpisodeCallbacks(model::tick, model::mark) { model.mark(season = null) },
@@ -47,4 +51,5 @@ public fun TitleRoute(id: UUID, onBack: () -> Unit, onRemoved: (String) -> Unit,
         },
         modifier = modifier
     )
+    AddToListSheet(listing)
 }

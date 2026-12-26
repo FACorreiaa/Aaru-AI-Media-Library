@@ -59,7 +59,8 @@ internal class SyncedShelf @Inject constructor(
         val stored = disk.withLock { attempt { cache.load() } } ?: return
         synchronized(lock) {
             if (started != session) return
-            entries = stored.entries.associateBy { it.id }
+            // What was written while the disk was read is newer than what the disk held.
+            entries = stored.entries.associateBy { it.id } - unsaved + entries
             token = stored.token
             publish()
         }
@@ -141,21 +142,25 @@ internal class SyncedShelf @Inject constructor(
         current.update { shelf -> shelf.copy(entries = entries.values.sortedByDescending { it.updatedAt }) }
     }
 
-    private suspend fun save() = disk.withLock {
-        val started: Int
-        val everything: Map<UUID, LibraryEntry>
-        val changed: Set<UUID>
-        val upTo: String?
-        synchronized(lock) {
-            started = session
-            everything = entries
-            changed = unsaved.toSet()
-            upTo = token
-            unsaved.clear()
+    private suspend fun save() {
+        // Until then `unsaved` tells what is newer than the disk, and there is no token to keep.
+        loading.join()
+        disk.withLock {
+            val started: Int
+            val everything: Map<UUID, LibraryEntry>
+            val changed: Set<UUID>
+            val upTo: String?
+            synchronized(lock) {
+                started = session
+                everything = entries
+                changed = unsaved.toSet()
+                upTo = token
+                unsaved.clear()
+            }
+            // A full disk costs the cache, not the change. What was not saved goes with the next write.
+            attempt { cache.save(everything, changed, upTo) }
+                ?: synchronized(lock) { if (started == session) unsaved += changed }
         }
-        // A full disk costs the cache, not the change. What was not saved goes with the next write.
-        attempt { cache.save(everything, changed, upTo) }
-            ?: synchronized(lock) { if (started == session) unsaved += changed }
     }
 
     /** Memory is empty when this returns. The disk follows, before anything of the next user's. */

@@ -4,8 +4,8 @@
     <string name="library_search">Search for a title</string>
     <string name="library_show_rows">Show as rows</string>
     <string name="library_show_posters">Show as posters</string>
+    <string name="library_lists">Lists</string>
     <string name="library_filter">Filter your library</string>
-    <string name="library_filter_clear">Clear the filter</string>
     <string name="library_kinds">Kind</string>
     <string name="library_statuses">Status</string>
     <string name="library_offline">Offline. Showing your library from the last sync.</string>

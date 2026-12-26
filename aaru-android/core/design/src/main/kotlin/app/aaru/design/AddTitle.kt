@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,7 +30,7 @@ import app.aaru.rules.addableStatuses
 
 /**
  * The button that adds a title from the catalog, which [look] draws. A tap adds it as planned; holding
- * offers the other statuses, and TalkBack names both.
+ * offers the other statuses, and a list with [onList], and TalkBack names both.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -38,6 +39,7 @@ public fun AddTitle(
     kind: MediaKind,
     onAdd: (LibraryStatus) -> Unit,
     modifier: Modifier = Modifier,
+    onList: (() -> Unit)? = null,
     look: @Composable () -> Unit
 ) {
     var chooses by remember { mutableStateOf(false) }
@@ -71,6 +73,19 @@ public fun AddTitle(
                     }
                 )
             }
+            onList?.let { open ->
+                AddToListItem {
+                    chooses = false
+                    open()
+                }
+            }
         }
     }
+}
+
+/** "Add to a list…", apart from the statuses above it: a title on a list is not in the library for it. */
+@Composable
+public fun AddToListItem(onClick: () -> Unit) {
+    HorizontalDivider(color = AaruTheme.colors.line)
+    DropdownMenuItem(text = { Text(stringResource(R.string.add_to_list)) }, onClick = onClick)
 }

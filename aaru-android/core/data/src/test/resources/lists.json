@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "createdAt": "2026-12-25T22:07:53Z",
+      "id": "DD713E96-6807-4F48-BF2E-BC9B2FB3505E",
+      "itemCount": 7,
+      "name": "Hickman’s Marvel, in order",
+      "updatedAt": "2026-12-25T22:07:53Z"
+    },
+    {
+      "createdAt": "2026-12-25T22:07:53Z",
+      "id": "F9A84A4E-DCB7-4099-A1E9-1ABB9A6E849F",
+      "itemCount": 6,
+      "name": "Friday nights",
+      "updatedAt": "2026-12-25T22:07:53Z"
+    },
+    {
+      "createdAt": "2026-12-25T22:07:53Z",
+      "id": "E64553BC-8E33-42FF-8B69-355E15CBBB2F",
+      "itemCount": 0,
+      "name": "Book club",
+      "updatedAt": "2026-12-25T22:07:53Z"
+    }
+  ]
+}

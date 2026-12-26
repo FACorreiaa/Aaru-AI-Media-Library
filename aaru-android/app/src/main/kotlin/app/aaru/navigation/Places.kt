@@ -11,8 +11,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data object Tabs : NavKey
 
+/** What is found is added to the library, or to the [list] with that UUID. */
 @Serializable
-internal data object Search : NavKey
+internal data class Search(val list: String? = null) : NavKey
 
 /** A tab's first screen. */
 @Serializable
@@ -29,6 +30,14 @@ internal data class CatalogTitle(val hit: String) : NavKey {
 
     fun read(): CatalogHit = AaruJson.decodeFromString(hit)
 }
+
+/** Every list the user has, over whichever tab it was opened from. */
+@Serializable
+internal data object ListsPage : NavKey
+
+/** One list. [id] is a UUID. */
+@Serializable
+internal data class ListPage(val id: String) : NavKey
 
 /** Every library write, with Undo. */
 @Serializable

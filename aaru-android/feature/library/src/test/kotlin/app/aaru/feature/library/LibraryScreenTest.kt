@@ -13,13 +13,16 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.ShowProgress
@@ -94,7 +97,8 @@ class LibraryScreenTest {
     fun `a book asks for its page, numbers only`() {
         val steps = mutableListOf<NowWrite>()
         library(LibraryCallbacks(titles = TitleCallbacks(onStep = { _, step -> steps += step })))
-        compose.onNodeWithText("Update page").performScrollTo().performClick()
+        compose.onRoot().performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.5f) }
+        compose.onNodeWithText("Update page").performClick()
         compose.onNodeWithText("Save").assertIsNotEnabled()
         val field = compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog()))
         field.performTextReplacement("12a")
@@ -108,16 +112,27 @@ class LibraryScreenTest {
     @Test
     fun `the backlog's line and a group's page name what they open`() {
         val opened = mutableListOf<Pair<NowGroup, Boolean>>()
-        library(LibraryCallbacks(onGroup = { group, _, backlog -> opened += group to backlog }))
+        library(LibraryCallbacks(LibraryPlaces(onGroup = { group, _, backlog -> opened += group to backlog })))
         tap("1 anime in your backlog")
         assertEquals(listOf(NowGroup.Watching to true), opened)
+    }
+
+    @Test
+    fun `the lists are one tap away, and so is putting a title on one`() {
+        val did = mutableListOf<String>()
+        val titles = TitleCallbacks(onList = { did += it.title.title })
+        library(LibraryCallbacks(LibraryPlaces(onLists = { did += "lists" }), titles = titles))
+        tap("Lists")
+        compose.onAllNodesWithText("Severance").onFirst().performTouchInput { longClick() }
+        tap("Add to a list…")
+        assertEquals(listOf("lists", "Severance"), did)
     }
 
     @Test
     fun `removing asks first`() {
         val removed = mutableListOf<String>()
         val title = ShelfTitle(arrival, MediaKind.Film)
-        show { TitleSheet(title, false, {}, { removed += arrival.title.title }, {}) }
+        show { TitleSheet(title, false, {}, {}, { removed += arrival.title.title }, {}) }
         tap("Remove from library…")
         assertEquals(emptyList<String>(), removed)
         tap("Remove")
@@ -126,7 +141,7 @@ class LibraryScreenTest {
 
     @Test
     fun `a book is not offered as watched`() {
-        show { TitleSheetContent(ShelfTitle(dune, MediaKind.Book), false, {}, {}) }
+        show { TitleSheetContent(ShelfTitle(dune, MediaKind.Book), false, {}, {}, {}) }
         compose.onNodeWithText("Mark watched").assertDoesNotExist()
         compose.onNodeWithText("43%", substring = true).assertExists()
     }

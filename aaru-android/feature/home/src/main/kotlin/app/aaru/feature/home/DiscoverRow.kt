@@ -43,12 +43,19 @@ internal fun DiscoverRowOf(shelf: DiscoverShelf, sizes: CardSizes, on: HomeCallb
             card,
             sizes.poster,
             onOpen = { card.item?.let(on.to.onOpen) ?: on.to.onHit(card.hit) },
-            onAdd = { on.onAdd(Adding(card.hit, card.kind, it)) }
+            onAdd = { on.discover.onAdd(Adding(card.hit, card.kind, it)) },
+            onList = { on.discover.onList(card.hit) }
         )
     }
 
 @Composable
-private fun HitCard(card: DiscoverCard, width: Dp, onOpen: () -> Unit, onAdd: (LibraryStatus) -> Unit) {
+private fun HitCard(
+    card: DiscoverCard,
+    width: Dp,
+    onOpen: () -> Unit,
+    onAdd: (LibraryStatus) -> Unit,
+    onList: () -> Unit
+) {
     val hit = card.hit
     Box(Modifier.width(width)) {
         Column(
@@ -64,7 +71,7 @@ private fun HitCard(card: DiscoverCard, width: Dp, onOpen: () -> Unit, onAdd: (L
             CardName(hit.title, Modifier.padding(top = 2.dp))
             hit.byline?.let { Muted(it, small = true, lines = 1) }
         }
-        Corner(card, onAdd, Modifier.align(Alignment.TopEnd))
+        Corner(card, onAdd, onList, Modifier.align(Alignment.TopEnd))
     }
 }
 
@@ -79,7 +86,7 @@ private fun chipWords(card: DiscoverCard): String? = when {
 
 /** Add, on its way, or in the library. */
 @Composable
-private fun Corner(card: DiscoverCard, onAdd: (LibraryStatus) -> Unit, modifier: Modifier) {
+private fun Corner(card: DiscoverCard, onAdd: (LibraryStatus) -> Unit, onList: () -> Unit, modifier: Modifier) {
     val colors = AaruTheme.colors
     val adding = stringResource(Design.string.adding)
     val disc = Modifier
@@ -110,7 +117,7 @@ private fun Corner(card: DiscoverCard, onAdd: (LibraryStatus) -> Unit, modifier:
             }
         }
 
-        else -> AddTitle(card.hit.title, card.kind, onAdd, modifier) {
+        else -> AddTitle(card.hit.title, card.kind, onAdd, modifier, onList) {
             Box(disc, contentAlignment = Alignment.Center) {
                 Icon(
                     painterResource(Design.drawable.ic_add),

@@ -17,6 +17,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
+import app.aaru.shelf.AddToListSheet
+import app.aaru.shelf.AddToListViewModel
+import app.aaru.shelf.Listable
 import app.aaru.shelf.SaidToasts
 import java.util.UUID
 
@@ -26,15 +29,13 @@ import java.util.UUID
  */
 @Composable
 public fun LibraryRoute(
-    onSearch: () -> Unit,
-    onGroup: (NowGroup, MediaKind?, backlog: Boolean) -> Unit,
-    onOpen: (UUID) -> Unit,
-    onHistory: () -> Unit,
+    places: LibraryPlaces,
     modifier: Modifier = Modifier,
     asked: LibraryStatus? = null,
     onAsked: () -> Unit = {}
 ) {
     val model = hiltViewModel<LibraryViewModel>()
+    val listing = hiltViewModel<AddToListViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val words = rememberTextFieldState()
     val toasts = remember { SnackbarHostState() }
@@ -48,23 +49,29 @@ public fun LibraryRoute(
     }
     LaunchedEffect(words, model) { snapshotFlow { words.text.toString() }.collect(model::type) }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.refresh() }
-    SaidToasts(model.said, toasts, model::undo, onHistory)
+    SaidToasts(model.said, toasts, model::undo, places.onHistory)
     LibraryScreen(
         state = state,
         words = words,
         toasts = toasts,
-        on = remember(model, onSearch, onGroup, onOpen) {
+        on = remember(model, listing, places) {
             LibraryCallbacks(
-                onSearch = onSearch,
+                to = places,
                 onRefresh = model::refresh,
                 onRows = model::showRows,
-                onGroup = onGroup,
                 filter = FilterCallbacks(model::choose, model::choose),
-                titles = TitleCallbacks({ onOpen(it.id) }, model::step, model::markWatched, model::remove)
+                titles = TitleCallbacks(
+                    onOpen = { places.onOpen(it.id) },
+                    onStep = model::step,
+                    onMarkWatched = model::markWatched,
+                    onList = { listing.open(Listable(it.title)) },
+                    onRemove = model::remove
+                )
             )
         },
         modifier = modifier
     )
+    AddToListSheet(listing)
 }
 
 /** One Now group's own page (APP-018). */

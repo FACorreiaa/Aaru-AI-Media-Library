@@ -12,6 +12,7 @@ import app.aaru.data.di.DefaultDispatcher
 import app.aaru.data.home.Home
 import app.aaru.data.library.Library
 import app.aaru.data.library.NowWrite
+import app.aaru.data.lists.Lists
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowItem
 import app.aaru.rules.Pick
@@ -42,6 +43,7 @@ import kotlinx.coroutines.launch
 internal class HomeViewModel @Inject constructor(
     private val home: Home,
     private val library: Library,
+    private val lists: Lists,
     private val actions: LibraryActions,
     private val clock: Clock,
     @DefaultDispatcher computation: CoroutineDispatcher
@@ -53,9 +55,10 @@ internal class HomeViewModel @Inject constructor(
             home.parts,
             library.shelf.map { it.entries }.distinctUntilChanged(),
             actions.pending,
-            opened
-        ) { parts, entries, pending, opened ->
-            homeState(parts, entries, pending, ZonedDateTime.now(clock), opened)
+            opened,
+            lists.index
+        ) { parts, entries, pending, opened, lists ->
+            homeState(parts, entries, pending, ZonedDateTime.now(clock), opened, lists.lists.orEmpty())
         }.flowOn(computation)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MILLIS), HomeState(ZonedDateTime.now(clock)))
 
@@ -64,11 +67,13 @@ internal class HomeViewModel @Inject constructor(
     /** While Home is on screen: it is read again when it comes into view and when the library changes, if it has to be. */
     suspend fun follow(): Unit = coroutineScope {
         launch { library.sync() }
+        launch { lists.refresh() }
         library.shelf.map { it.changes }.distinctUntilChanged().collect { home.refresh() }
     }
 
     fun refresh() {
         viewModelScope.launch { library.sync() }
+        viewModelScope.launch { lists.refresh() }
         viewModelScope.launch { home.refresh(asked = true) }
     }
 

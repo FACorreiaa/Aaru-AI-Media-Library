@@ -48,6 +48,7 @@ import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.TitleDetail
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.AddToListItem
 import app.aaru.design.BETWEEN
 import app.aaru.design.LoadFailed
 import app.aaru.design.Muted
@@ -92,7 +93,7 @@ internal fun CatalogScreen(
                 verticalArrangement = Arrangement.spacedBy(AaruSpace.large)
             ) {
                 Header(page)
-                AddRow(page, on.onAdd)
+                AddRow(page, on.onAdd, on.onList)
                 Rest(page, on.onRetry)
             }
         }
@@ -152,9 +153,9 @@ private fun seasonWords(title: TitleDetail): String? {
         pluralStringResource(R.plurals.episodes, episodes, episodes)
 }
 
-/** One tap plans it. The other statuses are one more tap away. */
+/** One tap plans it. The other statuses, and a list, are one more tap away. */
 @Composable
-private fun AddRow(page: CatalogPage, onAdd: (LibraryStatus) -> Unit) {
+private fun AddRow(page: CatalogPage, onAdd: (LibraryStatus) -> Unit, onList: () -> Unit) {
     var chooses by remember { mutableStateOf(false) }
     val from = if (page.kind == MediaKind.Music) Alignment.CenterHorizontally else Alignment.Start
     FlowRow(
@@ -194,6 +195,10 @@ private fun AddRow(page: CatalogPage, onAdd: (LibraryStatus) -> Unit) {
                             onAdd(status)
                         }
                     )
+                }
+                AddToListItem {
+                    chooses = false
+                    onList()
                 }
             }
         }

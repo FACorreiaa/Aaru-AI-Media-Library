@@ -5,11 +5,17 @@ import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.rules.NowGroup
 import java.util.UUID
 
-/** Where Home leads. [onLibrary] opens the library, on one status or as it was. */
+/** Where Home leads. [onList] opens one list, or with null all of them. */
 public class HomePlaces(
     public val onOpen: (UUID) -> Unit = {},
     public val onHit: (CatalogHit) -> Unit = {},
     public val onGroup: (NowGroup) -> Unit = {},
+    public val onList: (UUID?) -> Unit = {},
+    public val beyond: BeyondHome = BeyondHome()
+)
+
+/** Out of the Home tab. [onLibrary] opens the library, on one status or as it was. */
+public class BeyondHome(
     public val onLibrary: (LibraryStatus?) -> Unit = {},
     public val onCalendar: () -> Unit = {},
     public val onSearch: () -> Unit = {}

@@ -81,7 +81,8 @@ internal fun LibraryScreen(
                         stringResource(R.string.library_empty_title),
                         stringResource(R.string.library_empty_body)
                     ) {
-                        TextButton(on.onSearch) { Text(stringResource(R.string.library_empty_search)) }
+                        TextButton(on.to.onSearch) { Text(stringResource(R.string.library_empty_search)) }
+                        TextButton(on.to.onLists) { Text(stringResource(R.string.library_lists)) }
                     }
                 }
 
@@ -100,6 +101,7 @@ internal fun LibraryScreen(
             ShelfTitle(entry, kind),
             pending = entry.id in state.pending,
             onMarkWatched = { on.titles.onMarkWatched(entry) },
+            onList = { on.titles.onList(entry) },
             onRemove = { on.titles.onRemove(entry) },
             onClose = { opened = null }
         )
@@ -119,7 +121,7 @@ private fun LibraryBar(state: LibraryState, on: LibraryCallbacks) {
         },
         actions = {
             RowsButton(state.showsRows, on.onRows)
-            IconButton(on.onSearch) {
+            IconButton(on.to.onSearch) {
                 Icon(painterResource(Design.drawable.ic_search), stringResource(R.string.library_search))
             }
         },
