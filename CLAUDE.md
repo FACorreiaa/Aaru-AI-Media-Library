@@ -196,7 +196,10 @@ Use these words in code, APIs, and UI:
   Plan to listen / Listening / Listened / Dropped, no kind Planned / In progress / Finished /
   Dropped; `on_hold` reads On hold for every kind. On hold is paused on purpose (LIB-007, owner
   2026-10-25): left off Now, Up Next, Tonight, the week and airing alerts, counted in stats and
-  status counts, and a new tick or reading position moves it back to `in_progress`
+  status counts, and a new tick or reading position moves it back to `in_progress`. A show is
+  `in_progress` only while something is left to watch or an episode has an air date ahead
+  (PROG-008, owner 2026-12-25): fully watched and nothing dated is `finished`, running or not, and
+  a dated new episode brings it back; a season with no episodes is not news
 - **Album** — one MusicBrainz release group of type Album or EP: the tracked unit of music.
   Status, rating and notes only; its tracklist is catalog data, never ticked
 - **Manga** — one AniList work of type MANGA (manga, manhwa, manhua, one-shot, light novel):

@@ -258,7 +258,7 @@ func TestStatusTransitions(t *testing.T) { // PROG-003
 
 	running := env.add("show", env.stubShow("Running", catalog.StatusReturning, 1, 3, false))
 	caughtUp := env.json(http.MethodPost, patchPath(running)+"/seasons/1/watched", nil)
-	assert.Equal(t, "in_progress", caughtUp["status"])
+	assert.Equal(t, "finished", caughtUp["status"], "running or not, once nothing is left (PROG-008)")
 	assert.NotContains(t, caughtUp["progress"].(map[string]any), "nextEpisode")
 }
 
@@ -468,8 +468,9 @@ func TestPatchFinishedOnAShowIsTheWholeShow(t *testing.T) { // PROG-005
 
 func TestCaughtUpRunningShowWatchedFinishes(t *testing.T) { // PROG-005, owner 2026-10-30
 	env := newLibEnv(t)
-	id := env.add("show", env.stubShow("Airing", catalog.StatusReturning, 1, 3, false))
-	env.json(http.MethodPost, patchPath(id)+"/seasons/1/watched", nil)
+	// Its newest episode aired two days ago, so the season tick alone leaves it Watching (PROG-008).
+	id := env.add("show", env.stubShowDaysParity("Airing", false, -16, -9, -2))
+	require.Equal(t, "in_progress", env.json(http.MethodPost, patchPath(id)+"/seasons/1/watched", nil)["status"])
 	before := env.actionCount()
 	reply := env.json(http.MethodPatch, patchPath(id), map[string]any{"status": "finished"})
 	assert.Equal(t, "finished", reply["status"], "every aired episode already ticked: Watched still moves it")
@@ -524,7 +525,7 @@ func TestFinishedShowReopensWhenANewEpisodeAirs(t *testing.T) { // owner 2026-10
 	assert.Equal(t, before, env.actionCount(), "not a user's write: nothing to undo")
 }
 
-func TestFinishedShowReopensWhenMoreIsAnnounced(t *testing.T) { // PROG-007, owner 2026-12-20
+func TestFinishedShowReopensOnceAnEpisodeHasADate(t *testing.T) { // PROG-008, owner 2026-12-25
 	env := newLibEnv(t)
 	future := time.Now().Add(200 * 24 * time.Hour)
 
@@ -535,11 +536,11 @@ func TestFinishedShowReopensWhenMoreIsAnnounced(t *testing.T) { // PROG-007, own
 	assert.Equal(t, 1, env.reopen(time.Now()))
 	assert.Equal(t, "in_progress", env.status(dated))
 
-	// S7 listed with no episodes yet.
+	// A season listed with no episodes yet is not news (True Detective S5).
 	empty := env.add("show", env.stubShow("Empty season", catalog.StatusReturning, 2, 2, false), "finished")
 	env.exec(`UPDATE titles SET latest_season = 3 FROM library_items li WHERE li.title_id = titles.id AND li.id = $1`,
 		uuid.MustParse(empty))
-	// S3 episodes listed with no date.
+	// Nor is one whose episodes have no date, until they get one.
 	undated := env.add("show", env.stubShow("Undated", catalog.StatusReturning, 2, 2, false), "finished")
 	env.addEpisode(undated, 3, 1, nil)
 	// Undated episodes on an ended show, and an old undated one before aired episodes: nothing new.
@@ -553,8 +554,12 @@ func TestFinishedShowReopensWhenMoreIsAnnounced(t *testing.T) { // PROG-007, own
 	dropped := env.add("show", env.stubShow("Dropped", catalog.StatusReturning, 2, 2, false), "dropped")
 	env.addEpisode(dropped, 3, 1, &future)
 
-	assert.Equal(t, 2, env.reopen(time.Now()))
-	assert.Equal(t, "in_progress", env.status(empty))
+	assert.Zero(t, env.reopen(time.Now()))
+	assert.Equal(t, "finished", env.status(empty))
+	assert.Equal(t, "finished", env.status(undated))
+	env.exec(`UPDATE show_episodes SET airs_at = $2 FROM library_items li
+		WHERE li.id = $1 AND show_episodes.title_id = li.title_id AND season = 3`, uuid.MustParse(undated), future)
+	assert.Equal(t, 1, env.reopen(time.Now()))
 	assert.Equal(t, "in_progress", env.status(undated))
 	assert.Equal(t, "finished", env.status(ended))
 	assert.Equal(t, "finished", env.status(gap))

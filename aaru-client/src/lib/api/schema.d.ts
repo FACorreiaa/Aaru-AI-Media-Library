@@ -2492,7 +2492,7 @@ export interface paths {
     }
     get?: never
     put?: never
-    /** Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while more is to come: an episode still to air or a season the catalog lists with no episodes yet (PROG-007). 422 for anything but a show. */
+    /** Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while an episode it has not ticked has an air date ahead (PROG-008). 422 for anything but a show. */
     post: operations['markShowWatched']
     delete?: never
     options?: never
@@ -5517,7 +5517,7 @@ export interface components {
       status?: components['schemas']['LibraryStatus']
     }
     LibraryItemPatch: {
-      /** @description `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with more to come (an episode still to air, a season the catalog lists) or a manga still releasing is answered as in progress (PROG-007). */
+      /** @description `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with an episode dated ahead, or a manga still releasing, is answered as in progress (PROG-007, PROG-008), and `in_progress` on a show with nothing left to watch and nothing dated is answered as finished. */
       status?: components['schemas']['LibraryStatus']
       /** @description 0–10 in 0.5 steps. 0 is a score; clear `rating` to leave the title not rated. */
       rating?: number

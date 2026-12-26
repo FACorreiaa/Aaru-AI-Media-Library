@@ -218,7 +218,7 @@ func (s *Service) PrepareSeason(ctx context.Context, show ShowContext, season in
 
 // PrepareShowWatched (PROG-005) is the whole show watched, as one action. Every aired regular
 // episode is ticked, undated (the journal kind "show"), and the show finishes, running or not
-// (owner, 2026-10-30). A show with more to come, aired or announced, moves back to in progress
+// (owner, 2026-10-30). A show with a dated episode still to come moves back to in progress
 // as soon as the write commits (Store.Committed, PROG-007). patch carries any other fields of the
 // same tap (its status is the reason for this write and is not applied as such). Nil when nothing
 // would change.
@@ -265,9 +265,10 @@ func (s *Service) PrepareShowWatched(ctx context.Context, show ShowContext, patc
 }
 
 // PrepareProgress is an episode op together with the status it implies, as one action: the first
-// tick moves wishlist → in progress, and a new tick resumes an on-hold item (LIB-007); watching
-// every aired episode of an ended or canceled show finishes it. A running show never
-// auto-finishes. base replaces the entry's fields as the starting point when set.
+// tick moves wishlist → in progress, and a new tick resumes an on-hold item (LIB-007); a tick that
+// leaves nothing to watch and nothing coming finishes the show, running or not (PROG-008,
+// ShowContext.CaughtUp), and unticking an aired episode of a finished show puts it back in
+// progress. base replaces the entry's fields as the starting point when set.
 func (s *Service) PrepareProgress(ctx context.Context, watch, unwatch []core.EpisodeKey, show ShowContext, base *ItemFields, kind, summary string) (PreparedWrite, error) {
 	current := show.Entry
 	id := current.Item.ID
@@ -279,7 +280,11 @@ func (s *Service) PrepareProgress(ctx context.Context, watch, unwatch []core.Epi
 	for _, k := range watch {
 		watched[k] = true
 	}
+	var unticked []core.EpisodeKey
 	for _, k := range unwatch {
+		if watched[k] {
+			unticked = append(unticked, k)
+		}
 		delete(watched, k)
 	}
 	fields := current.Fields()
@@ -292,20 +297,14 @@ func (s *Service) PrepareProgress(ctx context.Context, watch, unwatch []core.Epi
 	if fields.Status == core.StatusOnHold && len(watch) > 0 {
 		fields.Status = core.StatusInProgress
 	}
-	airedRegular, allWatched := 0, true
-	for _, ep := range show.Episodes {
-		if ep.Season <= 0 || !HasAired(ep, show.Status, s.now()) {
-			continue
-		}
-		airedRegular++
-		if !watched[core.EpisodeKey{Season: ep.Season, Episode: ep.Episode}] {
-			allWatched = false
-		}
-	}
-	if airedRegular > 0 && allWatched && endedOrCanceled(show.Status) && fields.Status != core.StatusFinished {
+	switch caughtUp := show.CaughtUp(watched, s.now()); {
+	case caughtUp && fields.Status != core.StatusFinished:
 		fields.Status = core.StatusFinished
 		now := s.now()
 		fields.FinishedAt = &now
+	case !caughtUp && base == nil && fields.Status == core.StatusFinished && show.anyAired(unticked, s.now()):
+		fields.Status = core.StatusInProgress
+		fields.FinishedAt = nil
 	}
 	ops := []Op{op}
 	if !fields.Equal(current.Fields()) {

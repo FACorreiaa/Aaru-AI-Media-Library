@@ -867,7 +867,7 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/library/items/{id}/seasons/{season}/watched`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/seasons/{season}/watched/post(markSeasonWatched)`.
     func markSeasonWatched(_ input: Operations.MarkSeasonWatched.Input) async throws -> Operations.MarkSeasonWatched.Output
-    /// Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while more is to come: an episode still to air or a season the catalog lists with no episodes yet (PROG-007). 422 for anything but a show.
+    /// Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while an episode it has not ticked has an air date ahead (PROG-008). 422 for anything but a show.
     ///
     /// - Remark: HTTP `POST /v1/library/items/{id}/watched`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/watched/post(markShowWatched)`.
@@ -3240,7 +3240,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while more is to come: an episode still to air or a season the catalog lists with no episodes yet (PROG-007). 422 for anything but a show.
+    /// Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while an episode it has not ticked has an air date ahead (PROG-008). 422 for anything but a show.
     ///
     /// - Remark: HTTP `POST /v1/library/items/{id}/watched`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/watched/post(markShowWatched)`.
@@ -13038,7 +13038,7 @@ public enum Components {
         }
         /// - Remark: Generated from `#/components/schemas/LibraryItemPatch`.
         public struct LibraryItemPatch: Codable, Hashable, Sendable {
-            /// `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with more to come (an episode still to air, a season the catalog lists) or a manga still releasing is answered as in progress (PROG-007).
+            /// `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with an episode dated ahead, or a manga still releasing, is answered as in progress (PROG-007, PROG-008), and `in_progress` on a show with nothing left to watch and nothing dated is answered as finished.
             ///
             /// - Remark: Generated from `#/components/schemas/LibraryItemPatch/status`.
             public var status: Components.Schemas.LibraryStatus?
@@ -13080,7 +13080,7 @@ public enum Components {
             /// Creates a new `LibraryItemPatch`.
             ///
             /// - Parameters:
-            ///   - status: `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with more to come (an episode still to air, a season the catalog lists) or a manga still releasing is answered as in progress (PROG-007).
+            ///   - status: `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with an episode dated ahead, or a manga still releasing, is answered as in progress (PROG-007, PROG-008), and `in_progress` on a show with nothing left to watch and nothing dated is answered as finished.
             ///   - rating: 0–10 in 0.5 steps. 0 is a score; clear `rating` to leave the title not rated.
             ///   - notes:
             ///   - isOwned:
@@ -41520,7 +41520,7 @@ public enum Operations {
             }
         }
     }
-    /// Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while more is to come: an episode still to air or a season the catalog lists with no episodes yet (PROG-007). 422 for anything but a show.
+    /// Mark a whole show watched (PROG-005): every aired regular episode, as one undoable action with the watch dates unknown, so the Recap and Insights do not count them as today. The show becomes finished, and moves back to in progress, in this reply, while an episode it has not ticked has an air date ahead (PROG-008). 422 for anything but a show.
     ///
     /// - Remark: HTTP `POST /v1/library/items/{id}/watched`.
     /// - Remark: Generated from `#/paths//v1/library/items/{id}/watched/post(markShowWatched)`.

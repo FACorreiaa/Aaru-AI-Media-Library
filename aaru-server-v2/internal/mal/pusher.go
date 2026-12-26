@@ -30,12 +30,14 @@ type Pusher struct {
 }
 
 // Share is one entry's share of a show: its ticks, its episodes when known, whether it is the
-// show's first entry, and whether any of its episodes is still to air.
+// show's first entry, whether any of its episodes is still to air, and whether it has no tick in a
+// show that has some elsewhere.
 type Share struct {
-	Ticks    int
-	Total    *int
-	IsFirst  bool
-	IsAiring bool
+	Ticks     int
+	Total     *int
+	IsFirst   bool
+	IsAiring  bool
+	IsSkipped bool
 }
 
 // Target is one MAL entry an Aaru show stands for. Season nil: an anime that is not a TMDB show,
@@ -240,7 +242,10 @@ func (p *Pusher) pushWith(ctx context.Context, due PushDue, token string, now ti
 					isAiring = true
 				}
 			}
-			share := Share{Ticks: count, IsFirst: index == 0, IsAiring: isAiring}
+			share := Share{
+				Ticks: count, IsFirst: index == 0, IsAiring: isAiring,
+				IsSkipped: count == 0 && len(ticks[ps.entry.Item.ID]) > 0,
+			}
 			if total > 0 {
 				share.Total = &total
 			}
@@ -328,7 +333,9 @@ func Targets(title core.Title, tmdbMappings []catalog.AnimeMapping, anilistMappi
 // State is what one MAL entry should say, or nil when Aaru has nothing to say about it (a later
 // season nobody started). Only the first entry carries a show's plan or a drop with no ticks, so
 // planning a show does not add every season to MAL. A season still airing is never completed: in
-// a show finished before that season aired, it goes as one in progress. On hold is Aaru's own
+// a show finished before that season aired, it goes as one in progress. Nor is a season with no
+// tick in a finished show that has some elsewhere (PROG-008): an anime Watched for its first season
+// says nothing about the next ones. On hold is Aaru's own
 // status (LIB-007), sent as MAL's on hold.
 func State(malID string, item core.LibraryItem, share Share) *EntryState {
 	ticks, total, isFirst := share.Ticks, share.Total, share.IsFirst
@@ -346,6 +353,9 @@ func State(malID string, item core.LibraryItem, share Share) *EntryState {
 	}
 	switch status {
 	case core.StatusFinished:
+		if share.IsSkipped {
+			return nil
+		}
 		if total != nil {
 			return state(Completed, *total)
 		}

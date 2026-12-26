@@ -24,7 +24,7 @@ import kotlinx.serialization.Contextual
 /**
  * 
  *
- * @param status `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with more to come (an episode still to air, a season the catalog lists) or a manga still releasing is answered as in progress (PROG-007).
+ * @param status `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with an episode dated ahead, or a manga still releasing, is answered as in progress (PROG-007, PROG-008), and `in_progress` on a show with nothing left to watch and nothing dated is answered as finished.
  * @param rating 0–10 in 0.5 steps. 0 is a score; clear `rating` to leave the title not rated.
  * @param notes 
  * @param isOwned 
@@ -38,7 +38,7 @@ import kotlinx.serialization.Contextual
 
 public data class LibraryItemPatch (
 
-    /* `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with more to come (an episode still to air, a season the catalog lists) or a manga still releasing is answered as in progress (PROG-007). */
+    /* `finished` on a show marks the whole show watched, as `POST …/watched` does (PROG-005). A show with an episode dated ahead, or a manga still releasing, is answered as in progress (PROG-007, PROG-008), and `in_progress` on a show with nothing left to watch and nothing dated is answered as finished. */
     @Contextual @SerialName(value = "status")
     val status: LibraryStatus? = null,
 

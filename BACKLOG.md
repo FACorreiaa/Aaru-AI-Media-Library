@@ -2117,6 +2117,7 @@ whose finale has aired plus every episode watched reports `nextEpisode == nil` w
 flipping status on its own.
 
 **Decided 2026-10-09:** yes for shows TMDB reports as `Ended`/`Canceled`, no otherwise.
+Replaced by PROG-008 (owner, 2026-12-25): a running show with nothing left finishes too.
 
 ### PROG-004 · Book progress · S
 **Needs:** LIB-003.
@@ -2143,6 +2144,9 @@ unticked, and this week's Insights does not move.
 
 ### PROG-007 · Watching means more to come · M · owner, 2026-12-20
 **Needs:** PROG-005, MNG-001.
+**Narrowed by PROG-008 (owner, 2026-12-25):** B's undated episodes and all of C no longer reopen a
+show; a dated episode does. A and D stand. What follows is the rule as first shipped.
+
 A finished item with more to come is `in_progress` again (Watching, Reading). The owner marked
 *Slow Horses* Watched after six seasons; season 7 is announced, so it should read Watching. This
 widens PROG-005's reopen from "a new episode aired" to "the catalog lists more":
@@ -2176,6 +2180,38 @@ finished show whose refresh finds a new season reopens without anyone opening it
 releasing manga marked Read reads Reading; an ended show and an ended manga stay finished.
 
 A reopened title can still be rewatched or reread (LIB-008, 2026-12-22).
+
+### PROG-008 · Watched means nothing left to watch · M · owner, 2026-12-25
+**Needs:** PROG-007.
+Fully watched shows sat in Watching: *Slow Horses*, all six seasons ticked with no season 7 on TMDB;
+one imported with every episode watched; *True Detective*, reopened for a season 5 with no
+episodes. A show is Watching only while something is left to watch or an episode has a date.
+
+- **Finishes** (`library.ShowContext.CaughtUp` in a tap, `LibraryCaughtUp` in the worker, one rule):
+  every aired regular episode is ticked, by episode and not by count; at least one has aired; none
+  is dated after now; and the show is over or its newest episode aired more than 10 days ago
+  (`FinaleQuiet`). The 10 days keep a weekly show whose next date is not listed yet from flipping
+  to Watched and back every week. Saying Watched yourself does not wait for them.
+- **Reopens** when an episode it has not ticked airs or gets an air date, even months ahead. A
+  season with no episodes, and episodes with no date, wait until the provider dates one.
+- **In a tap** it is part of the same action, so Undo takes back the tick and the status. Unticking
+  an aired episode of a finished show puts it back in Watching.
+- **In the background** (`library-reopen`, every five minutes, and after every committed write and
+  import) it is not journaled and earns nothing. It applies to a status set by hand as well, so
+  setting Watching on a fully watched show answers Watched: watching it again is a rewatch
+  (LIB-008). `finished_at` is the day the last episode was ticked in Aaru, or empty when an import
+  ticked it, so no Recap or Insights counts an old show as today's.
+- `on_hold` and `dropped` are never touched, and manga are as PROG-007 left them.
+
+- **A reopen whose reason is gone** goes back to finished if nothing was ticked since: a date the
+  provider withdrew, and the shows PROG-007 reopened for an undated season (`LibraryReopenLapsed`).
+  The worker does it, not a migration, which the older version's worker would undo mid-release.
+- **MyAnimeList** is never told a season is completed when a finished show has ticks elsewhere and
+  none there: an anime Watched for its first season says nothing about the next.
+
+**Done when:** ticking the last episode of a returning show with nothing dated reads Watched on
+every client; a date for its next season brings it back; an import that lands fully watched settles
+once its episodes load; a weekly show with no next date listed stays Watching between episodes.
 
 ### PROG-006 · Season watched from Tonight · S · owner, 2026-10-23
 **Needs:** PROG-003, AG-005.

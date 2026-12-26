@@ -574,15 +574,13 @@ func TestMALCompletedOnAShowWithMoreToComeIsWatching(t *testing.T) { // PROG-007
 	env := newMALEnv(t)
 	mal1 := malUniqueID()
 	env.connectMAL()
-	// One season, all aired, and MAL says completed; TMDB already lists season 2.
+	// One season, all aired, and MAL says completed; TMDB already dates season 2.
 	tmdb := env.stubShow("Frieren", catalog.StatusReturning, 1, 3, false)
 	env.mapSeason(tmdb, mal1, 1)
 	item := env.add("show", tmdb, "wishlist")
-	_, err := env.pool.Exec(context.Background(),
-		`UPDATE titles SET latest_season = 2 FROM library_items li WHERE li.title_id = titles.id AND li.id = $1`, uuid.MustParse(item))
-	require.NoError(t, err)
-
 	now := time.Now()
+	airs := now.Add(60 * 24 * time.Hour)
+	env.addEpisode(item, 2, 1, &airs)
 	env.mal.setList(malEntry(mal1, "completed", 3, 0, now.Add(time.Minute)))
 	assert.Equal(t, 1, env.pull(now, false))
 	assert.Equal(t, "in_progress", env.itemStatus(item), "more to come: Watching, not finished")
@@ -594,4 +592,46 @@ func TestMALCompletedOnAShowWithMoreToComeIsWatching(t *testing.T) { // PROG-007
 	assert.Equal(t, actions, env.actionCount())
 	assert.Equal(t, "in_progress", env.itemStatus(item))
 	env.disconnectMAL()
+}
+
+func TestMALCompletedWithAFreshEpisodeSettlesOnce(t *testing.T) { // PROG-008
+	env := newMALEnv(t)
+	mal1 := malUniqueID()
+	env.connectMAL()
+	tmdb := env.stubShow("Aoashi", catalog.StatusReturning, 1, 3, false)
+	env.mapSeason(tmdb, mal1, 1)
+	item := env.add("show", tmdb, "wishlist")
+	now := time.Now()
+	aired := now.Add(-3 * 24 * time.Hour)
+	env.addEpisode(item, 2, 1, &aired)
+
+	env.mal.setList(malEntry(mal1, "completed", 3, 0, now.Add(time.Minute)))
+	assert.Equal(t, 1, env.pull(now, false))
+	assert.Equal(t, "in_progress", env.itemStatus(item), "S2E1 aired three days ago and is not watched")
+	actions := env.actionCount()
+	for n := 2; n <= 3; n++ {
+		env.mal.setList(malEntry(mal1, "completed", 3, 0, now.Add(time.Duration(n)*time.Minute)))
+		assert.Equal(t, 0, env.pull(now.Add(time.Duration(n-1)*time.Minute), false))
+		assert.Equal(t, "in_progress", env.itemStatus(item))
+		assert.Equal(t, actions, env.actionCount(), "the same news writes nothing again")
+	}
+	env.disconnectMAL()
+}
+
+func TestMALNeverHearsOfASeasonNobodyTicked(t *testing.T) { // PROG-008
+	env := newMALEnv(t)
+	mal1, mal2 := malUniqueID(), malUniqueID()
+	tmdb := env.stubShow("Classroom of the Elite", catalog.StatusEnded, 2, 3, false)
+	env.mapSeason(tmdb, mal1, 1)
+	env.mapSeason(tmdb, mal2, 2)
+	item := env.add("show", tmdb, "in_progress")
+	env.json(http.MethodPost, patchPath(item)+"/seasons/1/watched", nil)
+	env.connectMAL()
+	// Watched in Aaru with season 2 never ticked, as a MAL import of season 1 leaves it.
+	env.exec(`UPDATE library_items SET status = 'finished', updated_at = now() WHERE id = $1`, uuid.MustParse(item))
+	env.push()
+	first := lastPatch(env.mal.patches(), mal1)
+	require.NotNil(t, first)
+	assert.Equal(t, "completed", first.fields["status"])
+	assert.Nil(t, lastPatch(env.mal.patches(), mal2), "Aaru does not know it was watched")
 }

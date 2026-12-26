@@ -9,6 +9,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"log/slog"
+	"slices"
 	"strconv"
 	"time"
 	"unicode/utf8"
@@ -50,6 +51,42 @@ type ShowContext struct {
 	Entry    Entry
 	Episodes []catalog.Episode
 	Status   *catalog.TitleStatus
+}
+
+// CaughtUp is whether these ticks leave nothing to watch and nothing coming (PROG-008): every
+// regular episode that aired is ticked and at least one has, none is dated after now, and the show
+// is over or its newest episode aired more than FinaleQuiet ago. LibraryCaughtUp is the same rule
+// for the worker.
+func (c ShowContext) CaughtUp(watched map[core.EpisodeKey]bool, now time.Time) bool {
+	aired := false
+	var newest time.Time
+	for _, ep := range c.Episodes {
+		if ep.Season <= 0 {
+			continue
+		}
+		if ep.AirsAt != nil && ep.AirsAt.After(newest) {
+			newest = *ep.AirsAt
+		}
+		if !HasAired(ep, c.Status, now) {
+			if ep.AirsAt != nil {
+				return false
+			}
+			continue
+		}
+		aired = true
+		if !watched[core.EpisodeKey{Season: ep.Season, Episode: ep.Episode}] {
+			return false
+		}
+	}
+	return aired && (endedOrCanceled(c.Status) || newest.Before(now.Add(-FinaleQuiet)))
+}
+
+// anyAired is whether one of keys is a regular episode that aired.
+func (c ShowContext) anyAired(keys []core.EpisodeKey, now time.Time) bool {
+	return slices.ContainsFunc(c.Episodes, func(ep catalog.Episode) bool {
+		return ep.Season > 0 && HasAired(ep, c.Status, now) &&
+			slices.Contains(keys, core.EpisodeKey{Season: ep.Season, Episode: ep.Episode})
+	})
 }
 
 // ShowWatched is PROG-005's result: the item after the whole show was marked watched, the action

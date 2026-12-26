@@ -117,16 +117,16 @@ WHERE user_id = @user_id AND title_id = ANY(@title_ids::uuid[]);
 SELECT status_by_hand FROM library_items WHERE id = @id;
 
 -- name: LibraryMoreToCome :many
--- Items with more to come (owner 2026-10-30, widened to "announced" 2026-12-20, PROG-007), the one
--- statement of the rule: the reopen worker asks it for finished items, an import for the items it
--- may finish (so it never finishes one only to see it reopened). More to come is any of:
+-- Items with more to come (PROG-007, narrowed to dated episodes by PROG-008, owner 2026-12-25), the
+-- one statement of the rule: the reopen worker asks it for finished items, an import for the items
+-- it may finish (so it never finishes one only to see it reopened). More to come is any of:
 --   A. a regular episode the item has not ticked aired after it finished, since `since` (so an
---      old gap in an imported show never reopens it);
---   B. a regular episode it has not ticked is still to air: dated after now, or undated while the
---      show runs and no later episode has aired (an old episode the provider left undated is not
---      new);
---   C. the show lists a regular season with no episodes yet (`latest_season`) and still runs;
---   D. a manga still releasing.
+--      old gap in an imported show never reopens it). With no known finish date it goes by
+--      `since` alone; so does an item not finished yet, which an import would finish now;
+--   B. a regular episode it has not ticked is dated after now;
+--   C. a manga still releasing.
+-- A season with no episodes yet, and an episode with no date, are not news: the show stays Watched
+-- until the provider dates one.
 -- `item_ids` narrows it to those items; null is every item in one of `statuses`.
 SELECT li.id FROM library_items li
 JOIN titles t ON t.id = li.title_id
@@ -134,23 +134,71 @@ WHERE li.status = ANY(sqlc.arg(statuses)::text[])
   AND (sqlc.narg(item_ids)::uuid[] IS NULL OR li.id = ANY(sqlc.narg(item_ids)::uuid[]))
   AND (
     (t.type = 'manga' AND t.status = 'returning')
-    OR (t.type = 'show' AND t.status IS DISTINCT FROM 'ended' AND t.status IS DISTINCT FROM 'canceled'
-        AND t.latest_season > coalesce((SELECT max(se.season) FROM show_episodes se WHERE se.title_id = t.id), 0))
     OR (t.type = 'show' AND EXISTS (
       SELECT 1 FROM show_episodes se
       WHERE se.title_id = t.id AND se.season > 0
         AND (
-          (li.finished_at IS NOT NULL AND se.airs_at > li.finished_at
-           AND se.airs_at > sqlc.arg(since) AND se.airs_at <= sqlc.arg(now))
-          OR se.airs_at > sqlc.arg(now)
-          OR (se.airs_at IS NULL
-              AND t.status IS DISTINCT FROM 'ended' AND t.status IS DISTINCT FROM 'canceled'
-              AND NOT EXISTS (SELECT 1 FROM show_episodes later
-                              WHERE later.title_id = t.id AND later.airs_at <= sqlc.arg(now)
-                                AND (later.season, later.episode) > (se.season, se.episode))))
+          se.airs_at > sqlc.arg(now)
+          OR (se.airs_at > sqlc.arg(since) AND se.airs_at <= sqlc.arg(now)
+              AND (li.finished_at IS NULL OR se.airs_at > li.finished_at)))
         AND NOT EXISTS (SELECT 1 FROM episode_progress ep WHERE ep.library_item_id = li.id
                         AND ep.season = se.season AND ep.episode = se.episode)))
   );
+
+-- name: LibraryCaughtUp :many
+-- Shows in progress with nothing left to watch and nothing coming (PROG-008), the mirror of
+-- LibraryMoreToCome and the same rule as library.ShowContext.CaughtUp: every regular episode that
+-- aired is ticked (by episode, not by count) and at least one has, none is dated after now, and the
+-- show is over or its newest episode aired before `quiet_since` (a weekly show whose next date is
+-- not listed yet is not over). `item_ids` narrows it to those items; null is everyone's.
+SELECT li.id FROM library_items li
+JOIN titles t ON t.id = li.title_id
+WHERE li.status = 'in_progress' AND t.type = 'show'
+  AND (sqlc.narg(item_ids)::uuid[] IS NULL OR li.id = ANY(sqlc.narg(item_ids)::uuid[]))
+  AND EXISTS (
+    SELECT 1 FROM show_episodes se
+    WHERE se.title_id = t.id AND se.season > 0
+      AND (se.airs_at <= sqlc.arg(now) OR (se.airs_at IS NULL AND t.status IN ('ended', 'canceled'))))
+  AND NOT EXISTS (
+    SELECT 1 FROM show_episodes se
+    WHERE se.title_id = t.id AND se.season > 0
+      AND (
+        se.airs_at > sqlc.arg(now)
+        OR (se.airs_at >= sqlc.arg(quiet_since) AND COALESCE(t.status, '') NOT IN ('ended', 'canceled'))
+        OR ((se.airs_at IS NOT NULL OR t.status IN ('ended', 'canceled'))
+            AND NOT EXISTS (SELECT 1 FROM episode_progress ep WHERE ep.library_item_id = li.id
+                            AND ep.season = se.season AND ep.episode = se.episode))));
+
+-- name: LibraryReopenLapsed :many
+-- Shows a reopen moved to in progress whose reason is gone (PROG-008): nothing ticked since, and no
+-- unticked regular episode that aired within ReopenWindow before the reopen or any time after, dated
+-- ahead included. The provider withdrew a date, or the reopen was PROG-007's for a season with no
+-- dated episode. They were Watched before it, so they go back, old gaps and all. A pass in the
+-- worker and not a migration: while a release rolls out, the older version's worker reopens them.
+SELECT li.id FROM library_items li
+JOIN titles t ON t.id = li.title_id
+WHERE li.status = 'in_progress' AND li.reopened_at IS NOT NULL AND t.type = 'show'
+  AND NOT EXISTS (SELECT 1 FROM episode_progress ep
+                  WHERE ep.library_item_id = li.id AND ep.watched_at > li.reopened_at)
+  AND NOT EXISTS (
+    SELECT 1 FROM show_episodes se
+    WHERE se.title_id = t.id AND se.season > 0
+      AND se.airs_at > li.reopened_at - make_interval(secs => sqlc.arg(window_seconds)::float8)
+      AND NOT EXISTS (SELECT 1 FROM episode_progress ep WHERE ep.library_item_id = li.id
+                      AND ep.season = se.season AND ep.episode = se.episode));
+
+-- name: LibraryFinishCaughtUp :many
+-- Moves these items, if still in progress, to finished (LibraryCaughtUp or
+-- LibraryReopenLapsed chose them), on the day
+-- their last episode was ticked in Aaru. When an import ticked it the day is unknown and stays
+-- empty, so no Recap counts an old show as today's. Not a user's write: not journaled, status_by_hand kept.
+UPDATE library_items li
+SET status = 'finished', reopened_at = NULL, updated_at = sqlc.arg(now),
+    finished_at = (SELECT CASE WHEN ep.watched_at_known THEN ep.watched_at END FROM episode_progress ep
+                   WHERE ep.library_item_id = li.id AND ep.season > 0
+                   ORDER BY ep.season DESC, ep.episode DESC LIMIT 1)
+WHERE li.id = ANY(sqlc.arg(item_ids)::uuid[]) AND li.status = 'in_progress'
+RETURNING li.id;
 
 -- name: LibraryReopen :many
 -- Moves these items, if still finished, back to in progress (LibraryMoreToCome chose them). Not a
