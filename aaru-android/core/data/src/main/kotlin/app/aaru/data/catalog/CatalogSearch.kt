@@ -22,7 +22,7 @@ internal class CatalogRepository @Inject constructor(private val api: DefaultApi
 }
 
 /** What names the title to the server. */
-internal val CatalogHit.ref: MediaRef get() = MediaRef(type = type, ids = ids, title = title, year = year)
+public val CatalogHit.ref: MediaRef get() = MediaRef(type = type, ids = ids, title = title, year = year)
 
 private val MediaKind?.searchType: TypeSearchCatalog
     get() = when (this) {

@@ -12,6 +12,7 @@ android {
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:design"))
+    implementation(project(":core:shelf"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.hilt.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

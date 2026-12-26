@@ -266,6 +266,13 @@ private fun TitleBar(room: TitleContent.Room?, on: TitleCallbacks) {
                         )
                     }
                     DropdownMenuItem(
+                        text = { Text(stringResource(Design.string.add_to_list)) },
+                        onClick = {
+                            menu = false
+                            on.item.onList()
+                        }
+                    )
+                    DropdownMenuItem(
                         text = { Text(stringResource(R.string.title_remove), color = AaruTheme.colors.danger) },
                         onClick = {
                             menu = false

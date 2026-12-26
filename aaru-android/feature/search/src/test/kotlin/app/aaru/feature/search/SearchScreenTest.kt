@@ -104,6 +104,30 @@ class SearchScreenTest {
     }
 
     @Test
+    fun `holding also offers a list`() {
+        val chosen = mutableListOf<Hit>()
+        show(found, SearchCallbacks(lists = ListCallbacks(onChoose = { chosen += it })))
+        compose.onNodeWithContentDescription("Add Dune Messiah: Plan to read").performTouchInput { longClick() }
+        compose.onNodeWithText("Add to a list…").performClick()
+        assertEquals(listOf(hits[2]), chosen)
+    }
+
+    private val forList = found.copy(hits = listOf(hits[0], hits[1].copy(onList = true), hits[2]), into = Into("Sand"))
+
+    @Test
+    fun `for a list, what counts is what is on it`() {
+        val added = mutableListOf<Hit>()
+        show(forList, SearchCallbacks(lists = ListCallbacks(onAdd = { added += it })))
+        compose.onNodeWithContentDescription("In your library").assertDoesNotExist()
+        compose.onNodeWithContentDescription("On this list").assertExists()
+        compose.onNodeWithContentDescription("Add Dune to Sand").performClick()
+        assertEquals(listOf(hits[0]), added)
+    }
+
+    @Test
+    fun `results for a list`() = capture("for-a-list", forList)
+
+    @Test
     fun `results, light`() = capture("results-light", found)
 
     @Test

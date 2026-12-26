@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
+import app.aaru.api.generated.models.ListItem
 import app.aaru.api.generated.models.MediaType
 import app.aaru.api.generated.models.SearchResults
 import app.aaru.api.generated.models.TitleSummary
@@ -70,8 +71,34 @@ class SearchViewModelTest {
     private val library = Shelved()
     private val saved = SavedStateHandle()
 
-    private fun TestScope.model() =
-        SearchViewModel(catalog, library, saved, Dispatchers.Main).also { it.state.launchIn(backgroundScope) }
+    private val lists = FakeLists()
+
+    private fun TestScope.model(into: UUID? = null) =
+        SearchViewModel(into, catalog, library, lists, saved, Dispatchers.Main)
+            .also { it.state.launchIn(backgroundScope) }
+
+    @Test
+    fun `opened from a list it adds to that, and not to the library`() = runTest(main.dispatcher) {
+        val model = model(into = bookClub.id)
+        assertEquals("nothing had read it", listOf("read"), lists.asked)
+        assertEquals(Into(null), model.state.value.into)
+        lists.detail.value = bookClub
+        model.type("dune")
+        advanceTimeBy(301)
+        assertEquals(Into("Book club"), model.state.value.into)
+        assertFalse(model.state.value.hits.first().onList)
+        model.added.test {
+            val hit = model.state.value.hits.first()
+            model.addToList(hit)
+            assertEquals(Added(hit, list = Into("Book club")), awaitItem())
+            assertEquals("add to ${bookClub.id}", lists.asked.last())
+            assertEquals(emptyList<LibraryStatus>(), library.added)
+            val item = ListItem(entry(dune).title)
+            lists.detail.value = bookClub.copy(items = listOf(item), titles = listOf(item.title))
+            runCurrent()
+            assertEquals(listOf(true, false), model.state.value.hits.map { it.onList })
+        }
+    }
 
     private fun entry(hit: CatalogHit): LibraryEntry {
         val now = OffsetDateTime.parse("2026-12-24T09:00:00Z")

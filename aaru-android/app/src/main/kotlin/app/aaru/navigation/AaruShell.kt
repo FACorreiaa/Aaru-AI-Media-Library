@@ -28,6 +28,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -38,22 +39,29 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.ToastHost
 import app.aaru.feature.calendar.CalendarPlaces
 import app.aaru.feature.calendar.CalendarRoute
+import app.aaru.feature.home.BeyondHome
 import app.aaru.feature.home.HomePlaces
 import app.aaru.feature.home.HomeRoute
+import app.aaru.feature.library.LibraryPlaces
 import app.aaru.feature.library.LibraryRoute
 import app.aaru.feature.library.NowGroupRoute
+import app.aaru.feature.lists.ListPlaces
+import app.aaru.feature.lists.ListRoute
+import app.aaru.feature.lists.ListsRoute
 import app.aaru.feature.settings.MoreScreen
+import java.util.UUID
 import kotlin.math.roundToInt
 
 /**
  * The signed-in frame: a bottom bar on a phone, a rail or drawer on a wider window, chosen by
  * the window's size as the Apple app's `.sidebarAdaptable` tabs are. Each tab keeps its own screens
  * while another is open, and back from a tab's first screen goes Home. A tab whose screens have not
- * been built yet shows its name. [home] is the Home tab's own screen, which a test can stand in for.
+ * been built yet shows its name. [onSearch] is told the list to add to, or null for the library. [home] is
+ * the Home tab's own screen, which a test can stand in for.
  */
 @Composable
 fun AaruShell(
-    onSearch: () -> Unit,
+    onSearch: (UUID?) -> Unit,
     modifier: Modifier = Modifier,
     home: @Composable (HomePlaces) -> Unit = { HomeRoute(it) }
 ) {
@@ -108,7 +116,7 @@ fun AaruShell(
 
 /** What a tab's screens reach outside their own tab. [asked] is the status Home wants the library opened on. */
 private class BetweenTabs(
-    val onSearch: () -> Unit,
+    val onSearch: (UUID?) -> Unit,
     val onRemoved: (String) -> Unit,
     val onLibrary: (LibraryStatus?) -> Unit,
     val onCalendar: () -> Unit,
@@ -125,17 +133,19 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
                         onOpen = { stack.open(TitlePage(it.toString())) },
                         onHit = { stack.open(CatalogTitle(it)) },
                         onGroup = { stack.open(NowPage(it, kind = null, backlog = false)) },
-                        onLibrary = between.onLibrary,
-                        onCalendar = between.onCalendar,
-                        onSearch = between.onSearch
+                        onList = { stack.openList(it) },
+                        beyond = BeyondHome(between.onLibrary, between.onCalendar) { between.onSearch(null) }
                     )
                 )
 
                 AppTab.Library -> LibraryRoute(
-                    onSearch = between.onSearch,
-                    onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) },
-                    onOpen = { stack.open(TitlePage(it.toString())) },
-                    onHistory = { stack.open(History) },
+                    LibraryPlaces(
+                        onSearch = { between.onSearch(null) },
+                        onLists = { stack.open(ListsPage) },
+                        onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) },
+                        onOpen = { stack.open(TitlePage(it.toString())) },
+                        onHistory = { stack.open(History) }
+                    ),
                     asked = between.asked(),
                     onAsked = between.onAsked
                 )
@@ -143,7 +153,10 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
                 AppTab.More -> MoreScreen(onHistory = { stack.open(History) })
 
                 AppTab.Calendar -> CalendarRoute(
-                    CalendarPlaces(onOpen = { stack.open(TitlePage(it.toString())) }, onSearch = between.onSearch)
+                    CalendarPlaces(
+                        onOpen = { stack.open(TitlePage(it.toString())) },
+                        onSearch = { between.onSearch(null) }
+                    )
                 )
 
                 AppTab.Discover -> TabName(tab)
@@ -158,8 +171,35 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
                 onOpen = { stack.open(TitlePage(it.toString())) }
             )
         }
+        lists(stack, between.onSearch)
         pages(stack, between.onRemoved)
     }
+
+private fun EntryProviderScope<NavKey>.lists(stack: NavBackStack<NavKey>, onSearch: (UUID?) -> Unit) {
+    entry<ListsPage> {
+        ListsRoute(
+            onBack = { stack.close() },
+            onOpen = { stack.openList(it) },
+            onHistory = { stack.open(History) }
+        )
+    }
+    entry<ListPage> { page ->
+        val id = remember(page) { UUID.fromString(page.id) }
+        val places = remember(stack, id, onSearch) {
+            ListPlaces(
+                onBack = { stack.close() },
+                onOpen = { stack.open(TitlePage(it.toString())) },
+                onHit = { stack.open(CatalogTitle(it)) },
+                onAddTitles = { onSearch(id) },
+                onHistory = { stack.open(History) }
+            )
+        }
+        ListRoute(id, places)
+    }
+}
+
+/** The list, or with null all of them. */
+private fun NavBackStack<NavKey>.openList(id: UUID?) = open(if (id == null) ListsPage else ListPage(id.toString()))
 
 /** Tells the screens inside how much of the window's foot the tabs take, which the keyboard then covers first. */
 @Composable

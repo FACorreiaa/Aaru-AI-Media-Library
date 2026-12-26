@@ -119,8 +119,25 @@ class HomeViewModelTest {
         assertFalse(rows().isEmpty)
     }
 
-    private fun model(home: FakeHome, library: FakeLibrary = FakeLibrary()) =
-        HomeViewModel(home, library, LibraryActions(library), Clock.fixed(now.toInstant(), now.zone), Dispatchers.Main)
+    private val lists = FakeLists(friday, bookClub)
+
+    private fun model(home: FakeHome, library: FakeLibrary = FakeLibrary()) = HomeViewModel(
+        home,
+        library,
+        lists,
+        LibraryActions(library),
+        Clock.fixed(now.toInstant(), now.zone),
+        Dispatchers.Main
+    )
+
+    @Test
+    fun `it shows the lists, and reads them when it comes into view`() = runTest(main.dispatcher) {
+        val model = model(FakeHome())
+        model.state.launchIn(backgroundScope)
+        backgroundScope.launch { model.follow() }
+        assertEquals(listOf(friday, bookClub), (model.state.value.content as HomeContent.Rows).lists)
+        assertEquals(1, lists.reads)
+    }
 
     @Test
     fun `it is read when it comes into view, and again when the library changes`() = runTest(main.dispatcher) {

@@ -20,6 +20,9 @@ import app.aaru.data.library.LibraryDao
 import app.aaru.data.library.LibraryDatabase
 import app.aaru.data.library.LibraryRepository
 import app.aaru.data.library.SyncedShelf
+import app.aaru.data.lists.ListPages
+import app.aaru.data.lists.ListRepository
+import app.aaru.data.lists.Lists
 import app.aaru.data.session.SessionScoped
 import app.aaru.data.settings.DisplaySettings
 import app.aaru.data.settings.StoredDisplaySettings
@@ -59,6 +62,13 @@ internal abstract class LibraryBindings {
     abstract fun calendar(calendar: AiringRepository): AiringCalendar
 
     @Binds
+    abstract fun lists(lists: ListRepository): Lists
+
+    @Binds
+    @IntoSet
+    abstract fun listsHeld(lists: ListRepository): SessionScoped
+
+    @Binds
     @IntoSet
     abstract fun homeParts(home: HomeFeed): SessionScoped
 
@@ -79,6 +89,9 @@ internal object LibraryModule {
         .setQueryCoroutineContext(io)
         .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
+
+    @Provides
+    fun listPages(lists: ListRepository): ListPages = lists.Pages()
 
     @Provides
     fun libraryDao(database: LibraryDatabase): LibraryDao = database.library()

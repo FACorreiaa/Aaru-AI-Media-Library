@@ -50,6 +50,7 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
+import app.aaru.design.Muted
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
 import app.aaru.design.StaysAtStart
@@ -81,6 +82,12 @@ internal fun SearchScreen(
         ) {
             Column(Modifier.widthIn(max = 720.dp)) {
                 SearchField(state.query.kind, text, focus, on.onClose)
+                state.into?.let {
+                    Muted(
+                        stringResource(R.string.search_into, it.words),
+                        Modifier.padding(horizontal = AaruSpace.large, vertical = AaruSpace.xsmall)
+                    )
+                }
                 ChoiceStrip(
                     choices = listOf(Choice<MediaKind?>(null, stringResource(Design.string.kind_all))) +
                         MediaKind.entries.map { Choice(it, stringResource(it.label)) },
@@ -118,7 +125,7 @@ private fun LazyListScope.results(state: SearchState, on: SearchCallbacks) {
     if (state.incomplete) {
         item("incomplete") { Note(state.notice ?: stringResource(R.string.search_incomplete), AaruTheme.colors.muted) }
     }
-    items(state.hits, key = { it.key }, contentType = { "hit" }) { HitRow(it, on) }
+    items(state.hits, key = { it.key }, contentType = { "hit" }) { HitRow(it, state.into, on) }
     when {
         state.query.kind == null && state.query.asks && (!state.searching || state.hits.isNotEmpty()) ->
             item("elsewhere") { SearchElsewhere(state.query.text, state.nothingFound, on.onKind) }
