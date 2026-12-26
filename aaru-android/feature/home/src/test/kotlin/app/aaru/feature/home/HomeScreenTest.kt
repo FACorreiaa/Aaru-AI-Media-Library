@@ -41,6 +41,7 @@ class HomeScreenTest {
             onHit = { did += "hit ${it.title}" },
             onGroup = { did += "group $it" },
             onList = { did += "list $it" },
+            onImport = { did += "import $it" },
             beyond = BeyondHome(
                 onLibrary = { did += "library $it" },
                 onCalendar = { did += "calendar" },
@@ -117,11 +118,19 @@ class HomeScreenTest {
 
     @Test
     fun `a list opens, and the row leads to all of them`() {
-        show(homeState(everything, entries, emptySet(), now, lists = listOf(friday, bookClub)))
+        show(homeState(everything, entries, emptySet(), now, sides = Sides(listOf(friday, bookClub))))
         scrollTo("What is out there, the same for everyone.")
         tap("Friday nights")
         tap("All lists")
         assertEquals(listOf("list ${friday.id}", "list null"), did)
+    }
+
+    @Test
+    fun `the last import opens, with how far it is`() {
+        show(homeState(everything, entries, emptySet(), now, sides = Sides(lastImport = ratings)))
+        scrollTo("Matching titles… 41%")
+        tap("ratings.csv")
+        assertEquals(listOf("import ${ratings.id}"), did)
     }
 
     @Test

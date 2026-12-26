@@ -56,12 +56,12 @@ import kotlin.math.roundToInt
  * The signed-in frame: a bottom bar on a phone, a rail or drawer on a wider window, chosen by
  * the window's size as the Apple app's `.sidebarAdaptable` tabs are. Each tab keeps its own screens
  * while another is open, and back from a tab's first screen goes Home. A tab whose screens have not
- * been built yet shows its name. [onSearch] is told the list to add to, or null for the library. [home] is
- * the Home tab's own screen, which a test can stand in for.
+ * been built yet shows its name. [onSearch] is told what is searched for. [home] is the Home tab's own screen,
+ * which a test can stand in for.
  */
 @Composable
 fun AaruShell(
-    onSearch: (UUID?) -> Unit,
+    onSearch: (Search) -> Unit,
     modifier: Modifier = Modifier,
     home: @Composable (HomePlaces) -> Unit = { HomeRoute(it) }
 ) {
@@ -116,7 +116,7 @@ fun AaruShell(
 
 /** What a tab's screens reach outside their own tab. [asked] is the status Home wants the library opened on. */
 private class BetweenTabs(
-    val onSearch: (UUID?) -> Unit,
+    val onSearch: (Search) -> Unit,
     val onRemoved: (String) -> Unit,
     val onLibrary: (LibraryStatus?) -> Unit,
     val onCalendar: () -> Unit,
@@ -134,28 +134,33 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
                         onHit = { stack.open(CatalogTitle(it)) },
                         onGroup = { stack.open(NowPage(it, kind = null, backlog = false)) },
                         onList = { stack.openList(it) },
-                        beyond = BeyondHome(between.onLibrary, between.onCalendar) { between.onSearch(null) }
+                        onImport = { stack.openImport(it) },
+                        beyond = BeyondHome(between.onLibrary, between.onCalendar) { between.onSearch(Search()) }
                     )
                 )
 
                 AppTab.Library -> LibraryRoute(
                     LibraryPlaces(
-                        onSearch = { between.onSearch(null) },
+                        onSearch = { between.onSearch(Search()) },
                         onLists = { stack.open(ListsPage) },
                         onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) },
                         onOpen = { stack.open(TitlePage(it.toString())) },
-                        onHistory = { stack.open(History) }
+                        onHistory = { stack.open(History) },
+                        onImport = { stack.open(ImportsPage) }
                     ),
                     asked = between.asked(),
                     onAsked = between.onAsked
                 )
 
-                AppTab.More -> MoreScreen(onHistory = { stack.open(History) })
+                AppTab.More -> MoreScreen(
+                    onImport = { stack.open(ImportsPage) },
+                    onHistory = { stack.open(History) }
+                )
 
                 AppTab.Calendar -> CalendarRoute(
                     CalendarPlaces(
                         onOpen = { stack.open(TitlePage(it.toString())) },
-                        onSearch = { between.onSearch(null) }
+                        onSearch = { between.onSearch(Search()) }
                     )
                 )
 
@@ -172,10 +177,11 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
             )
         }
         lists(stack, between.onSearch)
+        imports(stack, between.onSearch)
         pages(stack, between.onRemoved)
     }
 
-private fun EntryProviderScope<NavKey>.lists(stack: NavBackStack<NavKey>, onSearch: (UUID?) -> Unit) {
+private fun EntryProviderScope<NavKey>.lists(stack: NavBackStack<NavKey>, onSearch: (Search) -> Unit) {
     entry<ListsPage> {
         ListsRoute(
             onBack = { stack.close() },
@@ -190,7 +196,7 @@ private fun EntryProviderScope<NavKey>.lists(stack: NavBackStack<NavKey>, onSear
                 onBack = { stack.close() },
                 onOpen = { stack.open(TitlePage(it.toString())) },
                 onHit = { stack.open(CatalogTitle(it)) },
-                onAddTitles = { onSearch(id) },
+                onAddTitles = { onSearch(Search(list = page.id)) },
                 onHistory = { stack.open(History) }
             )
         }

@@ -120,23 +120,26 @@ class HomeViewModelTest {
     }
 
     private val lists = FakeLists(friday, bookClub)
+    private val imports = FakeImports(ratings)
 
     private fun model(home: FakeHome, library: FakeLibrary = FakeLibrary()) = HomeViewModel(
         home,
         library,
-        lists,
+        HomeSides(lists, imports),
         LibraryActions(library),
         Clock.fixed(now.toInstant(), now.zone),
         Dispatchers.Main
     )
 
     @Test
-    fun `it shows the lists, and reads them when it comes into view`() = runTest(main.dispatcher) {
+    fun `it shows the lists and the last import, and reads them when it comes into view`() = runTest(main.dispatcher) {
         val model = model(FakeHome())
         model.state.launchIn(backgroundScope)
         backgroundScope.launch { model.follow() }
-        assertEquals(listOf(friday, bookClub), (model.state.value.content as HomeContent.Rows).lists)
+        val expected = Sides(listOf(friday, bookClub), ratings)
+        assertEquals(expected, (model.state.value.content as HomeContent.Rows).sides)
         assertEquals(1, lists.reads)
+        assertEquals(1, imports.watches)
     }
 
     @Test

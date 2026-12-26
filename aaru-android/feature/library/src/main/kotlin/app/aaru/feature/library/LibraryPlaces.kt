@@ -10,5 +10,6 @@ public class LibraryPlaces(
     public val onLists: () -> Unit = {},
     public val onGroup: (NowGroup, MediaKind?, backlog: Boolean) -> Unit = { _, _, _ -> },
     public val onOpen: (UUID) -> Unit = {},
-    public val onHistory: () -> Unit = {}
+    public val onHistory: () -> Unit = {},
+    public val onImport: () -> Unit = {}
 )

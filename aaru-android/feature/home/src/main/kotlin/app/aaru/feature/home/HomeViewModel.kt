@@ -12,7 +12,6 @@ import app.aaru.data.di.DefaultDispatcher
 import app.aaru.data.home.Home
 import app.aaru.data.library.Library
 import app.aaru.data.library.NowWrite
-import app.aaru.data.lists.Lists
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowItem
 import app.aaru.rules.Pick
@@ -43,7 +42,7 @@ import kotlinx.coroutines.launch
 internal class HomeViewModel @Inject constructor(
     private val home: Home,
     private val library: Library,
-    private val lists: Lists,
+    private val sides: HomeSides,
     private val actions: LibraryActions,
     private val clock: Clock,
     @DefaultDispatcher computation: CoroutineDispatcher
@@ -56,9 +55,9 @@ internal class HomeViewModel @Inject constructor(
             library.shelf.map { it.entries }.distinctUntilChanged(),
             actions.pending,
             opened,
-            lists.index
-        ) { parts, entries, pending, opened, lists ->
-            homeState(parts, entries, pending, ZonedDateTime.now(clock), opened, lists.lists.orEmpty())
+            sides.all
+        ) { parts, entries, pending, opened, sides ->
+            homeState(parts, entries, pending, ZonedDateTime.now(clock), opened, sides)
         }.flowOn(computation)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MILLIS), HomeState(ZonedDateTime.now(clock)))
 
@@ -67,13 +66,13 @@ internal class HomeViewModel @Inject constructor(
     /** While Home is on screen: it is read again when it comes into view and when the library changes, if it has to be. */
     suspend fun follow(): Unit = coroutineScope {
         launch { library.sync() }
-        launch { lists.refresh() }
+        launch { sides.follow() }
         library.shelf.map { it.changes }.distinctUntilChanged().collect { home.refresh() }
     }
 
     fun refresh() {
         viewModelScope.launch { library.sync() }
-        viewModelScope.launch { lists.refresh() }
+        viewModelScope.launch { sides.refresh() }
         viewModelScope.launch { home.refresh(asked = true) }
     }
 
