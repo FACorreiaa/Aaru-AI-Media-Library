@@ -1,0 +1,91 @@
+{
+  "job": {
+    "createdAt": "2026-12-26T00:27:43Z",
+    "filename": "ratings.csv",
+    "id": "6A1A590A-8655-4E9D-9619-F8459BC27561",
+    "rowsMatched": 5,
+    "rowsTotal": 5,
+    "source": "letterboxd_csv",
+    "state": "succeeded",
+    "stats": {
+      "created": 4,
+      "skipped": 0,
+      "unmatched": 0,
+      "updated": 0
+    },
+    "updatedAt": "2026-12-26T00:27:45Z",
+    "actionId": "4fced2df-2108-43c4-a8f9-659f8280fa06"
+  },
+  "rows": [
+    {
+      "ids": {},
+      "index": 0,
+      "outcome": "create",
+      "rating": 9,
+      "sourceKey": "https://boxd.it/1skk",
+      "status": "finished",
+      "title": "Inception",
+      "titleId": "C605C025-33CA-4AEC-A0DA-03BC90990A8E",
+      "type": "movie",
+      "year": 2010
+    },
+    {
+      "ids": {},
+      "index": 1,
+      "outcome": "create",
+      "rating": 10,
+      "sourceKey": "https://boxd.it/2aNL",
+      "status": "finished",
+      "title": "Whiplash",
+      "titleId": "88FCD954-5AE0-48AE-9C46-E1FC460D9070",
+      "type": "movie",
+      "year": 2014
+    },
+    {
+      "guess": {
+        "posterUrl": "https://image.tmdb.org/t/p/w500/m1124.jpg",
+        "title": "The Prestige"
+      },
+      "ids": {},
+      "index": 2,
+      "leftOut": true,
+      "outcome": "skip",
+      "rating": 8,
+      "reason": "Left out.",
+      "sourceKey": "https://boxd.it/hThb",
+      "status": "finished",
+      "title": "The Prestige",
+      "titleId": "BDED954C-D56E-4076-8243-80A59B0B1025",
+      "type": "movie",
+      "year": 1996
+    },
+    {
+      "ids": {},
+      "index": 3,
+      "outcome": "create",
+      "rating": 6,
+      "sourceKey": "https://boxd.it/zzzz",
+      "status": "finished",
+      "title": "The Lost Reel of Nowhere",
+      "titleId": "E54D8076-4CE1-4922-B5B5-021745C25D9F",
+      "type": "movie",
+      "year": 1931
+    },
+    {
+      "guess": {
+        "posterUrl": "https://image.tmdb.org/t/p/w500/m550.jpg",
+        "title": "Fight Club"
+      },
+      "ids": {},
+      "index": 4,
+      "outcome": "create",
+      "rating": 6,
+      "sourceKey": "https://boxd.it/zzzy",
+      "status": "finished",
+      "title": "Fight Club!!",
+      "titleId": "83B3D071-0860-499A-884E-74EB8643F93C",
+      "type": "movie",
+      "year": 2009
+    }
+  ]
+}

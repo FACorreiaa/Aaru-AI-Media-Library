@@ -52,4 +52,36 @@
     <string name="list_has_it">On this list</string>
     <string name="said_off_list">Took %1$s off %2$s</string>
     <string name="said_list_deleted">Deleted %1$s</string>
+
+    <string name="import_source_trakt">Trakt</string>
+    <string name="import_source_stremio">Stremio</string>
+    <string name="import_source_stremio_history">Stremio history</string>
+    <string name="import_source_imdb">IMDb</string>
+    <string name="import_source_letterboxd">Letterboxd</string>
+    <string name="import_source_cat">Pogdesign CAT</string>
+    <string name="import_source_netflix">Netflix</string>
+    <string name="import_source_tvtime">TV Time</string>
+    <string name="import_source_goodreads">Goodreads</string>
+    <string name="import_source_kindle">Kindle highlights</string>
+    <string name="import_source_mal">MyAnimeList</string>
+    <string name="import_source_anilist">AniList</string>
+    <string name="import_source_any">Any other CSV</string>
+    <string name="import_source_csv">CSV</string>
+    <string name="import_source_capture">Capture</string>
+    <string name="import_source_lastfm">Last.fm</string>
+    <string name="import_source_listenbrainz">ListenBrainz</string>
+    <string name="import_source_spotify">Spotify</string>
+    <string name="import_source_youtube">YouTube</string>
+    <string name="import_source_unknown">Another source</string>
+    <string name="import_capture_name">Your capture</string>
+    <string name="import_state_queued">In line</string>
+    <string name="import_state_retrying">Paused, retrying soon</string>
+    <string name="import_state_listens">Reading listens…</string>
+    <string name="import_state_matching">Matching titles…</string>
+    <string name="import_state_matching_percent">Matching titles… %1$d%%</string>
+    <string name="import_state_planned">Ready to review</string>
+    <string name="import_state_imported">Imported</string>
+    <string name="import_state_partial">Imported, %1$s unmatched</string>
+    <string name="import_state_failed">Failed</string>
+    <string name="import_state_unknown">Update Aaru to see this import</string>
 </resources>

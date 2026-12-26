@@ -1,0 +1,53 @@
+{
+  "items": [
+    {
+      "createdAt": "2026-12-26T00:27:43Z",
+      "filename": "ratings.csv",
+      "id": "6A1A590A-8655-4E9D-9619-F8459BC27561",
+      "rowsMatched": 5,
+      "rowsTotal": 5,
+      "source": "letterboxd_csv",
+      "state": "succeeded",
+      "stats": {
+        "created": 4,
+        "skipped": 0,
+        "unmatched": 0,
+        "updated": 0
+      },
+      "updatedAt": "2026-12-26T00:27:45Z",
+      "actionId": "4fced2df-2108-43c4-a8f9-659f8280fa06"
+    },
+    {
+      "createdAt": "2026-12-26T00:27:37Z",
+      "filename": "ratings.csv",
+      "id": "BDD09D95-3647-4D8B-9AF2-494B9446BFD0",
+      "rowsMatched": 5,
+      "rowsTotal": 5,
+      "source": "letterboxd_csv",
+      "state": "planned",
+      "stats": {
+        "created": 4,
+        "skipped": 0,
+        "unmatched": 1,
+        "updated": 0
+      },
+      "updatedAt": "2026-12-26T00:27:39Z"
+    },
+    {
+      "createdAt": "2026-12-26T00:27:17Z",
+      "filename": "ratings.csv",
+      "id": "438868CD-F89D-45E0-BA48-51E3CE9543DC",
+      "rowsMatched": 6,
+      "rowsTotal": 6,
+      "source": "letterboxd_csv",
+      "state": "planned",
+      "stats": {
+        "created": 4,
+        "skipped": 0,
+        "unmatched": 2,
+        "updated": 0
+      },
+      "updatedAt": "2026-12-26T00:27:19Z"
+    }
+  ]
+}

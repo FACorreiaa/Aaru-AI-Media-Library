@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import app.aaru.api.AaruClient
+import app.aaru.api.ImportUploads
 import app.aaru.api.generated.DefaultApi
 import app.aaru.data.auth.AuthRepository
 import app.aaru.data.auth.EmailAuth
@@ -65,4 +66,8 @@ internal object SessionModule {
     @Provides
     @Singleton
     fun api(@ApiUrl url: HttpUrl, http: OkHttpClient): DefaultApi = AaruClient.api(url, http)
+
+    @Provides
+    @Singleton
+    fun uploads(@ApiUrl url: HttpUrl, http: OkHttpClient): ImportUploads = AaruClient.uploads(url, http)
 }

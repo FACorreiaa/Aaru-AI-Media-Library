@@ -15,11 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import java.text.NumberFormat
 
 /** One of a [ChoiceStrip]'s choices, with a count when it has one. */
 public data class Choice<T>(val value: T, val label: String, val count: Int? = null)
@@ -57,7 +55,7 @@ public fun <T> ChoiceStrip(
 @Composable
 private fun <T> ChoiceChip(choice: Choice<T>, selected: Boolean, onClick: () -> Unit) {
     val colors = AaruTheme.colors
-    val count = choice.count?.let { NumberFormat.getIntegerInstance(LocalLocale.current.platformLocale).format(it) }
+    val count = choice.count?.let { numeral(it) }
     FilterChip(
         selected = selected,
         onClick = onClick,
