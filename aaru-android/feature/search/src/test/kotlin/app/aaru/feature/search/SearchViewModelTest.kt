@@ -73,13 +73,15 @@ class SearchViewModelTest {
 
     private val lists = FakeLists()
 
-    private fun TestScope.model(into: UUID? = null) =
-        SearchViewModel(into, catalog, library, lists, saved, Dispatchers.Main)
+    private val plans = FakePlans()
+
+    private fun TestScope.model(purpose: SearchPurpose = SearchPurpose.Library) =
+        SearchViewModel(purpose, catalog, Destinations(library, lists, plans), saved, Dispatchers.Main)
             .also { it.state.launchIn(backgroundScope) }
 
     @Test
     fun `opened from a list it adds to that, and not to the library`() = runTest(main.dispatcher) {
-        val model = model(into = bookClub.id)
+        val model = model(SearchPurpose.List(bookClub.id))
         assertEquals("nothing had read it", listOf("read"), lists.asked)
         assertEquals(Into(null), model.state.value.into)
         lists.detail.value = bookClub
@@ -99,6 +101,29 @@ class SearchViewModelTest {
             assertEquals(listOf(true, false), model.state.value.hits.map { it.onList })
         }
     }
+
+    @Test
+    fun `for an import's row it asks for what the row says, and a result is what it means`() =
+        runTest(main.dispatcher) {
+            val row = SearchPurpose.Import(UUID(0, 9), 3, "Dune", 2024, MediaKind.Show)
+            val model = model(row)
+            assertEquals(row, model.state.value.row)
+            model.type("Dune")
+            advanceTimeBy(301)
+            assertEquals("dune Show".lowercase(), catalog.asked.last().lowercase())
+            val hits = model.state.value.hits
+            assertEquals("that year first", listOf("Dune: Prophecy", "Dune"), hits.map { it.title.title })
+            model.added.test {
+                model.match(hits.first())
+                assertEquals(Added(hits.first(), matched = true), awaitItem())
+                assertEquals(listOf("${UUID(0, 9)} 3 Dune: Prophecy"), plans.matched)
+                plans.answer = CallResult.Refused("Not now.")
+                model.match(hits.last())
+                assertEquals(CallResult.Refused("Not now."), awaitItem().failure)
+            }
+            model.choose(null)
+            assertEquals("all kinds are a choice too", null, model(row).state.value.query.kind)
+        }
 
     private fun entry(hit: CatalogHit): LibraryEntry {
         val now = OffsetDateTime.parse("2026-12-24T09:00:00Z")

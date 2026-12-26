@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_title">Import</string>
+    <string name="import_under_way">Under way</string>
+    <string name="import_done">Imports</string>
+    <string name="import_none">No imports yet.</string>
+    <string name="import_none_done">None finished yet.</string>
+    <string name="import_loading">Loading your imports…</string>
+    <string name="import_failed_to_load">Your imports didn\'t load</string>
+    <string name="import_behind">Offline. This is what your device had.</string>
+    <string name="import_not_updated">Not updated</string>
+
+    <string name="import_group_trakt">Trakt</string>
+    <string name="import_group_screen">Films and shows</string>
+    <string name="import_group_books">Books</string>
+    <string name="import_group_anime">Anime and manga</string>
+    <string name="import_group_anything">Anything else</string>
+    <string name="import_group_music">Music history</string>
+    <string name="import_note">Aaru matches every row first and shows you the plan. Nothing changes until you approve it, and an import undoes in one step from History.</string>
+    <string name="import_note_music">Past listening goes to your Music log, never your library. Each listen counts on the day you played it, and an import undoes in one step.</string>
+
+    <string name="import_hint_stremio">What you watched before, approved on stremio.com.</string>
+    <string name="import_hint_imdb">Your ratings or watchlist export (CSV).</string>
+    <string name="import_hint_letterboxd">diary.csv, ratings.csv, watched.csv or watchlist.csv from your export.</string>
+    <string name="import_hint_cat">Your iCal link or file, or a list of shows.</string>
+    <string name="import_hint_netflix">Account → Profile → Viewing activity → Download all. One profile per file.</string>
+    <string name="import_hint_tvtime">Unzip your TV Time export, then upload one CSV at a time: tvtime-series-episodes.csv, tvtime-series.csv and tvtime-movies.csv, or from a GDPR export tracking-prod-records-v2.csv and tracking-prod-records.csv.</string>
+    <string name="import_hint_goodreads">On Goodreads: My Books → Import and export → Export Library, then upload the CSV. Goodreads closed its API, so there is no connect option. Custom shelves become lists. Reading on Kindle? Link your Amazon account in Goodreads first, and your Kindle books come with the export.</string>
+    <string name="import_hint_kindle">Connect your Kindle by USB and upload documents/My Clippings.txt. The books you highlighted come in as Reading, matched by title and author. The highlights themselves are not kept.</string>
+    <string name="import_hint_mal">On MyAnimeList: Profile → Export → Anime list or Manga list. The .xml or .xml.gz file.</string>
+    <string name="import_hint_anilist">Your public anime and manga lists, by username.</string>
+    <string name="import_hint_any">A CSV from any other site, or a spreadsheet. Aaru reads the columns.</string>
+    <string name="import_hint_lastfm">Your scrobbles, by username. Recent listening must not be hidden on Last.fm.</string>
+    <string name="import_hint_listenbrainz">Your listens, by username.</string>
+    <string name="import_hint_spotify">Ask Spotify for your Extended streaming history (Account → Privacy). Unzip it and add one Streaming_History_Audio file at a time. Podcasts and plays under 30 s are left out.</string>
+    <string name="import_hint_youtube">Google Takeout → YouTube and YouTube Music → history, in JSON. Add watch-history.json: YouTube Music plays and artist Topic channels come in, other videos are left out.</string>
+
+    <string name="import_trakt_connected">Connected as %1$s</string>
+    <string name="import_trakt_account">your Trakt account</string>
+    <string name="import_trakt_connect">Connect Trakt</string>
+    <string name="import_trakt_import">Import from Trakt</string>
+    <string name="import_trakt_disconnect">Disconnect Trakt</string>
+    <string name="import_trakt_note">Aaru reads your watched history, episodes, watchlist, ratings and lists, and shows you the plan first. Importing again only fills gaps. Free Trakt accounts can connect two apps.</string>
+    <string name="import_trakt_not_endorsed">Aaru uses Trakt but is not endorsed or certified by Trakt.</string>
+    <string name="import_trakt_failed">Trakt could not finish connecting. Free Trakt accounts can connect two apps; disconnect one on trakt.tv, or try again.</string>
+
+    <string name="import_username_title">Import from %1$s</string>
+    <string name="import_username">Username</string>
+    <string name="import_username_start">Import</string>
+    <string name="import_username_anilist">Your AniList anime list must be public.</string>
+    <string name="import_username_lastfm">Your recent listening must not be hidden on Last.fm.</string>
+    <string name="import_username_listenbrainz">Your listens on ListenBrainz are public.</string>
+
+    <string name="import_file_unreadable">That file could not be read. Choose it again.</string>
+    <string name="import_file_large">That file is larger than %1$d MB. Check it is the right export.</string>
+    <string name="import_file_large_history">That file is larger than %1$d MB. Spotify splits its history into smaller files; add them one at a time.</string>
+    <string name="import_no_app">No app on this device can open that.</string>
+
+    <string name="import_cat_link">Your CAT iCal link</string>
+    <string name="import_cat_link_start">Import from link</string>
+    <string name="import_cat_link_note">In CAT, signed in: copy the “Download iCal File” link. Aaru reads it once and doesn\'t keep it.</string>
+    <string name="import_cat_shows">Or paste your shows, one per line</string>
+    <string name="import_cat_shows_start">Import list</string>
+    <string name="import_cat_file">Choose the .ics file</string>
+    <string name="import_cat_note">Your shows arrive as Plan to watch. CAT\'s watched episodes don\'t come across.</string>
+
+    <string name="import_stremio_title">Import from Stremio</string>
+    <string name="import_stremio_body">Sign in to Stremio and approve this code. Your Stremio password never reaches Aaru.</string>
+    <string name="import_stremio_code">Your code: %1$s</string>
+    <string name="import_stremio_approve">Approve on stremio.com</string>
+    <string name="import_stremio_qr">Or scan this with another device.</string>
+    <string name="import_stremio_waiting">Waiting for approval…</string>
+    <string name="import_stremio_failed">Stremio could not be connected</string>
+
+    <string name="import_step_read_file">Read your file</string>
+    <string name="import_step_read_library">Read your %1$s library</string>
+    <string name="import_step_read_listens">Read your %1$s listens</string>
+    <string name="import_step_read_capture">Read what you sent</string>
+    <string name="import_step_wait">Wait for a free slot</string>
+    <string name="import_step_wait_note">Starts in a few seconds.</string>
+    <string name="import_step_paused">Paused: %1$s Trying again shortly; nothing is lost.</string>
+    <string name="import_step_match">Match each title to the catalog</string>
+    <string name="import_step_library">Check against your library</string>
+    <string name="import_step_log">Check against your listening log</string>
+    <string name="import_step_review">Ready for you to review</string>
+    <string name="import_step_review_note">Nothing is added until you approve.</string>
+    <string name="import_step_done">Done</string>
+    <string name="import_step_current">In progress</string>
+    <string name="import_step_todo">Not started</string>
+    <string name="import_x_of_y">%1$s of %2$s</string>
+    <string name="import_all_of">All %1$s</string>
+    <string name="import_so_far">%1$s so far</string>
+    <plurals name="import_entries">
+        <item quantity="one">%1$s entry</item>
+        <item quantity="other">%1$s entries</item>
+    </plurals>
+    <plurals name="import_plays">
+        <item quantity="one">%1$s play</item>
+        <item quantity="other">%1$s plays</item>
+    </plurals>
+
+    <string name="import_leave_library">You can leave: the plan waits under More → Import, and nothing reaches your library until you approve it.</string>
+    <string name="import_leave_music">You can leave: the plan waits under More → Import, and nothing reaches your Music log until you approve it.</string>
+    <string name="import_cancel">Cancel this import</string>
+    <string name="import_remove">Remove this import</string>
+    <string name="import_plan">The plan</string>
+    <string name="import_result">Result</string>
+    <string name="import_count_new">New in your library</string>
+    <string name="import_count_added">Added</string>
+    <string name="import_count_filled">Filled in</string>
+    <string name="import_count_updated">Updated</string>
+    <string name="import_count_there">Already there</string>
+    <string name="import_count_unmatched">Not matched</string>
+    <string name="import_count_new_listens">New listens</string>
+    <string name="import_count_in_log">Already in your log</string>
+    <string name="import_count_left_out">Left out</string>
+    <string name="import_approve">Approve and import</string>
+    <string name="import_approve_capture">Approve</string>
+    <plurals name="import_approve_listens">
+        <item quantity="one">Add %1$s listen</item>
+        <item quantity="other">Add %1$s listens</item>
+    </plurals>
+    <string name="import_discard">Discard</string>
+    <string name="import_discard_capture">Not this</string>
+    <string name="import_discard_title">Discard this plan?</string>
+    <string name="import_discard_body">Nothing was added yet. You can import the file again later.</string>
+    <string name="import_discard_body_capture">Nothing was added yet.</string>
+    <string name="import_one_step">One step to undo: it lands in History as a single action.</string>
+    <string name="import_history">See it in History</string>
+    <string name="import_history_note">Undo the whole import there in one step.</string>
+    <string name="import_listens_note">Each listen counts on the day you played it. Left out: podcasts, plays under 30 s and videos that are not music.</string>
+    <string name="import_undo_listens">Undo this import</string>
+    <string name="import_undo_listens_note">These listens are in your Music log. Undo removes them all in one step.</string>
+    <string name="import_saves_list">Approve also saves these in order as the list “%1$s”.</string>
+    <string name="import_saved_list">Saved in order as the list “%1$s”.</string>
+    <string name="import_open_list">Open the list</string>
+
+    <string name="import_rows_unmatched">Not matched (%1$s)</string>
+    <string name="import_rows_create_planned">Will be added (%1$s)</string>
+    <string name="import_rows_create">Added (%1$s)</string>
+    <string name="import_rows_update_planned">Will be filled in (%1$s)</string>
+    <string name="import_rows_update">Filled in (%1$s)</string>
+    <string name="import_untick">Untick anything you don\'t want.</string>
+    <string name="import_find_planned">Find it searches the catalog. The title you choose joins the plan.</string>
+    <string name="import_find_after">Find it searches the catalog. The title you choose goes in your library at once, and can be undone from History.</string>
+    <string name="import_showing">Showing %1$s of %2$s.</string>
+    <string name="import_match_all">Match all</string>
+    <string name="import_matching">Matching %1$s of %2$s</string>
+    <string name="import_catalog_silent">The catalog did not answer. Try again in a moment.</string>
+    <string name="import_find">Find it</string>
+    <string name="import_find_named">Find %1$s</string>
+    <string name="import_change">Change</string>
+    <string name="import_change_named">Change the guess for %1$s</string>
+    <string name="import_guess_for">Best guess for “%1$s”</string>
+    <string name="import_keep">Add %1$s</string>
+    <string name="import_row_name">%1$s (%2$d)</string>
+
+    <plurals name="import_said_imported">
+        <item quantity="one">Imported %1$s title</item>
+        <item quantity="other">Imported %1$s titles</item>
+    </plurals>
+    <string name="import_said_filled">%1$s · filled in %2$s</string>
+    <plurals name="import_said_listens">
+        <item quantity="one">Added %1$s listen</item>
+        <item quantity="other">Added %1$s listens</item>
+    </plurals>
+</resources>

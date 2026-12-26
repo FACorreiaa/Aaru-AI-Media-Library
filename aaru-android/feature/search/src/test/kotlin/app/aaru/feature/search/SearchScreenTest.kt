@@ -20,6 +20,7 @@ import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
 import app.aaru.rules.MediaKind
 import com.github.takahirom.roborazzi.captureRoboImage
+import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -123,6 +124,21 @@ class SearchScreenTest {
         compose.onNodeWithContentDescription("Add Dune to Sand").performClick()
         assertEquals(listOf(hits[0]), added)
     }
+
+    private val forRow = found.copy(row = SearchPurpose.Import(UUID(0, 9), 3, "Dune", 2021))
+
+    @Test
+    fun `for an import's row a tap says it is this one`() {
+        val matched = mutableListOf<Hit>()
+        show(forRow, SearchCallbacks(onOpen = { matched += it }))
+        compose.onNodeWithText("“Dune (2021)” in your import. Choose the title it means.").assertExists()
+        compose.onNodeWithContentDescription("In your library").assertDoesNotExist()
+        compose.onNodeWithText("Dune: Prophecy").performClick()
+        assertEquals(listOf(hits[1]), matched)
+    }
+
+    @Test
+    fun `results for an import's row`() = capture("for-a-row", forRow)
 
     @Test
     fun `results for a list`() = capture("for-a-list", forList)

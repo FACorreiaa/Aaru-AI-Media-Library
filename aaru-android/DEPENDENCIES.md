@@ -3,13 +3,14 @@
 Written by `scripts/check-dependencies.py`; do not edit. Vulnerabilities are from osv.dev and
 licences from each package's POM.
 
-Checked 2026-12-24: 955 packages in the build, 209 of them in the app.
+Checked 2026-12-26: 961 packages in the build, 210 of them in the app.
 
 ## Version catalog
 
 | Package | Version | Licence | Known vulnerabilities |
 | --- | --- | --- | --- |
 | `androidx.activity:activity-compose` | 1.13.0 | Apache-2.0 | none |
+| `androidx.browser:browser` | 1.10.0 | Apache-2.0 | none |
 | `androidx.compose:compose-bom` | 2026.11.01 | none needed: a list of versions, no code | none |
 | `androidx.compose.foundation:foundation` | 1.13.0 | Apache-2.0 | none |
 | `androidx.compose.material3:material3` | 1.5.0 | Apache-2.0 | none |
@@ -52,6 +53,7 @@ Checked 2026-12-24: 955 packages in the build, 209 of them in the app.
 | `io.gitlab.arturbosch.detekt:detekt-gradle-plugin` | 1.23.8 | Apache-2.0 | none |
 | `io.mockk:mockk` | 1.14.12 | Apache-2.0 | none |
 | `io.nlopez.compose.rules:detekt` | 0.6.8 | Apache-2.0 | none |
+| `javax.inject:javax.inject` | 1 | Apache-2.0 | none |
 | `junit:junit` | 4.13.2 | EPL | none |
 | `org.jetbrains.kotlin:compose-compiler-gradle-plugin` | 2.4.21 | Apache-2.0 | none |
 | `org.jetbrains.kotlin:kotlin-gradle-plugin` | 2.4.21 | Apache-2.0 | none |
@@ -209,7 +211,6 @@ Checked 2026-12-24: 955 packages in the build, 209 of them in the app.
 | `io.coil-kt.coil3:coil-network-core-android` | 3.6.3 | Apache-2.0 | none |
 | `io.coil-kt.coil3:coil-network-okhttp-android` | 3.6.3 | Apache-2.0 | none |
 | `jakarta.inject:jakarta.inject-api` | 2.0.1 | Apache-2.0 | none |
-| `javax.inject:javax.inject` | 1 | Apache-2.0 | none |
 | `org.jetbrains:annotations` | 23.0.0 | Apache-2.0 | none |
 | `org.jetbrains.androidx.lifecycle:lifecycle-common` | 2.9.6 | Apache-2.0 | none |
 | `org.jetbrains.androidx.lifecycle:lifecycle-runtime` | 2.9.6 | Apache-2.0 | none |

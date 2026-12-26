@@ -42,11 +42,15 @@ import app.aaru.rules.MediaKind
 import app.aaru.shelf.R as Shelf
 
 @Composable
-internal fun HitRow(hit: Hit, into: Into?, on: SearchCallbacks, modifier: Modifier = Modifier) {
+internal fun HitRow(hit: Hit, state: SearchState, on: SearchCallbacks, modifier: Modifier = Modifier) {
+    val into = state.into
+    // For an import's row a tap says "this one": there is nothing else to do with a result.
+    val matches = state.row != null
+    val tap = stringResource(if (matches) R.string.search_choose else R.string.search_open)
     Row(
         modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = stringResource(R.string.search_open)) { on.onOpen(hit) }
+            .clickable(onClickLabel = tap) { on.onOpen(hit) }
             .padding(horizontal = AaruSpace.large, vertical = AaruSpace.small),
         horizontalArrangement = Arrangement.spacedBy(AaruSpace.medium),
         verticalAlignment = Alignment.CenterVertically
@@ -80,7 +84,7 @@ internal fun HitRow(hit: Hit, into: Into?, on: SearchCallbacks, modifier: Modifi
                     tint = AaruTheme.colors.accent
                 )
 
-                into == null && hit.item != null -> Icon(
+                !matches && into == null && hit.item != null -> Icon(
                     painterResource(Design.drawable.ic_check),
                     stringResource(Design.string.in_library),
                     tint = AaruTheme.colors.accent
@@ -91,6 +95,12 @@ internal fun HitRow(hit: Hit, into: Into?, on: SearchCallbacks, modifier: Modifi
                         .size(24.dp)
                         .semantics { contentDescription = adding },
                     strokeWidth = 2.dp
+                )
+
+                matches -> Icon(
+                    painterResource(Design.drawable.ic_next),
+                    contentDescription = null,
+                    tint = AaruTheme.colors.muted
                 )
 
                 into != null -> ListButton(hit, into) { on.lists.onAdd(hit) }

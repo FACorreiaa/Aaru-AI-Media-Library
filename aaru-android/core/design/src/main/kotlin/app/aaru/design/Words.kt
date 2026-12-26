@@ -3,15 +3,23 @@ package app.aaru.design
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.rules.Position
+import java.text.NumberFormat
 
 /** Between two facts on one line. */
 public const val BETWEEN: String = " · "
+
+/** A count the way the reader's language writes it: "2,001". */
+@Composable
+@ReadOnlyComposable
+public fun numeral(count: Int): String =
+    NumberFormat.getIntegerInstance(LocalLocale.current.platformLocale).format(count)
 
 /** "S1 · E4". */
 @Composable

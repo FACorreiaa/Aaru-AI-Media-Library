@@ -1,0 +1,20 @@
+{
+  "job": {
+    "createdAt": "2026-12-26T00:27:45Z",
+    "filename": "Streaming_History_Audio_2023.json",
+    "id": "DBD0783D-7D13-403C-806F-92CFDCA95FF0",
+    "rowsMatched": 7,
+    "rowsTotal": 7,
+    "source": "spotify_json",
+    "state": "planned",
+    "stats": {
+      "created": 7,
+      "ignored": 1,
+      "skipped": 0,
+      "unmatched": 0,
+      "updated": 0
+    },
+    "updatedAt": "2026-12-26T00:27:46Z"
+  },
+  "rows": []
+}

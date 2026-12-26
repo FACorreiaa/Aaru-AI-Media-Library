@@ -6,7 +6,6 @@ import app.aaru.api.generated.models.ContinueEntry
 import app.aaru.api.generated.models.DiscoverRow
 import app.aaru.api.generated.models.LibraryCounts
 import app.aaru.api.generated.models.LibraryEntry
-import app.aaru.api.generated.models.ListSummary
 import app.aaru.api.generated.models.StartEntry
 import app.aaru.api.generated.models.Stats
 import app.aaru.api.generated.models.UnfinishedEntry
@@ -48,7 +47,7 @@ internal sealed interface HomeContent {
         val airingToday: Int = 0,
         val counts: LibraryCounts? = null,
         val week: Stats? = null,
-        val lists: List<ListSummary> = emptyList(),
+        val sides: Sides = Sides(),
         val discover: List<DiscoverShelf> = emptyList()
     ) : HomeContent {
         /** Nothing in the library yet, which is not the same as nothing to go on with. */
@@ -106,12 +105,12 @@ internal fun homeState(
     pending: Set<UUID>,
     now: ZonedDateTime,
     opened: CalendarEntry? = null,
-    lists: List<ListSummary> = emptyList()
+    sides: Sides = Sides()
 ): HomeState {
     val upNext = parts.upNext
     val problem = parts.problem
     val content = when {
-        upNext != null -> rows(upNext, parts, entries, pending, now).copy(lists = lists)
+        upNext != null -> rows(upNext, parts, entries, pending, now).copy(sides = sides)
         problem != null && !parts.loading -> HomeContent.Failed(problem)
         else -> HomeContent.Loading
     }

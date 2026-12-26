@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -74,5 +76,19 @@ public fun Logo(url: String, modifier: Modifier = Modifier) {
             .clip(MaterialTheme.shapes.extraSmall)
             .background(AaruTheme.colors.line),
         contentScale = ContentScale.Crop
+    )
+}
+
+/** A code another device's camera reads. Its white is the picture's own, also in the dark, or no camera would. */
+@Composable
+public fun QrCode(url: String, modifier: Modifier = Modifier) {
+    AsyncImage(
+        url,
+        contentDescription = null,
+        modifier
+            .size(168.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .background(Color.White) // brand-guard: allow
+            .padding(AaruSpace.small)
     )
 }

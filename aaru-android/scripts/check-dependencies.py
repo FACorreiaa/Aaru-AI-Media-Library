@@ -103,8 +103,9 @@ def main():
     unsafe = vulnerabilities(every)
     entries = []
     for entry in catalog["libraries"].values():
-        reference = entry.get("version", {}).get("ref")
-        version = catalog["versions"][reference] if reference else versions.get(entry["module"], ["not used"])[-1]
+        version = entry.get("version") or versions.get(entry["module"], ["not used"])[-1]
+        if isinstance(version, dict):
+            version = catalog["versions"][version["ref"]]
         entries.append((*entry["module"].split(":"), version))
     wanted = sorted(set(entries) | set(ships))
     with ThreadPoolExecutor(8) as pool:

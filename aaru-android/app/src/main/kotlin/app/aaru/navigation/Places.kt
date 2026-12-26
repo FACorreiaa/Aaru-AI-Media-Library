@@ -3,17 +3,30 @@ package app.aaru.navigation
 import androidx.navigation3.runtime.NavKey
 import app.aaru.api.AaruJson
 import app.aaru.api.generated.models.CatalogHit
+import app.aaru.feature.search.SearchPurpose
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
+import java.util.UUID
 import kotlinx.serialization.Serializable
 
 /** The signed-in frame with its tabs, under whatever covers all of it. */
 @Serializable
 internal data object Tabs : NavKey
 
-/** What is found is added to the library, or to the [list] with that UUID. */
+/** What is found is added to the library, to the [list] with that UUID, or is what an import's [row] means. */
 @Serializable
-internal data class Search(val list: String? = null) : NavKey
+data class Search(val list: String? = null, val row: Row? = null) : NavKey {
+    /** What the row says of its title. [id] is the import's UUID. */
+    @Serializable
+    data class Row(val id: String, val index: Int, val title: String, val year: Int?, val kind: MediaKind?)
+
+    internal val purpose: SearchPurpose
+        get() = when {
+            list != null -> SearchPurpose.List(UUID.fromString(list))
+            row != null -> row.run { SearchPurpose.Import(UUID.fromString(id), index, title, year, kind) }
+            else -> SearchPurpose.Library
+        }
+}
 
 /** A tab's first screen. */
 @Serializable
@@ -38,6 +51,22 @@ internal data object ListsPage : NavKey
 /** One list. [id] is a UUID. */
 @Serializable
 internal data class ListPage(val id: String) : NavKey
+
+/** Every way to bring a history in, and every import there was. */
+@Serializable
+internal data object ImportsPage : NavKey
+
+/** One import: its progress, its plan, or what came of it. [id] is a UUID. */
+@Serializable
+internal data class ImportPage(val id: String) : NavKey
+
+/** Pogdesign CAT's calendar, or its shows by name. */
+@Serializable
+internal data object CatPage : NavKey
+
+/** The code to approve on stremio.com. */
+@Serializable
+internal data object StremioPage : NavKey
 
 /** Every library write, with Undo. */
 @Serializable

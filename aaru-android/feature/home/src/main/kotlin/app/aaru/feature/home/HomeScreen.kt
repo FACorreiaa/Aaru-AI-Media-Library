@@ -164,8 +164,13 @@ private fun Rows(state: HomeState, rows: HomeContent.Rows, on: HomeCallbacks) =
             }
             if (rows.isEmpty) item("welcome") { Welcome(rows.isBlank, on.to) }
             ownRows(rows, state, sizes, on)
+            rows.sides.lastImport?.let { job ->
+                item("import") {
+                    LastImport(job, { on.to.onImport(job.id) }, Modifier.padding(horizontal = AaruSpace.large))
+                }
+            }
             summary(rows, on)
-            lists(rows.lists, on.to)
+            lists(rows.sides.lists, on.to)
             discover(rows.discover, sizes, on)
         }
     }
@@ -202,7 +207,11 @@ private fun Welcome(isBlank: Boolean, to: HomePlaces) = OwlMessage(
     stringResource(R.string.home_empty_body)
 ) {
     TextButton(to.beyond.onSearch) { Text(stringResource(R.string.home_empty_search)) }
-    if (!isBlank) TextButton({ to.beyond.onLibrary(null) }) { Text(stringResource(R.string.home_empty_library)) }
+    if (isBlank) {
+        TextButton({ to.onImport(null) }) { Text(stringResource(R.string.home_empty_import)) }
+    } else {
+        TextButton({ to.beyond.onLibrary(null) }) { Text(stringResource(R.string.home_empty_library)) }
+    }
 }
 
 private fun LazyListScope.summary(rows: HomeContent.Rows, on: HomeCallbacks) {

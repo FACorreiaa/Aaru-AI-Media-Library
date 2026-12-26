@@ -12,7 +12,8 @@
     <string name="library_not_updated">The library could not be updated.</string>
     <string name="library_failed_title">Your library didn\'t load</string>
     <string name="library_empty_title">Your library is empty</string>
-    <string name="library_empty_body">Search for a film, show, anime, book or album to start it.</string>
+    <string name="library_empty_body">Search for a film, show, anime, book or album to start it, or bring your history from another app.</string>
+    <string name="library_empty_import">Bring your history</string>
     <string name="library_empty_search">Search</string>
     <string name="library_no_results">No results for “%1$s”</string>
     <string name="library_no_results_body">Check the spelling or try fewer words.</string>

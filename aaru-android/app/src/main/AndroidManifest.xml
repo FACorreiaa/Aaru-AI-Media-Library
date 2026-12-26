@@ -21,6 +21,25 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Trakt's sign-in ends here (aaru://settings/trakt), in the browser over the app. -->
+        <activity
+            android:name=".ReturnActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="settings"
+                    android:path="/trakt"
+                    android:scheme="aaru" />
+            </intent-filter>
+        </activity>
     </application>
 
 </manifest>

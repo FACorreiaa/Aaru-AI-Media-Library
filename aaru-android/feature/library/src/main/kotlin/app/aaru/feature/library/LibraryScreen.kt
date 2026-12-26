@@ -82,6 +82,7 @@ internal fun LibraryScreen(
                         stringResource(R.string.library_empty_body)
                     ) {
                         TextButton(on.to.onSearch) { Text(stringResource(R.string.library_empty_search)) }
+                        TextButton(on.to.onImport) { Text(stringResource(R.string.library_empty_import)) }
                         TextButton(on.to.onLists) { Text(stringResource(R.string.library_lists)) }
                     }
                 }

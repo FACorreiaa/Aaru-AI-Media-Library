@@ -9,6 +9,8 @@
     <string name="home_empty_title">What\'s next?</string>
     <string name="home_empty_body">What you are watching, reading and listening to, and what airs next, lands here.</string>
     <string name="home_empty_search">Search</string>
+    <string name="home_empty_import">Bring your history</string>
+    <string name="home_last_import">Last import</string>
     <string name="home_empty_library">Your library</string>
     <string name="home_open">Open its page</string>
     <string name="home_all">All %1$d</string>

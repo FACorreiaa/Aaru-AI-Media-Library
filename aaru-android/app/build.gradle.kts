@@ -60,6 +60,7 @@ dependencies {
     implementation(project(":core:rules"))
     implementation(project(":feature:calendar"))
     implementation(project(":feature:home"))
+    implementation(project(":feature:imports"))
     implementation(project(":feature:library"))
     implementation(project(":feature:lists"))
     implementation(project(":feature:search"))

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
+import app.aaru.api.generated.models.ImportJob
 import app.aaru.api.generated.models.LibraryCounts
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.ListSummary
@@ -35,13 +36,14 @@ class HomeScreenshotTest {
         parts: HomeParts = everything,
         to: String? = null,
         library: List<LibraryEntry> = entries,
-        lists: List<ListSummary> = listOf(friday, bookClub)
+        lists: List<ListSummary> = listOf(friday, bookClub),
+        lastImport: ImportJob? = null
     ) {
         compose.setContent {
             AaruTheme {
                 Surface {
                     HomeScreen(
-                        homeState(parts, library, emptySet(), now, lists = lists),
+                        homeState(parts, library, emptySet(), now, sides = Sides(lists, lastImport)),
                         SnackbarHostState(),
                         HomeCallbacks()
                     )
@@ -55,7 +57,7 @@ class HomeScreenshotTest {
     /** All of it at once, taller than any phone. */
     @Test
     @Config(qualifiers = "w411dp-h2900dp-notnight-420dpi")
-    fun `phone, light, the whole page`() = capture("phone-light")
+    fun `phone, light, the whole page`() = capture("phone-light", lastImport = ratings)
 
     @Test
     @Config(qualifiers = "w411dp-h2900dp-night-420dpi")

@@ -33,16 +33,23 @@ public object AaruClient {
         .newBuilder()
         .addInterceptor(ServerOnly(server, SessionInterceptor(token, onUnauthorized)))
         .addInterceptor(ServerOnly(server, TimeZoneInterceptor(zone)))
+        .addInterceptor(ServerOnly(server, PatientImports))
         .build()
 
-    public fun api(baseUrl: HttpUrl, http: OkHttpClient, json: Json = AaruJson): DefaultApi = Retrofit
+    public fun api(baseUrl: HttpUrl, http: OkHttpClient, json: Json = AaruJson): DefaultApi =
+        retrofit(baseUrl, http, json).create(DefaultApi::class.java)
+
+    /** The routes of the same server that take a file. */
+    public fun uploads(baseUrl: HttpUrl, http: OkHttpClient): ImportUploads =
+        retrofit(baseUrl, http, AaruJson).create(ImportUploads::class.java)
+
+    private fun retrofit(baseUrl: HttpUrl, http: OkHttpClient, json: Json): Retrofit = Retrofit
         .Builder()
         .baseUrl(baseUrl)
         .client(http)
         .addConverterFactory(TimesInQueries)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
-        .create(DefaultApi::class.java)
 }
 
 /** The server refuses a time without seconds, which is how Kotlin writes midnight when left to itself. */
