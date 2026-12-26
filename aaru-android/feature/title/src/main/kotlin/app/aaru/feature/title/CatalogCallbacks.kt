@@ -6,5 +6,6 @@ import app.aaru.api.generated.models.LibraryStatus
 internal class CatalogCallbacks(
     val onBack: () -> Unit = {},
     val onRetry: () -> Unit = {},
-    val onAdd: (LibraryStatus) -> Unit = {}
+    val onAdd: (LibraryStatus) -> Unit = {},
+    val onList: () -> Unit = {}
 )

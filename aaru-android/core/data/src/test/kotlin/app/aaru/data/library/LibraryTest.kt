@@ -17,10 +17,14 @@ import app.aaru.rules.position
 import app.aaru.testing.ApiServerRule
 import java.math.BigDecimal
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -52,8 +56,8 @@ class LibraryTest {
     private val dao = database.library()
 
     /** The app as it opens: the cache outlives it, its memory does not. */
-    private inner class App {
-        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private inner class App(on: CoroutineDispatcher = Dispatchers.Default) {
+        private val scope = CoroutineScope(SupervisorJob() + on)
         private val api = AaruClient.api(server.url, AaruClient.http(server.url, { "t1" }, { }))
         val synced = SyncedShelf(api, LibraryCache(dao), scope)
         val library = LibraryRepository(api, synced, ShelfWrites(synced, scope))
@@ -86,6 +90,27 @@ class LibraryTest {
     }
 
     private fun saved(entries: Int) = until("$entries on disk") { dao.entries().size == entries && dao.token() != null }
+
+    @Test
+    fun `what changes before the disk has been read stays changed`() {
+        val before = synced()
+        val (marked, removed) = before.library.shelf.value.entries.take(2)
+        until("all of it on disk") { dao.entries().size == before.names.size }
+        val reading = CountDownLatch(1)
+        val thread = Executors.newSingleThreadExecutor()
+        thread.execute { reading.await() }
+        val app = App(on = thread.asCoroutineDispatcher())
+        app.synced.writer().put(marked.copy(notes = "At once"))
+        app.synced.writer().remove(removed.id)
+        reading.countDown()
+        until("the rest is read") { app.names == before.names - removed.title.title }
+        assertEquals("At once", app.entry(marked.title.title).notes)
+        until("the disk follows") { dao.entries().size == app.names.size && dao.entries().any { "At once" in it } }
+        val stored = runBlocking { LibraryCache(dao).load() }
+        assertEquals(app.library.shelf.value.entries.toSet(), stored.entries.toSet())
+        assertNotNull("where the last sync got to", stored.token)
+        thread.shutdown()
+    }
 
     @Test
     fun `reads everything the server sends, numbers and an open rewatch included`() {

@@ -21,6 +21,7 @@ internal class ItemCallbacks(
     val onRate: (BigDecimal?) -> Unit = {},
     val onNote: (String) -> Unit = {},
     val onChange: (LibraryItemPatch) -> Unit = {},
+    val onList: () -> Unit = {},
     val onRemove: () -> Unit = {}
 )
 

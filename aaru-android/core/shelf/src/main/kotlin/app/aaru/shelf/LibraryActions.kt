@@ -25,6 +25,9 @@ import kotlinx.coroutines.flow.update
 
 /** What came of a write, for the toast. */
 public sealed interface Said {
+    /** The server names no action to take it back by, so the toast leads to History, which does. */
+    public sealed interface InHistory : Said
+
     /** The action that takes it back, when there is one. */
     public val undo: UUID? get() = null
 
@@ -48,7 +51,12 @@ public sealed interface Said {
     /** From the catalog. History takes it back. */
     public data class Added(val title: String, val kind: MediaKind, val status: LibraryStatus) : Said
 
-    public data class Removed(val title: String) : Said
+    public data class Removed(val title: String) : InHistory
+
+    /** Taken off a list, which leaves the library as it is. */
+    public data class OffList(val title: String, val list: String) : InHistory
+
+    public data class ListDeleted(val name: String) : InHistory
 
     public data object Undone : Said
 

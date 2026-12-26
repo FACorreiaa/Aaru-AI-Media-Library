@@ -40,9 +40,12 @@ class HomeScreenTest {
             onOpen = { did += "open $it" },
             onHit = { did += "hit ${it.title}" },
             onGroup = { did += "group $it" },
-            onLibrary = { did += "library $it" },
-            onCalendar = { did += "calendar" },
-            onSearch = { did += "search" }
+            onList = { did += "list $it" },
+            beyond = BeyondHome(
+                onLibrary = { did += "library $it" },
+                onCalendar = { did += "calendar" },
+                onSearch = { did += "search" }
+            )
         ),
         marks = MarkCallbacks(
             onTick = { did += "tick ${it.title.title}" },
@@ -50,7 +53,7 @@ class HomeScreenTest {
             onSetAside = { pick, verdict -> did += "aside ${pick.title.title} ${verdict.value}" }
         ),
         onStep = { item, step -> did += "${item.entry.title.title} $step" },
-        onAdd = { did += "add ${it.hit.title} ${it.status}" },
+        discover = DiscoverCallbacks({ did += "add ${it.hit.title} ${it.status}" }) { did += "list ${it.title}" },
         airing = AiringCallbacks(
             onOpen = { did += "airing ${it?.title?.title}" },
             onMark = { entry, watched -> did += "mark ${entry.title.title} $watched" }
@@ -110,6 +113,15 @@ class HomeScreenTest {
             listOf("group ${NowGroup.Watching}", "open ${id("Lost")}", "library ${LibraryStatus.finished}"),
             did
         )
+    }
+
+    @Test
+    fun `a list opens, and the row leads to all of them`() {
+        show(homeState(everything, entries, emptySet(), now, lists = listOf(friday, bookClub)))
+        scrollTo("What is out there, the same for everyone.")
+        tap("Friday nights")
+        tap("All lists")
+        assertEquals(listOf("list ${friday.id}", "list null"), did)
     }
 
     @Test

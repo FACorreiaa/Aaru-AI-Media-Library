@@ -177,8 +177,8 @@ keeps requests, the last import, status counts, the recap banner and lists.
 user's rows, the last 7 days, the status counts (a tap opens Library on that status), then Discover. Tonight's
 art stands beside its words from 760 dp. A tick, a season and a Reading step each show the toast with Undo;
 "Not tonight" and "Not for me" say nothing, as on Apple. Offline it opens on the last load and says so. The
-composer, "Waiting for you", the last import, lists and the side column wait for their own milestones
-(`aaru-android/PLAN.md`, M3).
+user's lists are chips after the counts (AND-032). The composer, "Waiting for you", the last import and the side
+column wait for their own milestones (`aaru-android/PLAN.md`, M3).
 
 ## 2. Intent preview (before it writes)
 
@@ -360,6 +360,12 @@ one column, optional ones hanging under the title before them. A list without st
 too and draws in its order (2026-11-10): the list "Add the chain" makes is one. A roadmap is always
 its own list (ASK-012, 2026-11-26): approving the same roadmap again saves "Name (2)" beside the
 first, which keeps its steps.
+
+**Android (AND-032, 2026-12-25)** opens a roadmap on its steps, with a Steps / Order switch, and changes the
+order only in the second. Every list has Edit in its bar: a tap takes a title off and its handle drags it, and the
+row's own actions do the same for TalkBack. A long press offers Move up, Move down and Remove. "Add titles" opens
+search aimed at the list, where Add means the list and leaves the library alone. A list write has no Undo in its
+toast, only the way to History. Lists opens from a row over Library and from Home's chips.
 
 ## 5. Tonight
 

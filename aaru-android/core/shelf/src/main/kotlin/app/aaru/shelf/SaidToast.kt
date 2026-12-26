@@ -21,7 +21,7 @@ import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 
-/** Shows what each write came to, and takes back the one the user undoes. A removal is undone in History. */
+/** Shows what each write came to, and takes back the one the user undoes. What only History undoes leads there. */
 @Composable
 public fun SaidToasts(said: Flow<Said>, toasts: SnackbarHostState, onUndo: (UUID) -> Unit, onHistory: () -> Unit = {}) {
     val words = LocalResources.current
@@ -29,7 +29,7 @@ public fun SaidToasts(said: Flow<Said>, toasts: SnackbarHostState, onUndo: (UUID
     val history by rememberUpdatedState(onHistory)
     LaunchedEffect(said, toasts, words) {
         said.collectLatest { came ->
-            if (toasts.show(came.toast(words))) if (came is Said.Removed) history() else came.undo?.let(undo)
+            if (toasts.show(came.toast(words))) if (came is Said.InHistory) history() else came.undo?.let(undo)
         }
     }
 }
@@ -59,15 +59,18 @@ public fun Said.toast(words: Resources): Toast {
 
         is Said.Added -> Toast(words.getString(Design.string.said_added, title, words.getString(status.label(kind))))
 
-        is Said.Removed -> Toast(
-            words.getString(Design.string.removed, title),
-            actionLabel = words.getString(Design.string.history)
-        )
+        is Said.InHistory -> Toast(message(words), actionLabel = words.getString(Design.string.history))
 
         Said.Undone -> Toast(words.getString(Design.string.said_undone), ToastTone.Quiet)
 
         is Said.Failed -> Toast(why.message(words), ToastTone.Problem)
     }
+}
+
+private fun Said.InHistory.message(words: Resources): String = when (this) {
+    is Said.Removed -> words.getString(Design.string.removed, title)
+    is Said.OffList -> words.getString(R.string.said_off_list, title, list)
+    is Said.ListDeleted -> words.getString(R.string.said_list_deleted, name)
 }
 
 private fun Said.Stepped.message(words: Resources): String {

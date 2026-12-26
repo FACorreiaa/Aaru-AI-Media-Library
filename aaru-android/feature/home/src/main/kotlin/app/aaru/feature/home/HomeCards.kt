@@ -99,7 +99,7 @@ internal fun LazyListScope.ownRows(rows: HomeContent.Rows, state: HomeState, siz
             airings,
             { "${it.libraryItemId} ${it.season} ${it.number}" },
             more = stringResource(R.string.home_calendar),
-            onMore = on.to.onCalendar
+            onMore = on.to.beyond.onCalendar
         ) { AiringCard(it, state.now, on.airing.onOpen, Modifier.width(sizes.banner)) }
     }
     laterRows(rows, state, sizes, open)

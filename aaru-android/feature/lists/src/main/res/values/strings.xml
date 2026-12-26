@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lists_title">Lists</string>
+    <string name="lists_filter">Filter your lists</string>
+    <string name="lists_open">Open the list</string>
+    <string name="lists_more">What to do with %1$s</string>
+    <string name="lists_rename">Rename…</string>
+    <string name="lists_delete">Delete…</string>
+    <string name="lists_delete_title">Delete “%1$s”?</string>
+    <string name="lists_delete_body">The list goes; the titles stay in your library.</string>
+    <string name="lists_delete_confirm">Delete list</string>
+    <string name="lists_empty_title">No lists yet</string>
+    <string name="lists_empty_body">Make one for a theme, a marathon or a book club.</string>
+    <string name="lists_failed">Your lists didn’t load</string>
+    <string name="lists_not_updated">This could not be refreshed.</string>
+    <string name="lists_offline">Offline. Showing what was here from the last load.</string>
+    <string name="lists_no_results">No results for “%1$s”</string>
+    <string name="lists_no_results_body">Check the spelling or try fewer words.</string>
+    <plurals name="lists_titles">
+        <item quantity="one">%1$d title</item>
+        <item quantity="other">%1$d titles</item>
+    </plurals>
+
+    <string name="list_untitled">List</string>
+    <string name="list_filter">Filter this list</string>
+    <string name="list_view">How to show the list</string>
+    <string name="list_steps">Steps</string>
+    <string name="list_order">Order</string>
+    <string name="list_add_titles">Add titles</string>
+    <string name="list_edit">Edit</string>
+    <string name="list_done">Done</string>
+    <string name="list_empty_title">Nothing on this list</string>
+    <string name="list_empty_body">Add anything Aaru can find. It does not have to be in your library.</string>
+    <string name="list_failed">This list didn’t load</string>
+    <string name="list_remove">Remove from list</string>
+    <string name="list_remove_this">Remove %1$s from the list</string>
+    <string name="list_move_up">Move up</string>
+    <string name="list_move_down">Move down</string>
+    <string name="list_step">%1$d. %2$s</string>
+    <string name="list_by_hand">Added by hand</string>
+    <string name="list_start_here">Start here</string>
+    <string name="list_optional">Optional</string>
+    <string name="list_side_by_side">Read side by side</string>
+    <string name="list_missing">Not found in Aaru’s catalog:</string>
+    <string name="list_missing_one">• %1$s</string>
+</resources>

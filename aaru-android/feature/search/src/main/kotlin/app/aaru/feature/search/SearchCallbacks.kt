@@ -9,5 +9,9 @@ internal class SearchCallbacks(
     val onRetry: () -> Unit = {},
     val onKind: (MediaKind?) -> Unit = {},
     val onAdd: (Hit, LibraryStatus) -> Unit = { _, _ -> },
+    val lists: ListCallbacks = ListCallbacks(),
     val onOpen: (Hit) -> Unit = {}
 )
+
+/** [onAdd] puts a result on the list that is searched for, and [onChoose] asks which list. */
+internal class ListCallbacks(val onAdd: (Hit) -> Unit = {}, val onChoose: (Hit) -> Unit = {})

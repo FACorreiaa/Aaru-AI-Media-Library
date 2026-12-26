@@ -18,6 +18,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.aaru.design.ToastHost
 import app.aaru.feature.search.SearchRoute
+import java.util.UUID
 
 /** Everything a signed-in device shows: the tabs, and over them what takes the whole window. */
 @Composable
@@ -29,13 +30,14 @@ fun AaruNavigation(modifier: Modifier = Modifier) {
         NavDisplay(
             entries = rememberEntries(stack) {
                 entryProvider {
-                    entry<Tabs> { AaruShell(onSearch = { stack.open(Search) }) }
-                    entry<Search> {
+                    entry<Tabs> { AaruShell(onSearch = { list -> stack.open(Search(list?.toString())) }) }
+                    entry<Search> { (list) ->
                         SearchRoute(
                             onClose = { stack.close() },
                             onOpen = { hit, item ->
                                 stack.open(if (item == null) CatalogTitle(hit) else TitlePage(item.toString()))
-                            }
+                            },
+                            into = list?.let(UUID::fromString)
                         )
                     }
                     pages(stack, onRemoved, Modifier.safeDrawingPadding())

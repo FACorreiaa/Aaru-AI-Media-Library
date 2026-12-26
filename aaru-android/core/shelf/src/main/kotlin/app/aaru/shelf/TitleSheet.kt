@@ -44,6 +44,7 @@ public fun TitleSheet(
     title: ShelfTitle,
     pending: Boolean,
     onMarkWatched: () -> Unit,
+    onList: () -> Unit,
     onRemove: () -> Unit,
     onClose: () -> Unit
 ) {
@@ -60,6 +61,7 @@ public fun TitleSheet(
             title,
             pending,
             onMarkWatched = { finish(onMarkWatched) },
+            onList = { finish(onList) },
             onRemove = { asksRemove = true }
         )
     }
@@ -80,6 +82,7 @@ public fun TitleSheetContent(
     title: ShelfTitle,
     pending: Boolean,
     onMarkWatched: () -> Unit,
+    onList: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -98,6 +101,12 @@ public fun TitleSheetContent(
             SheetAction(Design.drawable.ic_check, stringResource(words), !pending, onClick = onMarkWatched)
         }
         SheetAction(
+            Design.drawable.ic_lists,
+            stringResource(Design.string.add_to_list),
+            enabled = true,
+            onClick = onList
+        )
+        SheetAction(
             Design.drawable.ic_delete,
             stringResource(R.string.item_remove),
             !pending,
@@ -107,8 +116,9 @@ public fun TitleSheetContent(
     }
 }
 
+/** One thing a sheet offers, across its whole width. */
 @Composable
-private fun SheetAction(
+public fun SheetAction(
     @DrawableRes icon: Int,
     text: String,
     enabled: Boolean,

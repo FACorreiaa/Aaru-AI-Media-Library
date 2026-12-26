@@ -66,6 +66,9 @@
         <item quantity="other">active days</item>
     </plurals>
     <string name="counts_open">Show these in Library</string>
+    <string name="lists_row">Your lists</string>
+    <string name="lists_row_all">All lists</string>
+    <string name="lists_row_open">Open the list</string>
 
     <string name="discover_title">Discover</string>
     <string name="discover_body">What is out there, the same for everyone.</string>

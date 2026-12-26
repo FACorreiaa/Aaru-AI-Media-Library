@@ -1387,14 +1387,14 @@ snapshot.
 
 Kotlin and Jetpack Compose (owner, 2026-11-24), a pure `/v1` client with the same features and
 behaviour as the Apple app. The plan, the server work it needs and every `AND-` item are in
-`aaru-android/PLAN.md`; so far it signs in, shows Home, the calendar and the library, searches, opens a title's page, in the library or
-not, and shows History.
+`aaru-android/PLAN.md`; so far it signs in, shows Home, the calendar, the library and the lists, searches, opens
+a title's page, in the library or not, and shows History.
 
 - Modules: `app` (shell, navigation, Hilt), `core/api-generated` (the `/v1` client generated from
   `openapi.yaml` and committed), `core/api` (hand-written session, time zone and assistant-stream
   code around it; the two are what `aaru-api` is for Apple), `core/rules` (the `AaruCore` rules the
   clients use, in Kotlin, with the same test cases), `core/design` (tokens from
-  `design/tokens.json`, the theme), `core/data` (the session, the library, Home's parts, the calendar's episodes, a title's page, catalog search, the action journal, and the repositories to come),
+  `design/tokens.json`, the theme), `core/data` (the session, the library, Home's parts, the calendar's episodes, the lists, a title's page, catalog search, the action journal, and the repositories to come),
   `core/shelf` (what the tabs share about a title), `core/testing`, and one module per feature area. Convention plugins in `build-logic`.
 - Session: the same opaque bearer token, stored encrypted with a Keystore key; a 401 signs out
   once, and everything that holds the user's data (`SessionScoped`) forgets it. No refresh.

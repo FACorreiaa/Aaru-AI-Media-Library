@@ -12,6 +12,7 @@ import app.aaru.data.library.Library
 import app.aaru.data.title.TitlePages
 import app.aaru.data.title.TitleWrite
 import app.aaru.data.title.Written
+import app.aaru.shelf.Listable
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -70,6 +71,9 @@ internal class TitleViewModel @AssistedInject constructor(
         title.changes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MILLIS), title.content)
 
     val told: Flow<Told> = outcomes.receiveAsFlow()
+
+    /** What the page would put on a list, once it has come. */
+    val listable: Listable? get() = title.room?.entry?.title?.let(::Listable)
 
     init {
         viewModelScope.launch { title.follow() }

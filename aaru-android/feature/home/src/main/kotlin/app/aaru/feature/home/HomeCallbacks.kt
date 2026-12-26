@@ -26,11 +26,14 @@ internal class AiringCallbacks(
     val onMark: (CalendarEntry, Boolean) -> Unit = { _, _ -> }
 )
 
+/** A title out there: to the library, or to a list. */
+internal class DiscoverCallbacks(val onAdd: (Adding) -> Unit = {}, val onList: (CatalogHit) -> Unit = {})
+
 internal class HomeCallbacks(
     val to: HomePlaces = HomePlaces(),
     val onRefresh: () -> Unit = {},
     val marks: MarkCallbacks = MarkCallbacks(),
     val onStep: (NowItem, NowWrite) -> Unit = { _, _ -> },
-    val onAdd: (Adding) -> Unit = {},
+    val discover: DiscoverCallbacks = DiscoverCallbacks(),
     val airing: AiringCallbacks = AiringCallbacks()
 )

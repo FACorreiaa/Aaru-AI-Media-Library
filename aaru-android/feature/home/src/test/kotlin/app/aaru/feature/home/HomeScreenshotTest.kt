@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
 import app.aaru.api.generated.models.LibraryCounts
 import app.aaru.api.generated.models.LibraryEntry
+import app.aaru.api.generated.models.ListSummary
 import app.aaru.api.generated.models.UpNext
 import app.aaru.data.CallResult
 import app.aaru.data.home.HomeParts
@@ -33,11 +34,18 @@ class HomeScreenshotTest {
         name: String,
         parts: HomeParts = everything,
         to: String? = null,
-        library: List<LibraryEntry> = entries
+        library: List<LibraryEntry> = entries,
+        lists: List<ListSummary> = listOf(friday, bookClub)
     ) {
         compose.setContent {
             AaruTheme {
-                Surface { HomeScreen(homeState(parts, library, emptySet(), now), SnackbarHostState(), HomeCallbacks()) }
+                Surface {
+                    HomeScreen(
+                        homeState(parts, library, emptySet(), now, lists = lists),
+                        SnackbarHostState(),
+                        HomeCallbacks()
+                    )
+                }
             }
         }
         if (to != null) compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(to))
@@ -76,7 +84,8 @@ class HomeScreenshotTest {
             week,
             listOf(inTheaters)
         ),
-        library = emptyList()
+        library = emptyList(),
+        lists = emptyList()
     )
 
     @Test

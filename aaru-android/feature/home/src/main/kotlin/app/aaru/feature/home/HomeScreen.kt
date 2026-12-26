@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.aaru.api.generated.models.ListSummary
 import app.aaru.data.CallResult
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
@@ -64,7 +65,7 @@ internal fun HomeScreen(state: HomeState, toasts: SnackbarHostState, on: HomeCal
     if (!state.loading) pulled = false
     Scaffold(
         modifier,
-        topBar = { HomeBar(on.to.onSearch) },
+        topBar = { HomeBar(on.to.beyond.onSearch) },
         snackbarHost = { ToastHost(toasts) },
         contentWindowInsets = WindowInsets()
     ) { inside ->
@@ -164,6 +165,7 @@ private fun Rows(state: HomeState, rows: HomeContent.Rows, on: HomeCallbacks) =
             if (rows.isEmpty) item("welcome") { Welcome(rows.isBlank, on.to) }
             ownRows(rows, state, sizes, on)
             summary(rows, on)
+            lists(rows.lists, on.to)
             discover(rows.discover, sizes, on)
         }
     }
@@ -199,8 +201,8 @@ private fun Welcome(isBlank: Boolean, to: HomePlaces) = OwlMessage(
     stringResource(if (isBlank) R.string.home_blank_title else R.string.home_empty_title),
     stringResource(R.string.home_empty_body)
 ) {
-    TextButton(to.onSearch) { Text(stringResource(R.string.home_empty_search)) }
-    if (!isBlank) TextButton({ to.onLibrary(null) }) { Text(stringResource(R.string.home_empty_library)) }
+    TextButton(to.beyond.onSearch) { Text(stringResource(R.string.home_empty_search)) }
+    if (!isBlank) TextButton({ to.beyond.onLibrary(null) }) { Text(stringResource(R.string.home_empty_library)) }
 }
 
 private fun LazyListScope.summary(rows: HomeContent.Rows, on: HomeCallbacks) {
@@ -208,7 +210,20 @@ private fun LazyListScope.summary(rows: HomeContent.Rows, on: HomeCallbacks) {
     rows.week?.let { week ->
         item("week") { WeekStrip(week, Modifier.padding(horizontal = AaruSpace.large)) }
     }
-    rows.counts?.let { counts -> item("counts") { CountChips(counts, on.to.onLibrary) } }
+    rows.counts?.let { counts -> item("counts") { CountChips(counts, on.to.beyond.onLibrary) } }
+}
+
+private fun LazyListScope.lists(lists: List<ListSummary>, to: HomePlaces) {
+    if (lists.isEmpty()) return
+    item("lists") {
+        HomeRow(
+            stringResource(R.string.lists_row),
+            lists,
+            { it.id.toString() },
+            more = stringResource(R.string.lists_row_all),
+            onMore = { to.onList(null) }
+        ) { list -> ListChip(list) { to.onList(list.id) } }
+    }
 }
 
 private fun LazyListScope.discover(shelves: List<DiscoverShelf>, sizes: CardSizes, on: HomeCallbacks) {

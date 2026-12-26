@@ -20,9 +20,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -37,9 +39,10 @@ import app.aaru.design.Poster
 import app.aaru.design.R as Design
 import app.aaru.design.noun
 import app.aaru.rules.MediaKind
+import app.aaru.shelf.R as Shelf
 
 @Composable
-internal fun HitRow(hit: Hit, on: SearchCallbacks, modifier: Modifier = Modifier) {
+internal fun HitRow(hit: Hit, into: Into?, on: SearchCallbacks, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
@@ -71,7 +74,13 @@ internal fun HitRow(hit: Hit, on: SearchCallbacks, modifier: Modifier = Modifier
         Box(Modifier.defaultMinSize(48.dp, 48.dp), contentAlignment = Alignment.Center) {
             val adding = stringResource(Design.string.adding)
             when {
-                hit.item != null -> Icon(
+                into != null && hit.onList -> Icon(
+                    painterResource(Design.drawable.ic_check),
+                    stringResource(Shelf.string.list_has_it),
+                    tint = AaruTheme.colors.accent
+                )
+
+                into == null && hit.item != null -> Icon(
                     painterResource(Design.drawable.ic_check),
                     stringResource(Design.string.in_library),
                     tint = AaruTheme.colors.accent
@@ -84,7 +93,9 @@ internal fun HitRow(hit: Hit, on: SearchCallbacks, modifier: Modifier = Modifier
                     strokeWidth = 2.dp
                 )
 
-                else -> AddButton(hit) { on.onAdd(hit, it) }
+                into != null -> ListButton(hit, into) { on.lists.onAdd(hit) }
+
+                else -> AddButton(hit, onList = { on.lists.onChoose(hit) }) { on.onAdd(hit, it) }
             }
         }
     }
@@ -104,7 +115,29 @@ private fun detail(hit: Hit): String {
 }
 
 @Composable
-private fun AddButton(hit: Hit, onAdd: (LibraryStatus) -> Unit) = AddTitle(hit.title.title, hit.kind, onAdd) {
+private fun AddButton(hit: Hit, onList: () -> Unit, onAdd: (LibraryStatus) -> Unit) =
+    AddTitle(hit.title.title, hit.kind, onAdd, onList = onList) { AddWord() }
+
+/** Puts it on the list, and leaves the library as it is. */
+@Composable
+private fun ListButton(hit: Hit, into: Into, onAdd: () -> Unit) {
+    val says = stringResource(R.string.search_add_to_list, hit.title.title, into.words)
+    Box(
+        Modifier
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onAdd)
+            .semantics { contentDescription = says }
+            .defaultMinSize(48.dp, 48.dp),
+        contentAlignment = Alignment.Center
+    ) { AddWord() }
+}
+
+/** The list by its name, once that is known. */
+internal val Into.words: String
+    @Composable get() = name ?: stringResource(R.string.search_the_list)
+
+@Composable
+private fun AddWord() {
     Surface(
         Modifier.clearAndSetSemantics { },
         shape = CircleShape,

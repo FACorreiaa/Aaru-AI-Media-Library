@@ -1,6 +1,7 @@
 plugins {
     id("aaru.android.library")
     id("aaru.android.compose")
+    id("aaru.hilt")
 }
 
 android {
@@ -10,6 +11,7 @@ android {
 dependencies {
     api(project(":core:data"))
     api(project(":core:design"))
-    // For @Inject on what a screen's view model is given.
-    implementation(libs.javax.inject)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+
+    testImplementation(project(":core:testing"))
 }
