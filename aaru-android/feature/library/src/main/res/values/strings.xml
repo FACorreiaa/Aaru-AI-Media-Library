@@ -25,14 +25,14 @@
     <string name="now_listening">Listening</string>
     <string name="now_show_all">Show all %1$d</string>
     <plurals name="now_backlog">
-        <item quantity="one">%1$d anime in your backlog</item>
-        <item quantity="other">%1$d anime in your backlog</item>
+        <item quantity="one">%1$d in your backlog</item>
+        <item quantity="other">%1$d in your backlog</item>
     </plurals>
     <string name="now_step_on">%1$s: %2$s</string>
 
     <string name="now_keeping_up">Keeping up</string>
-    <string name="now_backlog_title">Anime backlog</string>
-    <string name="now_backlog_body">Anime that came in as watching from an import and that you have not started here. They stay in progress; tick an episode to bring one up.</string>
+    <string name="now_backlog_title">Backlog</string>
+    <string name="now_backlog_body">Titles that came in as watching from an import and that you have not started here. They stay in progress; tick an episode to bring one up.</string>
     <string name="now_backlog_show">Show %1$d</string>
     <string name="now_backlog_hide">Hide</string>
     <string name="now_sort">Sort</string>

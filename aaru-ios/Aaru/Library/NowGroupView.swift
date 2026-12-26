@@ -12,8 +12,8 @@ struct NowGroupRoute: Hashable {
 
 /// APP-018 · one Now group on its own page: every title in progress, as big cards (Grid) or dense
 /// rows (List), sorted by the last tick, the next airing (Watching) or A–Z, and narrowed by kind.
-/// Watching carries each show's facts from `GET /v1/library/watching`; anime the user never
-/// touched in Aaru sit apart, collapsed, in the Anime backlog. Matches the web's
+/// Watching carries each show's facts from `GET /v1/library/watching`; imports the user
+/// never touched in Aaru sit apart, collapsed, in the Backlog (APP-019). Matches the web's
 /// `/app/library/now/{group}`.
 struct NowGroupView: View {
     let route: NowGroupRoute
@@ -150,7 +150,7 @@ struct NowGroupView: View {
     private func backlogHeader(count: Int) -> some View {
         VStack(alignment: .leading, spacing: AaruSpace.xsmall) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Anime backlog")
+                Text("Backlog")
                     .font(.aaruDisplay(.title2, weight: .semibold))
                     .foregroundStyle(Color(.ink))
                     .accessibilityAddTraits(.isHeader)
@@ -162,7 +162,7 @@ struct NowGroupView: View {
                 .accessibilityHint(showsBacklog ? "Hides the backlog" : "Shows the backlog")
             }
             Text(String(localized: """
-            Anime that came in as watching from an import and that you have not started here. \
+            Titles that came in as watching from an import and that you have not started here. \
             They stay in progress; tick an episode to bring one up.
             """))
             .font(.footnote)

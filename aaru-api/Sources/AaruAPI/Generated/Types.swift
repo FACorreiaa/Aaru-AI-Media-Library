@@ -13376,7 +13376,7 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/LibraryEntry/lastWatchedAt`.
             public var lastWatchedAt: Foundation.Date?
-            /// APP-018 · an anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. Derived on every read; the status stays `in_progress`. Library's Now leaves these out of Watching.
+            /// APP-018, APP-019 · a film, show or anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. A show they had begun is not one when its next episode aired after it was added, or has not aired yet. Derived on every read; the status stays `in_progress`. Now, Up Next and Tonight leave these out.
             ///
             /// - Remark: Generated from `#/components/schemas/LibraryEntry/inBacklog`.
             public var inBacklog: Swift.Bool
@@ -13416,7 +13416,7 @@ public enum Components {
             ///   - bookProgress:
             ///   - mangaProgress:
             ///   - lastWatchedAt: The newest episode tick the user made in Aaru. Imported, pulled and restored ticks do not count. Absent when there is none.
-            ///   - inBacklog: APP-018 · an anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. Derived on every read; the status stays `in_progress`. Library's Now leaves these out of Watching.
+            ///   - inBacklog: APP-018, APP-019 · a film, show or anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. A show they had begun is not one when its next episode aired after it was added, or has not aired yet. Derived on every read; the status stays `in_progress`. Now, Up Next and Tonight leave these out.
             ///   - watchedEpisodes: Every watched episode of a show, in order. Only on single-item responses (the item,
             ///   - canRevisit: Whether a rewatch or reread can start (LIB-008): the item is finished, or in progress only because more is to come (a show with every aired episode watched, a releasing manga that was read). Never an album. Always sent; a client reading an older answer goes by `finished`.
             ///   - revisitCount: Completed rewatch or reread runs after the first watch or read.
@@ -14777,7 +14777,7 @@ public enum Components {
                 case items
             }
         }
-        /// One title in progress. Shows whose episodes are loaded carry `showStatus` and `nextAiring` (the first episode not aired yet); a show with an aired episode left to watch carries `nextName`, `nextRuntimeMinutes`, `remainingCount` and `remainingMinutes` (aired, unwatched, specials left out), as Up Next's ContinueEntry does.
+        /// One title in progress. Shows whose episodes are loaded carry `showStatus` and `nextAiring` (the first episode not aired yet); a show with an aired episode left to watch carries `nextName`, `nextRuntimeMinutes`, `remainingCount` and `remainingMinutes` (aired, unwatched, specials left out), as Up Next's ContinueEntry does, and `latestAiredAt`, when the newest of those aired, if the catalog knows.
         ///
         /// - Remark: Generated from `#/components/schemas/WatchingItem`.
         public struct WatchingItem: Codable, Hashable, Sendable {
@@ -14802,6 +14802,8 @@ public enum Components {
             public var remainingCount: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/WatchingItem/remainingMinutes`.
             public var remainingMinutes: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/WatchingItem/latestAiredAt`.
+            public var latestAiredAt: Foundation.Date?
             /// Creates a new `WatchingItem`.
             ///
             /// - Parameters:
@@ -14812,6 +14814,7 @@ public enum Components {
             ///   - nextRuntimeMinutes:
             ///   - remainingCount:
             ///   - remainingMinutes:
+            ///   - latestAiredAt:
             public init(
                 entry: Components.Schemas.LibraryEntry,
                 showStatus: Components.Schemas.WatchingItem.ShowStatusPayload? = nil,
@@ -14819,7 +14822,8 @@ public enum Components {
                 nextName: Swift.String? = nil,
                 nextRuntimeMinutes: Swift.Int? = nil,
                 remainingCount: Swift.Int? = nil,
-                remainingMinutes: Swift.Int? = nil
+                remainingMinutes: Swift.Int? = nil,
+                latestAiredAt: Foundation.Date? = nil
             ) {
                 self.entry = entry
                 self.showStatus = showStatus
@@ -14828,6 +14832,7 @@ public enum Components {
                 self.nextRuntimeMinutes = nextRuntimeMinutes
                 self.remainingCount = remainingCount
                 self.remainingMinutes = remainingMinutes
+                self.latestAiredAt = latestAiredAt
             }
             public enum CodingKeys: String, CodingKey {
                 case entry
@@ -14837,6 +14842,7 @@ public enum Components {
                 case nextRuntimeMinutes
                 case remainingCount
                 case remainingMinutes
+                case latestAiredAt
             }
         }
         /// - Remark: Generated from `#/components/schemas/UpcomingEpisode`.

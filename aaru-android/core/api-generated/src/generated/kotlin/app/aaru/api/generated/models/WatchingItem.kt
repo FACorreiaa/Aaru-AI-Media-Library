@@ -23,7 +23,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * One title in progress. Shows whose episodes are loaded carry `showStatus` and `nextAiring` (the first episode not aired yet); a show with an aired episode left to watch carries `nextName`, `nextRuntimeMinutes`, `remainingCount` and `remainingMinutes` (aired, unwatched, specials left out), as Up Next's ContinueEntry does.
+ * One title in progress. Shows whose episodes are loaded carry `showStatus` and `nextAiring` (the first episode not aired yet); a show with an aired episode left to watch carries `nextName`, `nextRuntimeMinutes`, `remainingCount` and `remainingMinutes` (aired, unwatched, specials left out), as Up Next's ContinueEntry does, and `latestAiredAt`, when the newest of those aired, if the catalog knows.
  *
  * @param entry 
  * @param showStatus 
@@ -32,6 +32,7 @@ import kotlinx.serialization.Contextual
  * @param nextRuntimeMinutes 
  * @param remainingCount 
  * @param remainingMinutes 
+ * @param latestAiredAt 
  */
 @Serializable
 
@@ -56,7 +57,10 @@ public data class WatchingItem (
     val remainingCount: kotlin.Int? = null,
 
     @SerialName(value = "remainingMinutes")
-    val remainingMinutes: kotlin.Int? = null
+    val remainingMinutes: kotlin.Int? = null,
+
+    @Contextual @SerialName(value = "latestAiredAt")
+    val latestAiredAt: java.time.OffsetDateTime? = null
 
 ) {
 

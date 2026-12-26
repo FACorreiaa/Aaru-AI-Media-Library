@@ -37,7 +37,7 @@ import kotlinx.serialization.Contextual
  * @param isOwned 
  * @param addedAt 
  * @param updatedAt 
- * @param inBacklog APP-018 · an anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. Derived on every read; the status stays `in_progress`. Library's Now leaves these out of Watching.
+ * @param inBacklog APP-018, APP-019 · a film, show or anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. A show they had begun is not one when its next episode aired after it was added, or has not aired yet. Derived on every read; the status stays `in_progress`. Now, Up Next and Tonight leave these out.
  * @param rating 
  * @param notes 
  * @param finishedAt 
@@ -73,7 +73,7 @@ public data class LibraryEntry (
     @Contextual @SerialName(value = "updatedAt")
     val updatedAt: java.time.OffsetDateTime,
 
-    /* APP-018 · an anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. Derived on every read; the status stays `in_progress`. Library's Now leaves these out of Watching. */
+    /* APP-018, APP-019 · a film, show or anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. A show they had begun is not one when its next episode aired after it was added, or has not aired yet. Derived on every read; the status stays `in_progress`. Now, Up Next and Tonight leave these out. */
     @SerialName(value = "inBacklog")
     val inBacklog: kotlin.Boolean,
 

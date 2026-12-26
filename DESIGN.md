@@ -436,9 +436,9 @@ the group's own page (APP-018, 2026-10-24): every title in progress as backdrop 
 dense rows (List), the choice remembered per device, sorted by the last tick, the next airing or
 A–Z, narrowed by kind. A Watching card or row adds the show's facts, one per line: "Apple TV+ ·
 Returning", "Next S2 · E3 · Name", "7 left · 5h 40m", "Airs S2 · E10 · Tomorrow", or "Caught
-up". Anime imported as watching and never touched in Aaru (the **anime backlog**) leave Now: a
-quiet "38 anime in your backlog →" under Watching opens that page's collapsed Anime backlog,
-below "Keeping up". One live tick brings a title up for good. Below Now the shelf has its own heading, naming the filter ("Shows ·
+up". Films, shows and anime imported as watching and never touched in Aaru (the **backlog**, APP-019)
+leave Now, Up Next and Tonight: a quiet "38 in your backlog →" under Watching opens that page's
+collapsed Backlog, below "Keeping up". A show already begun stays when it has a new episode. One live tick brings a title up for good. Below Now the shelf has its own heading, naming the filter ("Shows ·
 Watching", "All titles") with a count; arriving with `?status=` or `?kind=` scrolls to it.
 Cards scroll sideways on phones and sit in a grid wider. **Listening** (albums, cover and artist, **Listened** to close) joined on 2026-10-21. Books
 carry Open Library's page count, so a page reads "Page 120 of 412" with its bar. Manga joined

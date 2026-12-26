@@ -113,7 +113,7 @@ class LibraryScreenTest {
     fun `the backlog's line and a group's page name what they open`() {
         val opened = mutableListOf<Pair<NowGroup, Boolean>>()
         library(LibraryCallbacks(LibraryPlaces(onGroup = { group, _, backlog -> opened += group to backlog })))
-        tap("1 anime in your backlog")
+        tap("1 in your backlog")
         assertEquals(listOf(NowGroup.Watching to true), opened)
     }
 

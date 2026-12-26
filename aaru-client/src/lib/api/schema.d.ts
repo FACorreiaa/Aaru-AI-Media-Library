@@ -5599,7 +5599,7 @@ export interface components {
        * @description The newest episode tick the user made in Aaru. Imported, pulled and restored ticks do not count. Absent when there is none.
        */
       lastWatchedAt?: string
-      /** @description APP-018 · an anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. Derived on every read; the status stays `in_progress`. Library's Now leaves these out of Watching. */
+      /** @description APP-018, APP-019 · a film, show or anime in progress the user never touched in Aaru: its status came from an import and it has no tick made in Aaru. A show they had begun is not one when its next episode aired after it was added, or has not aired yet. Derived on every read; the status stays `in_progress`. Now, Up Next and Tonight leave these out. */
       inBacklog: boolean
       /**
        * @description Every watched episode of a show, in order. Only on single-item responses (the item,
@@ -5894,7 +5894,7 @@ export interface components {
     Watching: {
       items: components['schemas']['WatchingItem'][]
     }
-    /** @description One title in progress. Shows whose episodes are loaded carry `showStatus` and `nextAiring` (the first episode not aired yet); a show with an aired episode left to watch carries `nextName`, `nextRuntimeMinutes`, `remainingCount` and `remainingMinutes` (aired, unwatched, specials left out), as Up Next's ContinueEntry does. */
+    /** @description One title in progress. Shows whose episodes are loaded carry `showStatus` and `nextAiring` (the first episode not aired yet); a show with an aired episode left to watch carries `nextName`, `nextRuntimeMinutes`, `remainingCount` and `remainingMinutes` (aired, unwatched, specials left out), as Up Next's ContinueEntry does, and `latestAiredAt`, when the newest of those aired, if the catalog knows. */
     WatchingItem: {
       entry: components['schemas']['LibraryEntry']
       /** @enum {string} */
@@ -5904,6 +5904,8 @@ export interface components {
       nextRuntimeMinutes?: number
       remainingCount?: number
       remainingMinutes?: number
+      /** Format: date-time */
+      latestAiredAt?: string
     }
     UpcomingEpisode: {
       season: number

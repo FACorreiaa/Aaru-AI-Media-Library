@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const scheduleCalendar = `-- name: ScheduleCalendar :many
@@ -126,12 +127,13 @@ SELECT li.id AS item_id, t.id, t.type, t.title, t.original_title, t.year, t.syno
     nxt.season AS next_season, nxt.episode AS next_episode, nxt.name AS next_name,
     coalesce(nxt.runtime_minutes, t.runtime_minutes) AS next_runtime,
     rem.count AS remaining_count, rem.minutes AS remaining_minutes,
+    rem.latest::timestamptz AS latest_aired,
     (nxt.episode = (SELECT max(s2.episode) FROM show_episodes s2
                     WHERE s2.title_id = li.title_id AND s2.season = nxt.season))::boolean AS is_finale
 FROM library_items li
 JOIN titles t ON t.id = li.title_id AND t.type = 'show'
 JOIN LATERAL (
-    SELECT se.season, se.episode, se.name, se.runtime_minutes FROM show_episodes se
+    SELECT se.season, se.episode, se.name, se.runtime_minutes, se.airs_at FROM show_episodes se
     WHERE se.title_id = li.title_id AND se.season > 0
       AND (se.airs_at <= $1 OR (se.airs_at IS NULL AND t.status IN ('ended', 'canceled')))
       AND NOT EXISTS (SELECT 1 FROM episode_progress ep WHERE ep.library_item_id = li.id
@@ -140,7 +142,8 @@ JOIN LATERAL (
 ) nxt ON true
 JOIN LATERAL (
     SELECT count(*)::int AS count,
-        coalesce(sum(coalesce(se.runtime_minutes, t.runtime_minutes, 0)), 0)::int AS minutes
+        coalesce(sum(coalesce(se.runtime_minutes, t.runtime_minutes, 0)), 0)::int AS minutes,
+        max(se.airs_at) AS latest
     FROM show_episodes se
     WHERE se.title_id = li.title_id AND se.season > 0
       AND (se.airs_at <= $1 OR (se.airs_at IS NULL AND t.status IN ('ended', 'canceled')))
@@ -148,14 +151,20 @@ JOIN LATERAL (
                       AND ep.season = se.season AND ep.episode = se.episode)
 ) rem ON true
 WHERE li.user_id = $2 AND li.status = 'in_progress'
+  AND ($3::boolean OR li.status_by_hand OR li.reopened_at IS NOT NULL
+    OR EXISTS (SELECT 1 FROM episode_progress ep WHERE ep.library_item_id = li.id AND ep.watched_at_known)
+    OR EXISTS (SELECT 1 FROM library_runs lr WHERE lr.library_item_id = li.id AND lr.finished_at IS NULL)
+    OR (nxt.airs_at > li.added_at
+      AND EXISTS (SELECT 1 FROM episode_progress ep WHERE ep.library_item_id = li.id AND ep.season > 0)))
 ORDER BY li.updated_at DESC, li.id DESC
-LIMIT $3
+LIMIT $4
 `
 
 type ScheduleContinueWatchingParams struct {
-	Now     *time.Time
-	UserID  uuid.UUID
-	MaxRows int32
+	Now            *time.Time
+	UserID         uuid.UUID
+	IncludeBacklog bool
+	MaxRows        int32
 }
 
 type ScheduleContinueWatchingRow struct {
@@ -167,11 +176,19 @@ type ScheduleContinueWatchingRow struct {
 	NextRuntime      *int32
 	RemainingCount   int32
 	RemainingMinutes int32
+	LatestAired      pgtype.Timestamptz
 	IsFinale         bool
 }
 
+// `latest_aired` is when the newest episode still to watch aired; null when none is dated.
+// Without `include_backlog` it leaves out library.Entry.InBacklog's shows, the same rule in SQL.
 func (q *Queries) ScheduleContinueWatching(ctx context.Context, arg ScheduleContinueWatchingParams) ([]ScheduleContinueWatchingRow, error) {
-	rows, err := q.db.Query(ctx, scheduleContinueWatching, arg.Now, arg.UserID, arg.MaxRows)
+	rows, err := q.db.Query(ctx, scheduleContinueWatching,
+		arg.Now,
+		arg.UserID,
+		arg.IncludeBacklog,
+		arg.MaxRows,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -224,6 +241,7 @@ func (q *Queries) ScheduleContinueWatching(ctx context.Context, arg ScheduleCont
 			&i.NextRuntime,
 			&i.RemainingCount,
 			&i.RemainingMinutes,
+			&i.LatestAired,
 			&i.IsFinale,
 		); err != nil {
 			return nil, err

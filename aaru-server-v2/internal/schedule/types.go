@@ -48,6 +48,8 @@ type ContinueEntry struct {
 	RemainingMinutes int
 	// IsFinale: Next is the last episode of its season.
 	IsFinale bool
+	// LatestAiredAt is when the newest of the remaining episodes aired; nil when none is dated.
+	LatestAiredAt *time.Time
 }
 
 // WatchingRow is one title on Library's Watching page (APP-018): the entry, a show's status and
