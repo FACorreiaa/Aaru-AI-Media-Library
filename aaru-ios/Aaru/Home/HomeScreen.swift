@@ -2,13 +2,13 @@ import AaruAPI
 import SwiftUI
 
 /// Home, drawn as the Field (APP-009, APP-013, DESIGN.md §1 and §13): what a player is playing
-/// now (SCR-008, §15) sits under the heading when there is something; Tonight leads, then
-/// Continue watching, the books and manga being read, the albums being listened to (MUS-001),
+/// now (SCR-008, §15) sits under the heading when there is something. A phone, and any window as
+/// narrow, then opens on what the user is watching (HOME-001, `phoneSections`). Wider, Tonight
+/// leads, then Continue watching, the books and manga being read, the albums being listened to (MUS-001),
 /// what airs next, Start watching and Unfinished as Trakt-style rows of cards, then Discover's
 /// public rows (DISC-001). Requests waiting for the user, the last import, the week, the library's
-/// counts, the recap and the user's lists sit in a side column on wide screens and after the rows
-/// on a phone. Renders from the cache first, then refreshes. The sections are in
-/// `HomeSections.swift`.
+/// counts, the recap and the user's lists sit in a side column. Renders from the cache first, then
+/// refreshes. The sections are in `HomeSections.swift`.
 struct HomeScreen: View {
     let api: Client?
     let library: LibraryModel
@@ -26,7 +26,7 @@ struct HomeScreen: View {
     /// A capture just sent from the composer (AG-006): its review opens over Home.
     @State var openedCapture: ImportJob?
     /// A Now page (APP-018), from Continue watching's or the Reading row's "All N".
-    @State var nowPage: NowGroupID?
+    @State var nowPage: NowGroupRoute?
     /// Home's stack: a title opened from a card or from an airing's sheet.
     @State var path: [String] = []
     /// Home's own width: a narrow regular window (iPad at 2/3, a small Mac window) takes the
@@ -101,6 +101,7 @@ struct HomeScreen: View {
                 // while Home is open and the app is in front; the card's clock runs in between.
                 .task(id: scenePhase) {
                     guard scenePhase == .active else { return }
+                    await model.loadIfStale()
                     while !Task.isCancelled {
                         await model.loadNowPlaying()
                         try? await Task.sleep(for: .seconds(30))
@@ -118,8 +119,8 @@ struct HomeScreen: View {
                     LibraryEntryDestination(id: id, api: api, library: library, lists: lists)
                 }
                 .catalogDestination(api: api, library: library, lists: lists)
-                .navigationDestination(item: $nowPage) { group in
-                    NowGroupView(route: NowGroupRoute(group: group), library: library, api: api)
+                .navigationDestination(item: $nowPage) { route in
+                    NowGroupView(route: route, library: library, api: api)
                 }
                 .navigationDestination(item: $openedCapture) { job in
                     if let imports {
@@ -167,14 +168,20 @@ struct HomeScreen: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 
+    /// Nothing of the user's own to show. A phone also lists what the rows leave out: up to date
+    /// shows and the backlog.
+    var isEmpty: Bool {
+        model.isEmpty && (!compact || model.watching.isEmpty)
+    }
+
     @ViewBuilder
     private var content: some View {
-        if model.loadFailed, model.isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty {
+        if model.loadFailed, isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty {
             LoadFailedView(
                 title: String(localized: "Couldn't load Home"),
                 message: String(localized: "Aaru could not reach the server. Check your connection and try again.")
             ) { await reload() }
-        } else if model.isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty, model.hasLoaded {
+        } else if isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty, model.hasLoaded {
             OwlUnavailableView(
                 title: model.isBlank ? HomeEmptyCopy.headline : HomeEmptyCopy.nextHeadline,
                 message: String(
@@ -192,7 +199,7 @@ struct HomeScreen: View {
             }
         } else {
             ScrollView {
-                if model.isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty {
+                if isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty {
                     // The first load, inside the scroll view so pull to refresh works already.
                     ProgressView()
                         .frame(maxWidth: .infinity)
@@ -208,16 +215,11 @@ struct HomeScreen: View {
     private var sections: some View {
         VStack(alignment: .leading, spacing: AaruSpace.section) {
             header
-            composer
-            nowPlayingSection
             if compact {
-                tonightSection
-                waitingSection
-                welcome
-                ownRows
-                sideBlocks
-                discoverRows
+                phoneSections
             } else {
+                composer
+                nowPlayingSection
                 HStack(alignment: .top, spacing: AaruSpace.small) {
                     VStack(alignment: .leading, spacing: AaruSpace.section) {
                         tonightSection
@@ -237,7 +239,7 @@ struct HomeScreen: View {
     }
 
     /// Full width under the heading, above the split, so it leads on every screen size.
-    @ViewBuilder private var nowPlayingSection: some View {
+    @ViewBuilder var nowPlayingSection: some View {
         if !model.nowPlaying.isEmpty {
             NowPlayingCard(items: model.nowPlaying, wide: !compact)
                 .padding(.horizontal, AaruSpace.xlarge)

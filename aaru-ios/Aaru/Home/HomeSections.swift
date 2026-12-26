@@ -13,7 +13,7 @@ extension HomeScreen {
                     .font(.aaruDisplay(.largeTitle, weight: .semibold))
                     .foregroundStyle(Color(.ink))
                     .accessibilityAddTraits(.isHeader)
-                Text(model.fieldLine)
+                Text(model.fieldLine(countsInProgress: !compact))
                     .font(.subheadline)
                     .monospacedDigit()
                     .foregroundStyle(Color(.muted))
@@ -80,7 +80,7 @@ extension HomeScreen {
     }
 
     @ViewBuilder var welcome: some View {
-        if model.isEmpty, model.isBlank || model.hasLoaded {
+        if isEmpty, model.isBlank || model.hasLoaded {
             HomeWelcome(
                 isBlank: model.isBlank,
                 onSearch: { router.showsSearch = true },
@@ -104,7 +104,10 @@ extension HomeScreen {
             HomeRow(
                 title: String(localized: "Continue watching"),
                 trailing: continuing.count > HomeModel.continueLimit
-                    ? (String(localized: "All \(String(continuing.count))"), { nowPage = .watching }) : nil
+                    ? (
+                        String(localized: "All \(String(continuing.count))"),
+                        { nowPage = NowGroupRoute(group: .watching) }
+                    ) : nil
             ) {
                 ForEach(continuing.prefix(HomeModel.continueLimit), id: \.libraryItemId) { entry in
                     ContinueCard(
@@ -123,6 +126,59 @@ extension HomeScreen {
                 }
             }
         }
+        shelfRows
+        if !model.startable.isEmpty {
+            HomeRow(title: String(localized: "Start watching")) {
+                ForEach(model.startable, id: \.libraryItemId) { entry in
+                    StartCard(entry: entry, width: cardWidth(.poster))
+                        .markWatchedMenu(library.entry(entry.libraryItemId), api: api, library: library) {}
+                }
+            }
+        }
+        if !model.unfinished.isEmpty {
+            HomeRow(title: String(localized: "Unfinished")) {
+                ForEach(model.unfinished, id: \.libraryItemId) { entry in
+                    UnfinishedCard(
+                        entry: entry,
+                        reason: model.unfinishedLabel(entry),
+                        width: cardWidth(.poster)
+                    )
+                }
+            }
+        }
+    }
+
+    /// A phone's Home (HOME-001, owner 2026-12-25): what the user is watching first, then what they
+    /// read, listen to, and what airs next. The rest has its own tab or page. A new account gets the
+    /// welcome and Discover's rows instead.
+    @ViewBuilder var phoneSections: some View {
+        nowPlayingSection
+        waitingSection
+        welcome
+        let watching = model.watching
+        if !watching.isEmpty {
+            WatchingListView(
+                list: watching, library: library, api: api, onShowAll: { nowPage = $0 }, onStart: startsWatching,
+                onProblem: { model.problem = $0 }
+            )
+        }
+        shelfRows
+        composer
+        if model.isPhoneEmpty(watching), model.hasLoaded || model.loadFailed {
+            discoverRows
+        }
+    }
+
+    private var startsWatching: ((ContinueEntry) -> Void)? {
+        #if os(iOS)
+            { entry in Task { await model.startWatching(entry) } }
+        #else
+            nil
+        #endif
+    }
+
+    /// Books and manga being read, albums being listened to, and what airs next.
+    @ViewBuilder private var shelfRows: some View {
         let reading = model.reading
         if !reading.isEmpty {
             ReadingRow(
@@ -130,7 +186,7 @@ extension HomeScreen {
                 library: library,
                 api: api,
                 width: cardWidth(.wide),
-                onShowAll: { nowPage = .reading },
+                onShowAll: { nowPage = NowGroupRoute(group: .reading) },
                 onProblem: { model.problem = $0 }
             )
         }
@@ -162,28 +218,9 @@ extension HomeScreen {
                 }
             }
         }
-        if !model.startable.isEmpty {
-            HomeRow(title: String(localized: "Start watching")) {
-                ForEach(model.startable, id: \.libraryItemId) { entry in
-                    StartCard(entry: entry, width: cardWidth(.poster))
-                        .markWatchedMenu(library.entry(entry.libraryItemId), api: api, library: library) {}
-                }
-            }
-        }
-        if !model.unfinished.isEmpty {
-            HomeRow(title: String(localized: "Unfinished")) {
-                ForEach(model.unfinished, id: \.libraryItemId) { entry in
-                    UnfinishedCard(
-                        entry: entry,
-                        reason: model.unfinishedLabel(entry),
-                        width: cardWidth(.poster)
-                    )
-                }
-            }
-        }
     }
 
-    /// The side column on wide screens, after the rows on a phone: the last import, the week,
+    /// The side column on wide screens: the last import, the week,
     /// the library's counts, the recap and the user's lists.
     @ViewBuilder var sideBlocks: some View {
         if let imports, let job = lastImport {

@@ -42,6 +42,10 @@ library layer stay separate, external IDs stored whenever known, no second backe
 - **Watching is what you are active on (owner, APP-019).** Untouched imports of every Watching kind
   go to the backlog, not only anime. This replaces "imported TV and films never go there"
   (2026-10-24).
+- **An iPhone's Home opens on what you are watching (owner, HOME-001).** Two short lists, TV shows
+  and Anime, one tap to mark an episode. Tonight, Start watching, Unfinished, the streak, the week,
+  counts, lists, the last import and Discover's rows leave the phone's Home; each has its own page.
+  iPad, Mac and web keep theirs. Android's Home is next, after the owner has used this one.
 
 ## Decisions recorded 2026-12-24
 
@@ -1224,6 +1228,7 @@ account or a stranger that has not happened yet.
 | APP-017 | Built | library/NowSection (web), Library/NowSection (Apple) | Watching, Reading, Listening; book page counts from Open Library (`titles.page_count`, backfilled) |
 | APP-018 | Built | server #187 (`inBacklog`, `lastWatchedAt`, `GET /v1/library/watching`, promoted); web #191 `routes/_shell.app_.library_.now.$group.tsx`; Apple `Library/NowGroupView` | Now group pages, Grid/List, the anime backlog (decision 2026-10-24) |
 | APP-019 | Built | `library.Entry.InBacklog`, `ScheduleContinueWatching`; the three clients' "Backlog" | Watching is only what the user is active on: imported films and shows never touched in Aaru join the backlog, and Up Next, Tonight, Stremio and the widgets leave it out (decision 2026-12-25) |
+| HOME-001 | Built, unverified | `Home/WatchingList.swift`, `WatchingListView.swift`; `WatchingListTests` | iPhone Home opens on TV shows and Anime being watched (decision 2026-12-25). Not yet used on a device |
 | LAND-001 | Partial | #5, #9; routes/index.tsx, demo/ gone | No prerender config found; Lighthouse never run |
 | LAND-002 | Open | no waitlist code | |
 | LAND-003 | Done | #27; docs/privacy.md, /privacy | Names all six third parties |

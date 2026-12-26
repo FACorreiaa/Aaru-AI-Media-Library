@@ -117,6 +117,22 @@
     "%@ Aaru could not reach the server." : {
 
     },
+    "%@ airs %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ airs %2$@"
+          }
+        }
+      }
+    },
+    "%@ airs today" : {
+
+    },
+    "%@ airs tomorrow" : {
+
+    },
     "%@ Search still works." : {
 
     },
@@ -1459,6 +1475,9 @@
 
     },
     "Backlog" : {
+
+    },
+    "Backlog · %@" : {
 
     },
     "Badge" : {
@@ -2915,6 +2934,16 @@
     },
     "Lowercase, with dashes for spaces." : {
 
+    },
+    "Marked %@ of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Marked %1$@ of %2$@"
+          }
+        }
+      }
     },
     "MCP client" : {
 
@@ -4912,10 +4941,16 @@
     "This is the key your assistant asks for. Anyone with it can read your library, so treat it like a password; Aaru shows it only now. Paste your key only into your assistant's secure credential prompt, never into a chat." : {
 
     },
+    "Titles imported as watching that you have not started here" : {
+
+    },
     "Titles that came in as watching from an import and that you have not started here. They stay in progress; tick an episode to bring one up." : {
 
     },
     "TV" : {
+
+    },
+    "TV & films" : {
 
     },
     "TV short" : {
@@ -5717,6 +5752,9 @@
 
     },
     "Turning this off stops Aaru sending anything new to Anthropic. Chats you already had stay until you delete them, in Your data or from the owl's History." : {
+
+    },
+    "TV shows" : {
 
     },
     "Type" : {
