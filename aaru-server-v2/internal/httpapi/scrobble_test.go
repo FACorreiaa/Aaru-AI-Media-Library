@@ -115,6 +115,58 @@ func TestScrobbleMovieIsFinishedAndAnUnknownIDIsUnmatched(t *testing.T) {
 	assert.Equal(t, before, env.actionCount())
 }
 
+// SCR-012 (owner, 2026-12-28): playing a title makes it Watching.
+
+func TestScrobbleStartMakesAnAbsentShowWatchingOnceAndShowsItPlaying(t *testing.T) {
+	env := newScrobbleEnv(t)
+	caller := env.stremioCaller()
+	tmdb := env.stubShow("Ahsoka", catalog.StatusReturning, 2, 3, false)
+	before := env.actionCount()
+
+	assert.Equal(t, scrobble.Recorded, env.report(stremioEpisode(tmdb, scrobble.ActionStart, 0, 3_000_000), caller))
+	item, status, ok := env.itemOf(tmdb, core.MediaShow)
+	require.True(t, ok, "a start adds the show")
+	assert.Equal(t, "in_progress", status)
+	assert.Equal(t, before+1, env.actionCount())
+	assert.Equal(t, "external_agent", env.actions(1)[0]["actor"])
+	assert.Empty(t, env.watchedKeys(item), "a start ticks nothing")
+
+	env.report(stremioEpisode(tmdb, scrobble.ActionPause, 600_000, 3_000_000), caller)
+	env.report(stremioEpisode(tmdb, scrobble.ActionStart, 600_000, 3_000_000), caller)
+	assert.Equal(t, before+1, env.actionCount(), "later reports write nothing more")
+
+	items := env.json(http.MethodGet, "/v1/me/now-playing", nil)["items"].([]any)
+	require.Len(t, items, 1, "Now playing shows it, now that it is in the library")
+}
+
+func TestScrobbleStartResumesPlannedAndOnHoldButNotWatchedOrDropped(t *testing.T) {
+	env := newScrobbleEnv(t)
+	caller := env.stremioCaller()
+	cases := map[string]string{"wishlist": "in_progress", "on_hold": "in_progress", "finished": "finished", "dropped": "dropped"}
+	for from, want := range cases {
+		tmdb := env.stubShow("Show "+from, catalog.StatusReturning, 2, 3, false)
+		env.add("show", tmdb, from)
+		env.report(stremioEpisode(tmdb, scrobble.ActionStart, 0, 3_000_000), caller)
+		_, status, ok := env.itemOf(tmdb, core.MediaShow)
+		require.True(t, ok)
+		assert.Equal(t, want, status, "from %s", from)
+	}
+}
+
+func TestScrobbleShortStopOfAnAbsentMovieMakesItWatching(t *testing.T) {
+	env := newScrobbleEnv(t)
+	caller := env.stremioCaller()
+	tmdb := env.stubMovie("Dune")
+	movie := scrobble.Report{
+		Source: scrobble.SourceStremio, ExternalRef: "tt-" + tmdb, Type: core.MediaMovie,
+		IDs: core.ExternalIDs{TMDB: tmdb}, Action: scrobble.ActionStop, PositionMs: 600_000, DurationMs: 9_000_000,
+	}
+	assert.Equal(t, scrobble.StoppedWithoutChange, env.report(movie, caller))
+	_, status, ok := env.itemOf(tmdb, core.MediaMovie)
+	require.True(t, ok)
+	assert.Equal(t, "in_progress", status)
+}
+
 // Routes.
 
 func (e *scrobbleEnv) scrobble(action string, body any, token string) (int, map[string]any) {
@@ -161,12 +213,13 @@ func TestScrobbleRouteWatchedEpisodeIsJournaledAsTheExtension(t *testing.T) {
 	assert.Equal(t, "recorded", answer["outcome"])
 	assert.Equal(t, name, answer["title"].(map[string]any)["name"])
 	env.scrobble("pause", netflixEpisode(name, ref, 30, two()), token)
-	assert.Equal(t, before, env.actionCount(), "start and pause never change progress")
+	assert.Equal(t, before+1, env.actionCount(), "the start adds it as Watching (SCR-012); the pause writes nothing")
+	item, _, ok := env.itemOf(tmdb, core.MediaShow)
+	require.True(t, ok)
+	assert.Empty(t, env.watchedKeys(item), "start and pause never change progress")
 	_, answer = env.scrobble("stop", netflixEpisode(name, ref, 85, two()), token)
 	assert.Equal(t, "watched", answer["outcome"])
 	assert.Equal(t, before+2, env.actionCount(), "added to the library, then ticked")
-	item, _, ok := env.itemOf(tmdb, core.MediaShow)
-	require.True(t, ok)
 	assert.Equal(t, []core.EpisodeKey{key(1, 2)}, env.watchedKeys(item))
 	assert.Equal(t, "Browser extension: marked S01E02 of "+name+" watched", env.actions(1)[0]["summary"])
 

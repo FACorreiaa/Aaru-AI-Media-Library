@@ -301,8 +301,9 @@ Use these words in code, APIs, and UI:
   Aaru's tool layer. Not an API key for a third-party developer
 - **Approval** — the user's yes to a plan an agent proposed. Approval happens inside Aaru; no
   caller approves its own plan
-- **Watch event** — one scrobble (start/pause/stop with progress) from a player. It may tick
-  progress; it is never library truth on its own
+- **Watch event** — one scrobble (start/pause/stop with progress) from a player. A matched one
+  makes its film or show Watching (added, or moved from Plan to watch or On hold; never from
+  Watched or Dropped; SCR-012, owner 2026-12-28); only a stop at 80% or more ticks progress
 - **Play** — a track (a scrobbler's `playing_now`) or a YouTube video a player reports that is
   not a Title (SCR-009). It lives only while it plays, is never a watch event, and never ticks
   anything. It exists for Now playing. A music video (a `- Topic` channel's) heard past half or
