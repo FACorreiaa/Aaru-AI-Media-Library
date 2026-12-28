@@ -1467,7 +1467,12 @@ SvelteKit scaffold). Same screens as the Apple apps, in the same order they ship
   A `stop` at **≥ 80%** marks the episode or movie watched through the same data layer as a tap,
   so it lands in `actions` and is undoable. 80% is Aaru's own documented threshold.
 - `start` and `pause` feed the "Now playing" Live Activity and, later, room drift
-  (ROOM-004). They never change progress.
+  (ROOM-004). They never change progress. A matched report (start, pause or a short stop) makes
+  the film or show Watching (SCR-012, owner 2026-12-28): added in progress if absent, moved from
+  `wishlist` or `on_hold`, through the same data layer as a tap and journaled as the player's
+  agent. `finished` and `dropped` are left alone, and nothing is written when the status is
+  already right. Now playing lists only titles in the library, so this is also what puts a new
+  title there.
 - **Now playing (SCR-008, SCR-009):** `GET /v1/me/now-playing` returns `items`, the live set:
   open sessions on library titles (a playing one counts until its end plus 10 minutes, 3 hours
   with no duration known, a paused one for 30 minutes) and unexpired `live_plays`. A track

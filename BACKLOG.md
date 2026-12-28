@@ -34,6 +34,14 @@ library layer stay separate, external IDs stored whenever known, no second backe
 - **Anime is first-class from P1** (AniList catalog, `anilist`/`mal`/`anidb` external IDs).
 - DMs are **Signal-grade (libsignal)**. Licence and web support are OPEN — see DM-003, DM-004.
 
+## Decisions recorded 2026-12-28
+
+- **Playing a title makes it Watching (owner, 2026-12-28, SCR-012).** A film or show a player
+  reports (the browser extension, Stremio) goes to Watching the moment it starts, with no tap: added
+  if it is not in the library, moved from Plan to watch or On hold. A finished title playing again
+  is a rewatch and a dropped one stays dropped. This replaces "a watch event is never library truth
+  on its own" for status; progress still moves only on a stop at 80% or more.
+
 ## Decisions recorded 2026-12-25
 
 - **Watched means nothing left (owner, PROG-008).** A show goes back to Watching when a new episode
@@ -1244,6 +1252,7 @@ account or a stranger that has not happened yet.
 | SCR-009 | Built, unverified | LivePlays.swift, LiveSetNotifier.swift, LiveActivitySweepService.swift, `live_plays`, `live_activity_states`; NowPlayingTests(+Plays); `NowPlayingActivityAttributes`, NowPlayingLiveActivity; `aaru-extension/src/sites/youtube.ts` | Not seen on a device; YouTube selectors not checked on the live site |
 | SCR-010 | Built, unverified | MALPuller, `MALSyncService`, `AddMALPull`, `POST /v1/connections/mal/pull`, `removed` on `GET /v1/connections/mal`; MALPullTests | Clients ask on open and list removals; MAL's written OK before anyone but the owner connects |
 | SCR-011 | Built, unverified | VideoListenTests; extension sites/api tests | Not deployed; not tried in Chrome on a real `- Topic` video; YouTube's own song credit not read (see the item) |
+| SCR-012 | Built, unverified | `scrobble.Service.startWatching`; ScrobbleTests (start adds, plan and on hold resume, finished and dropped untouched) | Not deployed |
 | SOC-001 | Built, unverified | `profiles`, `PUT /v1/me/profile`, `social_settings` (`share_library_with_friends`), `/v1/me/social-settings`, `/v1/social/friends/{userId}/profile`; SocialTests, FriendTests | Points, streaks and leaderboard settings wait for P5 |
 | SOC-001b | Done | #208; `AddProfileDetails`, `PUT/DELETE /v1/me/avatar`, `GET /v1/users/{userId}/avatar`; ProfileTests, web avatar tests | Not deployed (infra #480 open); not run on a device or in a browser |
 | SOC-002 | Built, unverified | requests, friends, blocks, reports; invite links (`social_invites`, `/v1/social/invites`, `/v1/invites/{code}`, web `/i/{code}`, AASA); SocialTests, InviteTests | Seed signing ran on the branch 2026-10-21; universal links not tried on a device; contact email hash not built |
@@ -4211,6 +4220,18 @@ locale-free. It waits for a check of the live DOM in a browser before the extens
 
 **Done when:** a `- Topic` video played past half in Chrome shows once in the log, Web Scrobbler
 on the same video adds nothing, and a video that is not music adds nothing.
+
+### SCR-012 · Playing a title makes it Watching · S · owner, 2026-12-28
+**Needs:** SCR-001.
+A matched `start`, `pause` or short `stop` from a player makes the film or show Watching
+(`in_progress`) at once, through the library path a tap uses, journaled as the player's agent and
+undoable: added if it is not in the library, moved from `wishlist` or `on_hold`. `finished` (a
+rewatch) and `dropped` are left alone, as is everything that is not a film or show. It writes only
+when the status changes, so heartbeats add nothing, and it never sets `status_by_hand`. Now playing
+then shows it, since only titles in the library show there.
+
+**Done when:** an episode started in the extension on a show not in the library shows under Now
+playing on Home within half a minute, and the show is in Watching with one undoable action.
 
 ## P4 · Profiles, friends, activity
 

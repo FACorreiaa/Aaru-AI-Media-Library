@@ -23,7 +23,7 @@ type Outcome string
 
 // The outcomes, as the scrobble route names them.
 const (
-	// Recorded: session opened or updated; nothing written to the library.
+	// Recorded: session opened or updated; no progress written (the title may have become Watching, SCR-012).
 	Recorded Outcome = "recorded"
 	// Watched: stopped past the threshold and written (an episode ticked or a movie finished).
 	Watched Outcome = "watched"
@@ -42,7 +42,8 @@ const (
 
 // Service is ScrobbleService (SCR-001): turns player reports into watch events, and a `stop` at 80%
 // or more into a library write through the same library path a tap uses, journaled with the caller's
-// agent token. `start` and `pause` never change progress.
+// agent token. `start` and `pause` never change progress; a matched report makes the title Watching
+// (SCR-012).
 type Service struct {
 	Store   *Store
 	Library *library.Service
@@ -131,6 +132,11 @@ func (s *Service) Record(ctx context.Context, r Report, caller auth.AgentCaller)
 		return "", nil, err
 	}
 	if r.Action != ActionStop {
+		if title != nil {
+			if err := s.startWatching(ctx, *title, caller); err != nil {
+				return "", nil, err
+			}
+		}
 		s.sync(ctx, user, now, ticked)
 		if title == nil {
 			return Unmatched, nil, nil
@@ -143,6 +149,13 @@ func (s *Service) Record(ctx context.Context, r Report, caller auth.AgentCaller)
 	outcome, err := s.stop(ctx, session, title, r, caller)
 	if err != nil {
 		return "", nil, err
+	}
+	// A stop short of watched still means it was being watched (SCR-012); a watched one was
+	// written by stop.
+	if outcome == StoppedWithoutChange && title != nil {
+		if err := s.startWatching(ctx, *title, caller); err != nil {
+			return "", nil, err
+		}
 	}
 	var justTicked []uuid.UUID
 	if outcome == Watched {
@@ -262,6 +275,35 @@ func (s *Service) episodes(ctx context.Context, title core.Title, r Report) ([]c
 		return nil, nil
 	}
 	return s.Catalog.Resolver().EpisodesNamed(ctx, title, []catalog.NamedEpisode{*r.EpisodeName})
+}
+
+// startWatching is SCR-012 (owner, 2026-12-28): playing a film or show makes it Watching without a
+// tap. A title not in the library is added in progress; one planned or on hold moves to in progress
+// (LIB-007: playing resumes it). A finished title is a rewatch and a dropped one stays dropped. One
+// journaled, undoable action as the player's agent, never `status_by_hand`, and only when something
+// changes, so a player's heartbeats write nothing more.
+func (s *Service) startWatching(ctx context.Context, title core.Title, caller auth.AgentCaller) error {
+	if title.Type != core.MediaShow && title.Type != core.MediaMovie {
+		return nil
+	}
+	agent := library.AgentCaller(caller.Token)
+	inProgress := core.StatusInProgress
+	existing, err := s.Library.ItemForTitle(ctx, caller.UserID, title.ID)
+	if err != nil {
+		return err
+	}
+	if existing == nil {
+		ref := core.MediaRef{TitleID: &title.ID, Type: title.Type}
+		_, err := s.Library.Add(ctx, ref, &inProgress, caller.UserID, agent)
+		return err
+	}
+	switch existing.Item.Status {
+	case core.StatusWishlist, core.StatusOnHold:
+		_, err := s.Library.Patch(ctx, existing.Item.ID, caller.UserID, library.ItemPatch{Status: &inProgress}, agent)
+		return err
+	default:
+		return nil
+	}
 }
 
 // MarkWatched ticks the episodes (one action), or finishes the movie. A title not in the library is
