@@ -37,6 +37,13 @@ export interface Video {
 }
 
 /** One look at the page: what plays, where the main video is, and whether it is running. */
+/** Where a film or episode is and how long it is, from the site's own player when its `<video>`
+ * cannot say (Disney+). */
+export interface Clock {
+  positionMs: number
+  durationMs: number
+}
+
 export interface Observation {
   playing: Playing | null
   positionMs: number

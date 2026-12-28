@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mainVideo, seasonEpisode } from './dom'
 import { readerFor, remembers } from './index'
-import { readDisneyPlus } from './disneyplus'
+import { disneyPlusClock, readDisneyPlus } from './disneyplus'
 import { readNetflix } from './netflix'
 import { readPrimeVideo } from './primevideo'
 import { readYouTube } from './youtube'
@@ -79,6 +79,51 @@ describe('Disney+', () => {
       type: 'movie',
       title: 'Soul',
     })
+  })
+})
+
+describe('Disney+, the player of late 2026', () => {
+  it('reads the new overlay, numbered T1:E2 in Portuguese', () => {
+    const doc = page(
+      '<h3 class="title locale-body-headline">Ahsoka</h3><span class="episode-title locale-metadata">T1:E2 Parte 2 Adversidade e Conflito</span>',
+    )
+    expect(
+      readDisneyPlus(
+        doc,
+        new URL(
+          'https://www.disneyplus.com/pt-pt/play/52f59743-9477-4cbf-ab81-e70b843b7d07',
+        ),
+      ),
+    ).toEqual({
+      source: 'disney_plus',
+      ref: '52f59743-9477-4cbf-ab81-e70b843b7d07',
+      type: 'show',
+      title: 'Ahsoka',
+      season: 1,
+      episode: 2,
+      episodeTitle: 'Parte 2 Adversidade e Conflito',
+    })
+  })
+
+  it('reads the length and position off the progress bar, inside a shadow root', () => {
+    const doc = page('<div id="player"></div>')
+    doc.getElementById('player')!.attachShadow({ mode: 'open' }).innerHTML =
+      '<div class="progress-bar__seekable-range" role="slider" aria-valuenow="550" aria-valuemax="3394" aria-valuetext="9:10 of 56:33"></div>'
+    expect(disneyPlusClock(doc)).toEqual({
+      positionMs: 550_000,
+      durationMs: 3_394_000,
+    })
+    expect(disneyPlusClock(page('<div></div>'))).toBeNull()
+  })
+
+  it('follows the endless stream when no video has a length', () => {
+    const doc = page('<video id="idle"></video><video id="stream"></video>')
+    const idle = doc.getElementById('idle')!
+    const stream = doc.getElementById('stream')!
+    Object.defineProperty(idle, 'duration', { value: Number.NaN })
+    Object.defineProperty(stream, 'duration', { value: Infinity })
+    Object.defineProperty(stream, 'currentTime', { value: 35 })
+    expect(mainVideo(doc)).toBe(stream)
   })
 })
 
@@ -204,6 +249,11 @@ describe('sites', () => {
       season: 2,
       episode: 5,
       rest: 'Part Two',
+    })
+    expect(seasonEpisode('Temporada 2 Episódio 7 O fim')).toEqual({
+      season: 2,
+      episode: 7,
+      rest: 'O fim',
     })
     expect(seasonEpisode('Bonus feature')).toBeNull()
   })
