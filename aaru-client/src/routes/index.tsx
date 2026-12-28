@@ -244,6 +244,28 @@ function Landing() {
             library, and Android to follow.
           </p>
           <StoreButtons class="mt-9" align="center" />
+          {/* SCR-007: only the store listings that are live; nothing before the first approval. Styled
+              like StoreButtons' links: the button component would weigh this page down. */}
+          <Show when={EXTENSION_STORES.length > 0}>
+            <p class="mx-auto mt-10 max-w-[46ch] text-base leading-relaxed text-muted">
+              In your browser too: the Aaru extension marks what you finish on
+              Netflix and Disney+, and shows it as playing while you watch.
+            </p>
+            <div class="mt-4 flex flex-wrap justify-center gap-2">
+              <For each={EXTENSION_STORES}>
+                {(store) => (
+                  <a
+                    href={store.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center rounded-panel border border-line bg-surface px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-ink transition-transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
+                  >
+                    {store.label}
+                  </a>
+                )}
+              </For>
+            </div>
+          </Show>
         </section>
 
         <section id="faq" class="scroll-mt-6 border-t border-line">

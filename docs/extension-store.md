@@ -111,13 +111,16 @@ above.
 
 ## Once a listing is live
 
-`marketing/features.md` holds the extension back from any copy until it is in a store. When the
-Chrome Web Store URL exists (AMO too, if approved):
+Both listings were submitted on 2026-12-28 and their links are already in
+`aaru-client/src/lib/agents/extension.ts` (`EXTENSION_LISTINGS`): Chrome
+`https://chromewebstore.google.com/detail/oninoonapkafojhdhgcbhkimmocmmoig`, Firefox
+`https://addons.mozilla.org/firefox/addon/aaru/`. Each stays hidden until its `live` is on. On the
+day a store approves:
 
-1. `marketing/features.md`: the extension row reads "In the Chrome Web Store" (and AMO), and
-   drops it from "do not present as installable".
-2. The landing page's features (`aaru-client/src/routes/index.tsx`) and the connect page link
-   to the store listing.
-3. Settings, Connections on web, iPhone and Mac: "Get the extension" links to the listing.
-4. App Store description (`aaru-ios/fastlane/metadata`): one line under tracking.
-5. BACKLOG SCR-007: status Done with the store URLs.
+1. `extension.ts`: set that listing's `live: true`. Settings, Connections, the landing page's apps
+   section and its FAQ then show it; nothing else in the web needs to change.
+2. `marketing/features.md`: the extension row names the store, and leaves "do not present as
+   installable".
+3. App Store description (`aaru-ios/fastlane/metadata/en-US/description.txt`): one line under
+   tracking. It ships with the next App Store release.
+4. BACKLOG SCR-007: status Done with the store URLs.
