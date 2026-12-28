@@ -4,7 +4,7 @@ import { PLAYER_PORT } from '../lib/protocol'
 import { contentReporter } from '../lib/reporting/content'
 import type { Observation, Playing } from '../lib/types'
 import { mainVideo } from '../sites/dom'
-import { SITE_MATCHES, readerFor, remembers } from '../sites/index'
+import { SITE_MATCHES, clockFor, readerFor, remembers } from '../sites/index'
 
 /** A playing page reports at least this often; the background decides what to send. */
 const REPORT_MS = 15_000
@@ -26,6 +26,11 @@ export default defineContentScript({
     // The overlay hides between mouse moves: what was read stays known for that page.
     const known = new Map<string, Playing>()
     const remember = remembers(read)
+    // Disney+: the clock shows only with the controls. What it said last, as an offset from the
+    // video's own time and a length, stands in until the page or the clock changes.
+    const clock = clockFor(location.hostname)
+    let clocked: { key: string; offsetMs: number; durationMs: number } | null =
+      null
     let port: Browser.runtime.Port | null = null
     let last = ''
     let lastAt = 0
@@ -35,13 +40,28 @@ export default defineContentScript({
       const key = location.pathname + location.search
       if (fresh && remember) known.set(key, fresh)
       const video = mainVideo(document)
+      let positionMs = video ? Math.round(video.currentTime * 1000) : 0
+      let durationMs =
+        video && Number.isFinite(video.duration)
+          ? Math.round(video.duration * 1000)
+          : 0
+      if (clock && video) {
+        const now = clock(document)
+        if (now)
+          clocked = {
+            key,
+            offsetMs: now.positionMs - positionMs,
+            durationMs: now.durationMs,
+          }
+        if (clocked?.key === key) {
+          positionMs = Math.max(0, positionMs + clocked.offsetMs)
+          durationMs = clocked.durationMs
+        }
+      }
       return {
         playing: fresh ?? known.get(key) ?? null,
-        positionMs: video ? Math.round(video.currentTime * 1000) : 0,
-        durationMs:
-          video && Number.isFinite(video.duration)
-            ? Math.round(video.duration * 1000)
-            : 0,
+        positionMs,
+        durationMs,
         paused: video ? video.paused : true,
         ended: video ? video.ended : false,
       }

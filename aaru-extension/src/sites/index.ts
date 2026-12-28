@@ -1,5 +1,5 @@
-import type { Playing } from '../lib/types'
-import { readDisneyPlus } from './disneyplus'
+import type { Clock, Playing } from '../lib/types'
+import { disneyPlusClock, readDisneyPlus } from './disneyplus'
 import { readNetflix } from './netflix'
 import { readPrimeVideo } from './primevideo'
 import { readYouTube } from './youtube'
@@ -14,6 +14,14 @@ export function readerFor(host: string): Reader | null {
     return readPrimeVideo
   if (host === 'www.youtube.com') return readYouTube
   return null
+}
+
+/** The site's own clock, where its `<video>` cannot give the position and length; null where it
+ * can. */
+export function clockFor(
+  host: string,
+): ((doc: Document) => Clock | null) | null {
+  return host === 'www.disneyplus.com' ? disneyPlusClock : null
 }
 
 /** Whether what a reader saw on a page stands in while it sees nothing. Yes where the title
