@@ -35,8 +35,28 @@ function isExtensionMessage(data: unknown): data is ExtensionMessage {
   return isRecord(data) && typeof data.type === 'string' && TYPES.has(data.type)
 }
 
-/** Where to get the extension. Empty until each store has listed it (owner submits). */
-export const EXTENSION_STORES: { label: string; href: string }[] = []
+/** The extension's store listings (SCR-007). Both are submitted (owner, 2026-12-28); a listing
+ * shows anywhere only once `live` is on, which is set on the day its store approves it. Chrome's
+ * link is the submitted item's id, Firefox's the add-on's AMO slug. */
+const EXTENSION_LISTINGS: { label: string; href: string; live: boolean }[] = [
+  {
+    label: 'Chrome Web Store',
+    href: 'https://chromewebstore.google.com/detail/oninoonapkafojhdhgcbhkimmocmmoig',
+    live: false,
+  },
+  {
+    label: 'Firefox Add-ons',
+    href: 'https://addons.mozilla.org/firefox/addon/aaru/',
+    live: false,
+  },
+]
+
+/** Where to get the extension: the listings that are live. Settings, Connections, the landing
+ * page's apps section and its FAQ show nothing of the extension while this is empty. */
+export const EXTENSION_STORES: { label: string; href: string }[] =
+  EXTENSION_LISTINGS.filter((listing) => listing.live).map(
+    ({ label, href }) => ({ label, href }),
+  )
 
 /** How long the page waits for the extension to answer before saying it is not installed. */
 export const READY_TIMEOUT_MS = 2500
