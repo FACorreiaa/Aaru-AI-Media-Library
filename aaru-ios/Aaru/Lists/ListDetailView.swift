@@ -27,6 +27,7 @@ struct ListDetailView: View {
     /// GRAPH-003: a list the owl planned in steps opens on them; Order is the editable list.
     @State private var showsSteps = true
     @State private var showsGraph = false
+    @State private var showsShare = false
 
     private var matching: [ListItem] {
         (detail?.items ?? []).filter { Paging.matches(query, $0.title.title, $0.title.byline) }
@@ -77,6 +78,12 @@ struct ListDetailView: View {
                     Button("Graph", systemImage: "point.3.connected.trianglepath.dotted") { showsGraph = true }
                 }
             }
+            // SHR-003: only a list with steps has a public link.
+            if detail?.roadmap != nil {
+                ToolbarItem(placement: .secondaryAction) {
+                    Button("Share", systemImage: "square.and.arrow.up") { showsShare = true }
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button("Add titles", systemImage: "plus") { showsSearch = true }
                     .disabled(detail == nil)
@@ -97,6 +104,9 @@ struct ListDetailView: View {
         }
         .sheet(isPresented: $showsGraph) {
             ListGraphSheet(api: api, listID: listID, library: library, lists: lists)
+        }
+        .sheet(isPresented: $showsShare) {
+            ShareListSheet(api: api, listID: listID, name: detail?.name ?? "")
         }
         .task(id: listID) { await load() }
         .refreshable { await load() }

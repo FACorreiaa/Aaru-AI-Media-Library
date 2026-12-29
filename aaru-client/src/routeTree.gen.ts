@@ -25,6 +25,7 @@ import { Route as AuthVerifyRouteImport } from './routes/auth.verify'
 import { Route as ConnectExtensionRouteImport } from './routes/connect.extension'
 import { Route as ICodeRouteImport } from './routes/i.$code'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
+import { Route as RCodeRouteImport } from './routes/r.$code'
 import { Route as SCodeRouteImport } from './routes/s.$code'
 import { Route as ShellAppAchievementsRouteImport } from './routes/_shell.app_.achievements'
 import { Route as ShellAppBooksRouteImport } from './routes/_shell.app_.books'
@@ -153,6 +154,11 @@ const ICodeRoute = ICodeRouteImport.update({
 const OauthConsentRoute = OauthConsentRouteImport.update({
   id: '/oauth/consent',
   path: '/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RCodeRoute = RCodeRouteImport.update({
+  id: '/r/$code',
+  path: '/r/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SCodeRoute = SCodeRouteImport.update({
@@ -424,6 +430,7 @@ export interface FileRoutesByFullPath {
   '/connect/extension': typeof ConnectExtensionRoute
   '/i/$code': typeof ICodeRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/r/$code': typeof RCodeRoute
   '/s/$code': typeof SCodeRoute
   '/app/achievements': typeof ShellAppAchievementsRoute
   '/app/books': typeof ShellAppBooksRoute
@@ -490,6 +497,7 @@ export interface FileRoutesByTo {
   '/connect/extension': typeof ConnectExtensionRoute
   '/i/$code': typeof ICodeRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/r/$code': typeof RCodeRoute
   '/s/$code': typeof SCodeRoute
   '/app/achievements': typeof ShellAppAchievementsRoute
   '/app/books': typeof ShellAppBooksRoute
@@ -555,6 +563,7 @@ export interface FileRoutesById {
   '/connect/extension': typeof ConnectExtensionRoute
   '/i/$code': typeof ICodeRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/r/$code': typeof RCodeRoute
   '/s/$code': typeof SCodeRoute
   '/_shell/app_/achievements': typeof ShellAppAchievementsRoute
   '/_shell/app_/books': typeof ShellAppBooksRoute
@@ -623,6 +632,7 @@ export interface FileRouteTypes {
     | '/connect/extension'
     | '/i/$code'
     | '/oauth/consent'
+    | '/r/$code'
     | '/s/$code'
     | '/app/achievements'
     | '/app/books'
@@ -689,6 +699,7 @@ export interface FileRouteTypes {
     | '/connect/extension'
     | '/i/$code'
     | '/oauth/consent'
+    | '/r/$code'
     | '/s/$code'
     | '/app/achievements'
     | '/app/books'
@@ -753,6 +764,7 @@ export interface FileRouteTypes {
     | '/connect/extension'
     | '/i/$code'
     | '/oauth/consent'
+    | '/r/$code'
     | '/s/$code'
     | '/_shell/app_/achievements'
     | '/_shell/app_/books'
@@ -820,6 +832,7 @@ export interface RootRouteChildren {
   ConnectExtensionRoute: typeof ConnectExtensionRoute
   ICodeRoute: typeof ICodeRoute
   OauthConsentRoute: typeof OauthConsentRoute
+  RCodeRoute: typeof RCodeRoute
   SCodeRoute: typeof SCodeRoute
   AppAssistantAttachRoute: typeof AppAssistantAttachRoute
   AppAssistantTurnRoute: typeof AppAssistantTurnRoute
@@ -939,6 +952,13 @@ declare module '@tanstack/solid-router' {
       path: '/oauth/consent'
       fullPath: '/oauth/consent'
       preLoaderRoute: typeof OauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/r/$code': {
+      id: '/r/$code'
+      path: '/r/$code'
+      fullPath: '/r/$code'
+      preLoaderRoute: typeof RCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/s/$code': {
@@ -1432,6 +1452,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConnectExtensionRoute: ConnectExtensionRoute,
   ICodeRoute: ICodeRoute,
   OauthConsentRoute: OauthConsentRoute,
+  RCodeRoute: RCodeRoute,
   SCodeRoute: SCodeRoute,
   AppAssistantAttachRoute: AppAssistantAttachRoute,
   AppAssistantTurnRoute: AppAssistantTurnRoute,
@@ -1441,3 +1462,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/solid-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

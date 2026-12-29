@@ -5,7 +5,8 @@ import SwiftUI
 typealias ShareLinkPreview = Components.Schemas.SharePreview
 
 /// A share link opened in the app (SHR-002), signed in or out: who sent it (friends only), the
-/// shared title, match or concert, and one action. The web shows the same postcard at /s/{code}.
+/// shared title, match, concert or roadmap (SHR-003), and one action. The web shows the same at
+/// /s/{code} and /r/{code}.
 struct SharePreviewView: View {
     let api: Client?
     let link: SharedLink
@@ -95,6 +96,8 @@ struct SharePreviewView: View {
             } else if let event = preview.sportEvent {
                 EventHeader(event: event)
                 eventAction(event)
+            } else if let roadmap = preview.list {
+                SharedRoadmapCard(roadmap: roadmap) { roadmapAction }
             } else if let concert = preview.concert {
                 ConcertRow(concert: concert)
                 if !session.isSignedIn {
@@ -151,6 +154,22 @@ struct SharePreviewView: View {
         }
     }
 
+    @ViewBuilder private var roadmapAction: some View {
+        if session.isSignedIn {
+            Button {
+                Task { await track() }
+            } label: {
+                Text(adding ? "Opening the review…" : "Track this in Aaru")
+                    .frame(maxWidth: .infinity, minHeight: 32)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(adding)
+        } else {
+            signInButton(String(localized: "Track this in Aaru"), link: link.addingTitle())
+        }
+    }
+
     /// Closes onto Welcome; RootView reopens the link once the person is signed in.
     private func signInButton(_ label: String, link: SharedLink) -> some View {
         Button {
@@ -190,6 +209,9 @@ struct SharePreviewView: View {
             ) {
                 autoAdded = true
                 await add(title)
+            } else if link.add, !autoAdded, session.isSignedIn, preview.list != nil {
+                autoAdded = true
+                await track()
             }
         } catch {
             failed(status: nil)
@@ -207,6 +229,28 @@ struct SharePreviewView: View {
         case .missing: stage = .missing
         case .retry: stage = .failed
         case .keep: break
+        }
+    }
+
+    /// The shared roadmap as an import to review; this sheet closes so the review can open, the way
+    /// "Add the chain" does. Nothing is added until it is approved.
+    private func track() async {
+        guard let api, !adding else { return }
+        adding = true
+        problem = nil
+        defer { adding = false }
+        do {
+            switch try await api.planSharedRoadmap(path: .init(code: link.code)) {
+            case let .accepted(response):
+                let id = try response.body.json.id
+                dismiss()
+                try? await Task.sleep(for: .milliseconds(400))
+                PushInbox.shared.importID = id
+            case let .default(_, error):
+                problem = (try? error.body.json.message) ?? String(localized: "The list was not added.")
+            }
+        } catch {
+            problem = String(localized: "Aaru could not reach the server.")
         }
     }
 

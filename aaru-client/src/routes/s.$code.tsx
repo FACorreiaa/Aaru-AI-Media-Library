@@ -1,8 +1,11 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/solid-router'
 import { Match, Show, Switch, createSignal, onMount } from 'solid-js'
-import type { JSX } from 'solid-js'
-import { Wordmark } from '../components/Brand'
 import { Poster } from '../components/Poster'
+import {
+  FromFriend,
+  InvalidLink,
+  SharePageFrame,
+} from '../components/SharePage'
 import { SportBadge } from '../components/sports/SportBadge'
 import { Button, buttonVariants } from '~/components/ui'
 import { cn } from '~/lib/utils'
@@ -16,7 +19,6 @@ import { addNext, shareDate, shouldAutoAdd } from '../lib/shares/model'
 import type { SharePreview } from '../lib/shares/model'
 import { rememberAdd, takeAdd } from '../lib/shares/pending-add'
 import { loadShare } from '../lib/shares/server'
-import { inviterName } from '../lib/social/model'
 import {
   clockLabel,
   hasScore,
@@ -62,42 +64,18 @@ export const Route = createFileRoute('/s/$code')({
   component: Share,
 })
 
-function Page(props: { children: JSX.Element }) {
-  return (
-    <main class="mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center px-5 py-10">
-      <Wordmark class="h-9 w-auto" />
-      <div class="mt-8">{props.children}</div>
-      <Link
-        to="/"
-        class="mt-12 inline-block text-sm font-semibold text-muted hover:text-ink"
-      >
-        What is Aaru?
-      </Link>
-    </main>
-  )
-}
-
 function Share() {
   const page = Route.useLoaderData()
   return (
-    <Page>
-      <Show when={page().preview} fallback={<Invalid />}>
+    <SharePageFrame>
+      {/* A roadmap has its own address, `/r/{code}` (SHR-003). */}
+      <Show
+        when={page().preview?.kind !== 'list' && page().preview}
+        fallback={<InvalidLink />}
+      >
         {(preview) => (
           <>
-            <Show when={preview().from}>
-              {(from) => (
-                <div class="mb-6">
-                  <p class="text-sm font-semibold">
-                    From {inviterName(from().user)}
-                  </p>
-                  <Show when={from().note}>
-                    {(note) => (
-                      <p class="mt-1 leading-relaxed text-muted">“{note()}”</p>
-                    )}
-                  </Show>
-                </div>
-              )}
-            </Show>
+            <FromFriend from={preview().from} />
             <Switch>
               <Match when={preview().title}>
                 {(title) => (
@@ -132,7 +110,7 @@ function Share() {
           </>
         )}
       </Show>
-    </Page>
+    </SharePageFrame>
   )
 }
 
@@ -494,19 +472,6 @@ function ConcertCard(props: { concert: Concert; signedIn: boolean }) {
       >
         Concerts near you on Aaru
       </Link>
-    </>
-  )
-}
-
-function Invalid() {
-  return (
-    <>
-      <h1 class="font-display text-4xl leading-tight font-medium tracking-tight">
-        This link doesn’t work.
-      </h1>
-      <p class="mt-4 text-lg leading-relaxed text-muted">
-        It may have been mistyped. Ask whoever sent it for the link again.
-      </p>
     </>
   )
 }

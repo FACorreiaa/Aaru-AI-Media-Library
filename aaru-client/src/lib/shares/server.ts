@@ -12,9 +12,10 @@ import {
   shareImage,
   shareName,
 } from './model'
-import type { ShareLink, SharePreview } from './model'
+import type { ListShare, ShareLink, SharePreview } from './model'
 
-// SHR-002 on the web, over `/v1/shares`: the public page's load, and making a link.
+// SHR-002 on the web, over `/v1/shares`: the public page's load, and making a link. SHR-003: a
+// roadmap's link, made from its list, and saving one.
 
 /**
  * A share link's page: what it shows (null for an unknown code), whether anyone is signed in,
@@ -89,4 +90,58 @@ export const createShare = createServerFn({ method: 'POST' })
     if (!result.data)
       throw new Error(errorMessage(result.error, 'The link was not made.'))
     return result.data
+  })
+
+/** "Track this in Aaru" (SHR-003): the shared roadmap as an import to review. Its job id. */
+export const trackRoadmap = createServerFn({ method: 'POST' })
+  .validator(z.object({ code: z.string().min(1).max(32) }))
+  .handler(async ({ data }): Promise<{ id: string }> => {
+    const result = await api(sessionToken()).POST('/v1/shares/{code}/plan', {
+      params: { path: { code: data.code } },
+    })
+    if (result.response.status === 401) sessionRejected()
+    if (!result.data)
+      throw new Error(errorMessage(result.error, 'The list was not added.'))
+    return { id: result.data.id }
+  })
+
+const listId = z.object({ id: z.string().uuid() })
+
+/** The list's public link; null while it is not shared. */
+export const getListShare = createServerFn({ method: 'GET' })
+  .validator(listId)
+  .handler(async ({ data }): Promise<ListShare | null> => {
+    const result = await api(sessionToken()).GET('/v1/lists/{id}/share', {
+      params: { path: { id: data.id } },
+    })
+    if (result.response.status === 401) sessionRejected()
+    if (!result.data)
+      throw new Error(errorMessage(result.error, 'The link was not loaded.'))
+    return result.data.link ?? null
+  })
+
+/** Makes the list's link, or brings it up to date at the same address. */
+export const shareList = createServerFn({ method: 'POST' })
+  .validator(listId)
+  .handler(async ({ data }): Promise<ListShare> => {
+    const result = await api(sessionToken()).PUT('/v1/lists/{id}/share', {
+      params: { path: { id: data.id } },
+    })
+    if (result.response.status === 401) sessionRejected()
+    if (!result.data)
+      throw new Error(errorMessage(result.error, 'The link was not made.'))
+    return result.data
+  })
+
+export const stopSharingList = createServerFn({ method: 'POST' })
+  .validator(listId)
+  .handler(async ({ data }) => {
+    const result = await api(sessionToken()).DELETE('/v1/lists/{id}/share', {
+      params: { path: { id: data.id } },
+    })
+    if (result.response.status === 401) sessionRejected()
+    if (!result.response.ok)
+      throw new Error(
+        errorMessage(result.error, 'The list is still shared. Try again.'),
+      )
   })
