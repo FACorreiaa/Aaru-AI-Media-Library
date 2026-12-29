@@ -136,8 +136,9 @@ final class AppRouter {
     var libraryFilter = LibraryFilter()
     /// Search over the catalog, as a sheet over whichever destination is showing (⌘F).
     var showsSearch = false
-    /// iPhone: Library pushes Lists, since Lists has no tab there.
-    var showsListsInLibrary = false
+    /// Library's stack. Its own pages (`LibraryPage`) are values like every title above them: a page
+    /// pushed by a Bool sits above anything pushed by value, so it covered the list just opened.
+    var libraryPath = NavigationPath()
     /// iPhone: Groups pushes Friends, since Friends has no tab there.
     var showsFriendsInGroups = false
     /// A new list was asked for (⌘N, Home's "New list"); Lists starts one and clears it.
@@ -235,7 +236,7 @@ final class AppRouter {
         pendingNewList = startingNew
         if isCompact {
             tab = .library
-            showsListsInLibrary = true
+            libraryPath = NavigationPath([LibraryPage.lists])
         } else {
             tab = .lists
         }
@@ -360,7 +361,7 @@ final class AppRouter {
         tab = .home
         libraryFilter = LibraryFilter()
         showsSearch = false
-        showsListsInLibrary = false
+        libraryPath = NavigationPath()
         showsFriendsInGroups = false
         musicPane = .albums
         sportsAvailable = false
