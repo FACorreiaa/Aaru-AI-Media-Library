@@ -56,6 +56,12 @@ struct RoadmapSection: Identifiable {
         return out.filter { !$0.entries.isEmpty || !$0.missing.isEmpty }
     }
 
+    /// Whether the title at `index` is the first of titles read side by side.
+    func pairStarts(at index: Int) -> Bool {
+        guard let pair = entries[safe: index]?.pair else { return false }
+        return entries[safe: index - 1]?.pair != pair && entries[safe: index + 1]?.pair == pair
+    }
+
     /// The first title in step order the person has not finished or dropped, optional ones skipped.
     @MainActor static func startHere(_ sections: [RoadmapSection], library: LibraryModel) -> String? {
         for section in sections {
@@ -109,8 +115,7 @@ struct RoadmapStepsList: View {
                         entryRow(
                             entry,
                             startHere: start == entry.id,
-                            pairStarts: entry.pair != nil && section.entries[safe: index - 1]?.pair != entry.pair
-                                && section.entries[safe: index + 1]?.pair == entry.pair
+                            pairStarts: section.pairStarts(at: index)
                         )
                         .listRowBackground(Color.clear)
                     }
@@ -124,15 +129,8 @@ struct RoadmapStepsList: View {
                         .listRowBackground(Color.clear)
                     }
                 } header: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(number + 1). \(section.heading)")
-                            .font(.aaruDisplay(.title3, weight: .semibold))
-                            .foregroundStyle(Color(.ink))
-                        if let note = section.note {
-                            Text(note).font(.footnote).foregroundStyle(Color(.muted))
-                        }
-                    }
-                    .textCase(nil)
+                    RoadmapStepHeader(number: number + 1, section: section)
+                        .textCase(nil)
                 }
             }
         }
@@ -141,7 +139,41 @@ struct RoadmapStepsList: View {
     }
 
     @ViewBuilder private func entryRow(_ entry: RoadmapSection.Entry, startHere: Bool, pairStarts: Bool) -> some View {
-        let label = VStack(alignment: .leading, spacing: AaruSpace.xsmall) {
+        let label = RoadmapEntryLabel(entry: entry, startHere: startHere, pairStarts: pairStarts)
+        if let item = library.entry(forTitle: entry.item.title.id) ?? entry.item.entry {
+            NavigationLink(value: ListMemberRoute(libraryItemID: item.id)) { label }
+        } else {
+            NavigationLink(value: CatalogRoute(hit: CatalogHit(entry.item.title))) { label }
+        }
+    }
+}
+
+/// "1. Hickman FF" and the step's note.
+struct RoadmapStepHeader: View {
+    let number: Int
+    let section: RoadmapSection
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("\(number). \(section.heading)")
+                .font(.aaruDisplay(.title3, weight: .semibold))
+                .foregroundStyle(Color(.ink))
+            if let note = section.note {
+                Text(note).font(.footnote).foregroundStyle(Color(.muted))
+            }
+        }
+    }
+}
+
+/// One title in its step: the list row, its note and its tags. Opens nothing by itself, so a shared
+/// roadmap (SHR-003) draws the same.
+struct RoadmapEntryLabel: View {
+    let entry: RoadmapSection.Entry
+    var startHere = false
+    let pairStarts: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AaruSpace.xsmall) {
             ListItemRow(item: entry.item)
             if let note = entry.note {
                 Text(note).font(.footnote).foregroundStyle(Color(.muted))
@@ -163,11 +195,6 @@ struct RoadmapStepsList: View {
             if entry.pair != nil {
                 Rectangle().fill(Color(.accent)).frame(width: 2)
             }
-        }
-        if let item = library.entry(forTitle: entry.item.title.id) ?? entry.item.entry {
-            NavigationLink(value: ListMemberRoute(libraryItemID: item.id)) { label }
-        } else {
-            NavigationLink(value: CatalogRoute(hit: CatalogHit(entry.item.title))) { label }
         }
     }
 

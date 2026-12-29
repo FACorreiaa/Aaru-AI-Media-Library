@@ -14,6 +14,8 @@ export type ShareTarget = Omit<
   'kind'
 > & { kind: Exclude<components['schemas']['ShareKind'], 'list'> }
 export type ShareLink = components['schemas']['ShareLink']
+export type ListShare = components['schemas']['ListShare']
+export type SharedRoadmap = components['schemas']['SharedRoadmap']
 
 export const DEFAULT_DESCRIPTION =
   'One private shelf for everything you watch and read.'
@@ -34,6 +36,7 @@ export function shareName(preview: SharePreview): string | null {
   if (preview.title) return preview.title.title
   if (preview.sportEvent) return eventTitle(preview.sportEvent)
   if (preview.concert) return preview.concert.name
+  if (preview.list) return preview.list.name
   return null
 }
 
@@ -71,6 +74,7 @@ export function shareDescription(preview: SharePreview): string {
     ]
   } else if (concert)
     parts = [shareDate(concert.localDate), concertPlace(concert)]
+  else if (preview.list) parts = [roadmapSize(preview.list)]
   const line = parts
     .filter((part) => part !== null && part !== undefined && `${part}`.trim())
     .join(' · ')
@@ -85,7 +89,7 @@ export function shareImage(preview: SharePreview): string {
     preview.title?.posterUrl ??
     (event
       ? (event.imageUrl ?? event.home?.badgeUrl ?? event.leagueBadgeUrl)
-      : preview.concert?.imageUrl)
+      : (preview.concert?.imageUrl ?? firstPoster(preview.list)))
   return url?.startsWith('https://') ? url : DEFAULT_IMAGE
 }
 
@@ -109,4 +113,19 @@ export function shouldAutoAdd(input: {
     !!preview.title &&
     !preview.libraryItemId
   )
+}
+
+export const count = (n: number, one: string) =>
+  `${n} ${n === 1 ? one : `${one}s`}`
+
+/** "3 steps · 12 titles". */
+export function roadmapSize(list: SharedRoadmap): string {
+  const titles = list.steps.reduce((n, step) => n + step.items.length, 0)
+  return `${count(list.steps.length, 'step')} · ${count(titles, 'title')}`
+}
+
+function firstPoster(list?: SharedRoadmap): string | undefined {
+  return list?.steps
+    .flatMap((step) => step.items)
+    .find((item) => item.title.posterUrl)?.title.posterUrl
 }

@@ -12,6 +12,7 @@ import {
 } from '~/components/ui'
 import type { ShareLink, ShareTarget } from '../lib/shares/model'
 import { createShare } from '../lib/shares/server'
+import { ShareLinkBox } from './ShareLinkBox'
 
 /**
  * SHR-002: makes a share link for one title, sport event or concert. Two steps, so the share
@@ -29,7 +30,6 @@ export function ShareDialog(props: {
   const [note, setNote] = createSignal('')
   const [link, setLink] = createSignal<ShareLink | null>(null)
   const [busy, setBusy] = createSignal(false)
-  const [notice, setNotice] = createSignal<string | null>(null)
   const [problem, setProblem] = createSignal<string | null>(null)
 
   createEffect(
@@ -39,7 +39,6 @@ export function ShareDialog(props: {
         if (!open) return
         setNote('')
         setLink(null)
-        setNotice(null)
         setProblem(null)
       },
       { defer: true },
@@ -62,27 +61,6 @@ export function ShareDialog(props: {
       )
     } finally {
       setBusy(false)
-    }
-  }
-
-  const canShare = () =>
-    typeof navigator !== 'undefined' && typeof navigator.share === 'function'
-
-  async function share(url: string) {
-    try {
-      await navigator.share({ title: props.name, url })
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return
-      setProblem('The share sheet did not open. Copy the link instead.')
-    }
-  }
-
-  async function copy(url: string) {
-    try {
-      await navigator.clipboard.writeText(url)
-      setNotice('Link copied.')
-    } catch {
-      setProblem('The link could not be copied. Select it and copy it instead.')
     }
   }
 
@@ -142,41 +120,11 @@ export function ShareDialog(props: {
             >
               {(made) => (
                 <>
-                  <TextField value={made().url} readOnly>
-                    <TextFieldLabel class="sr-only">Link</TextFieldLabel>
-                    <TextFieldInput
-                      readOnly
-                      onFocus={(event) => event.currentTarget.select()}
-                    />
-                  </TextField>
-                  <div class="mt-4 flex gap-2">
-                    <Show when={canShare()}>
-                      <Button
-                        class="flex-1"
-                        onClick={() => void share(made().url)}
-                      >
-                        Share…
-                      </Button>
-                    </Show>
-                    <Button
-                      variant="outline"
-                      class="flex-1"
-                      onClick={() => void copy(made().url)}
-                    >
-                      Copy link
-                    </Button>
-                  </div>
+                  <ShareLinkBox url={made().url} name={props.name} />
                   <p class="mt-4 text-sm leading-relaxed text-muted">
                     Anyone with the link can see {props.name}. Only your friends
                     see that you sent it.
                   </p>
-                  <Show when={notice()}>
-                    {(message) => (
-                      <p role="status" class="mt-2 text-sm font-medium">
-                        {message()}
-                      </p>
-                    )}
-                  </Show>
                 </>
               )}
             </Show>

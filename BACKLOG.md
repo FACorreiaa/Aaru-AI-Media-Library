@@ -1281,7 +1281,7 @@ account or a stranger that has not happened yet.
 | NAV-004 | Open | none | |
 | SHR-001 | Open | none | |
 | SHR-002 | Built, unverified | server #215 (promoted, infra #482); web #216; web visitor limits #217; iOS plan `docs/superpowers/plans/2026-10-28-share-links-03-ios.md` with the `/s/*` universal link | open a link from Messages on a TestFlight device; deploy the prod Worker (AASA) after that build is out |
-| SHR-003 | In progress | server: `shared_lists`, `titles.adult`, `internal/shares/roadmap.go`, `shared_list_test.go` | web page and dialog, Apple sheet, then the AASA `/r/*` line after the Apple build is out |
+| SHR-003 | Built, unverified | server: `shared_lists`, `titles.adult`, `internal/shares/roadmap.go`, `shared_list_test.go`; web: `/r/$code`, `ShareListDialog` | check the page at phone width and the sheets on a device; then add `/r/*` to `lib/links/apple.ts`, in a PR of its own, once the App Store build that handles it is out (until then the link opens in the browser) |
 | GAM-001 | Built, unverified | `points_events`, `PointsRules`, award/revoke in the library transaction, friend/room/listen/import hooks; GamificationTests; web `/app/achievements` + iOS `Achievements/` | owner judges design; TestFlight |
 | GAM-002 | Built, unverified | `Levels`, `GET /v1/me/progress`, `GET /v1/me/points`; GamificationTests; web `/app/achievements` + iOS `Achievements/` | owner judges design; TestFlight |
 | GAM-003 | Built, unverified | AaruCore `Streak` (travel grace), `check_ins`, `X-Timezone` (server + AaruAPI), milestone bonuses; StreakTests, GamificationTests; web + iOS streak strip | owner judges design; TestFlight |
