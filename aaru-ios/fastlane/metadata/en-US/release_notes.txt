@@ -7,5 +7,8 @@ A show you have finished no longer waits in Watching because another season migh
 A BACKLOG FOR WHAT YOU IMPORTED
 Films and shows that came in from another app and that you have not touched here now wait in your backlog, as anime did, so Watching holds only what you are in the middle of.
 
+SHARE A ROADMAP
+A list with steps, such as the order to read a series in, can now have a public link. Anyone can open it on the web, and someone with Aaru can save it with its steps. The link shows the list and never your ratings or what you have watched. Stop sharing whenever you like.
+
 AARU IN SHORT
 One private library for films, shows, anime, manga, books and albums. Keep what you plan to start, what you are in the middle of, and what you finished; tick episodes and chapters as you go, and see what airs this week. Bring your history from Trakt, Letterboxd, Goodreads, Kindle, MyAnimeList, AniList, IMDb, Netflix, TV Time and more. Ask Aaru in your own words, typed or spoken. Nothing you keep is shown to anyone unless you choose to share it.
