@@ -8,6 +8,7 @@ struct ShareLinkCodeTests {
         "https://www.aaruapp.com/s/k7Q2xPa9Lm3Z",
         "https://beta.aaruapp.com/s/k7Q2xPa9Lm3Z/",
         "https://aaruapp.com/s/k7Q2xPa9Lm3Z?add=1",
+        "https://aaruapp.com/r/k7Q2xPa9Lm3Z",
     ])
     func readsTheCode(_ link: String) throws {
         let url = try #require(URL(string: link))
@@ -19,6 +20,9 @@ struct ShareLinkCodeTests {
         "https://evil.example/s/abc",
         "https://aaruapp.com/s/",
         "https://aaruapp.com/s/a/b",
+        "https://aaruapp.com/r/",
+        "https://aaruapp.com/r/a/b",
+        "https://evil.example/r/abc",
         "https://aaruapp.com/i/abc",
         "https://aaruapp.com/s/ab-c",
         "https://aaruapp.com/s/" + String(repeating: "a", count: 33),

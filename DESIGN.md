@@ -1162,6 +1162,9 @@ list has changed since ("The link still shows the older version"), and **Stop sh
 public page can't show are counted there, and ones still being checked are counted apart with
 "Update the link in a few minutes".
 
+In the Apple apps Share is in the list's More menu, and a roadmap link opens as the same sheet a
+share link does, with the steps drawn as the list screen draws them. The sheet closes for the review.
+
 ### Board (BOARD-002, 2026-10-23)
 
 The Board lives on Friends, not in a Social tab (owner, 2026-10-23; the spec's tab is dropped).
