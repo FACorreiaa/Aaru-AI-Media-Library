@@ -39,7 +39,7 @@ extension HomeScreen {
     /// The Field's composer (AG-006): a capture opens its review, then waits below until approved.
     @ViewBuilder var composer: some View {
         if let imports {
-            CaptureComposer(imports: imports) { openedCapture = $0 }
+            CaptureComposer(imports: imports) { path.append(ImportRoute(id: $0.id)) }
                 .padding(.horizontal, AaruSpace.xlarge)
         }
     }
@@ -58,11 +58,9 @@ extension HomeScreen {
                         .accessibilityAddTraits(.isHeader)
                     AgentPresence(label: String(localized: "Aaru is waiting for your answer"))
                 }
-                if let imports {
+                if imports != nil {
                     ForEach(waitingCaptures, id: \.id) { job in
-                        NavigationLink {
-                            ImportDetailView(id: job.id, imports: imports, library: library, lists: lists, api: api)
-                        } label: {
+                        NavigationLink(value: ImportRoute(id: job.id)) {
                             CaptureCard(job: job)
                         }
                         .buttonStyle(.plain)
@@ -106,7 +104,7 @@ extension HomeScreen {
                 trailing: continuing.count > HomeModel.continueLimit
                     ? (
                         String(localized: "All \(String(continuing.count))"),
-                        { nowPage = NowGroupRoute(group: .watching) }
+                        { path.append(NowGroupRoute(group: .watching)) }
                     ) : nil
             ) {
                 ForEach(continuing.prefix(HomeModel.continueLimit), id: \.libraryItemId) { entry in
@@ -158,7 +156,7 @@ extension HomeScreen {
         let watching = model.watching
         if !watching.isEmpty {
             WatchingListView(
-                list: watching, library: library, api: api, onShowAll: { nowPage = $0 }, onStart: startsWatching,
+                list: watching, library: library, api: api, onShowAll: { path.append($0) }, onStart: startsWatching,
                 onProblem: { model.problem = $0 }
             )
         }
@@ -186,7 +184,7 @@ extension HomeScreen {
                 library: library,
                 api: api,
                 width: cardWidth(.wide),
-                onShowAll: { nowPage = NowGroupRoute(group: .reading) },
+                onShowAll: { path.append(NowGroupRoute(group: .reading)) },
                 onProblem: { model.problem = $0 }
             )
         }
@@ -223,10 +221,8 @@ extension HomeScreen {
     /// The side column on wide screens: the last import, the week,
     /// the library's counts, the recap and the user's lists.
     @ViewBuilder var sideBlocks: some View {
-        if let imports, let job = lastImport {
-            NavigationLink {
-                ImportDetailView(id: job.id, imports: imports, library: library, lists: lists, api: api)
-            } label: {
+        if imports != nil, let job = lastImport {
+            NavigationLink(value: ImportRoute(id: job.id)) {
                 LastImportCard(job: job)
             }
             .buttonStyle(.plain)
@@ -243,9 +239,7 @@ extension HomeScreen {
                 trailing: (String(localized: "All lists"), { router.select(.lists) })
             ) {
                 ForEach(lists.lists, id: \.id) { list in
-                    NavigationLink {
-                        ListDetailView(listID: list.id, lists: lists, library: library, api: api)
-                    } label: {
+                    NavigationLink(value: ListRoute(id: list.id)) {
                         ListChip(list: list)
                     }
                     .buttonStyle(.plain)

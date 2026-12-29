@@ -6,9 +6,6 @@ import SwiftUI
 struct ImportSavedList: View {
     let name: String
     let listID: String?
-    let api: Client?
-    let library: LibraryModel
-    let lists: ListsModel
 
     var body: some View {
         if let listID {
@@ -16,10 +13,8 @@ struct ImportSavedList: View {
                 Text("Saved in order as the list \u{201C}\(name)\u{201D}.")
                     .font(.subheadline)
                     .foregroundStyle(Color(.muted))
-                NavigationLink("Open the list") {
-                    ListDetailView(listID: listID, lists: lists, library: library, api: api)
-                }
-                .font(.subheadline.weight(.medium))
+                NavigationLink("Open the list", value: ListRoute(id: listID))
+                    .font(.subheadline.weight(.medium))
             }
         } else {
             Text("Saved in order as the list \u{201C}\(name)\u{201D}. Find it under Lists.")

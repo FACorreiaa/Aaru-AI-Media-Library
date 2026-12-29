@@ -103,6 +103,7 @@ struct MainTabs: View {
                                 Button("Done") { linkedImport = nil }
                             }
                         }
+                        .pageDestinations(api: api, library: library, lists: lists)
                 }
             }
             .sheet(item: $linkedTitle) { link in
@@ -360,7 +361,9 @@ private extension MainTabs {
             GroupsScreen(groups: groups, social: settings.models.social, board: settings.models.board)
         case .books, .manga, .music:
             if let kind = destination.kind {
-                KindContent(kind: kind, api: api, library: library, lists: lists, discover: discover, imports: imports)
+                KindContent(
+                    kind: kind, api: api, library: library, lists: lists, discover: discover, imports: imports
+                ) { router.morePath.append($0) }
             }
         case .sports:
             SportsView(api: api)

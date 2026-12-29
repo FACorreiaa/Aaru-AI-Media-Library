@@ -148,7 +148,7 @@ final class AppRouter {
     var pendingBoardTitle: BoardTitlePick?
 
     /// iPhone and iPad: the Settings stack (a page, an import job, History).
-    var settingsPath: [SettingsRoute] = []
+    var settingsPath = NavigationPath()
     /// iPhone (and a compact iPad window): Settings as a sheet from the account button.
     var showsSettingsSheet = false
     /// Mac: the Settings scene's selected pane.
@@ -210,7 +210,7 @@ final class AppRouter {
             settingsPane = page?.macPane ?? settingsPane
             settingsWindowRequest += 1
         #else
-            settingsPath = page.map { [.page($0)] } ?? []
+            settingsPath = page.map { NavigationPath([SettingsRoute.page($0)]) } ?? NavigationPath()
             if isCompact {
                 showsSettingsSheet = true
             } else {
@@ -227,7 +227,7 @@ final class AppRouter {
             settingsWindowRequest += 1
         #else
             openSettings(.data)
-            settingsPath.append(.history)
+            settingsPath.append(SettingsRoute.history)
         #endif
     }
 
@@ -367,7 +367,7 @@ final class AppRouter {
         sportsAvailable = false
         pendingNewList = false
         pendingBoardTitle = nil
-        settingsPath = []
+        settingsPath = NavigationPath()
         showsSettingsSheet = false
         settingsPane = .account
         assistant = nil
