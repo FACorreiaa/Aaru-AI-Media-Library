@@ -303,7 +303,7 @@ one usually exists on the other. Where a row above says otherwise, name the plat
   and channels; Watch party / Reading session with a countdown where everyone presses play on
   their own; points, streaks, badges and a friends leaderboard.
 - **Limits:** no public profile or feed. The one public thing is a link a person makes themselves: to a
-  title, or to a list with steps (SHR-003, not live yet). Aaru controls nobody's player and shares no screen. Group
+  title, or to a list with steps (SHR-003, live on the web since 2026-12-29; sharing from the apps is in TestFlight, not the App Store yet). Aaru controls nobody's player and shares no screen. Group
   messages are server-visible. `@aaru` in a group only answers for members who allowed AI
   data sharing. Lead with "with friends, if you want", never with social.
 - **Filming:** only the review seed's fictional friend (Mira) and groups; never a real person.
