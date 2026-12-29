@@ -33,6 +33,7 @@ WITH FRIENDS, IF YOU WANT
 - Groups for the people you watch and read with
 - Watch parties and reading sessions with a countdown: everyone presses play on their own
 - Send a friend a title, or share a link to one
+- Share a roadmap: a public link to a list with steps, only when you make one
 
 ON EVERY SCREEN
 iPhone, iPad and Mac, and the web at aaruapp.com. Export everything you keep, or delete your account, from Settings at any time.

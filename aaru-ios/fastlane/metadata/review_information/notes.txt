@@ -13,7 +13,8 @@ Where to look:
 - Settings > Import: bring a history in from a file or a connected service. Kindle highlights take a Kindle's My Clippings.txt (from the device over USB); only the book titles and authors are kept.
 - Settings > Export your data, and Settings > Delete account (asks to sign in again if the session is older than ten minutes). Deleting an account that signed in with Apple also revokes Aaru's Sign in with Apple tokens with Apple.
 
-Content from other people (guideline 1.2). It exists only between friends: there is no public profile, no public feed and no way to reach a stranger.
+Content from other people (guideline 1.2). It exists only between friends, with one exception: a person can make a public link to a list with steps (a "roadmap"). There is no public profile, no public feed, no directory of shared lists and no way to message a stranger.
+- Shared roadmaps: open a list with steps, then More > Share. The page shows the list's name, steps, notes and titles, and not whose it is. Its words are checked by the same filter before a link is made, titles marked adult are left out, and "Report this list" is on the page for anyone, signed in or not. The owner can stop sharing at any time, and the developer can take a page down.
 - Friends tab: add a friend by handle or invite link. A profile has Report and Block.
 - Groups: the demo account is in "Film club" with Mira and some messages. Long-press (or right-click on Mac) a message for Report and Block. A blocked person's messages are hidden.
 - Board: a friends-only list of posts; Mira's post and its comments are there. A post's menu has Report and Block; long-press (or right-click) a comment for the same.
