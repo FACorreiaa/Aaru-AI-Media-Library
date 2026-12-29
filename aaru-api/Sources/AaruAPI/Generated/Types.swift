@@ -266,7 +266,7 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/shares/{code}`.
     /// - Remark: Generated from `#/paths//v1/shares/{code}/get(getSharePreview)`.
     func getSharePreview(_ input: Operations.GetSharePreview.Input) async throws -> Operations.GetSharePreview.Output
-    /// "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Titles the roadmap could not find are not copied. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap's.
+    /// "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap's.
     ///
     /// - Remark: HTTP `POST /v1/shares/{code}/plan`.
     /// - Remark: Generated from `#/paths//v1/shares/{code}/plan/post(planSharedRoadmap)`.
@@ -947,7 +947,7 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/lists/{id}/share`.
     /// - Remark: Generated from `#/paths//v1/lists/{id}/share/get(getListShare)`.
     func getListShare(_ input: Operations.GetListShare.Input) async throws -> Operations.GetListShare.Output
-    /// Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, or that Aaru has not checked yet, are left out and counted.
+    /// Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, that Aaru has not checked yet or could not find are left out and counted.
     ///
     /// - Remark: HTTP `PUT /v1/lists/{id}/share`.
     /// - Remark: Generated from `#/paths//v1/lists/{id}/share/put(shareList)`.
@@ -1783,7 +1783,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Titles the roadmap could not find are not copied. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap's.
+    /// "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap's.
     ///
     /// - Remark: HTTP `POST /v1/shares/{code}/plan`.
     /// - Remark: Generated from `#/paths//v1/shares/{code}/plan/post(planSharedRoadmap)`.
@@ -3486,7 +3486,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, or that Aaru has not checked yet, are left out and counted.
+    /// Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, that Aaru has not checked yet or could not find are left out and counted.
     ///
     /// - Remark: HTTP `PUT /v1/lists/{id}/share`.
     /// - Remark: Generated from `#/paths//v1/lists/{id}/share/put(shareList)`.
@@ -8284,10 +8284,14 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/ListShare/current`.
             public var current: Swift.Bool
-            /// Titles of the list as it is now that a public page does not show.
+            /// Titles of the list as it is now that a public page never shows: marked adult by their provider, or not found in the catalog.
             ///
             /// - Remark: Generated from `#/components/schemas/ListShare/leftOut`.
             public var leftOut: Swift.Int
+            /// Titles not shown yet because Aaru is still asking their provider; the link can be updated in a few minutes.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ListShare/unchecked`.
+            public var unchecked: Swift.Int
             /// Creates a new `ListShare`.
             ///
             /// - Parameters:
@@ -8295,19 +8299,22 @@ public enum Components {
             ///   - url:
             ///   - updatedAt:
             ///   - current: False when the list has changed since; the link still shows the older copy.
-            ///   - leftOut: Titles of the list as it is now that a public page does not show.
+            ///   - leftOut: Titles of the list as it is now that a public page never shows: marked adult by their provider, or not found in the catalog.
+            ///   - unchecked: Titles not shown yet because Aaru is still asking their provider; the link can be updated in a few minutes.
             public init(
                 code: Swift.String,
                 url: Swift.String,
                 updatedAt: Foundation.Date,
                 current: Swift.Bool,
-                leftOut: Swift.Int
+                leftOut: Swift.Int,
+                unchecked: Swift.Int
             ) {
                 self.code = code
                 self.url = url
                 self.updatedAt = updatedAt
                 self.current = current
                 self.leftOut = leftOut
+                self.unchecked = unchecked
             }
             public enum CodingKeys: String, CodingKey {
                 case code
@@ -8315,6 +8322,7 @@ public enum Components {
                 case updatedAt
                 case current
                 case leftOut
+                case unchecked
             }
         }
         /// The copy of a roadmap a link shows (SHR-003). Nothing about whose it is.
@@ -8348,10 +8356,6 @@ public enum Components {
             public var heading: Swift.String
             /// - Remark: Generated from `#/components/schemas/SharedRoadmapStep/note`.
             public var note: Swift.String?
-            /// Titles Aaru could not find, as the plan wrote them.
-            ///
-            /// - Remark: Generated from `#/components/schemas/SharedRoadmapStep/missing`.
-            public var missing: [Swift.String]?
             /// - Remark: Generated from `#/components/schemas/SharedRoadmapStep/items`.
             public var items: [Components.Schemas.SharedRoadmapItem]
             /// Creates a new `SharedRoadmapStep`.
@@ -8359,23 +8363,19 @@ public enum Components {
             /// - Parameters:
             ///   - heading:
             ///   - note:
-            ///   - missing: Titles Aaru could not find, as the plan wrote them.
             ///   - items:
             public init(
                 heading: Swift.String,
                 note: Swift.String? = nil,
-                missing: [Swift.String]? = nil,
                 items: [Components.Schemas.SharedRoadmapItem]
             ) {
                 self.heading = heading
                 self.note = note
-                self.missing = missing
                 self.items = items
             }
             public enum CodingKeys: String, CodingKey {
                 case heading
                 case note
-                case missing
                 case items
             }
         }
@@ -24479,7 +24479,7 @@ public enum Operations {
             }
         }
     }
-    /// "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Titles the roadmap could not find are not copied. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap's.
+    /// "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap's.
     ///
     /// - Remark: HTTP `POST /v1/shares/{code}/plan`.
     /// - Remark: Generated from `#/paths//v1/shares/{code}/plan/post(planSharedRoadmap)`.
@@ -44554,7 +44554,7 @@ public enum Operations {
             }
         }
     }
-    /// Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, or that Aaru has not checked yet, are left out and counted.
+    /// Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, that Aaru has not checked yet or could not find are left out and counted.
     ///
     /// - Remark: HTTP `PUT /v1/lists/{id}/share`.
     /// - Remark: Generated from `#/paths//v1/lists/{id}/share/put(shareList)`.

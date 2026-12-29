@@ -2704,7 +2704,7 @@ public interface DefaultApi {
 
     /**
      * POST v1/shares/{code}/plan
-     * \&quot;Track this in Aaru\&quot; (SHR-003): the shared roadmap&#39;s titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Titles the roadmap could not find are not copied. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap&#39;s.
+     * \&quot;Track this in Aaru\&quot; (SHR-003): the shared roadmap&#39;s titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap&#39;s.
      * 
      * Responses:
      *  - 202: Queued for review.
@@ -3316,7 +3316,7 @@ public interface DefaultApi {
 
     /**
      * PUT v1/lists/{id}/share
-     * Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list&#39;s name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, or that Aaru has not checked yet, are left out and counted.
+     * Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list&#39;s name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, that Aaru has not checked yet or could not find are left out and counted.
      * 
      * Responses:
      *  - 200: The link.

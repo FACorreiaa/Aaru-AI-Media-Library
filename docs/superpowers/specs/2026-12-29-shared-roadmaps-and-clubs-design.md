@@ -2,7 +2,7 @@
 
 Approved by the owner on 2026-12-29. Part 1 is SHR-003. Part 2 is an outline and is not built until the club test passes.
 
-Changed while building Part 1: the adult mark on older titles is filled by the catalog refresher, for titles on roadmaps, instead of by a command run once. Nothing has to be run by hand in production. Making and updating the link is `PUT /v1/lists/{id}/share`, beside the `GET` and `DELETE` planned here, and not `POST /v1/shares`.
+Changed while building Part 1: the adult mark on older titles is filled by the catalog refresher, for titles on roadmaps, instead of by a command run once. Nothing has to be run by hand in production. Making and updating the link is `PUT /v1/lists/{id}/share`, beside the `GET` and `DELETE` planned here, and not `POST /v1/shares`. Titles a roadmap never found are not on the public page: an adult title an import refused is kept as one of them, with no reason, so its name would have shown.
 
 
 ## Context

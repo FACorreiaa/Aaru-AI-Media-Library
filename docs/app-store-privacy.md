@@ -148,7 +148,7 @@ That page lists no question about AI or chatbots; if the site shows one, see the
 | Age Assurance | **No** | No age check and no Declared Age Range API. The terms ask for 13 or older (`docs/terms.md`) |
 | **Capabilities** | | |
 | Unrestricted Web Access | **No** | No `WKWebView` and no in-app browser. Links (tickets, where to watch, terms, Discord) leave for Safari; `ASWebAuthenticationSession` opens only Google, Trakt and MyAnimeList sign-in |
-| User-Generated Content | **Yes** | Board posts and comments, group messages, profile photos, names, notes on recommendations and share links. Friends-only, but still content from other people |
+| User-Generated Content | **Yes** | Board posts and comments, group messages, profile photos, names, notes on recommendations and share links: friends-only. A list with steps its owner makes a public link to (SHR-003) can be opened by anyone |
 | Social Media | **Yes** | The Board is a stream of friends' posts with upvotes and comments, and friend activity takes reactions. No public feed and no discovery, but Apple's wording ("interaction with user-generated content through a social feed") fits. See Part C, item 3 |
 | Social Media Disabled for Users Under 13 | **No** | Would need the Declared Age Range API before social features turn on; Aaru does not call it |
 | Messaging and Chat | **Yes** | Group channels, and the one-to-one chat with Aaru |

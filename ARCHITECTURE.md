@@ -1619,11 +1619,13 @@ Rules:
   list, so unlike other links this one ends with the account: it holds the person's own words, which
   the word filter reads first. `POST /v1/shares/{code}/plan` turns the snapshot into a capture by
   exact ids (`capture.Place` keeps the steps), so saving is an ordinary import review with no model
-  call. Titles the roadmap never found are shown and not copied. The path is `/r/`, because
+  call. Titles the roadmap never found are not in the snapshot: one of them may be an adult work an
+  import refused, and a roadmap does not say why a title is missing. The path is `/r/`, because
   installed Apple apps claim `/s/*` and don't know this kind. A public page needs to know a title is
   not adult without asking a provider: `titles.adult` holds the provider's mark, null for rows from
   before CAT-023, which `Refresher.FillAdultMarks` asks about for titles on roadmaps. Marked and
-  unasked titles are left out of the snapshot and counted for the owner.
+  unasked titles are left out of the snapshot and counted apart for the owner (`leftOut`,
+  `unchecked`), because an unasked one can be shown a few minutes later.
 - **Per-address limits behind the web Worker.** Invite and share previews and sign-in emails are
   limited per address. The Worker reaches the API from Cloudflare's addresses, and Traefik
   replaces an `X-Forwarded-For` from an untrusted peer (trusting Cloudflare's ranges would let any

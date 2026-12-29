@@ -82,7 +82,7 @@ func (s *Server) PlanSharedRoadmap(ctx context.Context, req api.PlanSharedRoadma
 func (s *Server) listShareDTO(link shares.ListLink) api.ListShare {
 	return api.ListShare{
 		Code: link.Code, Url: s.Shares.ListURL(link.Code), UpdatedAt: apitime.From(link.UpdatedAt),
-		Current: link.Current, LeftOut: link.LeftOut,
+		Current: link.Current, LeftOut: link.Never, Unchecked: link.Unchecked,
 	}
 }
 
@@ -95,12 +95,7 @@ func sharedRoadmapDTO(r shares.SharedRoadmap) *api.SharedRoadmap {
 				Title: TitleSummaryDTO(it.Title), Note: nonEmpty(it.Note), Optional: trueOrNil(it.Optional), Pair: positiveOrNil(it.Pair),
 			})
 		}
-		step := api.SharedRoadmapStep{Heading: s.Heading, Note: nonEmpty(s.Note), Items: items}
-		if len(s.Missing) > 0 {
-			missing := s.Missing
-			step.Missing = &missing
-		}
-		steps = append(steps, step)
+		steps = append(steps, api.SharedRoadmapStep{Heading: s.Heading, Note: nonEmpty(s.Note), Items: items})
 	}
 	return &api.SharedRoadmap{Name: r.Name, Steps: steps}
 }

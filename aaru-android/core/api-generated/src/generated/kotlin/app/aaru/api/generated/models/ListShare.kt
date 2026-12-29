@@ -27,7 +27,8 @@ import kotlinx.serialization.Contextual
  * @param url 
  * @param updatedAt 
  * @param current False when the list has changed since; the link still shows the older copy.
- * @param leftOut Titles of the list as it is now that a public page does not show.
+ * @param leftOut Titles of the list as it is now that a public page never shows: marked adult by their provider, or not found in the catalog.
+ * @param unchecked Titles not shown yet because Aaru is still asking their provider; the link can be updated in a few minutes.
  */
 @Serializable
 
@@ -46,9 +47,13 @@ public data class ListShare (
     @SerialName(value = "current")
     val current: kotlin.Boolean,
 
-    /* Titles of the list as it is now that a public page does not show. */
+    /* Titles of the list as it is now that a public page never shows: marked adult by their provider, or not found in the catalog. */
     @SerialName(value = "leftOut")
-    val leftOut: kotlin.Int
+    val leftOut: kotlin.Int,
+
+    /* Titles not shown yet because Aaru is still asking their provider; the link can be updated in a few minutes. */
+    @SerialName(value = "unchecked")
+    val unchecked: kotlin.Int
 
 ) {
 

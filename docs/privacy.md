@@ -164,7 +164,7 @@ removes your name and note from every link you made and leaves only what each on
 
 **Shared lists.** You can make a public link to a list that has steps. Aaru then keeps a copy of the
 list's name, its steps, the notes written in them and its titles, and anyone holding the link sees
-that copy. They never see your statuses, your ratings, your own notes on a title, or your name; a
+that copy. Titles Aaru couldn't find, and titles marked adult, are not in it. They never see your statuses, your ratings, your own notes on a title, or your name; a
 signed-in friend of yours also sees that you shared it, as with any share link. Changes you make to
 the list later stay private until you update the link. Someone who saves the list gets their own
 copy, which stays theirs. You can stop sharing at any time. That, deleting the list or deleting your
@@ -333,7 +333,7 @@ strip showed something today, one of its picks was started within six hours, or 
 pick with "not tonight" or "not for me", a capture was sent (as text, a link or a picture) and its
 plan approved or discarded, Aaru Plus was bought
 (and which plan), a share link was made or opened (and whether it points to a title, a match,
-a concert or a list), a list you shared was saved by someone (and whether their account was new), or you asked Aaru something from the owl (a count only, with no text of the question
+a concert or a list), someone began saving a list you shared (and whether their account was new), or you asked Aaru something from the owl (a count only, with no text of the question
 or the reply), and that you opened Aaru that day and in which app (iPhone or iPad, Mac, web or
 Android): at most once a day for each, never what you opened or for how long. A share link's
 events carry the sender's random id, never the id of whoever opened or saved it. Each event

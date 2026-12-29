@@ -27,7 +27,6 @@ import kotlinx.serialization.Contextual
  * @param heading 
  * @param items 
  * @param note 
- * @param missing Titles Aaru could not find, as the plan wrote them.
  */
 @Serializable
 
@@ -40,11 +39,7 @@ public data class SharedRoadmapStep (
     val items: kotlin.collections.List<SharedRoadmapItem>,
 
     @SerialName(value = "note")
-    val note: kotlin.String? = null,
-
-    /* Titles Aaru could not find, as the plan wrote them. */
-    @SerialName(value = "missing")
-    val missing: kotlin.collections.List<kotlin.String>? = null
+    val note: kotlin.String? = null
 
 ) {
 

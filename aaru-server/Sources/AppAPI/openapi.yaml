@@ -829,7 +829,7 @@ paths:
       summary: >-
         "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as
         a capture to review. Approving adds what is not in the library to Plan to watch or read and
-        makes a list with the same steps. Titles the roadmap could not find are not copied. Spends one
+        makes a list with the same steps. Spends one
         capture, as any capture does; writes nothing to the library by itself. 404 for a link that is
         not a roadmap's.
       parameters:
@@ -3212,8 +3212,8 @@ paths:
         Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's
         name, steps, notes and titles as they are now, never a status, a rating or whose it is; later
         edits show only after the next call, at the same address. Only a list with steps, of at most
-        100 titles (422). Titles the provider marks adult, or that Aaru has not checked yet, are left
-        out and counted.
+        100 titles (422). Titles the provider marks adult, that Aaru has not checked yet or could not
+        find are left out and counted.
       responses:
         '200':
           description: The link.
@@ -5427,7 +5427,7 @@ components:
         link: {$ref: '#/components/schemas/ListShare', description: Absent while the list is not shared.}
     ListShare:
       type: object
-      required: [code, url, updatedAt, current, leftOut]
+      required: [code, url, updatedAt, current, leftOut, unchecked]
       properties:
         code: {type: string}
         url: {type: string}
@@ -5437,7 +5437,12 @@ components:
           description: False when the list has changed since; the link still shows the older copy.
         leftOut:
           type: integer
-          description: Titles of the list as it is now that a public page does not show.
+          description: >-
+            Titles of the list as it is now that a public page never shows: marked adult by their
+            provider, or not found in the catalog.
+        unchecked:
+          type: integer
+          description: Titles not shown yet because Aaru is still asking their provider; the link can be updated in a few minutes.
     SharedRoadmap:
       type: object
       description: The copy of a roadmap a link shows (SHR-003). Nothing about whose it is.
@@ -5453,10 +5458,6 @@ components:
       properties:
         heading: {type: string}
         note: {type: string}
-        missing:
-          type: array
-          description: Titles Aaru could not find, as the plan wrote them.
-          items: {type: string}
         items:
           type: array
           items: {$ref: '#/components/schemas/SharedRoadmapItem'}

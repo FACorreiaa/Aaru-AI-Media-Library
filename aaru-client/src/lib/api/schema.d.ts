@@ -806,7 +806,7 @@ export interface paths {
     }
     get?: never
     put?: never
-    /** "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Titles the roadmap could not find are not copied. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap's. */
+    /** "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap's. */
     post: operations['planSharedRoadmap']
     delete?: never
     options?: never
@@ -2721,7 +2721,7 @@ export interface paths {
     }
     /** The list's public link, when it has one (SHR-003). */
     get: operations['getListShare']
-    /** Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, or that Aaru has not checked yet, are left out and counted. */
+    /** Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, that Aaru has not checked yet or could not find are left out and counted. */
     put: operations['shareList']
     post?: never
     /** Stop sharing. The link answers 404 from now on, and sharing again makes a new address. */
@@ -4430,8 +4430,10 @@ export interface components {
       updatedAt: string
       /** @description False when the list has changed since; the link still shows the older copy. */
       current: boolean
-      /** @description Titles of the list as it is now that a public page does not show. */
+      /** @description Titles of the list as it is now that a public page never shows: marked adult by their provider, or not found in the catalog. */
       leftOut: number
+      /** @description Titles not shown yet because Aaru is still asking their provider; the link can be updated in a few minutes. */
+      unchecked: number
     }
     /** @description The copy of a roadmap a link shows (SHR-003). Nothing about whose it is. */
     SharedRoadmap: {
@@ -4441,8 +4443,6 @@ export interface components {
     SharedRoadmapStep: {
       heading: string
       note?: string
-      /** @description Titles Aaru could not find, as the plan wrote them. */
-      missing?: string[]
       items: components['schemas']['SharedRoadmapItem'][]
     }
     SharedRoadmapItem: {

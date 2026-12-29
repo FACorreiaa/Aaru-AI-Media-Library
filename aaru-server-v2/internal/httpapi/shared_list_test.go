@@ -3,6 +3,7 @@ package httpapi
 import (
 	"aaru-go-api/internal/catalog"
 	"aaru-go-api/internal/core"
+	"aaru-go-api/internal/imports"
 	"aaru-go-api/internal/model"
 	"aaru-go-api/internal/telemetry"
 	"context"
@@ -23,6 +24,7 @@ type sharedRoadmap struct {
 	*captureEnv
 	listID, name  string
 	first, second string
+	missing       string
 }
 
 // newSharedRoadmap is a user whose two-step roadmap list holds two books.
@@ -30,13 +32,13 @@ func newSharedRoadmap(t *testing.T) *sharedRoadmap {
 	t.Helper()
 	r := &sharedRoadmap{
 		first: "Dune " + uuid.NewString(), second: "Children of Dune " + uuid.NewString(),
-		name: "Dune in order " + uuid.NewString()[:8],
+		name: "Dune in order " + uuid.NewString()[:8], missing: "Nowhere " + uuid.NewString(),
 	}
 	m := &captureModel{responses: []model.Response{roadmapReport(r.name,
 		[]map[string]any{{"heading": "Start", "note": "The first one."}, {"heading": "After"}},
 		map[string]any{"title": r.first, "type": "book", "author": "A", "step": 1, "note": "Read slowly"},
 		map[string]any{"title": r.second, "type": "book", "author": "A", "step": 2, "optional": true},
-		map[string]any{"title": "Nowhere " + uuid.NewString(), "type": "book", "author": "A", "step": 2},
+		map[string]any{"title": r.missing, "type": "book", "author": "A", "step": 2},
 	)}}
 	r.captureEnv = newCaptureEnv(t, m, nil)
 	r.captureBook(r.first, "A")
@@ -74,11 +76,12 @@ func TestASharedRoadmapShowsItsStepsAndNothingOfItsOwners(t *testing.T) {
 	code := link["code"].(string)
 	assert.Equal(t, "https://aaruapp.com/r/"+code, link["url"])
 	assert.Equal(t, true, link["current"])
-	assert.InDelta(t, 0, link["leftOut"], 0)
+	assert.InDelta(t, 1, link["leftOut"], 0, "the title Aaru never found")
+	assert.InDelta(t, 0, link["unchecked"], 0)
 
 	rec := r.send(http.MethodGet, "/v1/shares/"+code, nil, signedOut)
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	for _, private := range []string{`"from"`, `"status"`, `"rating"`, `"entry"`, `"libraryItemId"`, r.user.String(), strings.ToUpper(r.user.String()), r.listID} {
+	for _, private := range []string{`"from"`, `"status"`, `"rating"`, `"entry"`, `"libraryItemId"`, r.user.String(), strings.ToUpper(r.user.String()), r.listID, r.missing, `"missing"`} {
 		assert.NotContains(t, rec.Body.String(), private)
 	}
 	seen := decode[map[string]any](t, rec)
@@ -94,7 +97,6 @@ func TestASharedRoadmapShowsItsStepsAndNothingOfItsOwners(t *testing.T) {
 	assert.Equal(t, r.first, item["title"].(map[string]any)["title"])
 	assert.Equal(t, "Read slowly", item["note"])
 	assert.Equal(t, true, after["items"].([]any)[0].(map[string]any)["optional"])
-	assert.Len(t, after["missing"], 1)
 }
 
 func TestAnEditStaysPrivateUntilTheLinkIsUpdated(t *testing.T) {
@@ -175,12 +177,13 @@ func TestAdultAndUncheckedTitlesAreLeftOut(t *testing.T) {
 	}
 	mark(r.second, nil)
 	link := r.share()
-	assert.InDelta(t, 1, link["leftOut"], 0, "a title not checked yet is left out, and said")
+	assert.InDelta(t, 1, link["unchecked"], 0, "a title not checked yet is left out, and said")
+	assert.InDelta(t, 1, link["leftOut"], 0)
 	assert.NotContains(t, fmt.Sprint(r.opened(link["code"].(string))), r.second)
 
 	mark(r.second, false)
 	assert.Equal(t, false, r.json(http.MethodGet, r.path(), nil)["link"].(map[string]any)["current"])
-	assert.InDelta(t, 0, r.share()["leftOut"], 0)
+	assert.InDelta(t, 0, r.share()["unchecked"], 0)
 	assert.Contains(t, fmt.Sprint(r.opened(link["code"].(string))), r.second)
 
 	mark(r.second, true)
@@ -299,4 +302,43 @@ func TestASavedRoadmapCountsForItsOwnerAndNeverNamesTheSaver(t *testing.T) {
 	for _, e := range sink.events(visitor) {
 		assert.NotEqual(t, telemetry.ShareSaved, e.event)
 	}
+}
+
+// An adult work an import refuses stays in the roadmap as missing text, with no reason kept, so no
+// missing title is ever on the public page (CAT-023).
+func TestAnAdultTitleTheImportRefusedIsNotNamedInPublic(t *testing.T) {
+	name, plain, adult := "Shelf "+uuid.NewString()[:8], "Plain "+uuid.NewString(), "Adult "+uuid.NewString()
+	m := &captureModel{responses: []model.Response{roadmapReport(name, []map[string]any{{"heading": "Only"}},
+		map[string]any{"title": plain, "type": "book", "author": "A", "step": 1},
+		map[string]any{"title": adult, "type": "movie", "year": 2001, "step": 1},
+	)}}
+	r := &sharedRoadmap{captureEnv: newCaptureEnv(t, m, nil)}
+	r.captureBook(plain, "A")
+	r.captureFilm(adult)
+	r.fake.mu.Lock()
+	for i := range r.fake.titles {
+		if r.fake.titles[i].Hit.Title == adult {
+			r.fake.titles[i].Hit.Adult = true
+		}
+	}
+	r.fake.mu.Unlock()
+	// Not approvedCapture: that one reads books only.
+	job := r.json(http.MethodPost, "/v1/imports/capture", map[string]any{"text": "the order"})
+	r.runImports()
+	r.json(http.MethodPost, "/v1/imports/"+job["id"].(string)+"/apply", nil)
+	list := r.listNamed(name)
+	require.NotNil(t, list)
+	r.listID = list["id"].(string)
+	require.Contains(t, fmt.Sprint(r.roadmapSteps(list)), adult, "the owner still sees it was not found")
+	assert.NotContains(t, fmt.Sprint(r.opened(r.share()["code"].(string))), adult)
+}
+
+func TestSavingSharedRoadmapsSpendsTheDailyCaptures(t *testing.T) {
+	r := newSharedRoadmap(t)
+	plan := "/v1/shares/" + r.share()["code"].(string) + "/plan"
+	_, visitor := r.signIn()
+	for range imports.CapturesPerDay {
+		require.Equal(t, http.StatusAccepted, r.send(http.MethodPost, plan, nil, visitor).Code)
+	}
+	assert.Equal(t, http.StatusTooManyRequests, r.send(http.MethodPost, plan, nil, visitor).Code)
 }

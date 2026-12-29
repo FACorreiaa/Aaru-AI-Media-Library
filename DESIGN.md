@@ -1149,8 +1149,8 @@ sports event sheet it is a toolbar button; a concert row has a share button besi
 ### Shared roadmaps (SHR-003, owner 2026-12-29)
 
 A roadmap's link (`/r/{code}`) is a page to read, then to keep. The wordmark, the list's name, then
-its numbered steps as the list page draws them: posters, notes, Optional and side-by-side marks, and
-titles Aaru could not find as text. Nothing links into the app, and nothing says whose list it is
+its numbered steps as the list page draws them: posters, notes, Optional and side-by-side marks.
+Titles Aaru could not find are not there. Nothing links into the app, and nothing says whose list it is
 except to the owner's friends ("From {Name}"). One ink action, **Track this in Aaru**: signed in it
 opens the import review; signed out it goes through sign-in and comes back to do it once. "What is
 Aaru?" closes the page.
@@ -1159,7 +1159,8 @@ Share is on a list that has steps, and only there. The sheet says what will be s
 is made: "Anyone with the link sees this list's name, steps, notes and titles. Not your statuses,
 ratings or name. Your friends also see it's from you." Once shared it holds the link with Share and Copy link, **Update link** when the
 list has changed since ("The link still shows the older version"), and **Stop sharing**. Titles a
-public page can't show are counted there, never silently dropped.
+public page can't show are counted there, and ones still being checked are counted apart with
+"Update the link in a few minutes".
 
 ### Board (BOARD-002, 2026-10-23)
 

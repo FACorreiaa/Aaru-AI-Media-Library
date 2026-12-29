@@ -51,8 +51,17 @@ type ListLink struct {
 	UpdatedAt time.Time
 	// Current: the link shows the list as it is now.
 	Current bool
-	// LeftOut counts titles of the list as it is now that a public page does not show.
-	LeftOut int
+	leftOut
+}
+
+// leftOut counts titles of the list as it is now that a public page does not show.
+type leftOut struct {
+	// Never: marked adult by their provider, or not found in the catalog. An adult work an import
+	// refused is a missing title too, and a roadmap does not say why one is missing, so no missing
+	// title's text is ever public.
+	Never int
+	// Unchecked: the provider was not asked for its adult mark yet.
+	Unchecked int
 }
 
 // SharedRoadmap is a roadmap as its link shows it.
@@ -64,7 +73,6 @@ type SharedRoadmap struct {
 // SharedStep is one step of it.
 type SharedStep struct {
 	Heading, Note string
-	Missing       []string
 	Items         []SharedItem
 }
 
@@ -82,14 +90,14 @@ func (s *Service) ListURL(code string) string { return s.WebBaseURL + "/r/" + co
 
 // ListLink is the list's link; nil when it is not shared.
 func (s *Service) ListLink(ctx context.Context, listID, user uuid.UUID) (*ListLink, error) {
-	now, leftOut, err := s.snapshot(ctx, listID, user)
+	now, out, err := s.snapshot(ctx, listID, user)
 	if err != nil {
 		return nil, err
 	}
-	return s.link(ctx, listID, now, leftOut)
+	return s.link(ctx, listID, now, out)
 }
 
-func (s *Service) link(ctx context.Context, listID uuid.UUID, now roadmapSnapshot, leftOut int) (*ListLink, error) {
+func (s *Service) link(ctx context.Context, listID uuid.UUID, now roadmapSnapshot, out leftOut) (*ListLink, error) {
 	row, err := s.Q.SharedListByList(ctx, listID)
 	if db.IsNoRows(err) {
 		return nil, nil // nil: not shared
@@ -110,7 +118,7 @@ func (s *Service) link(ctx context.Context, listID uuid.UUID, now roadmapSnapsho
 	if err := json.Unmarshal(payload, &fresh); err != nil {
 		return nil, fmt.Errorf("list share: %w", err)
 	}
-	return &ListLink{Code: row.Code, UpdatedAt: row.UpdatedAt, Current: reflect.DeepEqual(kept, fresh), LeftOut: leftOut}, nil
+	return &ListLink{Code: row.Code, UpdatedAt: row.UpdatedAt, Current: reflect.DeepEqual(kept, fresh), leftOut: out}, nil
 }
 
 // ShareList makes the list's link, or brings the one it has up to date at the same address.
@@ -118,11 +126,11 @@ func (s *Service) ShareList(ctx context.Context, listID, user uuid.UUID) (ListLi
 	if !s.createLimiter.Allow(user.String(), s.now()) {
 		return ListLink{}, errRateLimited
 	}
-	snapshot, leftOut, err := s.snapshot(ctx, listID, user)
+	snapshot, out, err := s.snapshot(ctx, listID, user)
 	if err != nil {
 		return ListLink{}, err
 	}
-	if err := shareable(snapshot, leftOut); err != nil {
+	if err := shareable(snapshot, out); err != nil {
 		return ListLink{}, err
 	}
 	payload, err := json.Marshal(snapshot)
@@ -140,7 +148,7 @@ func (s *Service) ShareList(ctx context.Context, listID, user uuid.UUID) (ListLi
 		if err != nil {
 			return ListLink{}, listGone(err)
 		}
-		link, err := s.link(ctx, listID, snapshot, leftOut)
+		link, err := s.link(ctx, listID, snapshot, out)
 		if err != nil {
 			return ListLink{}, err
 		}
@@ -181,14 +189,16 @@ func (s *Service) StopSharingList(ctx context.Context, listID, user uuid.UUID) e
 
 // shareable refuses a list with no steps or nothing to show, one past the limit, and words the
 // filter does not allow anywhere in it.
-func shareable(snapshot roadmapSnapshot, leftOut int) error {
+func shareable(snapshot roadmapSnapshot, out leftOut) error {
 	titles := 0
 	for _, step := range snapshot.Steps {
 		titles += len(step.Items)
 	}
 	switch {
-	case titles == 0 && leftOut > 0:
-		return Invalid("None of these titles can be shown on a public page yet. Try again later.")
+	case titles == 0 && out.Unchecked > 0:
+		return Invalid("Aaru is still checking these titles. Try again in a few minutes.")
+	case titles == 0 && out.Never > 0:
+		return Invalid("None of these titles can be shown on a public page.")
 	case titles == 0:
 		return Invalid("Only a list with steps can be shared.")
 	case titles > MaxSharedTitles:
@@ -196,7 +206,7 @@ func shareable(snapshot roadmapSnapshot, leftOut int) error {
 	}
 	words := []string{snapshot.Name}
 	for _, step := range snapshot.Steps {
-		words = append(append(words, step.Heading, step.Note), step.Missing...)
+		words = append(words, step.Heading, step.Note)
 		for _, item := range step.Items {
 			words = append(words, item.Note)
 		}
@@ -211,28 +221,35 @@ func shareable(snapshot roadmapSnapshot, leftOut int) error {
 
 // snapshot is the user's list as a link would show it now: titles in the list's own order inside
 // each step, those no step names last. Titles their provider marks adult, or was never asked about,
-// are left out and counted. A list without steps has none.
-func (s *Service) snapshot(ctx context.Context, listID, user uuid.UUID) (roadmapSnapshot, int, error) {
+// are left out and counted, as is what the roadmap never found. A list without steps has none.
+func (s *Service) snapshot(ctx context.Context, listID, user uuid.UUID) (roadmapSnapshot, leftOut, error) {
+	var hidden leftOut
 	list, err := s.Library.List(ctx, listID, user)
 	if err != nil {
-		return roadmapSnapshot{}, 0, err
+		return roadmapSnapshot{}, hidden, err
 	}
 	if list == nil {
-		return roadmapSnapshot{}, 0, errNoSuchList
+		return roadmapSnapshot{}, hidden, errNoSuchList
 	}
 	out := roadmapSnapshot{Name: list.Name, Steps: []library.RoadmapStep{}}
 	roadmap, err := s.Library.ListRoadmap(ctx, list.ID)
 	if err != nil || roadmap == nil {
-		return out, 0, err
+		return out, hidden, err
 	}
 	marks, err := s.Catalog.Store.AdultMarks(ctx, list.TitleIDs)
 	if err != nil {
-		return roadmapSnapshot{}, 0, err
+		return roadmapSnapshot{}, hidden, err
 	}
 	position := make(map[uuid.UUID]int, len(list.TitleIDs))
 	var shown []uuid.UUID
 	for i, id := range list.TitleIDs {
-		if adult, known := marks[id]; !known || adult {
+		adult, known := marks[id]
+		if !known {
+			hidden.Unchecked++
+			continue
+		}
+		if adult {
+			hidden.Never++
 			continue
 		}
 		position[id] = i
@@ -240,13 +257,15 @@ func (s *Service) snapshot(ctx context.Context, listID, user uuid.UUID) (roadmap
 	}
 	placed := map[uuid.UUID]bool{}
 	for _, step := range roadmap.Showing(shown).Steps {
+		hidden.Never += len(step.Missing)
+		step.Missing = nil
 		step.Items = slices.DeleteFunc(step.Items, func(it library.RoadmapItem) bool {
 			again := placed[it.TitleID]
 			placed[it.TitleID] = true
 			return again
 		})
 		slices.SortStableFunc(step.Items, func(a, b library.RoadmapItem) int { return position[a.TitleID] - position[b.TitleID] })
-		if len(step.Items) > 0 || len(step.Missing) > 0 {
+		if len(step.Items) > 0 {
 			out.Steps = append(out.Steps, step)
 		}
 	}
@@ -259,7 +278,7 @@ func (s *Service) snapshot(ctx context.Context, listID, user uuid.UUID) (roadmap
 	if len(loose.Items) > 0 {
 		out.Steps = append(out.Steps, loose)
 	}
-	return out, len(list.TitleIDs) - len(shown), nil
+	return out, hidden, nil
 }
 
 // sharedRoadmap is what the list's link shows; nil when it is no longer shared. A title marked adult
@@ -298,13 +317,13 @@ func (s *Service) sharedRoadmap(ctx context.Context, listID uuid.UUID) (*SharedR
 	}
 	out := &SharedRoadmap{Name: kept.Name, Steps: []SharedStep{}}
 	for _, step := range kept.Steps {
-		shown := SharedStep{Heading: step.Heading, Note: step.Note, Missing: step.Missing, Items: []SharedItem{}}
+		shown := SharedStep{Heading: step.Heading, Note: step.Note, Items: []SharedItem{}}
 		for _, item := range step.Items {
 			if t, ok := byID[item.TitleID]; ok {
 				shown.Items = append(shown.Items, SharedItem{Title: t, Note: item.Note, Optional: item.Optional, Pair: item.Pair})
 			}
 		}
-		if len(shown.Items) > 0 || len(shown.Missing) > 0 {
+		if len(shown.Items) > 0 {
 			out.Steps = append(out.Steps, shown)
 		}
 	}
@@ -312,7 +331,7 @@ func (s *Service) sharedRoadmap(ctx context.Context, listID uuid.UUID) (*SharedR
 }
 
 // PlanRoadmap is a shared roadmap as titles to capture, each in its step, and the name of the list
-// they make. What the roadmap could not find has no kind to look for, so it is not copied.
+// they make.
 func (s *Service) PlanRoadmap(ctx context.Context, code string) ([]capture.Title, string, *Share, error) {
 	share, err := s.Share(ctx, code)
 	if err != nil {
