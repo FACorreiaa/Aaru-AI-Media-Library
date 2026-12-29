@@ -37,22 +37,23 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Shared roadmaps, then clubs
 
-*Written 2026-12-29 at `main` = `4e6bad56`.*
+*Written 2026-12-29 at `main` = `22cc68ce`.*
 
 **Goal:** more people find Aaru through a public link to a list with steps (SHR-003), and later have a reason to return through clubs. The decisions are in `BACKLOG.md` (2026-12-29); the design is `docs/superpowers/specs/2026-12-29-shared-roadmaps-and-clubs-design.md`.
 
-**Where it stopped:** SHR-003 is built and merged, with "Report this list". The API and the website run it in production; the apps have it in TestFlight. No branch is open.
+**Where it stopped:** SHR-003 is built and merged, with "Report this list". The API and the website run it in production. Version 1.6 of the Apple apps carries it: the release job was started on 2026-12-29 from `22cc68ce` (Apple Release run 52614696066). Check App Store Connect for the review.
 
 **Next:**
 
-- [ ] On a real phone: share a list with steps, open the link in a private tab, sign in for real from that page, save the list, then Stop sharing. The web flow ran only with test accounts and a session set by hand, and the Apple sheets never against a running API.
-- [ ] The App Store release, by the owner. After it is out, and not before: claim `/r/*` in `aaru-client/src/lib/links/apple.ts` and its test, and deploy the website. An app from before that release claims the link and cannot open it. Until then `/r/` links open in the browser.
+- [ ] After 1.6 is live and its phased release is done (about seven days), and not before: merge the draft #410, which claims `/r/*` for the Apple apps, and deploy the production website. An older app claims the link and shows nothing for it. Until then `/r/` links open in the browser.
+- [ ] On a real phone: share a list with steps, open the link in a private tab, sign in for real from that page, save the list, then Stop sharing. In the simulator the whole flow passed against a local API, with a session set by hand.
 - [ ] Android: AND-072b.
 
 **Blocked on the owner:** clubs. Nothing is built until a club run by hand has gone four weeks with 3 to 5 people, and at least half reach the target in week three.
 
 **Good to know:**
 
+- A page whose rows push a title (a list, an import's review, a Now page) must be pushed by value: `aaru-ios/Aaru/Navigation/PageRoutes.swift` says why. The same fault may be left where a profile or Listens is opened from a sheet or Settings; nobody has checked.
 - A link always points at `aaruapp.com`, also when it was made on beta. To try one on beta, change the host to `beta.aaruapp.com`.
 - `internal/middleware/auth.go` keeps its own list of routes that need no sign-in. `security: []` in `openapi.yaml` does not open one.
 - Reading a report and ending a link: `docs/audit/security.md`.
