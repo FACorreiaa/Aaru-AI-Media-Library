@@ -49,6 +49,11 @@ const RoadmapView = lazy(() =>
     default: m.RoadmapView,
   })),
 )
+const ShareListDialog = lazy(() =>
+  import('../components/ShareListDialog').then((m) => ({
+    default: m.ShareListDialog,
+  })),
+)
 const SearchPanel = lazy(() =>
   import('../components/SearchPanel').then((m) => ({ default: m.SearchPanel })),
 )
@@ -79,6 +84,9 @@ function ListPage() {
   // The last row asked about, so the dialog keeps its title while it fades out.
   const asked = createMemo<ListRow | null>((last) => pending() ?? last, null)
   const [searchOpen, setSearchOpen] = createSignal(false)
+  // SHR-003: only a list with steps is shared. Loaded when first opened.
+  const [shareOpened, setShareOpened] = createSignal(false)
+  const [shareOpen, setShareOpen] = createSignal(false)
   // Members being added to the library right now, by title id.
   const [adding, setAdding] = createSignal<ReadonlySet<string>>(new Set())
   let list: HTMLOListElement | undefined
@@ -241,14 +249,23 @@ function ListPage() {
           >
             {detail().name}
           </h1>
-          <Button
-            variant="outline"
-            size="sm"
-            class="shrink-0"
-            onClick={openSearch}
-          >
-            Add titles
-          </Button>
+          <div class="flex shrink-0 gap-2">
+            <Show when={detail().roadmap}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setShareOpened(true)
+                  setShareOpen(true)
+                }}
+              >
+                Share
+              </Button>
+            </Show>
+            <Button variant="outline" size="sm" onClick={openSearch}>
+              Add titles
+            </Button>
+          </div>
         </div>
         <Show when={problem()}>
           {(message) => (
@@ -462,6 +479,17 @@ function ListPage() {
           onCancel={() => setPending(null)}
         />
       </div>
+
+      <Show when={shareOpened()}>
+        <Suspense>
+          <ShareListDialog
+            open={shareOpen()}
+            listId={detail().id}
+            name={detail().name}
+            onClose={() => setShareOpen(false)}
+          />
+        </Suspense>
+      </Show>
 
       <Dialog open={searchOpen()} onOpenChange={setSearchOpen}>
         <DialogPortal>

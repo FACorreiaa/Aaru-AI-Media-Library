@@ -13,6 +13,8 @@ describe('safeNext', () => {
     expect(safeNext('/i/k7Q2xPa9Lm3Z')).toBe('/i/k7Q2xPa9Lm3Z')
     expect(safeNext('/s/k7Q2xPa9Lm3Z')).toBe('/s/k7Q2xPa9Lm3Z')
     expect(safeNext('/s/k7Q2xPa9Lm3Z?add=1')).toBe('/s/k7Q2xPa9Lm3Z?add=1')
+    expect(safeNext('/r/k7Q2xPa9Lm3Z')).toBe('/r/k7Q2xPa9Lm3Z')
+    expect(safeNext('/r/k7Q2xPa9Lm3Z?add=1')).toBe('/r/k7Q2xPa9Lm3Z?add=1')
   })
 
   it('refuses anything that could leave Aaru', () => {
@@ -32,6 +34,11 @@ describe('safeNext', () => {
       '/s/abc?add=2',
       '/s/abc?add=1&next=//evil.example',
       '/s/../app',
+      '/r/',
+      '/r/abc/def',
+      '/r/abc?add=2',
+      '/r/abc?add=1&next=//evil.example',
+      '/r/../app',
       undefined,
       42,
     ])
