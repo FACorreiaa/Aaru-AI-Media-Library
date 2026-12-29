@@ -348,7 +348,7 @@ with GAM-006a and grew with GAM-006c, 2026-10-20), `/v1/ws`,
 `/v1/me/profile`, `/v1/social/*` (friends, requests, blocks, reports, invite links), the public
 invite preview `/v1/invites/{code}`, `/v1/groups/*`, share links (SHR-002, 2026-10-28:
 `POST /v1/shares` and the public `GET /v1/shares/{code}`; a roadmap's link, SHR-003:
-`/v1/lists/{id}/share` and `POST /v1/shares/{code}/plan`),
+`/v1/lists/{id}/share`, `POST /v1/shares/{code}/plan` and the public `POST /v1/shares/{code}/report`),
 `/v1/group-invites/*`, `/v1/me/group-invites`, `/v1/realtime/ticket` and `/v1/ws`. With the
 profile editor (SOC-001b, 2026-10-27): `/v1/me/avatar` and `GET /v1/users/{userId}/avatar`. The
 avatar route is authenticated like every other; the web reads it through a same-origin Worker
@@ -1625,11 +1625,13 @@ Rules:
   not adult without asking a provider: `titles.adult` holds the provider's mark, null for rows from
   before CAT-023, which `Refresher.FillAdultMarks` asks about for titles on roadmaps. Marked and
   unasked titles are left out of the snapshot and counted apart for the owner (`leftOut`,
-  `unchecked`), because an unasked one can be shown a few minutes later.
-- **Per-address limits behind the web Worker.** Invite and share previews and sign-in emails are
+  `unchecked`), because an unasked one can be shown a few minutes later. Anyone can report the page,
+  signed in or not: `POST /v1/shares/{code}/report` is public, 10 an hour per address, and saves a
+  `social_reports` row about the owner with the code in its note, and no `reporter_id` when signed out.
+- **Per-address limits behind the web Worker.** Invite and share previews, shared roadmap reports and sign-in emails are
   limited per address. The Worker reaches the API from Cloudflare's addresses, and Traefik
   replaces an `X-Forwarded-For` from an untrusted peer (trusting Cloudflare's ranges would let any
-  Worker spoof one). So on those three calls the Worker names the visitor in `X-Aaru-Visitor`
+  Worker spoof one). So on those calls the Worker names the visitor in `X-Aaru-Visitor`
   and proves itself with `X-Aaru-Web-Secret` (`WEB_CLIENT_SECRET`, a Worker secret and a key in
   `aaru-env`). `AuthMiddleware` uses the visitor only when the secret matches, compared in
   constant time; otherwise, and with no secret configured, the forwarded hop counts as before.

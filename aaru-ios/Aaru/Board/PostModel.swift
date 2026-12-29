@@ -163,7 +163,7 @@ final class PostModel {
 
     /// Reports the post through the user report route; the note starts with `post:<id>` so the
     /// reviewer knows which post, as the web does. True when sent.
-    func report(reason: Components.Schemas.ReportCreate.ReasonPayload, note: String?) async -> Bool {
+    func report(reason: Components.Schemas.ReportReason, note: String?) async -> Bool {
         guard let author = post?.author else { return false }
         return await report("post:\(postId)", by: author, reason: reason, note: note)
     }
@@ -171,7 +171,7 @@ final class PostModel {
     /// Reports one comment the same way; its note starts with `comment:<id>`. Aaru's comments and
     /// deleted ones have no author to report. True when sent.
     func report(
-        _ comment: BoardComment, reason: Components.Schemas.ReportCreate.ReasonPayload, note: String?
+        _ comment: BoardComment, reason: Components.Schemas.ReportReason, note: String?
     ) async -> Bool {
         guard let author = comment.author else { return false }
         return await report("comment:\(comment.id)", by: author, reason: reason, note: note)
@@ -195,7 +195,7 @@ final class PostModel {
 
     private func report(
         _ subject: String, by author: SocialUser,
-        reason: Components.Schemas.ReportCreate.ReasonPayload, note: String?
+        reason: Components.Schemas.ReportReason, note: String?
     ) async -> Bool {
         guard let api else { return false }
         let composed = [subject, note?.trimmingCharacters(in: .whitespacesAndNewlines)]

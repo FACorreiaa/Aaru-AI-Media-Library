@@ -380,3 +380,21 @@ func (s *Service) RoadmapSaved(ctx context.Context, share *Share, viewer uuid.UU
 	telemetry.Capture(telemetry.ShareSaved, *share.Sender, map[string]string{"kind": string(KindList), "new_account": fresh})
 	return nil
 }
+
+// ReportRoadmap reports a shared roadmap to Aaru. viewer is nil when the person is signed out.
+func (s *Service) ReportRoadmap(ctx context.Context, code string, reason social.ReportReason, note *string, viewer *uuid.UUID, clientAddress string) error {
+	if !s.reportLimiter.Allow(clientAddress, s.now()) {
+		return apperr.RateLimited("Too many reports. Try again later.")
+	}
+	share, err := s.Share(ctx, code)
+	if err != nil {
+		return err
+	}
+	if share == nil || share.Target.Kind != KindList || share.Sender == nil {
+		return ErrNoSuchShare
+	}
+	if viewer != nil && *viewer == *share.Sender {
+		return Invalid("This is your own list. You can stop sharing it from the list.")
+	}
+	return s.Social.ReportSharedList(ctx, *share.Sender, share.Code, reason, note, viewer)
+}

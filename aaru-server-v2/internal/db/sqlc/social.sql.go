@@ -984,7 +984,7 @@ VALUES ($1, $2, $3, $4, $5, $6)
 
 type SocialReportParams struct {
 	ID           uuid.UUID
-	ReporterID   uuid.UUID
+	ReporterID   *uuid.UUID
 	TargetUserID *uuid.UUID
 	Reason       string
 	Note         *string

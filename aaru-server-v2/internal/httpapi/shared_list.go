@@ -5,8 +5,12 @@ import (
 	"aaru-go-api/internal/apitime"
 	"aaru-go-api/internal/apperr"
 	"aaru-go-api/internal/imports"
+	"aaru-go-api/internal/reqctx"
 	"aaru-go-api/internal/shares"
+	"aaru-go-api/internal/social"
 	"context"
+
+	"github.com/google/uuid"
 )
 
 // SHR-003: a roadmap's public link.
@@ -77,6 +81,22 @@ func (s *Server) PlanSharedRoadmap(ctx context.Context, req api.PlanSharedRoadma
 		s.Log.Warn("Saved roadmap not counted", "error", err.Error())
 	}
 	return api.PlanSharedRoadmap202JSONResponse(ImportJobDTO(job)), nil
+}
+
+// ReportSharedRoadmap is POST /v1/shares/{code}/report. Public, as the page it reports is.
+func (s *Server) ReportSharedRoadmap(ctx context.Context, req api.ReportSharedRoadmapRequestObject) (api.ReportSharedRoadmapResponseObject, error) {
+	if req.Body == nil {
+		return nil, apperr.BadRequest()
+	}
+	var viewer *uuid.UUID
+	if id, ok := reqctx.UserID(ctx); ok {
+		viewer = &id
+	}
+	reason := social.ReportReason(req.Body.Reason)
+	if err := s.Shares.ReportRoadmap(ctx, req.Code, reason, req.Body.Note, viewer, reqctx.ClientAddress(ctx)); err != nil {
+		return nil, err
+	}
+	return api.ReportSharedRoadmap204Response{}, nil
 }
 
 func (s *Server) listShareDTO(link shares.ListLink) api.ListShare {

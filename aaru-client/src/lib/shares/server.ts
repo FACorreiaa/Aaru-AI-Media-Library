@@ -105,6 +105,27 @@ export const trackRoadmap = createServerFn({ method: 'POST' })
     return { id: result.data.id }
   })
 
+/**
+ * Reports a shared roadmap (SHR-003). Open to anyone: a stale cookie only means signed out, as when
+ * the page loads.
+ */
+export const reportRoadmap = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      code: z.string().min(1).max(32),
+      reason: z.enum(['spam', 'harassment', 'impersonation', 'other']),
+      note: z.string().max(900).optional(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const { code, ...body } = data
+    const result = await api(getCookie(SESSION_COOKIE), {
+      visitor: true,
+    }).POST('/v1/shares/{code}/report', { params: { path: { code } }, body })
+    if (!result.response.ok)
+      throw new Error(errorMessage(result.error, 'That report was not sent.'))
+  })
+
 const listId = z.object({ id: z.string().uuid() })
 
 /** The list's public link; null while it is not shared. */

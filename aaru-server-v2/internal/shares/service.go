@@ -40,6 +40,8 @@ const (
 	// PreviewsPerHour is per client address: high enough for one link opened by a whole group
 	// chat; the caches carry the provider cost.
 	PreviewsPerHour = 600
+	// ReportsPerHour is per client address.
+	ReportsPerHour = 10
 )
 
 // Kind is what a link points at.
@@ -127,6 +129,7 @@ type Service struct {
 
 	createLimiter  *ratelimit.FixedWindow
 	previewLimiter *ratelimit.FixedWindow
+	reportLimiter  *ratelimit.FixedWindow
 }
 
 // New builds the service; its limiters live as long as it does.
@@ -136,6 +139,7 @@ func New(q *sqlc.Queries, soc *social.Service, kit *catalog.Kit, lib *library.St
 		WebBaseURL: strings.TrimSuffix(webBaseURL, "/"), Now: time.Now,
 		createLimiter:  ratelimit.New(CreatesPerHour, time.Hour),
 		previewLimiter: ratelimit.New(PreviewsPerHour, time.Hour),
+		reportLimiter:  ratelimit.New(ReportsPerHour, time.Hour),
 	}
 }
 

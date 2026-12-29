@@ -7,7 +7,7 @@ extension GroupsModel {
     /// reported. The author is not told. Returns what went wrong, or nil when it was sent.
     func report(
         _ message: GroupMessage, by author: SocialUser,
-        reason: Components.Schemas.ReportCreate.ReasonPayload, note: String?
+        reason: Components.Schemas.ReportReason, note: String?
     ) async -> String? {
         guard let api else { return String(localized: "That report was not sent.") }
         let composed = ["group-message:\(message.id)", note?.trimmingCharacters(in: .whitespacesAndNewlines)]

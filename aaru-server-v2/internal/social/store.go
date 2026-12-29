@@ -365,8 +365,9 @@ func (s *Store) Blockers(ctx context.Context, id uuid.UUID) (map[uuid.UUID]bool,
 
 // Report is one report of a user to Aaru. The reported user is never told.
 type Report struct {
-	ID        uuid.UUID
-	Reporter  uuid.UUID
+	ID uuid.UUID
+	// Reporter is nil when a shared list was reported by someone signed out.
+	Reporter  *uuid.UUID
 	Target    uuid.UUID
 	Reason    ReportReason
 	Note      *string

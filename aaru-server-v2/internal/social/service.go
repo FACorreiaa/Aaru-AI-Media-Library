@@ -19,6 +19,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 )
@@ -37,6 +38,8 @@ const (
 	MaxDisplayNameLength = 50
 	// MaxAvatarBytes: apps send 512px at quality 0.85, far under this.
 	MaxAvatarBytes = 1024 * 1024
+	// MaxSharedListReportNote leaves room for the link's code in the 1,000 a report's note may hold.
+	MaxSharedListReportNote = 900
 )
 
 // ReservedHandles are handles nobody may claim. `aaru` is how a group message tags the agent.
@@ -474,7 +477,28 @@ func (s *Service) Report(ctx context.Context, target uuid.UUID, reason ReportRea
 			kept = &trimmed
 		}
 	}
-	report := Report{ID: uuid.New(), Reporter: viewer, Target: target, Reason: reason, Note: kept, CreatedAt: s.now()}
+	return s.saveReport(ctx, &viewer, target, reason, kept)
+}
+
+// ReportSharedList reports a roadmap's public page (SHR-003): owner is whose list it is, code its
+// link's. viewer is nil when the person reporting is signed out, and nothing about them is kept.
+func (s *Service) ReportSharedList(ctx context.Context, owner uuid.UUID, code string, reason ReportReason, note *string, viewer *uuid.UUID) error {
+	kept := "shared-list:" + code
+	if note != nil {
+		words := strings.TrimSpace(*note)
+		// Counted as Postgres's char_length does.
+		if utf8.RuneCountInString(words) > MaxSharedListReportNote {
+			return invalid("note", fmt.Sprintf("Keep the note under %d characters.", MaxSharedListReportNote))
+		}
+		if words != "" {
+			kept += "\n" + words
+		}
+	}
+	return s.saveReport(ctx, viewer, owner, reason, &kept)
+}
+
+func (s *Service) saveReport(ctx context.Context, reporter *uuid.UUID, target uuid.UUID, reason ReportReason, note *string) error {
+	report := Report{ID: uuid.New(), Reporter: reporter, Target: target, Reason: reason, Note: note, CreatedAt: s.now()}
 	if err := s.Store.SaveReport(ctx, report); err != nil {
 		return err
 	}

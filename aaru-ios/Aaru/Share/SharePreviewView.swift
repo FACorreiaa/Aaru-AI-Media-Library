@@ -98,6 +98,7 @@ struct SharePreviewView: View {
                 eventAction(event)
             } else if let roadmap = preview.list {
                 SharedRoadmapCard(roadmap: roadmap) { roadmapAction }
+                ReportSharedRoadmapButton(api: api, code: link.code)
             } else if let concert = preview.concert {
                 ConcertRow(concert: concert)
                 if !session.isSignedIn {

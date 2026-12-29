@@ -15,6 +15,7 @@
 
 package app.aaru.api.generated.models
 
+import app.aaru.api.generated.models.ReportReason
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
@@ -34,32 +35,14 @@ public data class ReportCreate (
     @Contextual @SerialName(value = "userId")
     val userId: java.util.UUID,
 
-    @SerialName(value = "reason")
-    val reason: ReportCreate.Reason,
+    @Contextual @SerialName(value = "reason")
+    val reason: ReportReason,
 
     @SerialName(value = "note")
     val note: kotlin.String? = null
 
 ) {
 
-    /**
-     * 
-     *
-     * Values: spam,harassment,impersonation,other
-     */
-    @Serializable(with = Reason.Serializer::class)
-    public enum class Reason(public val value: kotlin.String) {
-        @SerialName(value = "spam") spam("spam"),
-        @SerialName(value = "harassment") harassment("harassment"),
-        @SerialName(value = "impersonation") impersonation("impersonation"),
-        @SerialName(value = "other") other("other"),
-
-        /** A value this version of the app does not know. Never sent. */
-        unknown("unknown");
-
-        internal object Serializer :
-            app.aaru.api.LenientEnumSerializer<Reason>("Reason", entries, unknown, Reason::value)
-    }
 
 }
 

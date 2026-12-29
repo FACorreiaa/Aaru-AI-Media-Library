@@ -43,10 +43,14 @@ var PublicPaths = map[string]bool{
 }
 
 // IsPublic is the fixed public routes plus an invite's or a share's preview
-// (`/v1/invites/{code}`, `/v1/shares/{code}`), which a signed-out visitor opens.
+// (`/v1/invites/{code}`, `/v1/shares/{code}`), which a signed-out visitor opens, and the report of a
+// shared roadmap's page (`/v1/shares/{code}/report`), which they can send.
 func IsPublic(path string) bool {
 	if PublicPaths[path] {
 		return true
+	}
+	if code, ok := strings.CutSuffix(path, "/report"); ok && strings.HasPrefix(code, "/v1/shares/") {
+		path = code
 	}
 	for _, prefix := range []string{"/v1/invites/", "/v1/shares/"} {
 		if code, ok := strings.CutPrefix(path, prefix); ok && code != "" && !strings.Contains(code, "/") {
