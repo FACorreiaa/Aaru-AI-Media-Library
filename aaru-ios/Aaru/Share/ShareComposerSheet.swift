@@ -29,7 +29,6 @@ struct ShareComposerSheet: View {
     @State private var note = ""
     @State private var link: URL?
     @State private var creating = false
-    @State private var copied = false
     @State private var problem: String?
 
     var body: some View {
@@ -105,29 +104,7 @@ struct ShareComposerSheet: View {
 
     private func made(_ link: URL) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(link.absoluteString)
-                .font(.callout.monospaced())
-                .foregroundStyle(Color(.ink))
-                .textSelection(.enabled)
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .well()
-            HStack(spacing: 12) {
-                ShareLink(item: link, message: Text(name)) {
-                    Label("Share", systemImage: "square.and.arrow.up")
-                        .frame(maxWidth: .infinity, minHeight: 32)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                Button {
-                    copy(link)
-                } label: {
-                    Label(copied ? "Copied" : "Copy link", systemImage: copied ? "checkmark" : "doc.on.doc")
-                        .frame(maxWidth: .infinity, minHeight: 32)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-            }
+            ShareLinkActions(link: link, name: name)
             Text("Anyone with the link sees it. Only your friends see that you sent it.")
                 .font(.footnote)
                 .foregroundStyle(Color(.muted))
@@ -155,10 +132,5 @@ struct ShareComposerSheet: View {
         } catch {
             problem = String(localized: "Aaru could not reach the server.")
         }
-    }
-
-    private func copy(_ link: URL) {
-        Pasteboard.copy(link.absoluteString)
-        copied = true
     }
 }
