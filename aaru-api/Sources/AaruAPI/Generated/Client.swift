@@ -4165,6 +4165,74 @@ public struct Client: APIProtocol {
             }
         )
     }
+    /// Report a shared roadmap to Aaru (SHR-003), signed in or not. Unauthenticated. Its owner is not told. 404 for a link that is not a roadmap's; at most 10 an hour from one address.
+    ///
+    /// - Remark: HTTP `POST /v1/shares/{code}/report`.
+    /// - Remark: Generated from `#/paths//v1/shares/{code}/report/post(reportSharedRoadmap)`.
+    public func reportSharedRoadmap(_ input: Operations.ReportSharedRoadmap.Input) async throws -> Operations.ReportSharedRoadmap.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.ReportSharedRoadmap.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/v1/shares/{}/report",
+                    parameters: [
+                        input.path.code
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .post
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                let body: OpenAPIRuntime.HTTPBody?
+                switch input.body {
+                case let .json(value):
+                    body = try converter.setRequiredRequestBodyAsJSON(
+                        value,
+                        headerFields: &request.headerFields,
+                        contentType: "application/json; charset=utf-8"
+                    )
+                }
+                return (request, body)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 204:
+                    return .noContent(.init())
+                default:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Components.Responses._Error.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorResponse.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .`default`(
+                        statusCode: response.status.code,
+                        .init(body: body)
+                    )
+                }
+            }
+        )
+    }
     /// Report a user to Aaru. The user is not told.
     ///
     /// - Remark: HTTP `POST /v1/social/reports`.

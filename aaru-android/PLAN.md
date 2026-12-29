@@ -408,7 +408,7 @@ iOS reference: `Social` (13 files, about 2,300 lines), `Profile` (5), `Share` (4
 | AND-070 | App Links for `/i/{code}` and `/s/{code}` (S3), kept through sign-in; `aaru://` scheme | M | `adb shell am start` with each link opens the right sheet signed in and signed out |
 | AND-071 | Friends tab: Board and Lately, requests, suggestions, opt-in discovery, blocks | L | A blocked user's rows and counts never show |
 | AND-072 | Invites (make, share, the invite letter) and share links with preview and note | M | |
-| AND-072b | A shared roadmap (`/r/{code}`, SHR-003): Share on a list with steps, the page as a sheet, Track this in Aaru. Until then the link opens in the browser | M | |
+| AND-072b | A shared roadmap (`/r/{code}`, SHR-003): Share on a list with steps, the page as a sheet, Track this in Aaru, Report this list (signed out too). Until then the link opens in the browser | M | |
 | AND-073 | Recommend a title; the friend's inbox: add to Plan to watch or dismiss | S | |
 | AND-074 | Profile, edit profile, avatar (one square JPEG made on the device), favorites (top 10 per kind), friend profile | M | No avatar is loaded on a signed-out route |
 | AND-075 | Board: posts, post page, comments (one level), upvotes, spoiler stamp, report, Aaru's comments; rules from `core/rules` | L | |

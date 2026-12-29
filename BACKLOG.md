@@ -4458,7 +4458,8 @@ makes or updates it at one address, `DELETE` ends it, and so does deleting the l
 person's own list with the same steps, in one undoable action. At most 100 titles; the word filter reads
 all of it; titles marked adult, not yet asked about or never found are left out and counted. Product events
 `share_created`, `share_opened` and `share_saved` (`new_account`; sent when the review is made, not on
-approval), keyed by the owner of the list.
+approval), keyed by the owner of the list. "Report this list" (`POST /v1/shares/{code}/report`) is on
+the page for anyone, signed in or not (App Store 1.2; owner, 2026-12-29).
 Design: `docs/superpowers/specs/2026-12-29-shared-roadmaps-and-clubs-design.md`.
 
 **Done when:** a signed-out browser opens a shared roadmap and sees its steps; signing up from it lands

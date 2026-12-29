@@ -117,7 +117,9 @@ profile, and it is off until you turn it on. Group members never see it. An Appl
 address cannot be shared, because it takes mail only from Aaru. Aaru stores pending requests, who your friends are, who you blocked, and any report you
 send about another user, a Board post or comment, or a group message (the reason and your note,
 which starts with the id of the post, comment or message). You can
-report a person from their profile too. The person you block or report is not
+report a person from their profile too, and anyone, signed in or not, can report a shared list from
+its page. A report from someone signed out keeps the reason, the note and the link's code, and
+nothing about who sent it. The person you block or report is not
 told. When a report is saved, Aaru adds one to a count for its reason and writes one log line
 with the report's id and reason, never your note or anyone's account id. The developer reads
 reports in the database. Deleting your account removes all of it; a report someone sent about you keeps its reason

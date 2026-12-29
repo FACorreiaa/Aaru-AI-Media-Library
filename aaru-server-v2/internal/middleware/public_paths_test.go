@@ -23,3 +23,14 @@ func TestOnlyAShareCodesPreviewPathIsPublic(t *testing.T) {
 	assert.False(t, IsPublic("/v1/shares/abc/x"))
 	assert.True(t, IsPublic("/v1/invites/abc"), "invites stay public")
 }
+
+// A shared roadmap's page is public, so reporting it is too (SHR-003), and nothing beside it.
+func TestReportingAShareIsPublicAndSavingItIsNot(t *testing.T) {
+	assert.True(t, IsPublic("/v1/shares/abc/report"))
+	assert.False(t, IsPublic("/v1/shares/abc/plan"))
+	assert.False(t, IsPublic("/v1/shares//report"))
+	assert.False(t, IsPublic("/v1/shares/abc/x/report"))
+	assert.False(t, IsPublic("/v1/shares/abc/report/x"))
+	assert.False(t, IsPublic("/v1/invites/abc/report"))
+	assert.False(t, IsPublic("/v1/social/reports"))
+}

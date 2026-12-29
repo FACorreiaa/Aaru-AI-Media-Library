@@ -162,6 +162,7 @@ import app.aaru.api.generated.models.Session
 import app.aaru.api.generated.models.ShareCreate
 import app.aaru.api.generated.models.ShareLink
 import app.aaru.api.generated.models.SharePreview
+import app.aaru.api.generated.models.SharedRoadmapReport
 import app.aaru.api.generated.models.Shelf
 import app.aaru.api.generated.models.ShelfList
 import app.aaru.api.generated.models.ShowWatched
@@ -2949,6 +2950,21 @@ public interface DefaultApi {
      */
     @PUT("v1/lists/{id}/order")
     public suspend fun reorderList(@Path("id") id: java.util.UUID, @Body listOrder: ListOrder): Response<ListDetail>
+
+    /**
+     * POST v1/shares/{code}/report
+     * Report a shared roadmap to Aaru (SHR-003), signed in or not. Unauthenticated. Its owner is not told. 404 for a link that is not a roadmap&#39;s; at most 10 an hour from one address.
+     * 
+     * Responses:
+     *  - 204: Received.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param code 
+     * @param sharedRoadmapReport 
+     * @return [Unit]
+     */
+    @POST("v1/shares/{code}/report")
+    public suspend fun reportSharedRoadmap(@Path("code") code: kotlin.String, @Body sharedRoadmapReport: SharedRoadmapReport): Response<Unit>
 
     /**
      * POST v1/social/reports

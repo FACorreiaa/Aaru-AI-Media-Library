@@ -6,7 +6,7 @@ extension SocialModel {
     /// `profile:@<handle>` so the reviewer knows where it came from. The person is not told.
     /// Returns what went wrong, or nil when it was sent.
     func report(
-        _ person: SocialUser, reason: Components.Schemas.ReportCreate.ReasonPayload, note: String?
+        _ person: SocialUser, reason: Components.Schemas.ReportReason, note: String?
     ) async -> String? {
         guard let api else { return String(localized: "That report was not sent.") }
         let composed = ["profile:@\(person.handle)", note?.trimmingCharacters(in: .whitespacesAndNewlines)]

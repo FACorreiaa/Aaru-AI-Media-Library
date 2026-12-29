@@ -342,3 +342,69 @@ func TestSavingSharedRoadmapsSpendsTheDailyCaptures(t *testing.T) {
 	}
 	assert.Equal(t, http.StatusTooManyRequests, r.send(http.MethodPost, plan, nil, visitor).Code)
 }
+
+type savedReport struct {
+	reporter *uuid.UUID
+	reason   string
+	note     string
+}
+
+// reports are the ones that name this link.
+func (r *sharedRoadmap) reports(code string) []savedReport {
+	r.t.Helper()
+	rows, err := r.pool.Query(context.Background(),
+		"SELECT reporter_id, reason, note FROM social_reports WHERE target_user_id = $1 AND note LIKE 'shared-list:' || $2 || '%' ORDER BY created_at", r.user, code)
+	require.NoError(r.t, err)
+	defer rows.Close()
+	var out []savedReport
+	for rows.Next() {
+		var s savedReport
+		require.NoError(r.t, rows.Scan(&s.reporter, &s.reason, &s.note))
+		out = append(out, s)
+	}
+	require.NoError(r.t, rows.Err())
+	return out
+}
+
+func TestAnyoneCanReportASharedRoadmap(t *testing.T) {
+	r := newSharedRoadmap(t)
+	code := r.share()["code"].(string)
+	path := "/v1/shares/" + code + "/report"
+	before := reportCount(t, "spam")
+
+	rec := r.send(http.MethodPost, path, map[string]any{"reason": "spam", "note": "  It sells something.  "}, signedOut)
+	require.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
+	assert.InDelta(t, before+1, reportCount(t, "spam"), 0, "the owner's alert counts it")
+
+	reader, token := r.signIn()
+	require.Equal(t, http.StatusNoContent, r.send(http.MethodPost, path, map[string]any{"reason": "other"}, token).Code)
+
+	saved := r.reports(code)
+	require.Len(t, saved, 2)
+	assert.Equal(t, savedReport{reason: "spam", note: "shared-list:" + code + "\nIt sells something."}, saved[0], "signed out: nothing about who sent it")
+	assert.Equal(t, savedReport{reporter: &reader, reason: "other", note: "shared-list:" + code}, saved[1])
+	assert.Equal(t, http.StatusOK, r.code(code), "a report takes nothing down by itself")
+}
+
+func TestAReportThatIsRefused(t *testing.T) {
+	r := newSharedRoadmap(t)
+	code := r.share()["code"].(string)
+	path := "/v1/shares/" + code + "/report"
+	report := func(path string, body map[string]any, token ...string) int {
+		return r.send(http.MethodPost, path, body, token...).Code
+	}
+	assert.Equal(t, http.StatusUnprocessableEntity, report(path, map[string]any{"reason": "spam"}), "your own list")
+	assert.Equal(t, http.StatusUnprocessableEntity, report(path, map[string]any{"reason": "spam", "note": strings.Repeat("n", 901)}, signedOut))
+	assert.GreaterOrEqual(t, report(path, map[string]any{"reason": "dull"}, signedOut), 400)
+	assert.Less(t, report(path, map[string]any{"reason": "dull"}, signedOut), 500)
+	assert.Equal(t, http.StatusNotFound, report("/v1/shares/nosuchcode/report", map[string]any{"reason": "spam"}, signedOut))
+	assert.Empty(t, r.reports(code))
+
+	// The longest note there is still fits beside the code, whatever it is written in.
+	require.Equal(t, http.StatusNoContent, report(path, map[string]any{"reason": "spam", "note": strings.Repeat("é", 900)}, signedOut))
+	last := 0
+	for range 10 {
+		last = report(path, map[string]any{"reason": "spam"}, signedOut)
+	}
+	assert.Equal(t, http.StatusTooManyRequests, last)
+}

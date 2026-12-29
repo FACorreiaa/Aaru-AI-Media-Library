@@ -271,6 +271,11 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/shares/{code}/plan`.
     /// - Remark: Generated from `#/paths//v1/shares/{code}/plan/post(planSharedRoadmap)`.
     func planSharedRoadmap(_ input: Operations.PlanSharedRoadmap.Input) async throws -> Operations.PlanSharedRoadmap.Output
+    /// Report a shared roadmap to Aaru (SHR-003), signed in or not. Unauthenticated. Its owner is not told. 404 for a link that is not a roadmap's; at most 10 an hour from one address.
+    ///
+    /// - Remark: HTTP `POST /v1/shares/{code}/report`.
+    /// - Remark: Generated from `#/paths//v1/shares/{code}/report/post(reportSharedRoadmap)`.
+    func reportSharedRoadmap(_ input: Operations.ReportSharedRoadmap.Input) async throws -> Operations.ReportSharedRoadmap.Output
     /// Report a user to Aaru. The user is not told.
     ///
     /// - Remark: HTTP `POST /v1/social/reports`.
@@ -1794,6 +1799,21 @@ extension APIProtocol {
         try await planSharedRoadmap(Operations.PlanSharedRoadmap.Input(
             path: path,
             headers: headers
+        ))
+    }
+    /// Report a shared roadmap to Aaru (SHR-003), signed in or not. Unauthenticated. Its owner is not told. 404 for a link that is not a roadmap's; at most 10 an hour from one address.
+    ///
+    /// - Remark: HTTP `POST /v1/shares/{code}/report`.
+    /// - Remark: Generated from `#/paths//v1/shares/{code}/report/post(reportSharedRoadmap)`.
+    public func reportSharedRoadmap(
+        path: Operations.ReportSharedRoadmap.Input.Path,
+        headers: Operations.ReportSharedRoadmap.Input.Headers = .init(),
+        body: Operations.ReportSharedRoadmap.Input.Body
+    ) async throws -> Operations.ReportSharedRoadmap.Output {
+        try await reportSharedRoadmap(Operations.ReportSharedRoadmap.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
     /// Report a user to Aaru. The user is not told.
@@ -8530,14 +8550,7 @@ public enum Components {
             /// - Remark: Generated from `#/components/schemas/ReportCreate/userId`.
             public var userId: Swift.String
             /// - Remark: Generated from `#/components/schemas/ReportCreate/reason`.
-            @frozen public enum ReasonPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case spam = "spam"
-                case harassment = "harassment"
-                case impersonation = "impersonation"
-                case other = "other"
-            }
-            /// - Remark: Generated from `#/components/schemas/ReportCreate/reason`.
-            public var reason: Components.Schemas.ReportCreate.ReasonPayload
+            public var reason: Components.Schemas.ReportReason
             /// - Remark: Generated from `#/components/schemas/ReportCreate/note`.
             public var note: Swift.String?
             /// Creates a new `ReportCreate`.
@@ -8548,7 +8561,7 @@ public enum Components {
             ///   - note:
             public init(
                 userId: Swift.String,
-                reason: Components.Schemas.ReportCreate.ReasonPayload,
+                reason: Components.Schemas.ReportReason,
                 note: Swift.String? = nil
             ) {
                 self.userId = userId
@@ -8557,6 +8570,36 @@ public enum Components {
             }
             public enum CodingKeys: String, CodingKey {
                 case userId
+                case reason
+                case note
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ReportReason`.
+        @frozen public enum ReportReason: String, Codable, Hashable, Sendable, CaseIterable {
+            case spam = "spam"
+            case harassment = "harassment"
+            case impersonation = "impersonation"
+            case other = "other"
+        }
+        /// - Remark: Generated from `#/components/schemas/SharedRoadmapReport`.
+        public struct SharedRoadmapReport: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SharedRoadmapReport/reason`.
+            public var reason: Components.Schemas.ReportReason
+            /// - Remark: Generated from `#/components/schemas/SharedRoadmapReport/note`.
+            public var note: Swift.String?
+            /// Creates a new `SharedRoadmapReport`.
+            ///
+            /// - Parameters:
+            ///   - reason:
+            ///   - note:
+            public init(
+                reason: Components.Schemas.ReportReason,
+                note: Swift.String? = nil
+            ) {
+                self.reason = reason
+                self.note = note
+            }
+            public enum CodingKeys: String, CodingKey {
                 case reason
                 case note
             }
@@ -24579,6 +24622,146 @@ public enum Operations {
             /// Any error, in the shared shape.
             ///
             /// - Remark: Generated from `#/paths//v1/shares/{code}/plan/post(planSharedRoadmap)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Report a shared roadmap to Aaru (SHR-003), signed in or not. Unauthenticated. Its owner is not told. 404 for a link that is not a roadmap's; at most 10 an hour from one address.
+    ///
+    /// - Remark: HTTP `POST /v1/shares/{code}/report`.
+    /// - Remark: Generated from `#/paths//v1/shares/{code}/report/post(reportSharedRoadmap)`.
+    public enum ReportSharedRoadmap {
+        public static let id: Swift.String = "reportSharedRoadmap"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/shares/{code}/report/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/shares/{code}/report/POST/path/code`.
+                public var code: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - code:
+                public init(code: Swift.String) {
+                    self.code = code
+                }
+            }
+            public var path: Operations.ReportSharedRoadmap.Input.Path
+            /// - Remark: Generated from `#/paths/v1/shares/{code}/report/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ReportSharedRoadmap.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ReportSharedRoadmap.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.ReportSharedRoadmap.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/shares/{code}/report/POST/requestBody`.
+            @frozen public enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/shares/{code}/report/POST/requestBody/content/application\/json`.
+                case json(Components.Schemas.SharedRoadmapReport)
+            }
+            public var body: Operations.ReportSharedRoadmap.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            public init(
+                path: Operations.ReportSharedRoadmap.Input.Path,
+                headers: Operations.ReportSharedRoadmap.Input.Headers = .init(),
+                body: Operations.ReportSharedRoadmap.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                public init() {}
+            }
+            /// Received.
+            ///
+            /// - Remark: Generated from `#/paths//v1/shares/{code}/report/post(reportSharedRoadmap)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.ReportSharedRoadmap.Output.NoContent)
+            /// Received.
+            ///
+            /// - Remark: Generated from `#/paths//v1/shares/{code}/report/post(reportSharedRoadmap)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            public static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            public var noContent: Operations.ReportSharedRoadmap.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/shares/{code}/report/post(reportSharedRoadmap)/responses/default`.
             ///
             /// HTTP response code: `default`.
             case `default`(statusCode: Swift.Int, Components.Responses._Error)

@@ -16,6 +16,7 @@ import {
   toast,
 } from '~/components/ui'
 import { REPORT_NOTE_LENGTH, reportPost } from '../../lib/board/server'
+import { reportRoadmap } from '../../lib/shares/server'
 import { inviterName } from '../../lib/social/model'
 import type { SocialUser } from '../../lib/social/server'
 
@@ -29,17 +30,21 @@ const REASONS: { value: Reason; label: string }[] = [
 ]
 
 /** What is being reported: a Board post or comment, a group message or a person, by its id and author. */
-export type Reported = {
-  kind: 'post' | 'comment' | 'group-message' | 'person'
-  /** The post, comment or message id; a person's handle for kind `person`. */
-  id: string
-  author: SocialUser
-}
+export type Reported =
+  | {
+      kind: 'post' | 'comment' | 'group-message' | 'person'
+      /** The post, comment or message id; a person's handle for kind `person`. */
+      id: string
+      author: SocialUser
+    }
+  /** A shared roadmap by its link's code (SHR-003). Its page does not say whose it is. */
+  | { kind: 'list'; id: string }
 
 /**
  * Report a friend's post (BOARD-002), a comment on it or a group message: why, from four reasons,
  * and an optional note. It goes to Aaru through the user-report route with the post, comment or
- * message named; the author is not told.
+ * message named; the author is not told. A shared roadmap has a route of its own, open to anyone
+ * signed out.
  */
 export default function ReportPostDialog(props: {
   open: boolean
@@ -52,7 +57,12 @@ export default function ReportPostDialog(props: {
       comment: 'comment',
       'group-message': 'message',
       person: 'person',
+      list: 'list',
     })[props.reported.kind]
+  const author = () =>
+    props.reported.kind === 'list'
+      ? 'Whoever shared it'
+      : inviterName(props.reported.author)
   const [reason, setReason] = createSignal<Reason | null>(null)
   const [note, setNote] = createSignal('')
   const [sending, setSending] = createSignal(false)
@@ -69,15 +79,22 @@ export default function ReportPostDialog(props: {
     if (!why || sending()) return
     setSending(true)
     try {
-      await reportPost({
-        data: {
-          authorId: props.reported.author.userId,
-          refId: props.reported.id,
-          kind: props.reported.kind,
-          reason: why,
-          note: note().trim() || undefined,
-        },
-      })
+      const reported = props.reported
+      const words = note().trim() || undefined
+      if (reported.kind === 'list')
+        await reportRoadmap({
+          data: { code: reported.id, reason: why, note: words },
+        })
+      else
+        await reportPost({
+          data: {
+            authorId: reported.author.userId,
+            refId: reported.id,
+            kind: reported.kind,
+            reason: why,
+            note: words,
+          },
+        })
       toast('Report sent. Aaru will look at it.')
       setSending(false)
       close()
@@ -110,7 +127,7 @@ export default function ReportPostDialog(props: {
           </div>
           <div class="px-5 pt-4 pb-5">
             <DialogDescription class="text-sm text-muted">
-              {inviterName(props.reported.author)} won’t know you reported it.
+              {author()} won’t know you reported it.
             </DialogDescription>
             <RadioGroup
               aria-label="Why"

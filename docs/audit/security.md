@@ -88,6 +88,15 @@ SELECT created_at, reason, note FROM social_reports ORDER BY created_at DESC LIM
 
 There is no admin screen.
 
+A note that starts `shared-list:<code>` is about a public roadmap (SHR-003): open
+`https://aaruapp.com/r/<code>` to see it. `reporter_id` is empty when the person was signed out. The
+owner may have changed or stopped the link since. To take a page down (its owner can share the list
+again, under a new address):
+
+```sql
+DELETE FROM shared_lists WHERE list_id = (SELECT shared_list_id FROM shares WHERE code = '<code>');
+```
+
 ## Reviewed and clean at `cd4ea2f`
 
 Auth gate and sign-in flows (code and link limits, Apple and Google verification); App Store

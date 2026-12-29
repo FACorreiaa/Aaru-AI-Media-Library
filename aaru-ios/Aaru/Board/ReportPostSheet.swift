@@ -3,11 +3,11 @@ import SwiftUI
 
 /// Report a friend's post (BOARD-003), a group message or a person: why, from four reasons, and an optional
 /// note. It goes to Aaru through the user-report route with the post or message named; the author
-/// is not told.
+/// is not told. A shared roadmap (SHR-003) has a route of its own, open to anyone signed out.
 struct ReportPostSheet: View {
-    typealias Reason = Components.Schemas.ReportCreate.ReasonPayload
+    typealias Reason = Components.Schemas.ReportReason
 
-    /// "post", "message" or "person": what the title says is being reported.
+    /// "post", "message", "person" or "list": what the title says is being reported.
     let noun: String
     let authorName: String
     /// Sends the report. Returns what went wrong, or nil when it was sent.

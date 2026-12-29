@@ -1,17 +1,19 @@
 import { createFileRoute, useNavigate } from '@tanstack/solid-router'
-import { Show, createSignal, onMount } from 'solid-js'
+import { Show, createSignal, lazy, onMount } from 'solid-js'
 import { RoadmapSteps } from '../components/RoadmapSteps'
 import {
   FromFriend,
   InvalidLink,
   SharePageFrame,
 } from '../components/SharePage'
-import { Button } from '~/components/ui'
+import { Button, Toaster } from '~/components/ui'
 import { roadmapSize } from '../lib/shares/model'
 import type { SharedRoadmap } from '../lib/shares/model'
 import { rememberAdd, takeAdd } from '../lib/shares/pending-add'
 import { sharedSections, trackNext } from '../lib/shares/roadmap'
 import { loadShare, trackRoadmap } from '../lib/shares/server'
+
+const ReportDialog = lazy(() => import('../components/board/ReportPostDialog'))
 
 // SHR-003: a shared roadmap, aaruapp.com/r/{code}. Anyone who opens it reads the list's steps;
 // whose it is shows only to the owner's friends. "Track this in Aaru" makes an import to review and
@@ -70,6 +72,7 @@ function Roadmap(props: { list: SharedRoadmap; signedIn: boolean }) {
   const navigate = useNavigate()
   const [busy, setBusy] = createSignal(false)
   const [problem, setProblem] = createSignal<string | null>(null)
+  const [reporting, setReporting] = createSignal(false)
 
   async function track() {
     if (busy()) return
@@ -137,6 +140,23 @@ function Roadmap(props: { list: SharedRoadmap; signedIn: boolean }) {
       <div class="mt-4">
         <RoadmapSteps sections={sharedSections(props.list)} />
       </div>
+      {/* Anyone can read this page, so anyone can report it, signed in or not. */}
+      <Button
+        variant="ghost"
+        size="bare"
+        class="mt-10 min-h-11 text-sm text-muted"
+        onClick={() => setReporting(true)}
+      >
+        Report this list
+      </Button>
+      <Show when={reporting()}>
+        <ReportDialog
+          open
+          reported={{ kind: 'list', id: params().code }}
+          onClose={() => setReporting(false)}
+        />
+      </Show>
+      <Toaster />
     </>
   )
 }

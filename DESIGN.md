@@ -1152,8 +1152,9 @@ A roadmap's link (`/r/{code}`) is a page to read, then to keep. The wordmark, th
 its numbered steps as the list page draws them: posters, notes, Optional and side-by-side marks.
 Titles Aaru could not find are not there. Nothing links into the app, and nothing says whose list it is
 except to the owner's friends ("From {Name}"). One ink action, **Track this in Aaru**: signed in it
-opens the import review; signed out it goes through sign-in and comes back to do it once. "What is
-Aaru?" closes the page.
+opens the import review; signed out it goes through sign-in and comes back to do it once. Under the
+steps, quietly, **Report this list**: the same dialog as a post's, for anyone, signed in or not
+("Whoever shared it won't know you reported it"). "What is Aaru?" closes the page.
 
 Share is on a list that has steps, and only there. The sheet says what will be seen before anything
 is made: "Anyone with the link sees this list's name, steps, notes and titles. Not your statuses,

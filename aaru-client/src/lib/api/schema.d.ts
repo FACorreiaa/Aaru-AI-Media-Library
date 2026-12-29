@@ -814,6 +814,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/shares/{code}/report': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Report a shared roadmap to Aaru (SHR-003), signed in or not. Unauthenticated. Its owner is not told. 404 for a link that is not a roadmap's; at most 10 an hour from one address. */
+    post: operations['reportSharedRoadmap']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/social/reports': {
     parameters: {
       query?: never
@@ -4478,8 +4495,13 @@ export interface components {
     ReportCreate: {
       /** Format: uuid */
       userId: string
-      /** @enum {string} */
-      reason: 'spam' | 'harassment' | 'impersonation' | 'other'
+      reason: components['schemas']['ReportReason']
+      note?: string
+    }
+    /** @enum {string} */
+    ReportReason: 'spam' | 'harassment' | 'impersonation' | 'other'
+    SharedRoadmapReport: {
+      reason: components['schemas']['ReportReason']
       note?: string
     }
     /** @enum {string} */
@@ -7689,6 +7711,31 @@ export interface operations {
         content: {
           'application/json': components['schemas']['ImportJob']
         }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  reportSharedRoadmap: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        code: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SharedRoadmapReport']
+      }
+    }
+    responses: {
+      /** @description Received. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
       default: components['responses']['Error']
     }

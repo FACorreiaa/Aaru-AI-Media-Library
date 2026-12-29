@@ -45,3 +45,40 @@ struct SharedRoadmapCard<Action: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
+
+/// "Report this list": anyone can open the link, so anyone can report it, signed in or not.
+struct ReportSharedRoadmapButton: View {
+    let api: Client?
+    let code: String
+
+    @State private var reporting = false
+
+    var body: some View {
+        Button("Report this list") { reporting = true }
+            .font(.footnote)
+            .foregroundStyle(Color(.muted))
+            .buttonStyle(.plain)
+            .frame(minHeight: 44)
+            .sheet(isPresented: $reporting) {
+                ReportPostSheet(
+                    noun: String(localized: "list"), authorName: String(localized: "Whoever shared it"), report: report
+                )
+            }
+    }
+
+    /// Returns what went wrong, or nil when it was sent.
+    private func report(_ reason: ReportPostSheet.Reason, note: String?) async -> String? {
+        guard let api else { return String(localized: "That report was not sent.") }
+        do {
+            switch try await api.reportSharedRoadmap(
+                path: .init(code: code), body: .json(.init(reason: reason, note: note))
+            ) {
+            case .noContent: return nil
+            case let .default(_, error):
+                return (try? error.body.json.message) ?? String(localized: "That report was not sent.")
+            }
+        } catch {
+            return String(localized: "That report was not sent. Aaru could not reach the server.")
+        }
+    }
+}

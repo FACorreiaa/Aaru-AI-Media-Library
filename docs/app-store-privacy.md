@@ -216,7 +216,7 @@ None to Graphic Sexual Content makes the app Unrated, which the App Store does n
    in review.
 4. **User-generated content needs a filter (guideline 1.2).** Apple asks for four things:
    filtering objectionable material, reporting, blocking, and published contact details.
-   Reporting (posts, group messages, people), blocking and a contact address exist. **A word
+   Reporting (posts, group messages, people, and a shared roadmap by anyone, signed in or not), blocking and a contact address exist. **A word
    filter exists since SOC-012 (2026-11-13):** the server refuses a short list of slurs, explicit
    sexual terms and threats in Board posts and comments, group messages, group and channel names
    and topics, recommendation and share-link notes, names and handles
