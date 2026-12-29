@@ -62,7 +62,7 @@ func socialReports() *prometheus.CounterVec {
 // they are repeated here; a test there keeps the two the same).
 var ContentRefusalSurfaces = []string{
 	"board_post", "board_comment", "group_message", "group_name", "channel_name",
-	"channel_topic", "recommendation_note", "share_note", "profile_name", "handle",
+	"channel_topic", "recommendation_note", "share_note", "shared_list", "profile_name", "handle",
 }
 
 // contentRefusals starts every surface at 0, as socialReports does.

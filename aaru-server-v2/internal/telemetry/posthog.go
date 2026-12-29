@@ -48,10 +48,13 @@ const (
 	CapturePlanDecided Event = "capture_plan_decided"
 	// PlusPurchased: `product` (the App Store product id). The first time a subscription is seen active.
 	PlusPurchased Event = "plus_purchased"
-	// ShareCreated: `kind` (title, sport_event, concert). Keyed by the sender, never the opener (SHR-002).
+	// ShareCreated: `kind` (title, sport_event, concert, list). Keyed by the sender, never the opener (SHR-002).
 	ShareCreated Event = "share_created"
 	// ShareOpened: `kind`. Keyed by the sender, never the opener; none once the sender's account is gone.
 	ShareOpened Event = "share_opened"
+	// ShareSaved: `kind` (list), `new_account` (yes, no: the saver's account is under a day old).
+	// Keyed by the sender, never the saver (SHR-003).
+	ShareSaved Event = "share_saved"
 	// AssistantTurn: no properties. Someone asked Aaru from the owl; a count, never the words (ASK-009).
 	AssistantTurn Event = "assistant_turn"
 	// ActiveDay: `platform` (ios, mac, web, android, unknown). Someone opened Aaru or came back to

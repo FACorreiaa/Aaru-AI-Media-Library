@@ -109,6 +109,8 @@ import app.aaru.api.generated.models.ListDetail
 import app.aaru.api.generated.models.ListList
 import app.aaru.api.generated.models.ListOrder
 import app.aaru.api.generated.models.ListPlans200Response
+import app.aaru.api.generated.models.ListShare
+import app.aaru.api.generated.models.ListShareState
 import app.aaru.api.generated.models.ListSportPins200Response
 import app.aaru.api.generated.models.ListenAccount
 import app.aaru.api.generated.models.ListenPage
@@ -1502,6 +1504,20 @@ public interface DefaultApi {
     public suspend fun getListGraph(@Path("id") id: java.util.UUID): Response<RelationGraph>
 
     /**
+     * GET v1/lists/{id}/share
+     * The list&#39;s public link, when it has one (SHR-003).
+     * 
+     * Responses:
+     *  - 200: OK.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @return [ListShareState]
+     */
+    @GET("v1/lists/{id}/share")
+    public suspend fun getListShare(@Path("id") id: java.util.UUID): Response<ListShareState>
+
+    /**
      * GET v1/connections/mal
      * 
      * 
@@ -1650,7 +1666,7 @@ public interface DefaultApi {
 
     /**
      * GET v1/shares/{code}
-     * What a share link shows, signed in or not. Unauthenticated. The content shows to anyone; who sent it and the note show only to the sender and their friends, never across a block. 404 for an unknown code.
+     * What a share link shows, signed in or not (a roadmap&#39;s link too, SHR-003). Unauthenticated. The content shows to anyone; who sent it and the note show only to the sender and their friends, never across a block. 404 for an unknown code.
      * 
      * Responses:
      *  - 200: The shared content.
@@ -2687,6 +2703,20 @@ public interface DefaultApi {
     public suspend fun planRelationChain(@Path("id") id: java.util.UUID, @Query("order") order: RelationOrder? = null): Response<ImportJob>
 
     /**
+     * POST v1/shares/{code}/plan
+     * \&quot;Track this in Aaru\&quot; (SHR-003): the shared roadmap&#39;s titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap&#39;s.
+     * 
+     * Responses:
+     *  - 202: Queued for review.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param code 
+     * @return [ImportJob]
+     */
+    @POST("v1/shares/{code}/plan")
+    public suspend fun planSharedRoadmap(@Path("code") code: kotlin.String): Response<ImportJob>
+
+    /**
      * POST v1/titles/{id}/world/plan
      * \&quot;Add the rest\&quot; (GRAPH-007): the titles of the title&#39;s World that are not in the caller&#39;s library, in the World&#39;s order, as a capture to review, with exact ids. Approving adds them to Plan to watch or read. Spends one capture, as any capture does; writes nothing to the library by itself. 422 when there is no World yet or nothing is left to add.
      * 
@@ -3285,6 +3315,20 @@ public interface DefaultApi {
     public suspend fun setWatchPartyReady(@Path("groupId") groupId: java.util.UUID, @Path("channelId") channelId: java.util.UUID, @Body watchPartyReady: WatchPartyReady): Response<WatchPartyView>
 
     /**
+     * PUT v1/lists/{id}/share
+     * Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list&#39;s name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, that Aaru has not checked yet or could not find are left out and counted.
+     * 
+     * Responses:
+     *  - 200: The link.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @return [ListShare]
+     */
+    @PUT("v1/lists/{id}/share")
+    public suspend fun shareList(@Path("id") id: java.util.UUID): Response<ListShare>
+
+    /**
      * POST v1/auth/apple
      * Exchange a Sign in with Apple identity token for a session.
      * 
@@ -3382,6 +3426,20 @@ public interface DefaultApi {
      */
     @POST("v1/groups/{groupId}/channels/{channelId}/party/start")
     public suspend fun startWatchParty(@Path("groupId") groupId: java.util.UUID, @Path("channelId") channelId: java.util.UUID, @Body watchPartyStart: WatchPartyStart? = null): Response<WatchPartyView>
+
+    /**
+     * DELETE v1/lists/{id}/share
+     * Stop sharing. The link answers 404 from now on, and sharing again makes a new address.
+     * 
+     * Responses:
+     *  - 204: Not shared.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @return [Unit]
+     */
+    @DELETE("v1/lists/{id}/share")
+    public suspend fun stopSharingList(@Path("id") id: java.util.UUID): Response<Unit>
 
     /**
      * GET v1/library/sync

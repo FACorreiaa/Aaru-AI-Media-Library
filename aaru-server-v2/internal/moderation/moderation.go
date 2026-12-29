@@ -44,6 +44,7 @@ const (
 	SurfaceChannelTopic   Surface = "channel_topic"
 	SurfaceRecommendation Surface = "recommendation_note"
 	SurfaceShareNote      Surface = "share_note"
+	SurfaceSharedList     Surface = "shared_list"
 	SurfaceProfileName    Surface = "profile_name"
 	SurfaceHandle         Surface = "handle"
 )
@@ -51,7 +52,8 @@ const (
 // Surfaces are every checked surface.
 var Surfaces = []Surface{
 	SurfaceBoardPost, SurfaceBoardComment, SurfaceGroupMessage, SurfaceGroupName, SurfaceChannelName,
-	SurfaceChannelTopic, SurfaceRecommendation, SurfaceShareNote, SurfaceProfileName, SurfaceHandle,
+	SurfaceChannelTopic, SurfaceRecommendation, SurfaceShareNote, SurfaceSharedList,
+	SurfaceProfileName, SurfaceHandle,
 }
 
 // ErrNotAllowed is the one answer to refused text: 422 `content_not_allowed`. It never names

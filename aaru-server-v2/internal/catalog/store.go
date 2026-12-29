@@ -574,6 +574,45 @@ func (s *Store) Genres(ctx context.Context, id uuid.UUID) ([]string, error) {
 	return genres, nil
 }
 
+// TitlesMissingAdultMark is SHR-003's queue: titles on a roadmap whose provider was never asked for
+// its adult mark, not tried since retryAfter.
+func (s *Store) TitlesMissingAdultMark(ctx context.Context, retryAfter time.Time, limit int) ([]core.Title, error) {
+	rows, err := s.q.TitlesMissingAdultMark(ctx, sqlc.TitlesMissingAdultMarkParams{RetryAfter: &retryAfter, Lim: int32(limit)}) //nolint:gosec // small
+	if err != nil {
+		return nil, fmt.Errorf("titles missing adult mark: %w", err)
+	}
+	out := make([]core.Title, 0, len(rows))
+	for _, row := range rows {
+		if t, ok := TitleFromRow(row); ok {
+			out = append(out, t)
+		}
+	}
+	return out, nil
+}
+
+// FillAdultMark stores the provider's mark and stamps the attempt; nil adult only stamps it.
+func (s *Store) FillAdultMark(ctx context.Context, id uuid.UUID, adult *bool, attemptedAt time.Time) error {
+	if err := s.q.FillAdultMark(ctx, sqlc.FillAdultMarkParams{ID: id, Adult: adult, AttemptedAt: &attemptedAt}); err != nil {
+		return fmt.Errorf("fill adult mark: %w", err)
+	}
+	return nil
+}
+
+// AdultMarks are the provider's marks for these titles; one not known yet is absent.
+func (s *Store) AdultMarks(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]bool, error) {
+	rows, err := s.q.TitleAdultMarks(ctx, ids)
+	if err != nil {
+		return nil, fmt.Errorf("adult marks: %w", err)
+	}
+	marks := make(map[uuid.UUID]bool, len(rows))
+	for _, row := range rows {
+		if row.Adult != nil {
+			marks[row.ID] = *row.Adult
+		}
+	}
+	return marks, nil
+}
+
 // BooksMissingPageCount is APP-017's queue: shelved books with no page count,
 // in-progress first, not tried since retryAfter.
 func (s *Store) BooksMissingPageCount(ctx context.Context, retryAfter time.Time, limit int) ([]core.Title, error) {

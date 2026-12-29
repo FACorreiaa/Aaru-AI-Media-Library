@@ -367,3 +367,45 @@ func TestMangaStatusRefresh(t *testing.T) { // PROG-007
 	require.NoError(t, env.pool.QueryRow(env.ctx, `SELECT status FROM titles WHERE id = $1`, releasing.ID).Scan(&stored))
 	assert.Equal(t, "returning", *stored, "an outage keeps what was known")
 }
+
+func TestAdultMarksAreAskedForTitlesOnRoadmaps(t *testing.T) { // SHR-003
+	env := newRefreshEnv(t)
+	now := time.Now().UTC().Truncate(time.Second)
+	plain := env.title(core.MediaMovie, "Plain", core.ExternalIDs{TMDB: "901"})
+	marked := env.title(core.MediaMovie, "Marked", core.ExternalIDs{TMDB: "902"})
+	unknown := env.title(core.MediaMovie, "Unknown", core.ExternalIDs{TMDB: "903"})
+	elsewhere := env.title(core.MediaMovie, "Elsewhere", core.ExternalIDs{TMDB: "904"})
+	fresh := env.title(core.MediaMovie, "Fresh", core.ExternalIDs{TMDB: "905"})
+	old := []uuid.UUID{plain.ID, marked.ID, unknown.ID, elsewhere.ID}
+	_, err := env.pool.Exec(env.ctx, `UPDATE titles SET adult = NULL WHERE id = ANY($1)`, old)
+	require.NoError(t, err)
+	list := uuid.New()
+	_, err = env.pool.Exec(env.ctx, `INSERT INTO lists (id, user_id, name, created_at, updated_at) VALUES ($1, $2, 'Steps', now(), now())`, list, env.user)
+	require.NoError(t, err)
+	_, err = env.pool.Exec(env.ctx, `INSERT INTO list_roadmaps (list_id, roadmap) VALUES ($1, '{"steps":[]}')`, list)
+	require.NoError(t, err)
+	for i, id := range []uuid.UUID{plain.ID, marked.ID, unknown.ID, fresh.ID} {
+		_, err = env.pool.Exec(env.ctx, `INSERT INTO list_items (id, list_id, title_id, position) VALUES ($1, $2, $3, $4)`, uuid.New(), list, id, i)
+		require.NoError(t, err)
+	}
+
+	fake := newFake()
+	fake.stubTitle(Record{Hit: Hit{Type: core.MediaMovie, Title: "Plain", IDs: plain.IDs}})
+	fake.stubTitle(Record{Hit: Hit{Type: core.MediaMovie, Title: "Marked", IDs: marked.IDs, Adult: true}})
+	refresher := NewRefresher(env.store, NewService(env.store, fake.providers()))
+	refresher.Now = func() time.Time { return now }
+	asked, err := refresher.FillAdultMarks(env.ctx)
+	require.NoError(t, err)
+	assert.Equal(t, 3, asked, "a new title is known at the door, and one on no roadmap is not asked")
+
+	marks, err := env.store.AdultMarks(env.ctx, append(old, fresh.ID))
+	require.NoError(t, err)
+	assert.Equal(t, map[uuid.UUID]bool{plain.ID: false, marked.ID: true, fresh.ID: false}, marks)
+	again, err := refresher.FillAdultMarks(env.ctx)
+	require.NoError(t, err)
+	assert.Zero(t, again, "no answer: asked again tomorrow, not every pass")
+	refresher.Now = func() time.Time { return now.Add(AdultRetryAfter + time.Second) }
+	tomorrow, err := refresher.FillAdultMarks(env.ctx)
+	require.NoError(t, err)
+	assert.Equal(t, 1, tomorrow)
+}

@@ -7,13 +7,14 @@ package sqlc
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
 )
 
 const shareByCode = `-- name: ShareByCode :one
-SELECT code, sender_id, kind, title_id, sport_event_id, concert_id, note, created_at
+SELECT code, sender_id, kind, title_id, sport_event_id, concert_id, note, created_at, shared_list_id
 FROM shares WHERE code = $1
 `
 
@@ -29,6 +30,7 @@ func (q *Queries) ShareByCode(ctx context.Context, code string) (Share, error) {
 		&i.ConcertID,
 		&i.Note,
 		&i.CreatedAt,
+		&i.SharedListID,
 	)
 	return i, err
 }
@@ -66,7 +68,7 @@ func (q *Queries) ShareCreate(ctx context.Context, arg ShareCreateParams) error 
 }
 
 const shareExisting = `-- name: ShareExisting :one
-SELECT code, sender_id, kind, title_id, sport_event_id, concert_id, note, created_at FROM shares
+SELECT code, sender_id, kind, title_id, sport_event_id, concert_id, note, created_at, shared_list_id FROM shares
 WHERE sender_id = $1::uuid AND kind = $2::text
   AND title_id IS NOT DISTINCT FROM $3::uuid
   AND sport_event_id IS NOT DISTINCT FROM $4::text
@@ -104,6 +106,109 @@ func (q *Queries) ShareExisting(ctx context.Context, arg ShareExistingParams) (S
 		&i.ConcertID,
 		&i.Note,
 		&i.CreatedAt,
+		&i.SharedListID,
 	)
 	return i, err
+}
+
+const shareViewerSince = `-- name: ShareViewerSince :one
+SELECT created_at FROM users WHERE id = $1
+`
+
+func (q *Queries) ShareViewerSince(ctx context.Context, id uuid.UUID) (time.Time, error) {
+	row := q.db.QueryRow(ctx, shareViewerSince, id)
+	var created_at time.Time
+	err := row.Scan(&created_at)
+	return created_at, err
+}
+
+const sharedListByList = `-- name: SharedListByList :one
+SELECT s.code, l.snapshot, l.updated_at FROM shared_lists l
+JOIN shares s ON s.shared_list_id = l.list_id
+WHERE l.list_id = $1
+`
+
+type SharedListByListRow struct {
+	Code      string
+	Snapshot  json.RawMessage
+	UpdatedAt time.Time
+}
+
+func (q *Queries) SharedListByList(ctx context.Context, listID uuid.UUID) (SharedListByListRow, error) {
+	row := q.db.QueryRow(ctx, sharedListByList, listID)
+	var i SharedListByListRow
+	err := row.Scan(&i.Code, &i.Snapshot, &i.UpdatedAt)
+	return i, err
+}
+
+const sharedListDelete = `-- name: SharedListDelete :exec
+DELETE FROM shared_lists sl USING lists l
+WHERE sl.list_id = $1 AND l.id = sl.list_id AND l.user_id = $2
+`
+
+type SharedListDeleteParams struct {
+	ListID uuid.UUID
+	UserID uuid.UUID
+}
+
+func (q *Queries) SharedListDelete(ctx context.Context, arg SharedListDeleteParams) error {
+	_, err := q.db.Exec(ctx, sharedListDelete, arg.ListID, arg.UserID)
+	return err
+}
+
+const sharedListLink = `-- name: SharedListLink :execrows
+INSERT INTO shares (code, sender_id, kind, shared_list_id, created_at)
+VALUES ($1, $2::uuid, 'list', $3::uuid, $4)
+ON CONFLICT DO NOTHING
+`
+
+type SharedListLinkParams struct {
+	Code      string
+	SenderID  uuid.UUID
+	ListID    uuid.UUID
+	CreatedAt time.Time
+}
+
+// One link per list: a list that has one keeps it. A taken code changes nothing either, and the
+// caller tries another.
+func (q *Queries) SharedListLink(ctx context.Context, arg SharedListLinkParams) (int64, error) {
+	result, err := q.db.Exec(ctx, sharedListLink,
+		arg.Code,
+		arg.SenderID,
+		arg.ListID,
+		arg.CreatedAt,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const sharedListPut = `-- name: SharedListPut :exec
+
+INSERT INTO shared_lists (list_id, snapshot, updated_at) VALUES ($1, $2, $3)
+ON CONFLICT (list_id) DO UPDATE SET snapshot = EXCLUDED.snapshot, updated_at = EXCLUDED.updated_at
+`
+
+type SharedListPutParams struct {
+	ListID    uuid.UUID
+	Snapshot  json.RawMessage
+	UpdatedAt time.Time
+}
+
+// MARK: Roadmap links (SHR-003)
+func (q *Queries) SharedListPut(ctx context.Context, arg SharedListPutParams) error {
+	_, err := q.db.Exec(ctx, sharedListPut, arg.ListID, arg.Snapshot, arg.UpdatedAt)
+	return err
+}
+
+const sharedListSnapshot = `-- name: SharedListSnapshot :one
+SELECT snapshot FROM shared_lists WHERE list_id = $1
+`
+
+func (q *Queries) SharedListSnapshot(ctx context.Context, listID uuid.UUID) (json.RawMessage, error) {
+	row := q.db.QueryRow(ctx, sharedListSnapshot, listID)
+	var snapshot json.RawMessage
+	err := row.Scan(&snapshot)
+	return snapshot, err
 }

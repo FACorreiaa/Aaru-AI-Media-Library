@@ -38,7 +38,7 @@ func registerWorkers() {
 		Help: "Unix time of each worker's last pass that ended without an error.",
 	}, []string{"worker"})
 	refreshFailure = counter("aaru_catalog_refresh_failures_total",
-		"Catalog refresh lookups that failed, by step (episodes, genres, page_counts).", "step")
+		"Catalog refresh lookups that failed, by step (episodes, genres, page_counts, manga_status, adult_marks).", "step")
 	Registry.MustRegister(workerSuccess, queueCollector{})
 }
 

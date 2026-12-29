@@ -261,11 +261,16 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/shares`.
     /// - Remark: Generated from `#/paths//v1/shares/post(createShare)`.
     func createShare(_ input: Operations.CreateShare.Input) async throws -> Operations.CreateShare.Output
-    /// What a share link shows, signed in or not. Unauthenticated. The content shows to anyone; who sent it and the note show only to the sender and their friends, never across a block. 404 for an unknown code.
+    /// What a share link shows, signed in or not (a roadmap's link too, SHR-003). Unauthenticated. The content shows to anyone; who sent it and the note show only to the sender and their friends, never across a block. 404 for an unknown code.
     ///
     /// - Remark: HTTP `GET /v1/shares/{code}`.
     /// - Remark: Generated from `#/paths//v1/shares/{code}/get(getSharePreview)`.
     func getSharePreview(_ input: Operations.GetSharePreview.Input) async throws -> Operations.GetSharePreview.Output
+    /// "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap's.
+    ///
+    /// - Remark: HTTP `POST /v1/shares/{code}/plan`.
+    /// - Remark: Generated from `#/paths//v1/shares/{code}/plan/post(planSharedRoadmap)`.
+    func planSharedRoadmap(_ input: Operations.PlanSharedRoadmap.Input) async throws -> Operations.PlanSharedRoadmap.Output
     /// Report a user to Aaru. The user is not told.
     ///
     /// - Remark: HTTP `POST /v1/social/reports`.
@@ -937,6 +942,21 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/lists/{id}/graph`.
     /// - Remark: Generated from `#/paths//v1/lists/{id}/graph/get(getListGraph)`.
     func getListGraph(_ input: Operations.GetListGraph.Input) async throws -> Operations.GetListGraph.Output
+    /// The list's public link, when it has one (SHR-003).
+    ///
+    /// - Remark: HTTP `GET /v1/lists/{id}/share`.
+    /// - Remark: Generated from `#/paths//v1/lists/{id}/share/get(getListShare)`.
+    func getListShare(_ input: Operations.GetListShare.Input) async throws -> Operations.GetListShare.Output
+    /// Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, that Aaru has not checked yet or could not find are left out and counted.
+    ///
+    /// - Remark: HTTP `PUT /v1/lists/{id}/share`.
+    /// - Remark: Generated from `#/paths//v1/lists/{id}/share/put(shareList)`.
+    func shareList(_ input: Operations.ShareList.Input) async throws -> Operations.ShareList.Output
+    /// Stop sharing. The link answers 404 from now on, and sharing again makes a new address.
+    ///
+    /// - Remark: HTTP `DELETE /v1/lists/{id}/share`.
+    /// - Remark: Generated from `#/paths//v1/lists/{id}/share/delete(stopSharingList)`.
+    func stopSharingList(_ input: Operations.StopSharingList.Input) async throws -> Operations.StopSharingList.Output
     /// Add a title to a list. It need not be in the library.
     ///
     /// - Remark: HTTP `POST /v1/lists/{id}/items`.
@@ -1750,7 +1770,7 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// What a share link shows, signed in or not. Unauthenticated. The content shows to anyone; who sent it and the note show only to the sender and their friends, never across a block. 404 for an unknown code.
+    /// What a share link shows, signed in or not (a roadmap's link too, SHR-003). Unauthenticated. The content shows to anyone; who sent it and the note show only to the sender and their friends, never across a block. 404 for an unknown code.
     ///
     /// - Remark: HTTP `GET /v1/shares/{code}`.
     /// - Remark: Generated from `#/paths//v1/shares/{code}/get(getSharePreview)`.
@@ -1759,6 +1779,19 @@ extension APIProtocol {
         headers: Operations.GetSharePreview.Input.Headers = .init()
     ) async throws -> Operations.GetSharePreview.Output {
         try await getSharePreview(Operations.GetSharePreview.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap's.
+    ///
+    /// - Remark: HTTP `POST /v1/shares/{code}/plan`.
+    /// - Remark: Generated from `#/paths//v1/shares/{code}/plan/post(planSharedRoadmap)`.
+    public func planSharedRoadmap(
+        path: Operations.PlanSharedRoadmap.Input.Path,
+        headers: Operations.PlanSharedRoadmap.Input.Headers = .init()
+    ) async throws -> Operations.PlanSharedRoadmap.Output {
+        try await planSharedRoadmap(Operations.PlanSharedRoadmap.Input(
             path: path,
             headers: headers
         ))
@@ -3436,6 +3469,45 @@ extension APIProtocol {
         headers: Operations.GetListGraph.Input.Headers = .init()
     ) async throws -> Operations.GetListGraph.Output {
         try await getListGraph(Operations.GetListGraph.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// The list's public link, when it has one (SHR-003).
+    ///
+    /// - Remark: HTTP `GET /v1/lists/{id}/share`.
+    /// - Remark: Generated from `#/paths//v1/lists/{id}/share/get(getListShare)`.
+    public func getListShare(
+        path: Operations.GetListShare.Input.Path,
+        headers: Operations.GetListShare.Input.Headers = .init()
+    ) async throws -> Operations.GetListShare.Output {
+        try await getListShare(Operations.GetListShare.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, that Aaru has not checked yet or could not find are left out and counted.
+    ///
+    /// - Remark: HTTP `PUT /v1/lists/{id}/share`.
+    /// - Remark: Generated from `#/paths//v1/lists/{id}/share/put(shareList)`.
+    public func shareList(
+        path: Operations.ShareList.Input.Path,
+        headers: Operations.ShareList.Input.Headers = .init()
+    ) async throws -> Operations.ShareList.Output {
+        try await shareList(Operations.ShareList.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Stop sharing. The link answers 404 from now on, and sharing again makes a new address.
+    ///
+    /// - Remark: HTTP `DELETE /v1/lists/{id}/share`.
+    /// - Remark: Generated from `#/paths//v1/lists/{id}/share/delete(stopSharingList)`.
+    public func stopSharingList(
+        path: Operations.StopSharingList.Input.Path,
+        headers: Operations.StopSharingList.Input.Headers = .init()
+    ) async throws -> Operations.StopSharingList.Output {
+        try await stopSharingList(Operations.StopSharingList.Input(
             path: path,
             headers: headers
         ))
@@ -8003,11 +8075,14 @@ public enum Components {
                 case relationship
             }
         }
+        /// `list` is a roadmap (SHR-003), shared with `PUT /v1/lists/{id}/share` and never as a target here.
+        ///
         /// - Remark: Generated from `#/components/schemas/ShareKind`.
         @frozen public enum ShareKind: String, Codable, Hashable, Sendable, CaseIterable {
             case title = "title"
             case sportEvent = "sport_event"
             case concert = "concert"
+            case list = "list"
         }
         /// - Remark: Generated from `#/components/schemas/ShareTargetInput`.
         public struct ShareTargetInput: Codable, Hashable, Sendable {
@@ -8125,6 +8200,8 @@ public enum Components {
             public var sportEvent: Components.Schemas.SportEvent?
             /// - Remark: Generated from `#/components/schemas/SharePreview/concert`.
             public var concert: Components.Schemas.Concert?
+            /// - Remark: Generated from `#/components/schemas/SharePreview/list`.
+            public var list: Components.Schemas.SharedRoadmap?
             /// - Remark: Generated from `#/components/schemas/SharePreview/from`.
             public var from: Components.Schemas.ShareSender?
             /// The signed-in viewer's own item for a shared title, when they have it.
@@ -8141,6 +8218,7 @@ public enum Components {
             ///   - title:
             ///   - sportEvent:
             ///   - concert:
+            ///   - list:
             ///   - from:
             ///   - libraryItemId: The signed-in viewer's own item for a shared title, when they have it.
             ///   - status:
@@ -8150,6 +8228,7 @@ public enum Components {
                 title: Components.Schemas.TitleDetail? = nil,
                 sportEvent: Components.Schemas.SportEvent? = nil,
                 concert: Components.Schemas.Concert? = nil,
+                list: Components.Schemas.SharedRoadmap? = nil,
                 from: Components.Schemas.ShareSender? = nil,
                 libraryItemId: Swift.String? = nil,
                 status: Components.Schemas.LibraryStatus? = nil
@@ -8159,6 +8238,7 @@ public enum Components {
                 self.title = title
                 self.sportEvent = sportEvent
                 self.concert = concert
+                self.list = list
                 self.from = from
                 self.libraryItemId = libraryItemId
                 self.status = status
@@ -8169,9 +8249,171 @@ public enum Components {
                 case title
                 case sportEvent
                 case concert
+                case list
                 case from
                 case libraryItemId
                 case status
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ListShareState`.
+        public struct ListShareState: Codable, Hashable, Sendable {
+            /// Absent while the list is not shared.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ListShareState/link`.
+            public var link: Components.Schemas.ListShare?
+            /// Creates a new `ListShareState`.
+            ///
+            /// - Parameters:
+            ///   - link: Absent while the list is not shared.
+            public init(link: Components.Schemas.ListShare? = nil) {
+                self.link = link
+            }
+            public enum CodingKeys: String, CodingKey {
+                case link
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ListShare`.
+        public struct ListShare: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ListShare/code`.
+            public var code: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ListShare/url`.
+            public var url: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ListShare/updatedAt`.
+            public var updatedAt: Foundation.Date
+            /// False when the list has changed since; the link still shows the older copy.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ListShare/current`.
+            public var current: Swift.Bool
+            /// Titles of the list as it is now that a public page never shows: marked adult by their provider, or not found in the catalog.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ListShare/leftOut`.
+            public var leftOut: Swift.Int
+            /// Titles not shown yet because Aaru is still asking their provider; the link can be updated in a few minutes.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ListShare/unchecked`.
+            public var unchecked: Swift.Int
+            /// Creates a new `ListShare`.
+            ///
+            /// - Parameters:
+            ///   - code:
+            ///   - url:
+            ///   - updatedAt:
+            ///   - current: False when the list has changed since; the link still shows the older copy.
+            ///   - leftOut: Titles of the list as it is now that a public page never shows: marked adult by their provider, or not found in the catalog.
+            ///   - unchecked: Titles not shown yet because Aaru is still asking their provider; the link can be updated in a few minutes.
+            public init(
+                code: Swift.String,
+                url: Swift.String,
+                updatedAt: Foundation.Date,
+                current: Swift.Bool,
+                leftOut: Swift.Int,
+                unchecked: Swift.Int
+            ) {
+                self.code = code
+                self.url = url
+                self.updatedAt = updatedAt
+                self.current = current
+                self.leftOut = leftOut
+                self.unchecked = unchecked
+            }
+            public enum CodingKeys: String, CodingKey {
+                case code
+                case url
+                case updatedAt
+                case current
+                case leftOut
+                case unchecked
+            }
+        }
+        /// The copy of a roadmap a link shows (SHR-003). Nothing about whose it is.
+        ///
+        /// - Remark: Generated from `#/components/schemas/SharedRoadmap`.
+        public struct SharedRoadmap: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SharedRoadmap/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SharedRoadmap/steps`.
+            public var steps: [Components.Schemas.SharedRoadmapStep]
+            /// Creates a new `SharedRoadmap`.
+            ///
+            /// - Parameters:
+            ///   - name:
+            ///   - steps:
+            public init(
+                name: Swift.String,
+                steps: [Components.Schemas.SharedRoadmapStep]
+            ) {
+                self.name = name
+                self.steps = steps
+            }
+            public enum CodingKeys: String, CodingKey {
+                case name
+                case steps
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SharedRoadmapStep`.
+        public struct SharedRoadmapStep: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SharedRoadmapStep/heading`.
+            public var heading: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SharedRoadmapStep/note`.
+            public var note: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SharedRoadmapStep/items`.
+            public var items: [Components.Schemas.SharedRoadmapItem]
+            /// Creates a new `SharedRoadmapStep`.
+            ///
+            /// - Parameters:
+            ///   - heading:
+            ///   - note:
+            ///   - items:
+            public init(
+                heading: Swift.String,
+                note: Swift.String? = nil,
+                items: [Components.Schemas.SharedRoadmapItem]
+            ) {
+                self.heading = heading
+                self.note = note
+                self.items = items
+            }
+            public enum CodingKeys: String, CodingKey {
+                case heading
+                case note
+                case items
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SharedRoadmapItem`.
+        public struct SharedRoadmapItem: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SharedRoadmapItem/title`.
+            public var title: Components.Schemas.TitleSummary
+            /// - Remark: Generated from `#/components/schemas/SharedRoadmapItem/note`.
+            public var note: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SharedRoadmapItem/optional`.
+            public var optional: Swift.Bool?
+            /// Titles with the same pair are read or watched side by side.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SharedRoadmapItem/pair`.
+            public var pair: Swift.Int?
+            /// Creates a new `SharedRoadmapItem`.
+            ///
+            /// - Parameters:
+            ///   - title:
+            ///   - note:
+            ///   - optional:
+            ///   - pair: Titles with the same pair are read or watched side by side.
+            public init(
+                title: Components.Schemas.TitleSummary,
+                note: Swift.String? = nil,
+                optional: Swift.Bool? = nil,
+                pair: Swift.Int? = nil
+            ) {
+                self.title = title
+                self.note = note
+                self.optional = optional
+                self.pair = pair
+            }
+            public enum CodingKeys: String, CodingKey {
+                case title
+                case note
+                case optional
+                case pair
             }
         }
         /// - Remark: Generated from `#/components/schemas/InviteRedeem`.
@@ -24090,7 +24332,7 @@ public enum Operations {
             }
         }
     }
-    /// What a share link shows, signed in or not. Unauthenticated. The content shows to anyone; who sent it and the note show only to the sender and their friends, never across a block. 404 for an unknown code.
+    /// What a share link shows, signed in or not (a roadmap's link too, SHR-003). Unauthenticated. The content shows to anyone; who sent it and the note show only to the sender and their friends, never across a block. 404 for an unknown code.
     ///
     /// - Remark: HTTP `GET /v1/shares/{code}`.
     /// - Remark: Generated from `#/paths//v1/shares/{code}/get(getSharePreview)`.
@@ -24190,6 +24432,153 @@ public enum Operations {
             /// Any error, in the shared shape.
             ///
             /// - Remark: Generated from `#/paths//v1/shares/{code}/get(getSharePreview)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap's.
+    ///
+    /// - Remark: HTTP `POST /v1/shares/{code}/plan`.
+    /// - Remark: Generated from `#/paths//v1/shares/{code}/plan/post(planSharedRoadmap)`.
+    public enum PlanSharedRoadmap {
+        public static let id: Swift.String = "planSharedRoadmap"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/shares/{code}/plan/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/shares/{code}/plan/POST/path/code`.
+                public var code: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - code:
+                public init(code: Swift.String) {
+                    self.code = code
+                }
+            }
+            public var path: Operations.PlanSharedRoadmap.Input.Path
+            /// - Remark: Generated from `#/paths/v1/shares/{code}/plan/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PlanSharedRoadmap.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PlanSharedRoadmap.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.PlanSharedRoadmap.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.PlanSharedRoadmap.Input.Path,
+                headers: Operations.PlanSharedRoadmap.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Accepted: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/shares/{code}/plan/POST/responses/202/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/shares/{code}/plan/POST/responses/202/content/application\/json`.
+                    case json(Components.Schemas.ImportJob)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ImportJob {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.PlanSharedRoadmap.Output.Accepted.Body
+                /// Creates a new `Accepted`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.PlanSharedRoadmap.Output.Accepted.Body) {
+                    self.body = body
+                }
+            }
+            /// Queued for review.
+            ///
+            /// - Remark: Generated from `#/paths//v1/shares/{code}/plan/post(planSharedRoadmap)/responses/202`.
+            ///
+            /// HTTP response code: `202 accepted`.
+            case accepted(Operations.PlanSharedRoadmap.Output.Accepted)
+            /// The associated value of the enum case if `self` is `.accepted`.
+            ///
+            /// - Throws: An error if `self` is not `.accepted`.
+            /// - SeeAlso: `.accepted`.
+            public var accepted: Operations.PlanSharedRoadmap.Output.Accepted {
+                get throws {
+                    switch self {
+                    case let .accepted(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "accepted",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/shares/{code}/plan/post(planSharedRoadmap)/responses/default`.
             ///
             /// HTTP response code: `default`.
             case `default`(statusCode: Swift.Int, Components.Responses._Error)
@@ -43971,6 +44360,431 @@ public enum Operations {
             /// Any error, in the shared shape.
             ///
             /// - Remark: Generated from `#/paths//v1/lists/{id}/graph/get(getListGraph)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The list's public link, when it has one (SHR-003).
+    ///
+    /// - Remark: HTTP `GET /v1/lists/{id}/share`.
+    /// - Remark: Generated from `#/paths//v1/lists/{id}/share/get(getListShare)`.
+    public enum GetListShare {
+        public static let id: Swift.String = "getListShare"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/lists/{id}/share/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/lists/{id}/share/GET/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                public init(id: Swift.String) {
+                    self.id = id
+                }
+            }
+            public var path: Operations.GetListShare.Input.Path
+            /// - Remark: Generated from `#/paths/v1/lists/{id}/share/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetListShare.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetListShare.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetListShare.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.GetListShare.Input.Path,
+                headers: Operations.GetListShare.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/lists/{id}/share/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/lists/{id}/share/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.ListShareState)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ListShareState {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetListShare.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetListShare.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// OK.
+            ///
+            /// - Remark: Generated from `#/paths//v1/lists/{id}/share/get(getListShare)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetListShare.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetListShare.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/lists/{id}/share/get(getListShare)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, that Aaru has not checked yet or could not find are left out and counted.
+    ///
+    /// - Remark: HTTP `PUT /v1/lists/{id}/share`.
+    /// - Remark: Generated from `#/paths//v1/lists/{id}/share/put(shareList)`.
+    public enum ShareList {
+        public static let id: Swift.String = "shareList"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/lists/{id}/share/PUT/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/lists/{id}/share/PUT/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                public init(id: Swift.String) {
+                    self.id = id
+                }
+            }
+            public var path: Operations.ShareList.Input.Path
+            /// - Remark: Generated from `#/paths/v1/lists/{id}/share/PUT/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ShareList.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ShareList.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.ShareList.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.ShareList.Input.Path,
+                headers: Operations.ShareList.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/lists/{id}/share/PUT/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/lists/{id}/share/PUT/responses/200/content/application\/json`.
+                    case json(Components.Schemas.ListShare)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ListShare {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ShareList.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ShareList.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The link.
+            ///
+            /// - Remark: Generated from `#/paths//v1/lists/{id}/share/put(shareList)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ShareList.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.ShareList.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/lists/{id}/share/put(shareList)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Stop sharing. The link answers 404 from now on, and sharing again makes a new address.
+    ///
+    /// - Remark: HTTP `DELETE /v1/lists/{id}/share`.
+    /// - Remark: Generated from `#/paths//v1/lists/{id}/share/delete(stopSharingList)`.
+    public enum StopSharingList {
+        public static let id: Swift.String = "stopSharingList"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/lists/{id}/share/DELETE/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/lists/{id}/share/DELETE/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                public init(id: Swift.String) {
+                    self.id = id
+                }
+            }
+            public var path: Operations.StopSharingList.Input.Path
+            /// - Remark: Generated from `#/paths/v1/lists/{id}/share/DELETE/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StopSharingList.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StopSharingList.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.StopSharingList.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.StopSharingList.Input.Path,
+                headers: Operations.StopSharingList.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                public init() {}
+            }
+            /// Not shared.
+            ///
+            /// - Remark: Generated from `#/paths//v1/lists/{id}/share/delete(stopSharingList)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.StopSharingList.Output.NoContent)
+            /// Not shared.
+            ///
+            /// - Remark: Generated from `#/paths//v1/lists/{id}/share/delete(stopSharingList)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            public static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            public var noContent: Operations.StopSharingList.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/lists/{id}/share/delete(stopSharingList)/responses/default`.
             ///
             /// HTTP response code: `default`.
             case `default`(statusCode: Swift.Int, Components.Responses._Error)

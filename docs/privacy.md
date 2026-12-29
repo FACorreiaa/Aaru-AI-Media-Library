@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Last updated 24 December 2026._
+_Last updated 29 December 2026._
 
 Aaru is a private media library: what you watch and read, kept for you. This page says what
 Aaru stores, who else sees any of it, and how to delete it. If anything here stops matching
@@ -9,7 +9,8 @@ what Aaru does, this page changes first.
 ## The short version
 
 - Your library is **private**. There is no public profile and no feed, and your library is
-  never shared with other users. If you choose a handle, people who know it can send you a
+  never shared with other users. The one thing you can make public is a list with steps, by
+  making a link to it yourself (see "Shared lists"). If you choose a handle, people who know it can send you a
   friend request; friends see your handle, your name and your photo if you add one, and your
   email only if you choose to share it. Nothing else.
 - **Group chats are not end-to-end encrypted.** Messages in a group are stored readable on
@@ -123,12 +124,12 @@ reports in the database. Deleting your account removes all of it; a report someo
 but no longer points to you.
 
 **Words Aaru refuses.** When you write something another person can read (a Board post or comment,
-a group message, a group or channel name or topic, a note on a recommendation or a share link, your
-name or your handle), Aaru's own server checks it against a short list of words before saving it.
+a group message, a group or channel name or topic, a note on a recommendation or a share link, a
+list you make a public link to, your name or your handle), Aaru's own server checks it against a short list of words before saving it.
 The text is not sent to anyone else for this, and no AI reads it for this. If it is refused,
 nothing is saved and the text is not logged: Aaru adds one to a count for the kind of place
-(a post, a message, a name), never the text or your account id. Your notes, your lists and your chats
-with Aaru are not checked.
+(a post, a message, a name), never the text or your account id. Your notes, the lists you
+haven't shared and your chats with Aaru are not checked.
 
 **What your friends see.** Your friends, and only your friends, see what you are watching, what
 you finished and when, your ratings, the last episode you ticked, and which titles you both have.
@@ -160,6 +161,14 @@ match or concert: never your name, your handle, your note or anything from your 
 signed-in friend of yours (and you) also sees that you sent it and your note; someone you blocked,
 or who blocked you, never does. A link keeps working after you delete your account: deleting it
 removes your name and note from every link you made and leaves only what each one points to.
+
+**Shared lists.** You can make a public link to a list that has steps. Aaru then keeps a copy of the
+list's name, its steps, the notes written in them and its titles, and anyone holding the link sees
+that copy. Titles Aaru couldn't find, and titles marked adult, are not in it. They never see your statuses, your ratings, your own notes on a title, or your name; a
+signed-in friend of yours also sees that you shared it, as with any share link. Changes you make to
+the list later stay private until you update the link. Someone who saves the list gets their own
+copy, which stays theirs. You can stop sharing at any time. That, deleting the list or deleting your
+account ends the link and deletes the copy it showed.
 
 **Limits on the website.** When you open a share or invite link, or ask for a sign-in email, on the
 website, it passes your IP address to Aaru's server, so the server can limit how often one address
@@ -323,11 +332,11 @@ group was created, a friend was added, an agent's request was approved or declin
 strip showed something today, one of its picks was started within six hours, or you answered a
 pick with "not tonight" or "not for me", a capture was sent (as text, a link or a picture) and its
 plan approved or discarded, Aaru Plus was bought
-(and which plan), a share link was made or opened (and whether it points to a title, a match or
-a concert), or you asked Aaru something from the owl (a count only, with no text of the question
+(and which plan), a share link was made or opened (and whether it points to a title, a match,
+a concert or a list), someone began saving a list you shared (and whether their account was new), or you asked Aaru something from the owl (a count only, with no text of the question
 or the reply), and that you opened Aaru that day and in which app (iPhone or iPad, Mac, web or
 Android): at most once a day for each, never what you opened or for how long. A share link's
-events carry the sender's random id, never the id of whoever opened it. Each event
+events carry the sender's random id, never the id of whoever opened or saved it. Each event
 carries only those words and your account's random id, never a title, a name, an email, text or
 your IP address, and no profile is built from them. They go to PostHog, from Aaru's server. The
 apps and the website send nothing to PostHog themselves; they only tell Aaru's server that they
