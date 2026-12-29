@@ -23,12 +23,9 @@ struct HomeScreen: View {
     @State var model: HomeModel
     @State var recap: RecapPeriod?
     @State var listTarget: CatalogHit?
-    /// A capture just sent from the composer (AG-006): its review opens over Home.
-    @State var openedCapture: ImportJob?
-    /// A Now page (APP-018), from Continue watching's or the Reading row's "All N".
-    @State var nowPage: NowGroupRoute?
-    /// Home's stack: a title opened from a card or from an airing's sheet.
-    @State var path: [String] = []
+    /// Home's stack: a title, a Now page (APP-018), a list, or the review of a capture just sent
+    /// from the composer (AG-006).
+    @State var path = NavigationPath()
     /// Home's own width: a narrow regular window (iPad at 2/3, a small Mac window) takes the
     /// phone's single column, since the 340pt side column would squeeze the rows.
     @State private var width: CGFloat = 0
@@ -119,14 +116,10 @@ struct HomeScreen: View {
                     LibraryEntryDestination(id: id, api: api, library: library, lists: lists)
                 }
                 .catalogDestination(api: api, library: library, lists: lists)
-                .navigationDestination(item: $nowPage) { route in
+                .navigationDestination(for: NowGroupRoute.self) { route in
                     NowGroupView(route: route, library: library, api: api)
                 }
-                .navigationDestination(item: $openedCapture) { job in
-                    if let imports {
-                        ImportDetailView(id: job.id, imports: imports, library: library, lists: lists, api: api)
-                    }
-                }
+                .pageDestinations(api: api, library: library, lists: lists, imports: imports)
                 // Adds from Search and Discover land in the library; Home's rows come from other endpoints.
                 .onChange(of: library.revision) { Task { await model.shelfChanged() } }
                 // A request answered anywhere (a notification's sheet too) leaves "Waiting for you" (UX-082).

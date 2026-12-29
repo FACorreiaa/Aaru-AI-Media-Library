@@ -322,7 +322,7 @@ private extension ImportDetailView {
                     .font(.subheadline)
                     .foregroundStyle(Color(.muted))
             } else if job.state == .succeeded || job.state == .partial {
-                ImportSavedList(name: list, listID: detail?.listId, api: api, library: library, lists: lists)
+                ImportSavedList(name: list, listID: detail?.listId)
             }
         }
         rows(.unmatched, title: String(localized: "Not matched"))

@@ -42,6 +42,7 @@ struct SettingsView: View {
             .navigationDestination(for: SettingsRoute.self) { route in
                 SettingsRouteView(route: route, context: context) { router.settingsPath.append($0) }
             }
+            .pageDestinations(api: context.api, library: context.library, lists: context.lists)
             .toolbar {
                 if showsDone {
                     ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }

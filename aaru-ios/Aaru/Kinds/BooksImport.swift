@@ -7,7 +7,6 @@ struct BooksTop: View {
     let api: Client?
     let imports: ImportsModel?
     let library: LibraryModel
-    let lists: ListsModel
     /// A capture was taken: the page opens its review.
     let onStarted: (ImportJob) -> Void
 
@@ -23,9 +22,7 @@ struct BooksTop: View {
                 if !waiting.isEmpty {
                     VStack(spacing: 12) {
                         ForEach(waiting, id: \.id) { job in
-                            NavigationLink {
-                                ImportDetailView(id: job.id, imports: imports, library: library, lists: lists, api: api)
-                            } label: {
+                            NavigationLink(value: ImportRoute(id: job.id)) {
                                 CaptureCard(job: job)
                             }
                             .buttonStyle(.plain)
@@ -135,10 +132,8 @@ struct BooksYearStrip: View {
 struct BooksImportPresenter: ViewModifier {
     /// Nil on Manga and Music, which have no import box.
     let imports: ImportsModel?
-    let api: Client?
     let library: LibraryModel
-    let lists: ListsModel
-    @Binding var opened: ImportJob?
+    let onOpen: (ImportRoute) -> Void
 
     @State private var showsSheet = false
     @State private var startedInSheet: ImportJob?
@@ -152,11 +147,6 @@ struct BooksImportPresenter: ViewModifier {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Import books", systemImage: "plus") { showsSheet = true }
                     }
-                }
-            }
-            .navigationDestination(item: $opened) { job in
-                if let imports {
-                    ImportDetailView(id: job.id, imports: imports, library: library, lists: lists, api: api)
                 }
             }
             .sheet(isPresented: $showsSheet, onDismiss: afterSheet) {
@@ -196,7 +186,7 @@ struct BooksImportPresenter: ViewModifier {
     private func afterSheet() {
         if let job = startedInSheet {
             startedInSheet = nil
-            opened = job
+            onOpen(ImportRoute(id: job.id))
         }
         if goodreadsNext {
             goodreadsNext = false

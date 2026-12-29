@@ -37,7 +37,7 @@
         let page: SettingsPage
         let context: SettingsContext
         @Environment(AppRouter.self) private var router
-        @State private var path: [SettingsRoute] = []
+        @State private var path = NavigationPath()
 
         var body: some View {
             NavigationStack(path: $path) {
@@ -45,11 +45,12 @@
                     .navigationDestination(for: SettingsRoute.self) { route in
                         SettingsRouteView(route: route, context: context) { path.append($0) }
                     }
+                    .pageDestinations(api: context.api, library: context.library, lists: context.lists)
             }
             .onChange(of: router.showsHistoryPane, initial: true) { _, shows in
                 guard shows, page == .data else { return }
                 router.showsHistoryPane = false
-                path = [.history]
+                path = NavigationPath([SettingsRoute.history])
             }
         }
     }

@@ -11,9 +11,13 @@ struct KindScreen: View {
     let discover: DiscoverModel
     var imports: ImportsModel?
 
+    @State private var path = NavigationPath()
+
     var body: some View {
-        NavigationStack {
-            KindContent(kind: kind, api: api, library: library, lists: lists, discover: discover, imports: imports)
+        NavigationStack(path: $path) {
+            KindContent(
+                kind: kind, api: api, library: library, lists: lists, discover: discover, imports: imports
+            ) { path.append($0) }
         }
     }
 }
@@ -31,12 +35,12 @@ struct KindContent: View {
     let discover: DiscoverModel
     /// Books' import box (BOOK-002). Nil in previews.
     let imports: ImportsModel?
+    /// Books: pushes a capture's review on the stack that holds this page.
+    let onOpenImport: (ImportRoute) -> Void
 
     /// Music only: Concerts, moved here from Discover.
     @State private var concerts: ConcertsModel
     @State private var listTarget: CatalogHit?
-    /// Books: the capture whose review is open.
-    @State private var openedCapture: ImportJob?
     @Environment(AppRouter.self) private var router
     @Environment(\.dynamicTypeSize) private var dynamicType
 
@@ -51,7 +55,7 @@ struct KindContent: View {
 
     init(
         kind: MediaKind, api: Client?, library: LibraryModel, lists: ListsModel, discover: DiscoverModel,
-        imports: ImportsModel? = nil
+        imports: ImportsModel? = nil, onOpenImport: @escaping (ImportRoute) -> Void = { _ in }
     ) {
         self.kind = kind
         self.api = api
@@ -59,6 +63,7 @@ struct KindContent: View {
         self.lists = lists
         self.discover = discover
         self.imports = imports
+        self.onOpenImport = onOpenImport
         _concerts = State(initialValue: ConcertsModel(api: api))
     }
 
@@ -106,7 +111,7 @@ struct KindContent: View {
             }
             .assistantButton()
             .modifier(BooksImportPresenter(
-                imports: kind == .book ? imports : nil, api: api, library: library, lists: lists, opened: $openedCapture
+                imports: kind == .book ? imports : nil, library: library, onOpen: onOpenImport
             ))
             .task { await discover.loadIfNeeded() }
             .task {
@@ -125,6 +130,7 @@ struct KindContent: View {
                 LibraryEntryDestination(id: id, api: api, library: library, lists: lists)
             }
             .catalogDestination(api: api, library: library, lists: lists)
+            .pageDestinations(api: api, library: library, lists: lists, imports: imports)
             .sheet(item: $listTarget) { hit in
                 ListPickerSheet(
                     ref: .init(_type: hit._type, ids: hit.ids, title: hit.title, year: hit.year),
@@ -177,7 +183,9 @@ struct KindContent: View {
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: AaruSpace.section) {
                 if kind == .book {
-                    BooksTop(api: api, imports: imports, library: library, lists: lists) { openedCapture = $0 }
+                    BooksTop(api: api, imports: imports, library: library) {
+                        onOpenImport(ImportRoute(id: $0.id))
+                    }
                 }
                 KindShelf(kind: kind, library: library, compact: compact) { status in
                     router.showLibrary(LibraryFilter(kind: kind, status: status))

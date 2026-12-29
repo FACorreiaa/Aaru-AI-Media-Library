@@ -15,7 +15,7 @@ struct HistoryStep: View {
     let onSkip: () -> Void
     let onContinue: () -> Void
 
-    @State private var path: [SettingsRoute]
+    @State private var path: NavigationPath
 
     /// `opening` is an import to show first: the one the first screen led back to.
     init(
@@ -31,7 +31,7 @@ struct HistoryStep: View {
         self.onBack = onBack
         self.onSkip = onSkip
         self.onContinue = onContinue
-        _path = State(initialValue: opening.map { [.job($0)] } ?? [])
+        _path = State(initialValue: opening.map { NavigationPath([SettingsRoute.job($0)]) } ?? NavigationPath())
     }
 
     private var progress: ImportProgress {
@@ -40,7 +40,7 @@ struct HistoryStep: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ImportPage(imports: imports) { path.append(.job($0)) }
+            ImportPage(imports: imports) { path.append(SettingsRoute.job($0)) }
                 .toolbar {
                     ToolbarItem(placement: .navigation) {
                         Button("Back", systemImage: "chevron.backward", action: onBack)
@@ -55,6 +55,7 @@ struct HistoryStep: View {
                             .toolbar { skipItem }
                     }
                 }
+                .pageDestinations(api: api, library: library, lists: lists)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
         // The list shows each job's state; while one matches with no plan open, it is read again.

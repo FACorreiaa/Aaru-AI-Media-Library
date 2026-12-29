@@ -11,6 +11,13 @@ struct LibraryFilter: Equatable {
     }
 }
 
+/// The pages Library pushes. iPhone reaches Lists from here, since it has no tab there.
+enum LibraryPage: Hashable {
+    case lists
+    case insights
+    case worlds
+}
+
 /// APP-003: the library. Filter by kind and status, poster grid or rows, readable offline. On
 /// iPhone it is also the way into Lists, which has no tab there (DESIGN.md §18). LIB-005: a
 /// filter over every title by name, and 20 at a time with more on scroll.
@@ -25,8 +32,6 @@ struct LibraryView: View {
         @Environment(\.horizontalSizeClass) private var sizeClass
     #endif
     @AppStorage("library.layout") private var layout = LibraryLayout.grid
-    @State private var showsInsights = false
-    @State private var showsWorlds = false
     @State private var recap: RecapPeriod?
     /// The row whose "Add to list…" was chosen.
     @State private var listTarget: LibraryRow?
@@ -53,7 +58,7 @@ struct LibraryView: View {
 
     var body: some View {
         @Bindable var router = router
-        NavigationStack {
+        NavigationStack(path: $router.libraryPath) {
             content
                 .navigationTitle("Library")
                 .safeAreaInset(edge: .top, spacing: 0) {
@@ -81,12 +86,13 @@ struct LibraryView: View {
                 .navigationDestination(for: NowGroupRoute.self) { route in
                     NowGroupView(route: route, library: library, api: api)
                 }
-                .navigationDestination(isPresented: $router.showsListsInLibrary) {
-                    ListsView(lists: lists, library: library, api: api)
-                        .assistantButton()
+                .navigationDestination(for: LibraryPage.self) { page in
+                    switch page {
+                    case .lists: ListsView(lists: lists, library: library, api: api).assistantButton()
+                    case .insights: InsightsView(api: api, library: library)
+                    case .worlds: WorldsView(api: api)
+                    }
                 }
-                .navigationDestination(isPresented: $showsInsights) { InsightsView(api: api, library: library) }
-                .navigationDestination(isPresented: $showsWorlds) { WorldsView(api: api) }
                 .sheet(item: $listTarget) { row in
                     if let entry = library.entry(row.id) {
                         ListPickerSheet(
@@ -234,8 +240,10 @@ struct LibraryView: View {
                     Label("Rows", systemImage: "list.bullet").tag(LibraryLayout.list)
                 }
                 Divider()
-                Button("Worlds", systemImage: "point.3.filled.connected.trianglepath.dotted") { showsWorlds = true }
-                Button("Insights", systemImage: "chart.bar") { showsInsights = true }
+                Button("Worlds", systemImage: "point.3.filled.connected.trianglepath.dotted") {
+                    router.libraryPath.append(LibraryPage.worlds)
+                }
+                Button("Insights", systemImage: "chart.bar") { router.libraryPath.append(LibraryPage.insights) }
                 // Listens is a view of the Music page (NAV-002).
                 Button("Listens", systemImage: "music.note.list") { router.showListens() }
                 Menu("Recaps", systemImage: "sparkles") {
