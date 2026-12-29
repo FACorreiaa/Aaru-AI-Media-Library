@@ -8,7 +8,11 @@ import type { components } from '../api/schema'
 // only what the API sent; the sender and note come from `from`, which only friends get.
 
 export type SharePreview = components['schemas']['SharePreview']
-export type ShareTarget = components['schemas']['ShareTargetInput']
+/** What `POST /v1/shares` takes. A list is shared from the list itself (SHR-003), never as a target. */
+export type ShareTarget = Omit<
+  components['schemas']['ShareTargetInput'],
+  'kind'
+> & { kind: Exclude<components['schemas']['ShareKind'], 'list'> }
 export type ShareLink = components['schemas']['ShareLink']
 
 export const DEFAULT_DESCRIPTION =

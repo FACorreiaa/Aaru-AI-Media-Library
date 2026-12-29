@@ -319,6 +319,11 @@ Use these words in code, APIs, and UI:
 - **Share link** — a public, reusable link (`aaruapp.com/s/{code}`) to one title, sport event or
   concert (SHR-002). Anyone can open it; only the sender's friends see who sent it and the note.
   Not an Invite (no friendship) and not a Recommendation (no inbox)
+- **Shared roadmap** — a public link (`aaruapp.com/r/{code}`) to a copy of one list with steps
+  (SHR-003, owner 2026-12-29): its name, steps, notes and titles, never a status, a rating or, except
+  to the owner's friends, whose it is. One link per list; edits stay private until the owner updates it;
+  it ends with the list or the account. Only lists with steps, at most 100 titles, and only titles
+  known not to be adult. "Track this in Aaru" makes a Capture to review, never a live copy
 - **Recommendation** — one title a user sends friends, with an optional note; it waits until the
   friend adds it to Plan to watch or dismisses it
 - **Reaction** — one of six emoji a friend leaves on an activity row (a person's title on one day)

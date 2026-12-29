@@ -225,6 +225,21 @@ func (q *Queries) DeleteAlbumTracks(ctx context.Context, titleID uuid.UUID) erro
 	return err
 }
 
+const fillAdultMark = `-- name: FillAdultMark :exec
+UPDATE titles SET adult = coalesce($1, adult), adult_attempted_at = $2 WHERE id = $3
+`
+
+type FillAdultMarkParams struct {
+	Adult       *bool
+	AttemptedAt *time.Time
+	ID          uuid.UUID
+}
+
+func (q *Queries) FillAdultMark(ctx context.Context, arg FillAdultMarkParams) error {
+	_, err := q.db.Exec(ctx, fillAdultMark, arg.Adult, arg.AttemptedAt, arg.ID)
+	return err
+}
+
 const fillGenres = `-- name: FillGenres :exec
 UPDATE titles
 SET genres = CASE WHEN genres = '{}' THEN $1::text[] ELSE genres END,
@@ -313,7 +328,7 @@ func (q *Queries) FillTitleIDs(ctx context.Context, arg FillTitleIDsParams) erro
 }
 
 const findTitle = `-- name: FindTitle :one
-SELECT id, type, title, original_title, year, synopsis, poster_url, tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, created_at, updated_at, is_anime, status, runtime_minutes, episodes_hydrated_at, backdrop_url, network, episodes_attempted_at, genres, genres_attempted_at, musicbrainz, byline, tracks_hydrated_at, artists_checked_at, page_count, page_count_attempted_at, chapter_count, volume_count, latest_season, status_checked_at FROM titles
+SELECT id, type, title, original_title, year, synopsis, poster_url, tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, created_at, updated_at, is_anime, status, runtime_minutes, episodes_hydrated_at, backdrop_url, network, episodes_attempted_at, genres, genres_attempted_at, musicbrainz, byline, tracks_hydrated_at, artists_checked_at, page_count, page_count_attempted_at, chapter_count, volume_count, latest_season, status_checked_at, adult, adult_attempted_at FROM titles
 WHERE type = $1
   AND (tmdb = $2 OR imdb = $3 OR trakt = $4 OR tvdb = $5
        OR isbn = $6 OR open_library = $7 OR anilist = $8
@@ -390,6 +405,8 @@ func (q *Queries) FindTitle(ctx context.Context, arg FindTitleParams) (Title, er
 		&i.VolumeCount,
 		&i.LatestSeason,
 		&i.StatusCheckedAt,
+		&i.Adult,
+		&i.AdultAttemptedAt,
 	)
 	return i, err
 }
@@ -400,12 +417,12 @@ INSERT INTO titles (
     id, type, title, original_title, year, synopsis, poster_url, backdrop_url, network, byline,
     page_count, chapter_count, volume_count,
     tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, musicbrainz,
-    is_anime, status, runtime_minutes, genres
+    is_anime, status, runtime_minutes, genres, adult
 ) VALUES (
     $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
     $11, $12, $13,
     $14, $15, $16, $17, $18, $19, $20, $21, $22, $23,
-    $24, $25, $26, $27::text[]
+    $24, $25, $26, $27::text[], false
 )
 `
 
@@ -441,6 +458,7 @@ type InsertTitleParams struct {
 
 // Catalog layer: titles, episodes, album tracks, anime mappings (PostgresCatalogStores*.swift).
 // `type` scopes tmdb and trakt (their unique indexes are per type).
+// Never an adult work: the resolver, the one caller, refuses those (CAT-023).
 func (q *Queries) InsertTitle(ctx context.Context, arg InsertTitleParams) error {
 	_, err := q.db.Exec(ctx, insertTitle,
 		arg.ID,
@@ -800,6 +818,35 @@ func (q *Queries) StampTracksHydrated(ctx context.Context, arg StampTracksHydrat
 	return err
 }
 
+const titleAdultMarks = `-- name: TitleAdultMarks :many
+SELECT id, adult FROM titles WHERE id = ANY($1::uuid[])
+`
+
+type TitleAdultMarksRow struct {
+	ID    uuid.UUID
+	Adult *bool
+}
+
+func (q *Queries) TitleAdultMarks(ctx context.Context, ids []uuid.UUID) ([]TitleAdultMarksRow, error) {
+	rows, err := q.db.Query(ctx, titleAdultMarks, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []TitleAdultMarksRow{}
+	for rows.Next() {
+		var i TitleAdultMarksRow
+		if err := rows.Scan(&i.ID, &i.Adult); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const titleAiring = `-- name: TitleAiring :many
 SELECT t.id, t.status, next.season, next.episode, next.name, next.airs_at, next.airs_at_exact
 FROM titles t
@@ -856,7 +903,7 @@ func (q *Queries) TitleAiring(ctx context.Context, arg TitleAiringParams) ([]Tit
 }
 
 const titleByID = `-- name: TitleByID :one
-SELECT id, type, title, original_title, year, synopsis, poster_url, tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, created_at, updated_at, is_anime, status, runtime_minutes, episodes_hydrated_at, backdrop_url, network, episodes_attempted_at, genres, genres_attempted_at, musicbrainz, byline, tracks_hydrated_at, artists_checked_at, page_count, page_count_attempted_at, chapter_count, volume_count, latest_season, status_checked_at FROM titles WHERE id = $1
+SELECT id, type, title, original_title, year, synopsis, poster_url, tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, created_at, updated_at, is_anime, status, runtime_minutes, episodes_hydrated_at, backdrop_url, network, episodes_attempted_at, genres, genres_attempted_at, musicbrainz, byline, tracks_hydrated_at, artists_checked_at, page_count, page_count_attempted_at, chapter_count, volume_count, latest_season, status_checked_at, adult, adult_attempted_at FROM titles WHERE id = $1
 `
 
 func (q *Queries) TitleByID(ctx context.Context, id uuid.UUID) (Title, error) {
@@ -900,6 +947,8 @@ func (q *Queries) TitleByID(ctx context.Context, id uuid.UUID) (Title, error) {
 		&i.VolumeCount,
 		&i.LatestSeason,
 		&i.StatusCheckedAt,
+		&i.Adult,
+		&i.AdultAttemptedAt,
 	)
 	return i, err
 }
@@ -916,7 +965,7 @@ func (q *Queries) TitleGenres(ctx context.Context, id uuid.UUID) ([]string, erro
 }
 
 const titlesByIDs = `-- name: TitlesByIDs :many
-SELECT id, type, title, original_title, year, synopsis, poster_url, tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, created_at, updated_at, is_anime, status, runtime_minutes, episodes_hydrated_at, backdrop_url, network, episodes_attempted_at, genres, genres_attempted_at, musicbrainz, byline, tracks_hydrated_at, artists_checked_at, page_count, page_count_attempted_at, chapter_count, volume_count, latest_season, status_checked_at FROM titles WHERE id = ANY($1::uuid[])
+SELECT id, type, title, original_title, year, synopsis, poster_url, tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, created_at, updated_at, is_anime, status, runtime_minutes, episodes_hydrated_at, backdrop_url, network, episodes_attempted_at, genres, genres_attempted_at, musicbrainz, byline, tracks_hydrated_at, artists_checked_at, page_count, page_count_attempted_at, chapter_count, volume_count, latest_season, status_checked_at, adult, adult_attempted_at FROM titles WHERE id = ANY($1::uuid[])
 `
 
 func (q *Queries) TitlesByIDs(ctx context.Context, ids []uuid.UUID) ([]Title, error) {
@@ -966,6 +1015,82 @@ func (q *Queries) TitlesByIDs(ctx context.Context, ids []uuid.UUID) ([]Title, er
 			&i.VolumeCount,
 			&i.LatestSeason,
 			&i.StatusCheckedAt,
+			&i.Adult,
+			&i.AdultAttemptedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const titlesMissingAdultMark = `-- name: TitlesMissingAdultMark :many
+SELECT t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count, t.latest_season, t.status_checked_at, t.adult, t.adult_attempted_at FROM titles t
+WHERE t.adult IS NULL AND (t.adult_attempted_at IS NULL OR t.adult_attempted_at < $1)
+  AND EXISTS (SELECT 1 FROM list_items li JOIN list_roadmaps r ON r.list_id = li.list_id WHERE li.title_id = t.id)
+ORDER BY t.adult_attempted_at NULLS FIRST, t.created_at, t.id
+LIMIT $2
+`
+
+type TitlesMissingAdultMarkParams struct {
+	RetryAfter *time.Time
+	Lim        int32
+}
+
+// SHR-003: titles on a roadmap whose provider was never asked whether it marks them adult.
+func (q *Queries) TitlesMissingAdultMark(ctx context.Context, arg TitlesMissingAdultMarkParams) ([]Title, error) {
+	rows, err := q.db.Query(ctx, titlesMissingAdultMark, arg.RetryAfter, arg.Lim)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Title{}
+	for rows.Next() {
+		var i Title
+		if err := rows.Scan(
+			&i.ID,
+			&i.Type,
+			&i.Title,
+			&i.OriginalTitle,
+			&i.Year,
+			&i.Synopsis,
+			&i.PosterUrl,
+			&i.Tmdb,
+			&i.Imdb,
+			&i.Trakt,
+			&i.Tvdb,
+			&i.Isbn,
+			&i.OpenLibrary,
+			&i.Anilist,
+			&i.Mal,
+			&i.Anidb,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.IsAnime,
+			&i.Status,
+			&i.RuntimeMinutes,
+			&i.EpisodesHydratedAt,
+			&i.BackdropUrl,
+			&i.Network,
+			&i.EpisodesAttemptedAt,
+			&i.Genres,
+			&i.GenresAttemptedAt,
+			&i.Musicbrainz,
+			&i.Byline,
+			&i.TracksHydratedAt,
+			&i.ArtistsCheckedAt,
+			&i.PageCount,
+			&i.PageCountAttemptedAt,
+			&i.ChapterCount,
+			&i.VolumeCount,
+			&i.LatestSeason,
+			&i.StatusCheckedAt,
+			&i.Adult,
+			&i.AdultAttemptedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -978,7 +1103,7 @@ func (q *Queries) TitlesByIDs(ctx context.Context, ids []uuid.UUID) ([]Title, er
 }
 
 const titlesMissingGenres = `-- name: TitlesMissingGenres :many
-SELECT t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count, t.latest_season, t.status_checked_at FROM titles t
+SELECT t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count, t.latest_season, t.status_checked_at, t.adult, t.adult_attempted_at FROM titles t
 WHERE t.type NOT IN ('book', 'album') AND t.genres = '{}'
   AND (t.genres_attempted_at IS NULL OR t.genres_attempted_at < $1)
   AND (EXISTS (SELECT 1 FROM library_items li WHERE li.title_id = t.id)
@@ -1040,6 +1165,8 @@ func (q *Queries) TitlesMissingGenres(ctx context.Context, arg TitlesMissingGenr
 			&i.VolumeCount,
 			&i.LatestSeason,
 			&i.StatusCheckedAt,
+			&i.Adult,
+			&i.AdultAttemptedAt,
 		); err != nil {
 			return nil, err
 		}

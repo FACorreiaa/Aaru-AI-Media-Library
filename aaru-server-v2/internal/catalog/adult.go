@@ -21,6 +21,9 @@ import "aaru-go-api/internal/core"
 // someone's library keeps refreshing. Resolver.resolveIDs is the one door a new `titles` row
 // comes through, and it refuses a record so marked with ErrAdult, which an import reports as an
 // unmatched row with AdultReason. Nothing already stored is removed.
+//
+// `titles.adult` keeps the provider's mark for a page anyone can open (SHR-003): a shared roadmap
+// shows only titles known not to be adult. Older rows are asked by Refresher.FillAdultMarks.
 
 // AdultReason is what an import row says when its title is an adult work.
 const AdultReason = "Adult titles are not in Aaru's catalog."

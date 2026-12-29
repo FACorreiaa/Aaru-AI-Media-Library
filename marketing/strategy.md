@@ -128,7 +128,7 @@ all of it.
 | Six kinds in one library | features §5 | manga and albums experimental |
 | Imports from ten-plus sources, reviewed before writing | features §1–2 | most sources never met a stranger's real export |
 | Undo for every write, including whole imports | features §3, §17 | rehearse before filming |
-| Private by default, no public surface at all | features §24, CLAUDE.md product rules | — |
+| Private by default; nothing is public unless you make a link to it | features §24, CLAUDE.md product rules | — |
 | Free export and statistics, promised permanently | landing FAQ | — |
 | Native Mac app | features §22 | confirm the Mac listing |
 | Ask Aaru with plans you approve | features §16–17 | experimental; never the headline |
@@ -200,7 +200,7 @@ the owner, not to make:
 |---|---|
 | "Another tracker." | The one that takes your history from all the others and lets you leave with it |
 | "Will the import wreck my data?" | Nothing writes until you approve the match table, and the import can be undone |
-| "Is it public?" | No. There is no public profile or feed |
+| "Is it public?" | No. There is no public profile or feed. You can make a link to one title or one list with steps, and end the list's link whenever you like |
 | "What will it cost?" | Free today; export, library and statistics will never sit behind a paywall |
 | "Is my data sent to an AI?" | Only if you say yes to AI data sharing, asked once; unanswered counts as no |
 | "Solo developer, will it last?" | Export is a CSV that imports back; you are never locked in |

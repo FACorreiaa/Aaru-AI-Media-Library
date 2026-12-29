@@ -20,9 +20,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * 
+ * `list` is a roadmap (SHR-003), shared with `PUT /v1/lists/{id}/share` and never as a target here.
  *
- * Values: title,sportEvent,concert
+ * Values: title,sportEvent,concert,list
  */
 @Serializable(with = ShareKind.Serializer::class)
 public enum class ShareKind(public val value: kotlin.String) {
@@ -35,6 +35,9 @@ public enum class ShareKind(public val value: kotlin.String) {
 
     @SerialName(value = "concert")
     concert("concert"),
+
+    @SerialName(value = "list")
+    list("list"),
 
     /** A value this version of the app does not know. Never sent. */
     unknown("unknown");

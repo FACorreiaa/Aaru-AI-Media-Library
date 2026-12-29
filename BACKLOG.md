@@ -34,6 +34,18 @@ library layer stay separate, external IDs stored whenever known, no second backe
 - **Anime is first-class from P1** (AniList catalog, `anilist`/`mal`/`anidb` external IDs).
 - DMs are **Signal-grade (libsignal)**. Licence and web support are OPEN — see DM-003, DM-004.
 
+## Decisions recorded 2026-12-29
+
+- **Growth first, money later (owner).** Users are still the owner's circle, so nothing new is sold.
+  Plus stays off sale until BUSINESS.md's three conditions are met. Statistics, export and the library
+  stay free.
+- **Roadmaps can be shared with anyone (owner, SHR-003).** The first library content with a public page,
+  and only by the person's own tap: a copy of a list with steps, without statuses, ratings or whose it
+  is. SHR-001 (any list, friends only) stays open beside it.
+- **Clubs wait for a test (owner).** A title channel with a weekly target is run by hand for four weeks
+  with 3 to 5 people and a show. It is built only if at least half reach the target in week three.
+- Design for both: `docs/superpowers/specs/2026-12-29-shared-roadmaps-and-clubs-design.md`.
+
 ## Decisions recorded 2026-12-28
 
 - **Playing a title makes it Watching (owner, 2026-12-28, SCR-012).** A film or show a player
@@ -1269,6 +1281,7 @@ account or a stranger that has not happened yet.
 | NAV-004 | Open | none | |
 | SHR-001 | Open | none | |
 | SHR-002 | Built, unverified | server #215 (promoted, infra #482); web #216; web visitor limits #217; iOS plan `docs/superpowers/plans/2026-10-28-share-links-03-ios.md` with the `/s/*` universal link | open a link from Messages on a TestFlight device; deploy the prod Worker (AASA) after that build is out |
+| SHR-003 | In progress | server: `shared_lists`, `titles.adult`, `internal/shares/roadmap.go`, `shared_list_test.go` | web page and dialog, Apple sheet, then the AASA `/r/*` line after the Apple build is out |
 | GAM-001 | Built, unverified | `points_events`, `PointsRules`, award/revoke in the library transaction, friend/room/listen/import hooks; GamificationTests; web `/app/achievements` + iOS `Achievements/` | owner judges design; TestFlight |
 | GAM-002 | Built, unverified | `Levels`, `GET /v1/me/progress`, `GET /v1/me/points`; GamificationTests; web `/app/achievements` + iOS `Achievements/` | owner judges design; TestFlight |
 | GAM-003 | Built, unverified | AaruCore `Streak` (travel grace), `check_ins`, `X-Timezone` (server + AaruAPI), milestone bonuses; StreakTests, GamificationTests; web + iOS streak strip | owner judges design; TestFlight |
@@ -4435,6 +4448,20 @@ a block. Web `/s/{code}` with "Add to my Aaru" through sign-in and back; the App
 **Done when:** a signed-out browser opens a shared film, match and concert and sees each; a
 friend sees who sent it and a stranger does not; signing up from the page lands the title in
 Plan to watch.
+
+### SHR-003 · Shareable roadmaps · M · owner, 2026-12-29
+**Needs:** GRAPH-003, SHR-002, IMP capture.
+A public link (`aaruapp.com/r/{code}`) to a list with steps. It shows a copy of the name, steps, notes
+and titles, never a status, a rating or, except to friends, whose it is. `PUT /v1/lists/{id}/share`
+makes or updates it at one address, `DELETE` ends it, and so does deleting the list or the account.
+"Track this in Aaru" (`POST /v1/shares/{code}/plan`) is a capture to review: approving makes the
+person's own list with the same steps, in one undoable action. At most 100 titles; the word filter reads
+all of it; titles marked adult or not yet asked about are left out and counted. Product events
+`share_created`, `share_opened` and `share_saved` (`new_account`), keyed by the owner of the list.
+Design: `docs/superpowers/specs/2026-12-29-shared-roadmaps-and-clubs-design.md`.
+
+**Done when:** a signed-out browser opens a shared roadmap and sees its steps; signing up from it lands
+on the review, and approving makes the list with the same steps; Stop sharing gives 404.
 
 ## P4 · Groups (pulled forward 2026-10-20)
 

@@ -787,10 +787,27 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** What a share link shows, signed in or not. Unauthenticated. The content shows to anyone; who sent it and the note show only to the sender and their friends, never across a block. 404 for an unknown code. */
+    /** What a share link shows, signed in or not (a roadmap's link too, SHR-003). Unauthenticated. The content shows to anyone; who sent it and the note show only to the sender and their friends, never across a block. 404 for an unknown code. */
     get: operations['getSharePreview']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/shares/{code}/plan': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** "Track this in Aaru" (SHR-003): the shared roadmap's titles, by exact ids and in its steps, as a capture to review. Approving adds what is not in the library to Plan to watch or read and makes a list with the same steps. Titles the roadmap could not find are not copied. Spends one capture, as any capture does; writes nothing to the library by itself. 404 for a link that is not a roadmap's. */
+    post: operations['planSharedRoadmap']
     delete?: never
     options?: never
     head?: never
@@ -2693,6 +2710,27 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/lists/{id}/share': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    /** The list's public link, when it has one (SHR-003). */
+    get: operations['getListShare']
+    /** Share a roadmap, or update its link (SHR-003). Anyone with the link sees a copy of the list's name, steps, notes and titles as they are now, never a status, a rating or whose it is; later edits show only after the next call, at the same address. Only a list with steps, of at most 100 titles (422). Titles the provider marks adult, or that Aaru has not checked yet, are left out and counted. */
+    put: operations['shareList']
+    post?: never
+    /** Stop sharing. The link answers 404 from now on, and sharing again makes a new address. */
+    delete: operations['stopSharingList']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/lists/{id}/items': {
     parameters: {
       query?: never
@@ -4341,8 +4379,11 @@ export interface components {
        */
       relationship?: 'none' | 'friend' | 'outgoing' | 'incoming' | 'self'
     }
-    /** @enum {string} */
-    ShareKind: 'title' | 'sport_event' | 'concert'
+    /**
+     * @description `list` is a roadmap (SHR-003), shared with `PUT /v1/lists/{id}/share` and never as a target here.
+     * @enum {string}
+     */
+    ShareKind: 'title' | 'sport_event' | 'concert' | 'list'
     ShareTargetInput: {
       kind: components['schemas']['ShareKind']
       ref?: components['schemas']['MediaRef']
@@ -4369,6 +4410,7 @@ export interface components {
       title?: components['schemas']['TitleDetail']
       sportEvent?: components['schemas']['SportEvent']
       concert?: components['schemas']['Concert']
+      list?: components['schemas']['SharedRoadmap']
       from?: components['schemas']['ShareSender']
       /**
        * Format: uuid
@@ -4376,6 +4418,39 @@ export interface components {
        */
       libraryItemId?: string
       status?: components['schemas']['LibraryStatus']
+    }
+    ListShareState: {
+      /** @description Absent while the list is not shared. */
+      link?: components['schemas']['ListShare']
+    }
+    ListShare: {
+      code: string
+      url: string
+      /** Format: date-time */
+      updatedAt: string
+      /** @description False when the list has changed since; the link still shows the older copy. */
+      current: boolean
+      /** @description Titles of the list as it is now that a public page does not show. */
+      leftOut: number
+    }
+    /** @description The copy of a roadmap a link shows (SHR-003). Nothing about whose it is. */
+    SharedRoadmap: {
+      name: string
+      steps: components['schemas']['SharedRoadmapStep'][]
+    }
+    SharedRoadmapStep: {
+      heading: string
+      note?: string
+      /** @description Titles Aaru could not find, as the plan wrote them. */
+      missing?: string[]
+      items: components['schemas']['SharedRoadmapItem'][]
+    }
+    SharedRoadmapItem: {
+      title: components['schemas']['TitleSummary']
+      note?: string
+      optional?: boolean
+      /** @description Titles with the same pair are read or watched side by side. */
+      pair?: number
     }
     InviteRedeem: {
       /** @description Also put the invite's title on your Plan to watch. A title you already have is left alone. */
@@ -7590,6 +7665,29 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['SharePreview']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  planSharedRoadmap: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        code: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Queued for review. */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ImportJob']
         }
       }
       default: components['responses']['Error']
@@ -10832,6 +10930,73 @@ export interface operations {
         content: {
           'application/json': components['schemas']['RelationGraph']
         }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  getListShare: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListShareState']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  shareList: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The link. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListShare']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  stopSharingList: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Not shared. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
       default: components['responses']['Error']
     }

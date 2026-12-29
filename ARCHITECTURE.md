@@ -347,7 +347,8 @@ with GAM-006a and grew with GAM-006c, 2026-10-20), `/v1/ws`,
 `/v1/keys/*`, `/v1/conversations/*` (6). Pulled forward with groups (2026-10-20):
 `/v1/me/profile`, `/v1/social/*` (friends, requests, blocks, reports, invite links), the public
 invite preview `/v1/invites/{code}`, `/v1/groups/*`, share links (SHR-002, 2026-10-28:
-`POST /v1/shares` and the public `GET /v1/shares/{code}`),
+`POST /v1/shares` and the public `GET /v1/shares/{code}`; a roadmap's link, SHR-003:
+`/v1/lists/{id}/share` and `POST /v1/shares/{code}/plan`),
 `/v1/group-invites/*`, `/v1/me/group-invites`, `/v1/realtime/ticket` and `/v1/ws`. With the
 profile editor (SOC-001b, 2026-10-27): `/v1/me/avatar` and `GET /v1/users/{userId}/avatar`. The
 avatar route is authenticated like every other; the web reads it through a same-origin Worker
@@ -1611,6 +1612,18 @@ Rules:
   function. The Apple apps claim `/s/*` as a universal link (the AASA in `lib/links/apple.ts`)
   and open it in `SharePreviewView`, signed in or out; `ShareLinkCode` in `AaruCore` decides
   which links are share links.
+- **Shared roadmaps (SHR-003, 2026-12-29).** `https://aaruapp.com/r/{code}` shows a list with steps.
+  `PUT /v1/lists/{id}/share` stores a snapshot in `shared_lists` (name, steps, notes, title ids) and
+  one `shares` row of kind `list`; calling it again replaces the snapshot and keeps the code. Titles'
+  names and covers are read from the catalog when the link is opened. Both rows cascade from the
+  list, so unlike other links this one ends with the account: it holds the person's own words, which
+  the word filter reads first. `POST /v1/shares/{code}/plan` turns the snapshot into a capture by
+  exact ids (`capture.Place` keeps the steps), so saving is an ordinary import review with no model
+  call. Titles the roadmap never found are shown and not copied. The path is `/r/`, because
+  installed Apple apps claim `/s/*` and don't know this kind. A public page needs to know a title is
+  not adult without asking a provider: `titles.adult` holds the provider's mark, null for rows from
+  before CAT-023, which `Refresher.FillAdultMarks` asks about for titles on roadmaps. Marked and
+  unasked titles are left out of the snapshot and counted for the owner.
 - **Per-address limits behind the web Worker.** Invite and share previews and sign-in emails are
   limited per address. The Worker reaches the API from Cloudflare's addresses, and Traefik
   replaces an `X-Forwarded-For` from an untrusted peer (trusting Cloudflare's ranges would let any

@@ -73,6 +73,9 @@ func (s *Server) GetSharePreview(ctx context.Context, req api.GetSharePreviewReq
 		concert := concertDTO(*preview.Concert)
 		out.Concert = &concert
 	}
+	if preview.Roadmap != nil {
+		out.List = sharedRoadmapDTO(*preview.Roadmap)
+	}
 	if preview.From != nil {
 		out.From = &api.ShareSender{User: SocialUserDTO(preview.From.User), Note: preview.From.Note}
 	}

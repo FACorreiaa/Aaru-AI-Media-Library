@@ -1,5 +1,5 @@
 // Package shares is SHR-002's share links (Sources/App/Shares/ShareService.swift): a public,
-// reusable link to one title, sport event or concert. Anyone can open it; only the sender and
+// reusable link to one title, sport event or concert, and SHR-003's link to a roadmap (roadmap.go). Anyone can open it; only the sender and
 // their friends see who sent it and the note, never across a block. Titles are resolved when the
 // link is made, so opening one reads the catalog row; events go through the shared sports and
 // concert caches. Nothing about an event is stored.
@@ -50,6 +50,7 @@ const (
 	KindTitle      Kind = "title"
 	KindSportEvent Kind = "sport_event"
 	KindConcert    Kind = "concert"
+	KindList       Kind = "list"
 )
 
 // Target is what a share link points at: one catalog title, or one provider event by its id.
@@ -59,6 +60,8 @@ type Target struct {
 	TitleID uuid.UUID
 	// EventID is TheSportsDB's (KindSportEvent) or Ticketmaster's (KindConcert) event id.
 	EventID string
+	// ListID is set for KindList.
+	ListID uuid.UUID
 }
 
 // Share is one share link: public and reusable. Sender is nil once their account is gone.
@@ -92,6 +95,7 @@ type Preview struct {
 	Title      *catalog.TitleDetail
 	SportEvent *sports.Event
 	Concert    *concerts.Concert
+	Roadmap    *SharedRoadmap
 	// Unavailable: the provider could not give the event right now; the content is then nil.
 	Unavailable bool
 	From        *Sender
@@ -248,6 +252,16 @@ func (s *Service) Preview(ctx context.Context, code string, viewer *uuid.UUID, c
 			preview.Concert = s.Concerts.Concert(ctx, share.Target.EventID)
 		}
 		preview.Unavailable = preview.Concert == nil
+	case KindList:
+		if s.Catalog == nil {
+			return Preview{}, ErrNoSuchShare
+		}
+		if preview.Roadmap, err = s.sharedRoadmap(ctx, share.Target.ListID); err != nil {
+			return Preview{}, err
+		}
+		if preview.Roadmap == nil {
+			return Preview{}, ErrNoSuchShare
+		}
 	}
 	if share.Sender != nil {
 		if viewer != nil {
@@ -382,6 +396,11 @@ func shareOf(r sqlc.Share) *Share {
 			return nil
 		}
 		out.Target.EventID = *r.ConcertID
+	case KindList:
+		if r.SharedListID == nil {
+			return nil
+		}
+		out.Target.ListID = *r.SharedListID
 	default:
 		return nil
 	}

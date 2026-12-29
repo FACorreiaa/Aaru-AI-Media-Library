@@ -52,6 +52,7 @@ type Share struct {
 	ConcertID    *string
 	Note         *string
 	CreatedAt    time.Time
+	SharedListID *uuid.UUID
 }
 
 type SocialInvite struct {
@@ -113,6 +114,8 @@ type Title struct {
 	VolumeCount          *int32
 	LatestSeason         *int32
 	StatusCheckedAt      *time.Time
+	Adult                *bool
+	AdultAttemptedAt     *time.Time
 }
 
 type World struct {

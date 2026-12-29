@@ -19,6 +19,7 @@ import app.aaru.api.generated.models.Concert
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.ShareKind
 import app.aaru.api.generated.models.ShareSender
+import app.aaru.api.generated.models.SharedRoadmap
 import app.aaru.api.generated.models.SportEvent
 import app.aaru.api.generated.models.TitleDetail
 
@@ -34,6 +35,7 @@ import kotlinx.serialization.Contextual
  * @param title 
  * @param sportEvent 
  * @param concert 
+ * @param list 
  * @param from 
  * @param libraryItemId The signed-in viewer's own item for a shared title, when they have it.
  * @param status 
@@ -57,6 +59,9 @@ public data class SharePreview (
 
     @SerialName(value = "concert")
     val concert: Concert? = null,
+
+    @SerialName(value = "list")
+    val list: SharedRoadmap? = null,
 
     @SerialName(value = "from")
     val from: ShareSender? = null,

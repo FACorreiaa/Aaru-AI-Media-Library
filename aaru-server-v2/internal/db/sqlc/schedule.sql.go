@@ -15,7 +15,7 @@ import (
 
 const scheduleCalendar = `-- name: ScheduleCalendar :many
 
-SELECT li.id AS item_id, t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count, t.latest_season, t.status_checked_at, se.season, se.episode, se.name, se.airs_at, se.airs_at_exact,
+SELECT li.id AS item_id, t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count, t.latest_season, t.status_checked_at, t.adult, t.adult_attempted_at, se.season, se.episode, se.name, se.airs_at, se.airs_at_exact,
     se.overview, se.runtime_minutes, se.still_url,
     (EXISTS (SELECT 1 FROM episode_progress ep WHERE ep.library_item_id = li.id
              AND ep.season = se.season AND ep.episode = se.episode))::boolean AS watched,
@@ -101,6 +101,8 @@ func (q *Queries) ScheduleCalendar(ctx context.Context, arg ScheduleCalendarPara
 			&i.Title.VolumeCount,
 			&i.Title.LatestSeason,
 			&i.Title.StatusCheckedAt,
+			&i.Title.Adult,
+			&i.Title.AdultAttemptedAt,
 			&i.Season,
 			&i.Episode,
 			&i.Name,
@@ -123,7 +125,7 @@ func (q *Queries) ScheduleCalendar(ctx context.Context, arg ScheduleCalendarPara
 }
 
 const scheduleContinueWatching = `-- name: ScheduleContinueWatching :many
-SELECT li.id AS item_id, t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count, t.latest_season, t.status_checked_at,
+SELECT li.id AS item_id, t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count, t.latest_season, t.status_checked_at, t.adult, t.adult_attempted_at,
     nxt.season AS next_season, nxt.episode AS next_episode, nxt.name AS next_name,
     coalesce(nxt.runtime_minutes, t.runtime_minutes) AS next_runtime,
     rem.count AS remaining_count, rem.minutes AS remaining_minutes,
@@ -235,6 +237,8 @@ func (q *Queries) ScheduleContinueWatching(ctx context.Context, arg ScheduleCont
 			&i.Title.VolumeCount,
 			&i.Title.LatestSeason,
 			&i.Title.StatusCheckedAt,
+			&i.Title.Adult,
+			&i.Title.AdultAttemptedAt,
 			&i.NextSeason,
 			&i.NextEpisode,
 			&i.NextName,
@@ -298,7 +302,7 @@ func (q *Queries) SchedulePendingShowCount(ctx context.Context, userID uuid.UUID
 }
 
 const scheduleStartWatching = `-- name: ScheduleStartWatching :many
-SELECT li.id AS item_id, t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count, t.latest_season, t.status_checked_at
+SELECT li.id AS item_id, t.id, t.type, t.title, t.original_title, t.year, t.synopsis, t.poster_url, t.tmdb, t.imdb, t.trakt, t.tvdb, t.isbn, t.open_library, t.anilist, t.mal, t.anidb, t.created_at, t.updated_at, t.is_anime, t.status, t.runtime_minutes, t.episodes_hydrated_at, t.backdrop_url, t.network, t.episodes_attempted_at, t.genres, t.genres_attempted_at, t.musicbrainz, t.byline, t.tracks_hydrated_at, t.artists_checked_at, t.page_count, t.page_count_attempted_at, t.chapter_count, t.volume_count, t.latest_season, t.status_checked_at, t.adult, t.adult_attempted_at
 FROM library_items li JOIN titles t ON t.id = li.title_id
 WHERE li.user_id = $1 AND li.status = 'wishlist'
 ORDER BY li.added_at DESC, li.id DESC
@@ -363,6 +367,8 @@ func (q *Queries) ScheduleStartWatching(ctx context.Context, arg ScheduleStartWa
 			&i.Title.VolumeCount,
 			&i.Title.LatestSeason,
 			&i.Title.StatusCheckedAt,
+			&i.Title.Adult,
+			&i.Title.AdultAttemptedAt,
 		); err != nil {
 			return nil, err
 		}

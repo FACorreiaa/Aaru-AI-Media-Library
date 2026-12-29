@@ -2,16 +2,17 @@
 -- `type` scopes tmdb and trakt (their unique indexes are per type).
 
 -- name: InsertTitle :exec
+-- Never an adult work: the resolver, the one caller, refuses those (CAT-023).
 INSERT INTO titles (
     id, type, title, original_title, year, synopsis, poster_url, backdrop_url, network, byline,
     page_count, chapter_count, volume_count,
     tmdb, imdb, trakt, tvdb, isbn, open_library, anilist, mal, anidb, musicbrainz,
-    is_anime, status, runtime_minutes, genres
+    is_anime, status, runtime_minutes, genres, adult
 ) VALUES (
     @id, @type, @title, @original_title, @year, @synopsis, @poster_url, @backdrop_url, @network, @byline,
     @page_count, @chapter_count, @volume_count,
     @tmdb, @imdb, @trakt, @tvdb, @isbn, @open_library, @anilist, @mal, @anidb, @musicbrainz,
-    @is_anime, @status, @runtime_minutes, @genres::text[]
+    @is_anime, @status, @runtime_minutes, @genres::text[], false
 );
 
 -- name: TitleByID :one
@@ -152,6 +153,20 @@ WHERE id = @id;
 
 -- name: TitleGenres :one
 SELECT genres FROM titles WHERE id = $1;
+
+-- name: TitlesMissingAdultMark :many
+-- SHR-003: titles on a roadmap whose provider was never asked whether it marks them adult.
+SELECT t.* FROM titles t
+WHERE t.adult IS NULL AND (t.adult_attempted_at IS NULL OR t.adult_attempted_at < @retry_after)
+  AND EXISTS (SELECT 1 FROM list_items li JOIN list_roadmaps r ON r.list_id = li.list_id WHERE li.title_id = t.id)
+ORDER BY t.adult_attempted_at NULLS FIRST, t.created_at, t.id
+LIMIT @lim;
+
+-- name: FillAdultMark :exec
+UPDATE titles SET adult = coalesce(sqlc.narg(adult), adult), adult_attempted_at = @attempted_at WHERE id = @id;
+
+-- name: TitleAdultMarks :many
+SELECT id, adult FROM titles WHERE id = ANY(@ids::uuid[]);
 
 -- name: BooksMissingPageCount :many
 -- APP-017 backfill: shelved books with no page count, in-progress first.

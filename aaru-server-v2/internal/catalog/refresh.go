@@ -21,6 +21,9 @@ const (
 	RefreshRetryAfter = time.Hour
 	// GenresRetryAfter: a title the provider gave no genres is asked again after a week.
 	GenresRetryAfter = 7 * 24 * time.Hour
+	// AdultRetryAfter: a title whose provider gave no answer about its adult mark is asked again
+	// after a day.
+	AdultRetryAfter = 24 * time.Hour
 	// DefaultRefreshLimit is shows, titles and books per pass.
 	DefaultRefreshLimit = 40
 	// MangaStatusStaleness is how often a tracked manga's status is asked again (PROG-007).
@@ -35,7 +38,8 @@ const (
 // (imports, a provider outage at add time), then shows past their CAT-006 window.
 // Title detail still hydrates on read; the calendar and Up Next never do (CAL-004),
 // so this is how an import's shows arrive. Each pass also fills genres for titles
-// stored before CAT-018, and page counts for books (APP-017).
+// stored before CAT-018, page counts for books (APP-017), and the adult mark of titles on roadmaps
+// (SHR-003).
 type Refresher struct {
 	Store   *Store
 	Catalog *Service
@@ -46,6 +50,8 @@ type Refresher struct {
 	GenreLimit int
 	// PageCountLimit is books per pass whose page count is filled; one Open Library read each.
 	PageCountLimit int
+	// AdultLimit is roadmap titles per pass whose adult mark is asked for; one provider call each.
+	AdultLimit int
 	// MangaLimit is manga per pass whose status is checked; one AniList read each.
 	MangaLimit int
 	// Now defaults to time.Now.
@@ -81,7 +87,7 @@ func (r *Refresher) lookupFailed(ctx context.Context, step string, id uuid.UUID,
 func NewRefresher(store *Store, catalog *Service) *Refresher {
 	return &Refresher{
 		Store: store, Catalog: catalog, PassLimit: DefaultRefreshLimit, GenreLimit: DefaultRefreshLimit,
-		PageCountLimit: DefaultRefreshLimit, MangaLimit: DefaultMangaLimit, Now: time.Now,
+		PageCountLimit: DefaultRefreshLimit, AdultLimit: DefaultRefreshLimit, MangaLimit: DefaultMangaLimit, Now: time.Now,
 	}
 }
 
@@ -163,6 +169,36 @@ func (r *Refresher) FillGenres(ctx context.Context) (int, error) {
 		}
 		if err := r.Store.FillGenres(ctx, title.ID, nonNil(genres), now); err != nil {
 			return 0, err
+		}
+	}
+	return len(due), nil
+}
+
+// FillAdultMarks asks the provider whether it marks the titles on roadmaps adult (SHR-003), one read
+// each, for those stored before CAT-023 began refusing such titles. An AniList outage ends the pass
+// with the title unstamped, so it is asked again next time. Returns how many were asked.
+func (r *Refresher) FillAdultMarks(ctx context.Context) (int, error) {
+	now := r.now()
+	resolver := NewResolver(r.Store, r.Catalog.Providers)
+	due, err := r.Store.TitlesMissingAdultMark(ctx, now.Add(-AdultRetryAfter), r.AdultLimit)
+	if err != nil {
+		return 0, err
+	}
+	for i, title := range due {
+		record, err := resolver.Hydrate(ctx, title.IDs, title.Type)
+		if err := ctx.Err(); err != nil {
+			return i, err
+		}
+		r.lookupFailed(ctx, "adult_marks", title.ID, err)
+		if provider.IsAniListOutage(err) {
+			return i, nil
+		}
+		var adult *bool
+		if err == nil && record != nil {
+			adult = &record.Hit.Adult
+		}
+		if err := r.Store.FillAdultMark(ctx, title.ID, adult, now); err != nil {
+			return i, err
 		}
 	}
 	return len(due), nil
@@ -301,6 +337,13 @@ func (w *RefreshWorker) pass(ctx context.Context, log *slog.Logger, pause *time.
 	}
 	if genres > 0 {
 		log.Info("Title genres filled", "count", genres)
+	}
+	marks, err := w.Refresher.FillAdultMarks(ctx)
+	if err != nil {
+		return err
+	}
+	if marks > 0 {
+		log.Info("Title adult marks asked", "count", marks)
 	}
 	pages, err := w.Refresher.FillPageCounts(ctx)
 	if err != nil {
