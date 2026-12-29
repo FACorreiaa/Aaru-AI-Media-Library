@@ -37,14 +37,15 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Shared roadmaps, then clubs
 
-*Written 2026-12-29 at `main` = `22cc68ce`.*
+*Written 2026-12-29 at `main` = `d18c50d1`.*
 
 **Goal:** more people find Aaru through a public link to a list with steps (SHR-003), and later have a reason to return through clubs. The decisions are in `BACKLOG.md` (2026-12-29); the design is `docs/superpowers/specs/2026-12-29-shared-roadmaps-and-clubs-design.md`.
 
-**Where it stopped:** SHR-003 is built and merged, with "Report this list". The API and the website run it in production. Version 1.6 of the Apple apps carries it: the release job was started on 2026-12-29 from `22cc68ce` (Apple Release run 52614696066). Check App Store Connect for the review.
+**Where it stopped:** SHR-003 is built and merged, with "Report this list". The API and the website run it in production. Version 1.6 of the Apple apps carries it: the release job was queued on 2026-12-29 from `d18c50d1` (Apple Release run 52620694857) and had not finished when this was written. A first run failed before submitting anything, because the note to App Review was over Apple's 4,000 characters.
 
 **Next:**
 
+- [ ] Check that run. If it says cancelled, a TestFlight build took its place in the queue: ask the owner, then run Apple Release again with lane `release` and version `1.6`. If it passed, iPhone and Mac are in review and go live by themselves once approved.
 - [ ] After 1.6 is live and its phased release is done (about seven days), and not before: merge the draft #410, which claims `/r/*` for the Apple apps, and deploy the production website. An older app claims the link and shows nothing for it. Until then `/r/` links open in the browser.
 - [ ] On a real phone: share a list with steps, open the link in a private tab, sign in for real from that page, save the list, then Stop sharing. In the simulator the whole flow passed against a local API, with a session set by hand.
 - [ ] Android: AND-072b.
