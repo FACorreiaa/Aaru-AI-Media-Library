@@ -1,24 +1,24 @@
-Sign in with the demo account above: on the first screen choose "Continue with email" and enter the address and the code given as the password. The account has a library across every kind with shows in progress, a friend (Mira) with a Board post, and a group, so every tab has content.
+Sign in with the demo account above: on the first screen choose "Continue with email" and enter the address and the code given as the password. The account has a library of every kind, a friend (Mira) with a Board post, and a group, so every tab has content.
 
-What Aaru is: a private library for films, shows, anime, manga, books and albums. It plays nothing and sells nothing. Aaru Plus is not on sale in this version, so there is no purchase to test and no paywall is shown.
+What Aaru is: a private library for films, shows, anime, manga, books and albums. It plays nothing and sells nothing. Aaru Plus is not on sale in this version: no purchase to test, no paywall.
 
 Where to look:
-- Home: on iPhone, the TV shows and anime in progress, then what is being read, listened to and airing soon. On iPad and Mac, Tonight, Up Next, the week, and three public rows from the catalog.
+- Home: on iPhone, TV shows and anime in progress, then reading, listening and airing soon. On iPad and Mac, Tonight, Up Next, the week, and three public rows from the catalog.
 - A title's page: status, rating, notes, episodes, Related, and "From here".
 - The owl in the top bar opens the assistant. It reads only this account's own library and the public catalog; replies are written by Anthropic's Claude through its API, as the privacy policy says.
 - Search: "Ask Aaru" under the results sends what was typed to the owl, for example "the roadmap to watch Dune". A roadmap is reviewed as an import before it is saved as a list.
 - AI data sharing (guidelines 5.1.1(i), 5.1.2(i)): before anything of the user's goes to Anthropic, Aaru asks, in the first run or the first time an AI feature is used, naming what is sent and to whom. "Don't allow" keeps the owl, capture and @aaru off and the rest of Aaru working. Settings > Your data > AI data sharing changes the answer. The server refuses every AI request from an account that has not allowed it.
-- Sports tab: follow leagues, teams, players and fighters; fixtures, live scores and league tables need no setup. Sports alerts are off by default: Aaru offers them once after the first follow of a team, player or promotion, and Settings > Notifications > Sports switches them. Alerts and the Live Activity need a followed team in a live match, so they may not appear during review.
-- Settings > Connections > Connect your AI assistant connects an MCP-compatible assistant to the user's own library with a token they create and can revoke; optional, and off until then.
-- Settings > Import: bring a history in from a file or a connected service. Kindle highlights take a Kindle's My Clippings.txt (from the device over USB); only the book titles and authors are kept.
+- Sports tab: follow leagues, teams, players and fighters; fixtures, live scores and league tables need no setup. Sports alerts are off by default: Aaru offers them once after the first follow, and Settings > Notifications > Sports switches them. Alerts and the Live Activity need a followed team in a live match, so may not appear in review.
+- Settings > Connections > Connect your AI assistant connects an MCP-compatible assistant to the user's own library with a token they create and can revoke; off until then.
+- Settings > Import: bring a history in from a file or a connected service. Kindle highlights take a Kindle's My Clippings.txt; only book titles and authors are kept.
 - Settings > Export your data, and Settings > Delete account (asks to sign in again if the session is older than ten minutes). Deleting an account that signed in with Apple also revokes Aaru's Sign in with Apple tokens with Apple.
 
-Content from other people (guideline 1.2). It exists only between friends, except that a person can make a public link to a list with steps (a "roadmap"). No public profile or feed, no directory of shared lists, no way to message a stranger.
+Content from other people (guideline 1.2). It exists only between friends, except for a public link a person can make to a list with steps. No public profile or feed, no directory of shared lists, no way to message a stranger.
 - Shared roadmaps: open a list with steps, then More > Share. The page shows the name, steps, notes and titles; only the owner's friends see whose it is. The filter below checks its words, adult titles are left out, and anyone can use "Report this list". The owner can stop sharing, and the developer can take a page down.
 - Friends tab: add a friend by handle or invite link. A profile has Report and Block.
 - Groups: the demo account is in "Film club" with Mira and some messages. Long-press (or right-click on Mac) a message for Report and Block. A blocked person's messages are hidden.
 - Board: a friends-only list of posts; Mira's post and its comments are there. A post's menu has Report and Block; long-press (or right-click) a comment for the same.
-- Posts, comments, group messages, names and notes another person can read are checked for slurs, explicit sexual terms and threats before they are saved; a refused one is not posted and the writer is told why.
+- Posts, comments, group messages, names and notes another person can read are checked for slurs, explicit sexual terms and threats before they are saved; a refused one is not posted and the writer is told.
 - Reports reach the developer, who can remove content and close accounts. The terms (https://aaruapp.com/terms) set the rules.
 
 Location is asked for only when you ask for concerts near you, in Music; it is read once, approximately, and not stored. The microphone is asked for only when you choose to speak to the assistant instead of typing.
