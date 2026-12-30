@@ -1,5 +1,6 @@
 package app.aaru.feature.home
 
+import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalLocale
@@ -18,16 +19,17 @@ import app.aaru.rules.Release
 import app.aaru.rules.badge
 import app.aaru.rules.weeks
 import app.aaru.shelf.badgeWords
+import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 
-private fun List<String?>.line(): String = filterNotNull().joinToString(BETWEEN)
+internal fun List<String?>.line(): String = filterNotNull().joinToString(BETWEEN)
 
-/** "Thursday evening · 3 in progress · 2 airing today". */
+/** "Thursday evening · 3 in progress · 2 airing today". A phone's lists say what is in progress themselves. */
 @Composable
 @ReadOnlyComposable
-internal fun fieldWords(now: ZonedDateTime, rows: HomeContent.Rows): String {
+internal fun fieldWords(now: ZonedDateTime, rows: HomeContent.Rows, countsInProgress: Boolean): String {
     val weekday = now.dayOfWeek.getDisplayName(TextStyle.FULL_STANDALONE, LocalLocale.current.platformLocale)
     val heading = when (Daypart.of(now.hour)) {
         Daypart.Morning -> stringResource(R.string.field_morning, weekday)
@@ -35,7 +37,7 @@ internal fun fieldWords(now: ZonedDateTime, rows: HomeContent.Rows): String {
         Daypart.Evening -> stringResource(R.string.field_evening, weekday)
         Daypart.Night -> stringResource(R.string.field_night, weekday)
     }
-    val inProgress = rows.counts?.inProgress ?: 0
+    val inProgress = rows.counts?.inProgress?.takeIf { countsInProgress } ?: 0
     val airing = rows.airingToday
     return listOf(
         heading,
@@ -105,19 +107,16 @@ internal fun whyWords(entry: UnfinishedEntry, now: ZonedDateTime): String? = whe
 @ReadOnlyComposable
 internal fun releaseWords(release: Release): String = when (release) {
     Release.Out -> stringResource(R.string.release_out)
-
     Release.Today -> stringResource(R.string.release_today)
-
     Release.Tomorrow -> stringResource(app.aaru.design.R.string.airs_tomorrow)
-
     is Release.InDays -> pluralStringResource(app.aaru.design.R.plurals.airs_days, release.count, release.count)
+    is Release.On -> dateWords(release.date, if (release.thisYear) "MMMd" else "MMMy")
+}
 
-    is Release.On -> {
-        val locale = LocalLocale.current.platformLocale
-        val pattern = android.text.format.DateFormat.getBestDateTimePattern(
-            locale,
-            if (release.thisYear) "MMMd" else "MMMy"
-        )
-        DateTimeFormatter.ofPattern(pattern, locale).format(release.date)
-    }
+/** [date] with the [parts] of it to show, in the order the reader's language has them. */
+@Composable
+@ReadOnlyComposable
+internal fun dateWords(date: LocalDate, parts: String): String {
+    val locale = LocalLocale.current.platformLocale
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, parts), locale).format(date)
 }

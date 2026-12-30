@@ -16,6 +16,18 @@
     <string name="home_all">All %1$d</string>
     <string name="home_calendar">See calendar</string>
 
+    <string name="watching_shows">TV shows</string>
+    <string name="watching_shows_films">TV &amp; films</string>
+    <string name="watching_see_all">See all</string>
+    <string name="watching_all_of">All %1$s</string>
+    <string name="watching_new">New</string>
+    <string name="watching_mark">Mark %1$s watched</string>
+    <string name="watching_airs_today">%1$s airs today</string>
+    <string name="watching_airs_tomorrow">%1$s airs tomorrow</string>
+    <string name="watching_airs">%1$s airs %2$s</string>
+    <string name="watching_backlog">Backlog · %1$d</string>
+    <string name="watching_backlog_opens">See what was imported and never started here</string>
+
     <string name="field_morning">%1$s morning</string>
     <string name="field_evening">%1$s evening</string>
     <string name="field_night">%1$s night</string>

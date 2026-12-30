@@ -49,8 +49,8 @@ import app.aaru.shelf.whereWords
 import java.time.ZonedDateTime
 import java.util.UUID
 
-/** The user's own rows, each only when it holds something. */
-internal fun LazyListScope.ownRows(rows: HomeContent.Rows, state: HomeState, sizes: CardSizes, on: HomeCallbacks) {
+/** The next episode of each show in progress, as cards: a phone lists them instead. */
+internal fun LazyListScope.continueRow(rows: HomeContent.Rows, state: HomeState, sizes: CardSizes, on: HomeCallbacks) {
     val open = on.to.onOpen
     row("continue", rows.watching.first) { cards ->
         HomeRow(
@@ -58,20 +58,25 @@ internal fun LazyListScope.ownRows(rows: HomeContent.Rows, state: HomeState, siz
             cards,
             { it.libraryItemId.toString() },
             more = if (rows.watching.hasMore) stringResource(R.string.home_all, rows.watching.all) else null,
-            onMore = { on.to.onGroup(NowGroup.Watching) }
+            onMore = { on.to.onGroup(NowGroup.Watching, null, false) }
         ) { card ->
             ContinueCard(card, card.libraryItemId in state.pending, open, {
                 on.marks.onTick(card)
             }, Modifier.width(sizes.wide))
         }
     }
+}
+
+/** What is being read and listened to, and what airs next, each only when there is some. */
+internal fun LazyListScope.shelfRows(rows: HomeContent.Rows, state: HomeState, sizes: CardSizes, on: HomeCallbacks) {
+    val open = on.to.onOpen
     row("reading", rows.reading.first) { items ->
         HomeRow(
             stringResource(R.string.row_reading),
             items,
             { it.entry.id.toString() },
             more = if (rows.reading.hasMore) stringResource(R.string.home_all, rows.reading.all) else null,
-            onMore = { on.to.onGroup(NowGroup.Reading) }
+            onMore = { on.to.onGroup(NowGroup.Reading, null, false) }
         ) { item ->
             NowCard(
                 item,
@@ -88,7 +93,7 @@ internal fun LazyListScope.ownRows(rows: HomeContent.Rows, state: HomeState, siz
             items,
             { it.entry.id.toString() },
             more = if (rows.listening.hasMore) stringResource(R.string.home_all, rows.listening.all) else null,
-            onMore = { on.to.onGroup(NowGroup.Listening) }
+            onMore = { on.to.onGroup(NowGroup.Listening, null, false) }
         ) { (entry) ->
             PosterCard(entry.title, sizes.poster, entry.title.year?.toString(), entry.title.byline) { open(entry.id) }
         }
@@ -102,11 +107,10 @@ internal fun LazyListScope.ownRows(rows: HomeContent.Rows, state: HomeState, siz
             onMore = on.to.beyond.onCalendar
         ) { AiringCard(it, state.now, on.airing.onOpen, Modifier.width(sizes.banner)) }
     }
-    laterRows(rows, state, sizes, open)
 }
 
 /** What was never started, and what was left. */
-private fun LazyListScope.laterRows(rows: HomeContent.Rows, state: HomeState, sizes: CardSizes, open: (UUID) -> Unit) {
+internal fun LazyListScope.laterRows(rows: HomeContent.Rows, state: HomeState, sizes: CardSizes, open: (UUID) -> Unit) {
     row("start", rows.start) { titles ->
         HomeRow(stringResource(R.string.row_start), titles, { it.libraryItemId.toString() }) {
             PosterCard(it.title, sizes.poster, length(it.runtimeMinutes), line = null) { open(it.libraryItemId) }

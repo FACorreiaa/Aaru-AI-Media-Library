@@ -359,7 +359,44 @@ class LibraryTest {
     @Test
     fun `reads what airs next`() = runBlocking {
         server.answer(200, file("library-watching.json"))
-        val watching = App().library.watching() as CallResult.Done
+        val app = App()
+        val watching = app.library.watching() as CallResult.Done
         assertEquals(6, watching.value.first { it.entry.title.title == "Severance" }.remainingCount)
+        assertTrue("what the shelf does not hold is not put on it", app.names.isEmpty())
+    }
+
+    @Test
+    fun `what was only read brings the shelf up to date, and is not a change`() = runBlocking {
+        val app = synced()
+        val before = app.library.shelf.value
+        val old = app.entry("Severance")
+        val aired = old.copy(
+            progress = old.progress?.copy(airedCount = 10),
+            watchedEpisodes = emptyList(),
+            inBacklog = true
+        )
+        app.synced.writer().refresh(listOf(aired))
+        assertEquals(10, app.entry("Severance").progress?.airedCount)
+        assertTrue(app.entry("Severance").inBacklog)
+        assertNull("the shelf keeps no episodes", app.entry("Severance").watchedEpisodes)
+        assertEquals(before.changes, app.library.shelf.value.changes)
+        until("the disk follows") { dao.entries().any { "\"airedCount\":10" in it } }
+    }
+
+    @Test
+    fun `what was only read never undoes a later write or brings a removed title back`() = runBlocking {
+        val app = synced()
+        val old = app.entry("Severance")
+        val gone = app.entry("Dune")
+        val later = old.copy(progress = old.progress?.copy(watchedCount = 4), updatedAt = old.updatedAt.plusSeconds(5))
+        val writer = app.synced.writer()
+        writer.put(later)
+        writer.remove(gone.id)
+        writer.refresh(listOf(old, gone))
+        assertEquals(4, app.entry("Severance").progress?.watchedCount)
+        assertFalse("Dune" in app.names)
+        app.synced.reset()
+        writer.refresh(listOf(old))
+        assertEquals("another user's", emptySet<String>(), app.names)
     }
 }

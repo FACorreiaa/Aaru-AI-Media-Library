@@ -165,6 +165,30 @@ class LibraryScreenTest {
         assertEquals(listOf<NowWrite>(NowWrite.Tick(EpisodeRef(1, 4))), steps)
     }
 
+    private fun watching(rows: Boolean?) = show {
+        val state = NowGroupState(everything, showsRows = rows)
+        NowGroupScreen(NowVisit(NowGroup.Watching), state, SnackbarHostState(), NowGroupCallbacks())
+    }
+
+    @Test
+    fun `a group opens as rows on a phone`() {
+        watching(rows = null)
+        compose.onNodeWithContentDescription("Show as posters").assertExists()
+    }
+
+    @Test
+    fun `a group opens as cards on a phone where the user chose them`() {
+        watching(rows = false)
+        compose.onNodeWithContentDescription("Show as rows").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-mdpi")
+    fun `a group opens as cards on a tablet`() {
+        watching(rows = null)
+        compose.onNodeWithContentDescription("Show as rows").assertExists()
+    }
+
     @Test
     fun `one episode is not episodes`() {
         val said = mutableListOf<String>()

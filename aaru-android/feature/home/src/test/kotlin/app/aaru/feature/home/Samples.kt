@@ -12,6 +12,7 @@ import app.aaru.api.generated.models.LibraryCounts
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.MediaType
+import app.aaru.api.generated.models.ShowProgress
 import app.aaru.api.generated.models.StartEntry
 import app.aaru.api.generated.models.Stats
 import app.aaru.api.generated.models.StatsBucket
@@ -22,6 +23,8 @@ import app.aaru.api.generated.models.Tonight
 import app.aaru.api.generated.models.TonightPick
 import app.aaru.api.generated.models.UnfinishedEntry
 import app.aaru.api.generated.models.UpNext
+import app.aaru.api.generated.models.UpcomingEpisode
+import app.aaru.api.generated.models.WatchingItem
 import app.aaru.data.home.HomeParts
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -157,3 +160,47 @@ internal val tonight =
     )
 
 internal val everything = HomeParts(upNext, airings, week, listOf(inTheaters, newAlbums), tonight)
+
+/** One show in progress as the library has it, and what the server says of it. */
+private fun watching(
+    name: String,
+    watched: Int,
+    aired: Int,
+    anime: Boolean = false,
+    seen: Long = 1,
+    newest: Long = 100,
+    next: String? = null
+): WatchingItem {
+    val episode = if (watched < aired) EpisodeRef(1, watched + 1) else null
+    val item = entry(title(name).copy(isAnime = anime)).copy(
+        lastWatchedAt = now.minusDays(seen).toOffsetDateTime(),
+        progress = ShowProgress(watched, aired, episode)
+    )
+    return WatchingItem(
+        item,
+        nextName = next,
+        remainingCount = aired - watched,
+        latestAiredAt = now.minusDays(newest).toOffsetDateTime()
+    )
+}
+
+private fun airs(at: String) = UpcomingEpisode(2, 3, OffsetDateTime.parse(at), airTimeKnown = true)
+
+/** Five shows and two anime, each saying something else. */
+internal val underWay = listOf(
+    watching("Severance", 7, 10, seen = 2, next = "What’s for Dinner?"),
+    watching("The Lord of the Rings: The Rings of Power", 2, 8, seen = 9, newest = 3, next = "Halls of Stone, Again"),
+    watching("Slow Horses", 6, 6, seen = 0).copy(nextAiring = airs("2026-12-29T21:00:00-05:00")),
+    watching("The Bear", 0, 28, seen = 40, next = "System"),
+    watching("Dark", 3, 3, seen = 60),
+    watching("Frieren: Beyond Journey’s End", 12, 28, anime = true, seen = 4, next = "A Real Hero"),
+    watching("One-Punch Man", 36, 36, anime = true, seen = 5).copy(nextAiring = airs("2027-01-10T10:00:00-05:00"))
+)
+
+internal val arrivalUnderWay = entry(title("Arrival", MediaType.movie, 2016))
+
+internal val untouched = entry(title("Andor")).copy(inBacklog = true)
+
+/** [underWay], what is read and listened to, and one title of the backlog. */
+internal val phoneShelf = listOf(dune, rainbows, untouched) + underWay.map { it.entry }
+internal val onPhone = everything.copy(watching = underWay)

@@ -188,7 +188,7 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
 private fun homePlaces(stack: NavBackStack<NavKey>, between: BetweenTabs) = HomePlaces(
     onOpen = { stack.open(TitlePage(it.toString())) },
     onHit = { stack.open(CatalogTitle(it)) },
-    onGroup = { stack.open(NowPage(it, kind = null, backlog = false)) },
+    onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) },
     onList = { stack.openList(it) },
     onImport = { stack.openImport(it) },
     beyond = BeyondHome(

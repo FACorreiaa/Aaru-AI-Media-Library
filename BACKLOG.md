@@ -65,7 +65,8 @@ library layer stay separate, external IDs stored whenever known, no second backe
 - **An iPhone's Home opens on what you are watching (owner, HOME-001).** Two short lists, TV shows
   and Anime, one tap to mark an episode. Tonight, Start watching, Unfinished, the streak, the week,
   counts, lists, the last import and Discover's rows leave the phone's Home; each has its own page.
-  iPad, Mac and web keep theirs. Android's Home is next, after the owner has used this one.
+  iPad, Mac and web keep theirs. Android's phone follows it (owner, 2026-12-30), and a tablet keeps the
+  longer one.
 
 ## Decisions recorded 2026-12-24
 
@@ -1360,7 +1361,7 @@ account or a stranger that has not happened yet.
 | AND-020, AND-021, AND-022 | Built, unverified | `core/design`, `core/data/library`, `feature/search` | Checked on an emulator only, never on a phone. Left: "Ask Aaru" in search (M6) |
 | AND-023 | Partial | `feature/library` | Left: the baseline profile, and a scroll through 1,000+ items on a real phone |
 | AND-024, AND-025, AND-026, AND-027 | Built, unverified | `feature/title`, History in `feature/settings` | Checked on an emulator only, never on a phone. What later milestones add to the pages is in `PLAN.md` §8 |
-| AND-030 | Partial | `feature/home` | Has the layout the iPhone had before HOME-001. **Owner to say** whether Android follows it now. Left: Now playing, the streak, the recap, the wide side column |
+| AND-030 | Partial | `feature/home` | A phone has HOME-001's Home and a tablet the longer one. Never used on a phone. Until the Discover tab is built (AND-050), a phone shows Discover's rows only when there is nothing to go on with. Left: Now playing, the streak, the recap, the wide side column |
 | AND-031 | Built, unverified | `feature/calendar` | Checked on an emulator only, never on a phone |
 | AND-032 | Partial | `feature/lists` | Left: a list's Graph (AND-055), and list and title side by side on a wide window |
 | AND-033 | Built, unverified | `feature/imports` | Checked on an emulator only, never on a phone |

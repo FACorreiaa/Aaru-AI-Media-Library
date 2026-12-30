@@ -63,6 +63,6 @@ public interface Library {
 
     public suspend fun undo(action: UUID): CallResult<Unit>
 
-    /** What airs next and how much is left, for the shows being watched. */
+    /** What airs next and how much is left, for the shows being watched. The [shelf] is level with it after. */
     public suspend fun watching(): CallResult<List<WatchingItem>>
 }

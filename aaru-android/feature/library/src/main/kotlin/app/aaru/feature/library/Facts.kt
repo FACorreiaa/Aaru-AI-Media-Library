@@ -41,7 +41,7 @@ internal fun factLines(item: NowItem, facts: WatchingItem?, now: ZonedDateTime):
         next?.joinToString(BETWEEN),
         facts?.takeIf { first }?.let { remainsWords(it) },
         facts?.let { airsWords(it, now) },
-        if (caughtUp) stringResource(R.string.now_caught_up) else null
+        if (caughtUp) stringResource(Shelf.string.now_caught_up) else null
     )
 }
 

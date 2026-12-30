@@ -1,6 +1,8 @@
 package app.aaru.rules
 
+import java.time.DayOfWeek
 import java.time.Duration
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -25,9 +27,7 @@ public sealed interface AiringTime {
 
         public fun of(airsAt: OffsetDateTime, airTimeKnown: Boolean, now: ZonedDateTime): AiringTime {
             val minutes = Duration.between(now, airsAt).toMinutes()
-            // A date alone is midnight UTC of that date, so it is read in UTC.
-            val zone: ZoneId = if (airTimeKnown) now.zone else ZoneOffset.UTC
-            val days = ChronoUnit.DAYS.between(now.toLocalDate(), airsAt.atZoneSameInstant(zone).toLocalDate())
+            val days = ChronoUnit.DAYS.between(now.toLocalDate(), airsAt.airDate(airTimeKnown, now.zone))
             return when {
                 airTimeKnown && airsAt.isAfter(now.toOffsetDateTime()) && minutes < HOUR ->
                     Minutes(minutes.coerceAtLeast(1).toInt())
@@ -41,6 +41,39 @@ public sealed interface AiringTime {
                 days == 1L -> Tomorrow
 
                 else -> Days(days.toInt())
+            }
+        }
+    }
+}
+
+/** The day it airs where the user is. A date alone is midnight UTC of that date, so it is read in UTC. */
+private fun OffsetDateTime.airDate(airTimeKnown: Boolean, here: ZoneId): LocalDate =
+    atZoneSameInstant(if (airTimeKnown) here else ZoneOffset.UTC).toLocalDate()
+
+/** The day an episode airs, as one says it in a sentence: "airs Tuesday", "airs Jan 9". */
+public sealed interface AirDay {
+    public data object Today : AirDay
+
+    public data object Tomorrow : AirDay
+
+    /** Within the week. */
+    public data class Weekday(val day: DayOfWeek) : AirDay
+
+    /** [near] enough that the year need not be said. */
+    public data class On(val date: LocalDate, val near: Boolean) : AirDay
+
+    public companion object {
+        private const val WEEK = 7
+        private const val MOST_OF_A_YEAR = 300
+
+        public fun of(airsAt: OffsetDateTime, airTimeKnown: Boolean, now: ZonedDateTime): AirDay {
+            val date = airsAt.airDate(airTimeKnown, now.zone)
+            val days = ChronoUnit.DAYS.between(now.toLocalDate(), date).toInt()
+            return when {
+                days < 1 -> Today
+                days == 1 -> Tomorrow
+                days < WEEK -> Weekday(date.dayOfWeek)
+                else -> On(date, near = days < MOST_OF_A_YEAR)
             }
         }
     }

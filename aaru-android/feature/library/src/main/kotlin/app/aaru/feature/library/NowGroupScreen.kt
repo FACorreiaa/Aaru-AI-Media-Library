@@ -56,6 +56,7 @@ import app.aaru.design.Poster
 import app.aaru.design.R as Design
 import app.aaru.design.SectionTitle
 import app.aaru.design.ToastHost
+import app.aaru.design.isPhoneWindow
 import app.aaru.design.whole
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
@@ -95,6 +96,8 @@ internal fun NowGroupScreen(
     modifier: Modifier = Modifier,
     now: ZonedDateTime = ZonedDateTime.now()
 ) {
+    // One card fills a phone's screen, so there it is rows until the user chooses.
+    val showsRows = state.showsRows ?: isPhoneWindow()
     var kind by rememberSaveable { mutableStateOf(visit.kind) }
     var sort by rememberSaveable { mutableStateOf(NowSort.Recent) }
     var showsBacklog by rememberSaveable { mutableStateOf(visit.atBacklog) }
@@ -110,7 +113,7 @@ internal fun NowGroupScreen(
     }
     Scaffold(
         modifier,
-        topBar = { GroupBar(visit.group, state.showsRows, sort, { sort = it }, on) },
+        topBar = { GroupBar(visit.group, showsRows, sort, { sort = it }, on) },
         snackbarHost = { ToastHost(toasts) },
         contentWindowInsets = WindowInsets()
     ) { inside ->
@@ -121,9 +124,9 @@ internal fun NowGroupScreen(
                 .fillMaxSize(),
             state = scroll,
             contentPadding = PaddingValues(vertical = AaruSpace.small),
-            verticalArrangement = Arrangement.spacedBy(if (state.showsRows) 0.dp else AaruSpace.large)
+            verticalArrangement = Arrangement.spacedBy(if (showsRows) 0.dp else AaruSpace.large)
         ) {
-            val titlesOf = { items: List<NowItem> -> nowItems(items, state, on, now) }
+            val titlesOf = { items: List<NowItem> -> nowItems(items, state, showsRows, on, now) }
             whole("kinds") {
                 if (visit.group.kinds.size > 1) {
                     ChoiceStrip(kindChoices(visit.group.kinds), kind, {
@@ -156,16 +159,17 @@ internal fun NowGroupScreen(
 private fun LazyGridScope.nowItems(
     items: List<NowItem>,
     state: NowGroupState,
+    showsRows: Boolean,
     on: NowGroupCallbacks,
     now: ZonedDateTime
-) = items(items, key = { it.entry.id.toString() }, contentType = { state.showsRows }) { item ->
+) = items(items, key = { it.entry.id.toString() }, contentType = { showsRows }) { item ->
     val lines = factLines(item, state.facts[item.entry.id], now)
     val pending = item.entry.id in state.pending
     val taps = TitleTaps(on.onOpen)
     val padded = Modifier
         .animateItem()
         .padding(horizontal = AaruSpace.large)
-    if (state.showsRows) {
+    if (showsRows) {
         NowRow(item, pending, taps, { on.onStep(item, it) }, padded, lines)
     } else {
         NowCard(item, pending, taps, { on.onStep(item, it) }, padded, lines)

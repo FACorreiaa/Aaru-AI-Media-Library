@@ -112,12 +112,30 @@ internal class SyncedShelf @Inject constructor(
     inner class Writer(private val started: Int) {
         /** The entry as the shelf holds it: only a title's own page needs each episode and run. */
         fun put(entry: LibraryEntry): LibraryEntry {
-            val kept = entry.copy(watchedEpisodes = null, runs = null)
+            val kept = entry.held()
             written(listOf(kept), emptyList())
             return kept
         }
 
         fun remove(id: UUID) = written(emptyList(), listOf(id))
+
+        /**
+         * Brings the titles the shelf holds level with [fresh], which was only read. A sync names what was
+         * written, so what the server works out by the day (the next episode, the backlog) grows old without
+         * it. It never undoes a later write or brings back what was removed, and is not one of [Shelf.changes].
+         */
+        suspend fun refresh(fresh: List<LibraryEntry>) {
+            loading.join()
+            synchronized(lock) {
+                if (started != session) return
+                val newer = fresh.map { it.held() }.filter { entry ->
+                    entries[entry.id]?.let { it != entry && !it.updatedAt.isAfter(entry.updatedAt) } ?: false
+                }
+                if (newer.isNotEmpty()) change(newer, emptyList(), counts = false)
+            }
+        }
+
+        private fun LibraryEntry.held() = copy(watchedEpisodes = null, runs = null)
 
         /** The server was reached, so a shelf that says it is behind catches up now. */
         private fun written(put: List<LibraryEntry>, removed: List<UUID>): Unit = synchronized(lock) {

@@ -93,7 +93,7 @@ internal class LibraryViewModel @Inject constructor(
                 pending,
                 lists
             ->
-            libraryState(shelf, filter, rows, pending).copy(lists = lists.lists?.size)
+            libraryState(shelf, filter, rows ?: false, pending).copy(lists = lists.lists?.size)
         }
             .flowOn(computation)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STAYS_MILLIS), LibraryState(filter.value))

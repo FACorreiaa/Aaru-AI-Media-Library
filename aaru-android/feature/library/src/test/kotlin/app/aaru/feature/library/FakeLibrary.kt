@@ -54,12 +54,12 @@ internal class FakeLibrary(shelf: Shelf = Shelf()) : Library {
 }
 
 internal class FakeDisplay : DisplaySettings {
-    private val rows = MutableStateFlow(emptySet<RowsSetting>())
+    private val rows = MutableStateFlow(emptyMap<RowsSetting, Boolean>())
 
-    override fun showsRows(on: RowsSetting): Flow<Boolean> = rows.map { on in it }
+    override fun showsRows(on: RowsSetting): Flow<Boolean?> = rows.map { it[on] }
 
     override suspend fun setShowsRows(on: RowsSetting, rows: Boolean) {
-        this.rows.value = if (rows) this.rows.value + on else this.rows.value - on
+        this.rows.value += on to rows
     }
 
     override val calendar: Flow<CalendarLook> get() = error("not from the library")

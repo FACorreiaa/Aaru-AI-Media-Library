@@ -1,0 +1,40 @@
+# Home on a phone: a tick on the Watching list moves its row on, Undo takes it back, a show marked watched
+# leaves the list, and "All" opens the Watching page as rows. It needs what sign-in.yaml needs and the internet
+# for AniList. The titles are put there just before it, on the same server:
+#   python3 maestro/tools/start-watching.py http://127.0.0.1:8080 reviewer@example.com 424242
+#   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/watching.yaml   (the dev flavor)
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: parts/enter-code.yaml
+- runFlow: parts/to-home.yaml
+- extendedWaitUntil:
+    visible: "Mark Tokyo Ghoul S1 · E1 watched"
+    timeout: 30000
+- tapOn: "Mark Tokyo Ghoul S1 · E1 watched"
+- extendedWaitUntil:
+    visible: "Marked S1 · E1 of Tokyo Ghoul watched"
+    timeout: 30000
+- assertVisible: "Mark Tokyo Ghoul S1 · E2 watched"
+- tapOn: "Undo"
+- extendedWaitUntil:
+    visible: "Undone"
+    timeout: 30000
+- assertVisible: "Mark Tokyo Ghoul S1 · E1 watched"
+# Held, a row offers the whole show.
+- longPressOn: "Tokyo Ghoul"
+- tapOn: "Mark show watched"
+- extendedWaitUntil:
+    notVisible: "Mark Tokyo Ghoul S1 · E1 watched"
+    timeout: 30000
+- assertVisible: "Mark Frieren.* S1 · E1 watched"
+- assertVisible: "All Anime"
+- assertNotVisible: "Cowboy Bebop"
+- tapOn: "All Anime"
+- extendedWaitUntil:
+    visible: "Show as posters"
+    timeout: 30000
+- assertVisible: "Mark S1 · E1 watched: Frieren.*"
+- scrollUntilVisible:
+    element: "Mark S1 · E1 watched: Cowboy Bebop"

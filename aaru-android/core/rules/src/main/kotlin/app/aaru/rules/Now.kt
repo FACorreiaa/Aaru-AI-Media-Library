@@ -136,7 +136,7 @@ public enum class NowSort { Recent, AirsNext, Title }
 public data class NowTitles(val group: NowGroup, val active: List<NowItem>, val backlog: List<NowItem>)
 
 /** When the user last moved it: their newest tick in Aaru, else the item's last change. */
-private val LibraryEntry.recentAt: OffsetDateTime get() = lastWatchedAt ?: updatedAt
+internal val LibraryEntry.recentAt: OffsetDateTime get() = lastWatchedAt ?: updatedAt
 
 /**
  * Titles in progress and open rewatches, newest activity first, in the groups that hold any. A chosen

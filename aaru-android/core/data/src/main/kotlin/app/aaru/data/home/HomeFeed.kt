@@ -87,6 +87,12 @@ internal class HomeFeed @Inject constructor(
             coroutineScope {
                 launch { core(started) }
                 launch {
+                    // The shelf says what is in progress, and this what is left of it: they are kept level.
+                    val shelf = shelf.writer()
+                    keep(started, HomeCache.watching, { api.listWatching() }, { it.items }) { copy(watching = it) }
+                        ?.let { items -> shelf.refresh(items.map { it.entry }) }
+                }
+                launch {
                     keep(started, HomeCache.week, {
                         api.getStats(span = SpanGetStats.last7, tz = zone)
                     }, { it }) { copy(week = it) }
@@ -143,16 +149,18 @@ internal class HomeFeed @Inject constructor(
         }
     }
 
-    /** Asks for a part that says nothing when it does not come. */
+    /** Asks for a part that says nothing when it does not come. Null when it did not, or is someone else's. */
     private suspend fun <R, T : Any> keep(
         started: Int,
         part: HomeCache.Part<T>,
         request: suspend () -> Response<R>,
         value: (R & Any) -> T,
         change: HomeParts.(T) -> HomeParts
-    ) {
-        val answer = call(request) { response -> response.body()?.let(value) } as? CallResult.Done ?: return
-        if (put(started) { it.change(answer.value) }) save(started, part, answer.value)
+    ): T? {
+        val answer = call(request) { response -> response.body()?.let(value) } as? CallResult.Done ?: return null
+        val kept = put(started) { it.change(answer.value) }
+        if (kept) save(started, part, answer.value)
+        return answer.value.takeIf { kept }
     }
 
     private suspend fun <T> save(started: Int, part: HomeCache.Part<T>, value: T) = disk.withLock {
@@ -174,6 +182,6 @@ internal class HomeFeed @Inject constructor(
 
     private companion object {
         /** How long what was read is taken as still so, when nothing here changed. */
-        val FRESH: Duration = Duration.ofMinutes(15)
+        val FRESH: Duration = Duration.ofMinutes(30)
     }
 }

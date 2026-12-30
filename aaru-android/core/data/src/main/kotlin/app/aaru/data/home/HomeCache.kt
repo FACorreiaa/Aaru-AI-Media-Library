@@ -11,6 +11,7 @@ import app.aaru.api.generated.models.DiscoverRow
 import app.aaru.api.generated.models.Stats
 import app.aaru.api.generated.models.Tonight
 import app.aaru.api.generated.models.UpNext
+import app.aaru.api.generated.models.WatchingItem
 import app.aaru.data.session.attempt
 import javax.inject.Inject
 import kotlinx.serialization.KSerializer
@@ -44,7 +45,7 @@ internal class HomeCache @Inject constructor(private val dao: HomeDao) {
         val stored = attempt { dao.parts() }.orEmpty().associate { it.name to it.json }
         suspend fun <T> read(part: Part<T>): T? =
             stored[part.name]?.let { attempt { AaruJson.decodeFromString(part.json, it) } }
-        return HomeParts(read(upNext), read(airing), read(week), read(discover), read(tonight))
+        return HomeParts(read(upNext), read(airing), read(week), read(discover), read(tonight), read(watching))
     }
 
     /** An answer holding something this version does not know cannot be written, and an older one must not stay for it. */
@@ -60,6 +61,7 @@ internal class HomeCache @Inject constructor(private val dao: HomeDao) {
     companion object {
         val upNext = Part("up next", UpNext.serializer())
         val airing = Part("airing", ListSerializer(CalendarEntry.serializer()))
+        val watching = Part("watching", ListSerializer(WatchingItem.serializer()))
         val week = Part("week", Stats.serializer())
         val discover = Part("discover", ListSerializer(DiscoverRow.serializer()))
         val tonight = Part("tonight", Tonight.serializer())

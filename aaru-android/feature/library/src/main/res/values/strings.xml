@@ -46,6 +46,5 @@
     <string name="now_empty_listening">Nothing listening right now</string>
     <string name="now_empty_body">Titles you are in the middle of show up here.</string>
     <string name="now_airs">Airs %1$s</string>
-    <string name="now_caught_up">Caught up</string>
 
 </resources>

@@ -10,7 +10,9 @@ import app.aaru.api.generated.models.UpNext
 import app.aaru.data.CallResult
 import app.aaru.data.home.HomeParts
 import app.aaru.data.library.NowWrite
+import app.aaru.data.library.Shelf
 import app.aaru.rules.MediaKind
+import app.aaru.rules.NowItem
 import app.aaru.rules.Pick
 import app.aaru.rules.Release
 import app.aaru.shelf.LibraryActions
@@ -80,6 +82,31 @@ class HomeViewModelTest {
         assertEquals(12 to 13, watching.first.size to watching.all)
         assertTrue(watching.hasMore)
         assertFalse(rows.watching.hasMore)
+    }
+
+    @Test
+    fun `a phone's lists come from the library, and what is left from the server`() {
+        fun lists(parts: HomeParts) = (homeState(parts, phoneShelf, emptySet(), now).content as HomeContent.Rows).lists
+        val lists = lists(onPhone)
+        assertEquals(listOf(5, 2) to 1, lists.sections.map { it.rows.size } to lists.backlog)
+        assertEquals("The Lord of the Rings: The Rings of Power", lists.sections[0].rows[0].item.entry.title.title)
+        val before = lists(everything).sections[0].rows
+        assertEquals("before the server has said, none is new", emptyList<Any>(), before.filter { it.isNew })
+    }
+
+    @Test
+    fun `a check goes to the library, and can be taken back`() = runTest(main.dispatcher) {
+        val library = FakeLibrary(Shelf(phoneShelf))
+        val model = model(FakeHome(onPhone), library)
+        val severance = underWay.first().entry
+        model.said.test {
+            val tick = NowWrite.Tick(EpisodeRef(1, 8))
+            model.step(NowItem(severance, MediaKind.Show), tick)
+            assertEquals(library.action, (awaitItem() as Said.Stepped).undo)
+            model.markWatched(severance)
+            assertEquals(library.action, (awaitItem() as Said.Marked).undo)
+            assertEquals(listOf("Severance $tick", "all of Severance"), library.asked)
+        }
     }
 
     @Test
@@ -194,7 +221,7 @@ class HomeViewModelTest {
             assertEquals("the second tap sent nothing", 1, home.asked.size)
             model.undo(home.action)
             assertEquals(Said.Undone, awaitItem())
-            model.markSeason(severance)
+            model.tick(severance, season = true)
             assertEquals(Said.Season("Severance", 1, home.action), awaitItem())
             model.add(inTheaters.items.last(), MediaKind.Film, LibraryStatus.wishlist)
             assertEquals(Said.Added("Avengers: Doomsday", MediaKind.Film, LibraryStatus.wishlist), awaitItem())

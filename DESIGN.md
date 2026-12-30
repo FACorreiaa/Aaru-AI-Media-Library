@@ -690,9 +690,10 @@ Reading, Listening, Airing soon, and the composer last.
   watch, Unfinished and the counts (Library), the streak, the last 7 days and recaps (Insights),
   lists (Lists), the last import (Settings → Imports) and Discover's rows (Discover). A phone with nothing
   under way and nothing airing still gets Discover's rows, and a new account the welcome above them.
-- The Watching page opens as rows on an iPhone, as cards elsewhere, until the user picks.
+- The Watching page opens as rows on a phone, as cards elsewhere, until the user picks.
 
-iPad, Mac and web keep the layout above. Android's Home follows once the owner has used this one.
+iPad, Mac and web keep the layout above. Android follows this one on a phone, also on its side, and
+the layout above on a tablet (owner, 2026-12-30).
 
 ## 13a. Discover (pulled forward 2026-10-20)
 
@@ -1537,6 +1538,8 @@ everywhere, taken from `docs/privacy.md`:
 > Anthropic uses it to write Aaru's answer and does not train on it. Aaru does not sell it or use
 > it for ads. If you don't allow it, these features stay off and the rest of Aaru works the same.
 > You can change this in Settings. *Privacy policy*
+
+Android's last sentence names its own place: "You can change this in More → Your data."
 
 It never says more than the policy does. The two answers have equal weight: same size, side by
 side, neither a faint link. It shows in three places and nowhere else, never on its own on opening

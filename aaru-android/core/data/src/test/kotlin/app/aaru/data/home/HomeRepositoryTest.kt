@@ -63,6 +63,7 @@ class HomeRepositoryTest {
         val by = mutableMapOf(
             "/v1/up-next" to answer("home-up-next"),
             "/v1/calendar" to answer("home-calendar"),
+            "/v1/library/watching" to answer("library-watching"),
             "/v1/me/stats" to answer("home-week"),
             "/v1/discover" to answer("home-discover"),
             "/v1/tonight" to answer("home-tonight"),
@@ -124,7 +125,7 @@ class HomeRepositoryTest {
         assertTrue(what, met())
     }
 
-    private fun saved() = until("every part on disk") { database.home().parts().size == 5 }
+    private fun saved() = until("every part on disk") { database.home().parts().size == 6 }
 
     @Test
     fun `reads every part, for the user's own day and place`() {
@@ -132,6 +133,7 @@ class HomeRepositoryTest {
         assertEquals(listOf("A Very Long Anime"), parts.upNext?.continueWatching?.map { it.title.title })
         assertEquals(1, parts.upNext?.counts?.onHold)
         assertEquals(listOf(5, 6), parts.airing?.map { it.number })
+        assertEquals(listOf(6, 28), parts.watching?.map { it.remainingCount })
         assertEquals(7, parts.week?.buckets?.size)
         assertEquals("tv_trending", parts.discover?.first()?.id)
         assertEquals("2026-12-24", parts.tonight?.day.toString())
@@ -194,9 +196,12 @@ class HomeRepositoryTest {
         fun asked() = answers.count("/v1/up-next")
         app.refresh()
         assertEquals("nothing has changed", 1, asked())
+        now += Duration.ofMinutes(29)
+        app.refresh()
+        assertEquals("not long ago", 1, asked())
         app.refresh(asked = true)
         assertEquals("the user pulled", 2, asked())
-        now += Duration.ofMinutes(16)
+        now += Duration.ofMinutes(31)
         app.refresh()
         assertEquals("a while ago", 3, asked())
         now = Instant.parse("2026-12-25T05:00:00Z")
@@ -213,6 +218,21 @@ class HomeRepositoryTest {
         runBlocking { app.library.sync() }
         app.refresh()
         assertEquals("the same again", 5, asked())
+    }
+
+    @Test
+    fun `the shelf is brought level with what is being watched, which is no reason to ask again`() {
+        val app = App()
+        runBlocking { app.library.sync() }
+        val severance = app.library.shelf.value.entries.first { it.title.title == "Severance" }
+        val aired = file("library-watching").replaceFirst("\"airedCount\": 9", "\"airedCount\": 10")
+        answers.by["/v1/library/watching"] = json(aired)
+        app.refresh()
+        val shelf = app.library.shelf.value
+        assertEquals(9, severance.progress?.airedCount)
+        assertEquals(10, shelf.entries.first { it.id == severance.id }.progress?.airedCount)
+        app.refresh()
+        assertEquals(1, answers.count("/v1/library/watching"))
     }
 
     @Test
