@@ -15,8 +15,10 @@ import app.aaru.rules.MediaKind
 import app.aaru.rules.NowItem
 import app.aaru.rules.Pick
 import app.aaru.rules.Release
+import app.aaru.shelf.CatalogCard
 import app.aaru.shelf.LibraryActions
 import app.aaru.shelf.Said
+import app.aaru.shelf.writing
 import app.aaru.testing.MainDispatcherRule
 import app.cash.turbine.test
 import java.time.Clock
@@ -223,7 +225,10 @@ class HomeViewModelTest {
             assertEquals(Said.Undone, awaitItem())
             model.tick(severance, season = true)
             assertEquals(Said.Season("Severance", 1, home.action), awaitItem())
-            model.add(inTheaters.items.last(), MediaKind.Film, LibraryStatus.wishlist)
+            model.add(
+                CatalogCard(inTheaters.items.last(), MediaKind.Film, item = null, adding = false),
+                LibraryStatus.wishlist
+            )
             assertEquals(Said.Added("Avengers: Doomsday", MediaKind.Film, LibraryStatus.wishlist), awaitItem())
             model.setAside(Pick.Continuing(severance), Verdict.rejected)
             assertEquals("aside rejected", home.asked.last())

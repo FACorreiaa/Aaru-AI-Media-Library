@@ -526,7 +526,9 @@ public interface DefaultApi {
         @SerialName(value = "mal") mal("mal"),
         @SerialName(value = "csv") csv("csv"),
         @SerialName(value = "spotify") spotify("spotify"),
-        @SerialName(value = "youtube") youtube("youtube")
+        @SerialName(value = "youtube") youtube("youtube");
+
+        override fun toString(): kotlin.String = value
     }
 
     /**
@@ -550,7 +552,9 @@ public interface DefaultApi {
     * enum for parameter kind
     */
     public enum class KindCreateCaptureImport(public val value: kotlin.String) {
-        @SerialName(value = "book") book("book")
+        @SerialName(value = "book") book("book");
+
+        override fun toString(): kotlin.String = value
     }
 
     /**
@@ -1128,7 +1132,9 @@ public interface DefaultApi {
     */
     public enum class FormatExportAccount(public val value: kotlin.String) {
         @SerialName(value = "json") json("json"),
-        @SerialName(value = "csv") csv("csv")
+        @SerialName(value = "csv") csv("csv");
+
+        override fun toString(): kotlin.String = value
     }
 
     /**
@@ -1334,7 +1340,9 @@ public interface DefaultApi {
         @SerialName(value = "anime") anime("anime"),
         @SerialName(value = "shows_new") showsNew("shows_new"),
         @SerialName(value = "shows_returning") showsReturning("shows_returning"),
-        @SerialName(value = "movies") movies("movies")
+        @SerialName(value = "movies") movies("movies");
+
+        override fun toString(): kotlin.String = value
     }
 
 
@@ -1345,7 +1353,9 @@ public interface DefaultApi {
         @SerialName(value = "winter") winter("winter"),
         @SerialName(value = "spring") spring("spring"),
         @SerialName(value = "summer") summer("summer"),
-        @SerialName(value = "fall") fall("fall")
+        @SerialName(value = "fall") fall("fall");
+
+        override fun toString(): kotlin.String = value
     }
 
     /**
@@ -1824,7 +1834,9 @@ public interface DefaultApi {
     public enum class SpanGetStats(public val value: kotlin.String) {
         @SerialName(value = "all") all("all"),
         @SerialName(value = "last7") last7("last7"),
-        @SerialName(value = "last30") last30("last30")
+        @SerialName(value = "last30") last30("last30");
+
+        override fun toString(): kotlin.String = value
     }
 
     /**
@@ -1938,7 +1950,9 @@ public interface DefaultApi {
     public enum class ByGetTopListens(public val value: kotlin.String) {
         @SerialName(value = "artist") artist("artist"),
         @SerialName(value = "track") track("track"),
-        @SerialName(value = "album") album("album")
+        @SerialName(value = "album") album("album");
+
+        override fun toString(): kotlin.String = value
     }
 
 
@@ -1948,7 +1962,9 @@ public interface DefaultApi {
     public enum class SpanGetTopListens(public val value: kotlin.String) {
         @SerialName(value = "all") all("all"),
         @SerialName(value = "last7") last7("last7"),
-        @SerialName(value = "last30") last30("last30")
+        @SerialName(value = "last30") last30("last30");
+
+        override fun toString(): kotlin.String = value
     }
 
     /**
@@ -2156,7 +2172,9 @@ public interface DefaultApi {
     */
     public enum class SortListBoard(public val value: kotlin.String) {
         @SerialName(value = "recent") recent("recent"),
-        @SerialName(value = "top") top("top")
+        @SerialName(value = "top") top("top");
+
+        override fun toString(): kotlin.String = value
     }
 
     /**
@@ -2411,7 +2429,9 @@ public interface DefaultApi {
     */
     public enum class StatusListPlans(public val value: kotlin.String) {
         @SerialName(value = "pending") pending("pending"),
-        @SerialName(value = "all") all("all")
+        @SerialName(value = "all") all("all");
+
+        override fun toString(): kotlin.String = value
     }
 
     /**
@@ -2988,7 +3008,9 @@ public interface DefaultApi {
         @SerialName(value = "ios") ios("ios"),
         @SerialName(value = "mac") mac("mac"),
         @SerialName(value = "web") web("web"),
-        @SerialName(value = "android") android("android")
+        @SerialName(value = "android") android("android");
+
+        override fun toString(): kotlin.String = value
     }
 
     /**
@@ -3130,7 +3152,9 @@ public interface DefaultApi {
         @SerialName(value = "anime") anime("anime"),
         @SerialName(value = "book") book("book"),
         @SerialName(value = "album") album("album"),
-        @SerialName(value = "manga") manga("manga")
+        @SerialName(value = "manga") manga("manga");
+
+        override fun toString(): kotlin.String = value
     }
 
     /**

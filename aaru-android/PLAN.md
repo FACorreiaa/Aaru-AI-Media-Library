@@ -26,16 +26,17 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | `core/data` `requests`: what agents asked to change, and the user's answers (AND-035) | Done |
 | `core/data` `account`: signing out, here or on every other device, deleting the account, and the export (AND-016) | Done |
 | `core/data` `library`: the shelf, level with `/v1/library/sync` and written through to Room (AND-021); `catalog`: search (AND-022); `title`: one item with its ticks and runs, its title, where to watch, and every write of its page (AND-024), and the page of a search result (AND-025); `history`: the action journal (AND-026); `home`: Home's parts, each read on its own and kept in Room (AND-030); `calendar`: the episodes of a range of days, in memory only (AND-031); `lists`: the lists and the titles on each, in memory only, with a removal, a move and a deletion shown at once (AND-032); `imports`: the import jobs, each one's rows, the Trakt connection and Stremio's code, in memory only (AND-033) | Done |
-| `core/shelf`: what the tabs share about a title (the Now card, the actions sheet, the sheet that puts one on a list, an episode's sheet, a write with its toast and undo, an import's name and state) | Done |
+| `core/shelf`: what the tabs share about a title (the Now card, the actions sheet, the sheet that puts one on a list, an episode's sheet, a write with its toast and undo, an import's name and state, a row of cards and the card of a catalog title) | Done |
 | `feature/home`: the Home tab (AND-030) | Done but for what the M3 table names |
 | `feature/calendar`: the Calendar tab (AND-031) | Done |
+| `feature/discover`: the Discover tab (AND-050), with `Discover` in `core/data` and its rules in `core/rules` | Done but for what the M5 table names |
 | `feature/lists`: every list, and one list in order or by step (AND-032) | Done but for what the M3 table names |
 | `feature/imports`: every source, one import from its queue to its result, CAT and Stremio (AND-033) | Done but for what the M3 table names |
 | `feature/library`, `feature/search`: the Library tab, the Now group pages, search with adding (AND-022, AND-023) | Done but for what the M2 table names |
 | `feature/title`: a library item's page (AND-024, AND-027), and the page of a title not in the library (AND-025) | Done but for what the M2 table names |
 | `feature/settings`: the More tab, History (AND-026), Account and Your data (AND-016), AI data sharing | Done for History, for signing out and deleting the account, for the export (AND-016), and for the AI data sharing switch. More lists those and Import; the rest of Settings is AND-093 |
 | `core/testing`: `ApiServerRule`, `MainDispatcherRule`; `ModuleBoundaryTest` and `ResourceNamesTest` in `app` | Done |
-| Screenshots of the shell, Welcome, email sign-in, Home, Calendar, Library, Now, Lists, Import, Search, the title pages and History (light, dark, 200% text, small phone, phone on its side, tablet), committed and compared in CI | Done |
+| Screenshots of the shell, Welcome, email sign-in, Home, Discover, Calendar, Library, Now, Lists, Import, Search, the title pages and History (light, dark, 200% text, small phone, phone on its side, tablet), committed and compared in CI | Done |
 | `maestro/sign-in.yaml`: signs in with a code against a local server, taps every tab, reopens the app | Done, by hand on an emulator |
 | `maestro/account.yaml`: signs out the other devices and this one, exports the library, deletes the account | Done, by hand on an emulator (2026-12-30) |
 | `maestro/first-run.yaml`: a new account picks a manga, stars it, declines AI sharing, reaches Home, and is not asked again | Done, by hand on an emulator (2026-12-30) |
@@ -43,6 +44,7 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | `maestro/capture.yaml` and `capture-pictures.yaml`: text, a link and two pictures become plans, one is approved and one dropped, against `maestro/tools/stand-in-model.py` | Done, by hand on an emulator (2026-12-30) |
 | `maestro/ai-sharing.yaml`: AI data sharing turned on and off in Your data, kept after the app was closed | Done, by hand on an emulator (2026-12-30) |
 | `maestro/watching.yaml`: a tick on Home and its Undo, a show marked watched, and the Watching page as rows, with titles put there by `maestro/tools/start-watching.py` | Done, by hand on an emulator (2026-12-30) |
+| `maestro/discover.yaml`: Discover's rows, seasons by button and by swipe, a title added, the filter, and the rows once more without a network | Done, by hand on emulators with Android 10 and 16 (2026-12-30), with anime only: the local server had no TMDB key |
 | `maestro/requests.yaml`: an agent's requests are approved, taken back, refused and too late, made by `maestro/tools/ask-as-agent.py` | Done, by hand on an emulator (2026-12-30) |
 | Locked versions, checksums of every download, licences and known vulnerabilities recorded | Done |
 | R8 release build | Done, 1.8 MB unsigned |
@@ -393,7 +395,7 @@ Endpoints: `discover/*`, `concerts/*`, `sports/*`, titles' relations, tree, worl
 
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
-| AND-050 | Discover: Today rows, On air guide (country from the device language, per request), Seasons browser | L | Rows are the same for every user; nothing is called a recommendation |
+| AND-050 | Discover: Today rows, On air guide (country from the device language, per request), Seasons browser | L | Rows are the same for every user; nothing is called a recommendation. Built. Different from the iPhone: the kinds of a season are chips and only the season's name slides, not the grid; the filter does not page. Home starts reading Discover's rows but does not wait for them. Left: "Ask Aaru" when the filter finds nothing (AND-062), and the credits leading to About (AND-093) |
 | AND-051 | Books, Manga and Music pages: the kind's shelf plus its rows | M | `kindPageOnly` rows never show on Home |
 | AND-052 | Concerts: list and map, "Concerts near" city, a one-shot coarse location rounded to two decimals and never stored; tickets link out | M | Denying location still allows a typed city |
 | AND-053 | Listens: Recent and Top, music insights | S | |

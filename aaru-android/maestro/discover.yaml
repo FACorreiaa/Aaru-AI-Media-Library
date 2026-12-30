@@ -1,0 +1,75 @@
+# The Discover tab: its rows, seasons by button and by swipe, a title added, the filter, and the rows once
+# more without a network. Each run adds the first title that is not in the library yet. It needs what
+# sign-in.yaml needs and the internet for AniList. A server without a TMDB key has only the anime, which is
+# all this looks at, and nothing On air.
+#   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/discover.yaml   (the dev flavor)
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: parts/enter-code.yaml
+- runFlow: parts/to-home.yaml
+# Home can have a heading of the same name.
+- tapOn:
+    text: "Discover"
+    rightOf: "Home"
+- extendedWaitUntil:
+    visible: "All seasons"
+    timeout: 60000
+- takeScreenshot: discover-today
+- tapOn: "On air"
+- extendedWaitUntil:
+    visible: "(Couldn't load On air|Shows with a new episode.*|Nothing on air right now)"
+    timeout: 60000
+- tapOn: "Today"
+- tapOn: "All seasons"
+- extendedWaitUntil:
+    visible: ".* · [0-9,]+ anime"
+    timeout: 60000
+- takeScreenshot: discover-season
+- copyTextFrom: "(Winter|Spring|Summer|Fall) 20[0-9][0-9]"
+- evalScript: ${output.season = maestro.copiedText}
+- tapOn: "Previous season, .*"
+- extendedWaitUntil:
+    notVisible: "${output.season}"
+    timeout: 15000
+# A swipe across the name goes forward again, to a season that is kept.
+- swipe:
+    from: "(Winter|Spring|Summer|Fall) 20[0-9][0-9]"
+    direction: LEFT
+- extendedWaitUntil:
+    visible: "${output.season}"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Add .*: Plan to watch"
+    centerElement: true
+- tapOn:
+    text: "Add .*: Plan to watch"
+    index: 0
+- extendedWaitUntil:
+    visible: "Added .*: Plan to watch"
+    timeout: 30000
+- tapOn: "Today"
+- tapOn: "Filter Discover"
+- inputText: "zzzz"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Search finds every title."
+    timeout: 15000
+- stopApp
+- setAirplaneMode: enabled
+- launchApp
+- extendedWaitUntil:
+    visible: "Discover"
+    timeout: 30000
+- tapOn:
+    text: "Discover"
+    rightOf: "Home"
+- extendedWaitUntil:
+    visible: "All seasons"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Offline. Showing the last load."
+    timeout: 30000
+- takeScreenshot: discover-offline
+- setAirplaneMode: disabled

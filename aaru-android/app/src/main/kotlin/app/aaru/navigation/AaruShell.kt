@@ -39,6 +39,8 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.ToastHost
 import app.aaru.feature.calendar.CalendarPlaces
 import app.aaru.feature.calendar.CalendarRoute
+import app.aaru.feature.discover.DiscoverPlaces
+import app.aaru.feature.discover.DiscoverRoute
 import app.aaru.feature.home.BeyondHome
 import app.aaru.feature.home.HomePlaces
 import app.aaru.feature.home.HomeRoute
@@ -60,15 +62,15 @@ import kotlin.math.roundToInt
 /**
  * The signed-in frame: a bottom bar on a phone, a rail or drawer on a wider window, chosen by
  * the window's size as the Apple app's `.sidebarAdaptable` tabs are. Each tab keeps its own screens
- * while another is open, and back from a tab's first screen goes Home. A tab whose screens have not
- * been built yet shows its name. [onSearch] is told what is searched for. [home] is the Home tab's own screen,
- * which a test can stand in for.
+ * while another is open, and back from a tab's first screen goes Home. [onSearch] is told what is searched
+ * for. [home] and [discover] are those tabs' own screens, which a test can stand in for.
  */
 @Composable
 fun AaruShell(
     onSearch: (Search) -> Unit,
     modifier: Modifier = Modifier,
-    home: @Composable (HomePlaces) -> Unit = { HomeRoute(it) }
+    home: @Composable (HomePlaces) -> Unit = { HomeRoute(it) },
+    discover: @Composable (DiscoverPlaces) -> Unit = { DiscoverRoute(it) }
 ) {
     var selected by rememberSaveable { mutableStateOf(AppTab.Home) }
     var asked by rememberSaveable { mutableStateOf<LibraryStatus?>(null) }
@@ -91,7 +93,7 @@ fun AaruShell(
         onAsked = { asked = null }
     )
     val entries = stacks.mapValues { (tab, stack) ->
-        key(tab) { rememberEntries(stack) { screens(stack, between, home) } }
+        key(tab) { rememberEntries(stack) { screens(stack, between, home, discover) } }
     }
     val stack = stacks.getValue(selected)
     NavigationSuiteScaffold(
@@ -129,61 +131,71 @@ private class BetweenTabs(
     val onAsked: () -> Unit
 )
 
-private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Composable (HomePlaces) -> Unit) =
-    entryProvider<NavKey> {
-        entry<TabStart> { (tab) ->
-            when (tab) {
-                AppTab.Home -> home(homePlaces(stack, between))
+private fun screens(
+    stack: NavBackStack<NavKey>,
+    between: BetweenTabs,
+    home: @Composable (HomePlaces) -> Unit,
+    discover: @Composable (DiscoverPlaces) -> Unit
+) = entryProvider<NavKey> {
+    entry<TabStart> { (tab) ->
+        when (tab) {
+            AppTab.Home -> home(homePlaces(stack, between))
 
-                AppTab.Library -> LibraryRoute(
-                    LibraryPlaces(
-                        onSearch = { between.onSearch(Search()) },
-                        onLists = { stack.open(ListsPage) },
-                        onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) },
-                        onOpen = { stack.open(TitlePage(it.toString())) },
-                        onHistory = { stack.open(History) },
-                        onImport = { stack.open(ImportsPage) }
-                    ),
-                    asked = between.asked(),
-                    onAsked = between.onAsked
+            AppTab.Library -> LibraryRoute(
+                LibraryPlaces(
+                    onSearch = { between.onSearch(Search()) },
+                    onLists = { stack.open(ListsPage) },
+                    onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) },
+                    onOpen = { stack.open(TitlePage(it.toString())) },
+                    onHistory = { stack.open(History) },
+                    onImport = { stack.open(ImportsPage) }
+                ),
+                asked = between.asked(),
+                onAsked = between.onAsked
+            )
+
+            AppTab.More -> MoreScreen(
+                MorePlaces(
+                    onImport = { stack.open(ImportsPage) },
+                    onHistory = { stack.open(History) },
+                    onData = { stack.open(YourDataPage) },
+                    onAccount = { stack.open(AccountPage) }
                 )
+            )
 
-                AppTab.More -> MoreScreen(
-                    MorePlaces(
-                        onImport = { stack.open(ImportsPage) },
-                        onHistory = { stack.open(History) },
-                        onData = { stack.open(YourDataPage) },
-                        onAccount = { stack.open(AccountPage) }
-                    )
+            AppTab.Calendar -> CalendarRoute(
+                CalendarPlaces(
+                    onOpen = { stack.open(TitlePage(it.toString())) },
+                    onSearch = { between.onSearch(Search()) }
                 )
+            )
 
-                AppTab.Calendar -> CalendarRoute(
-                    CalendarPlaces(
-                        onOpen = { stack.open(TitlePage(it.toString())) },
-                        onSearch = { between.onSearch(Search()) }
-                    )
+            AppTab.Discover -> discover(
+                DiscoverPlaces(
+                    onOpen = { stack.open(TitlePage(it.toString())) },
+                    onHit = { stack.open(CatalogTitle(it)) },
+                    onSearch = { between.onSearch(Search()) }
                 )
-
-                AppTab.Discover -> TabName(tab)
-            }
-        }
-        entry<NowPage> { (group, kind, backlog) ->
-            NowGroupRoute(
-                group,
-                kind,
-                backlog,
-                onBack = { stack.close() },
-                onOpen = { stack.open(TitlePage(it.toString())) }
             )
         }
-        lists(stack, between.onSearch)
-        imports(stack, between.onSearch)
-        entry<AccountPage> { AccountRoute({ stack.close() }, onDelete = { stack.open(DeleteAccountPage) }) }
-        entry<DeleteAccountPage> { DeleteAccountRoute({ stack.close() }, onExport = { stack.open(YourDataPage) }) }
-        entry<YourDataPage> { YourDataRoute({ stack.close() }, onSharing = { stack.open(SharingPage) }) }
-        entry<SharingPage> { SharingRoute({ stack.close() }) }
-        pages(stack, between.onRemoved)
     }
+    entry<NowPage> { (group, kind, backlog) ->
+        NowGroupRoute(
+            group,
+            kind,
+            backlog,
+            onBack = { stack.close() },
+            onOpen = { stack.open(TitlePage(it.toString())) }
+        )
+    }
+    lists(stack, between.onSearch)
+    imports(stack, between.onSearch)
+    entry<AccountPage> { AccountRoute({ stack.close() }, onDelete = { stack.open(DeleteAccountPage) }) }
+    entry<DeleteAccountPage> { DeleteAccountRoute({ stack.close() }, onExport = { stack.open(YourDataPage) }) }
+    entry<YourDataPage> { YourDataRoute({ stack.close() }, onSharing = { stack.open(SharingPage) }) }
+    entry<SharingPage> { SharingRoute({ stack.close() }) }
+    pages(stack, between.onRemoved)
+}
 
 private fun homePlaces(stack: NavBackStack<NavKey>, between: BetweenTabs) = HomePlaces(
     onOpen = { stack.open(TitlePage(it.toString())) },

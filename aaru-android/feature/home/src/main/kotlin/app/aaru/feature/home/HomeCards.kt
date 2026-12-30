@@ -41,10 +41,14 @@ import app.aaru.rules.NowGroup
 import app.aaru.rules.badge
 import app.aaru.rules.episode
 import app.aaru.rules.kind
+import app.aaru.shelf.CardName
+import app.aaru.shelf.CardRow
+import app.aaru.shelf.CardSizes
 import app.aaru.shelf.NowCard
 import app.aaru.shelf.R as Shelf
 import app.aaru.shelf.TitleTaps
 import app.aaru.shelf.badgeWords
+import app.aaru.shelf.opens
 import app.aaru.shelf.whereWords
 import java.time.ZonedDateTime
 import java.util.UUID
@@ -53,7 +57,7 @@ import java.util.UUID
 internal fun LazyListScope.continueRow(rows: HomeContent.Rows, state: HomeState, sizes: CardSizes, on: HomeCallbacks) {
     val open = on.to.onOpen
     row("continue", rows.watching.first) { cards ->
-        HomeRow(
+        CardRow(
             stringResource(R.string.row_continue),
             cards,
             { it.libraryItemId.toString() },
@@ -71,7 +75,7 @@ internal fun LazyListScope.continueRow(rows: HomeContent.Rows, state: HomeState,
 internal fun LazyListScope.shelfRows(rows: HomeContent.Rows, state: HomeState, sizes: CardSizes, on: HomeCallbacks) {
     val open = on.to.onOpen
     row("reading", rows.reading.first) { items ->
-        HomeRow(
+        CardRow(
             stringResource(R.string.row_reading),
             items,
             { it.entry.id.toString() },
@@ -88,7 +92,7 @@ internal fun LazyListScope.shelfRows(rows: HomeContent.Rows, state: HomeState, s
         }
     }
     row("listening", rows.listening.first) { items ->
-        HomeRow(
+        CardRow(
             stringResource(R.string.row_listening),
             items,
             { it.entry.id.toString() },
@@ -99,7 +103,7 @@ internal fun LazyListScope.shelfRows(rows: HomeContent.Rows, state: HomeState, s
         }
     }
     row("airing", rows.airing) { airings ->
-        HomeRow(
+        CardRow(
             stringResource(R.string.row_airing),
             airings,
             { "${it.libraryItemId} ${it.season} ${it.number}" },
@@ -112,12 +116,12 @@ internal fun LazyListScope.shelfRows(rows: HomeContent.Rows, state: HomeState, s
 /** What was never started, and what was left. */
 internal fun LazyListScope.laterRows(rows: HomeContent.Rows, state: HomeState, sizes: CardSizes, open: (UUID) -> Unit) {
     row("start", rows.start) { titles ->
-        HomeRow(stringResource(R.string.row_start), titles, { it.libraryItemId.toString() }) {
+        CardRow(stringResource(R.string.row_start), titles, { it.libraryItemId.toString() }) {
             PosterCard(it.title, sizes.poster, length(it.runtimeMinutes), line = null) { open(it.libraryItemId) }
         }
     }
     row("unfinished", rows.unfinished) { titles ->
-        HomeRow(stringResource(R.string.row_unfinished), titles, { it.libraryItemId.toString() }) { entry ->
+        CardRow(stringResource(R.string.row_unfinished), titles, { it.libraryItemId.toString() }) { entry ->
             PosterCard(
                 entry.title,
                 sizes.poster,
@@ -229,9 +233,5 @@ private fun PosterCard(title: TitleSummary, width: Dp, chip: String?, line: Stri
         line?.let { Muted(it, small = true) }
     }
 }
-
-@Composable
-internal fun Modifier.opens(onOpen: () -> Unit): Modifier =
-    clickable(onClickLabel = stringResource(R.string.home_open), onClick = onOpen)
 
 private const val BANNER = 8f / 3f

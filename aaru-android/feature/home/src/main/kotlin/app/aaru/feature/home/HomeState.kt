@@ -1,7 +1,6 @@
 package app.aaru.feature.home
 
 import app.aaru.api.generated.models.CalendarEntry
-import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.ContinueEntry
 import app.aaru.api.generated.models.DiscoverRow
 import app.aaru.api.generated.models.LibraryCounts
@@ -27,6 +26,7 @@ import app.aaru.rules.kind
 import app.aaru.rules.nowTitles
 import app.aaru.rules.total
 import app.aaru.rules.upcoming
+import app.aaru.shelf.CatalogCard
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.util.UUID
@@ -79,16 +79,7 @@ internal data class MoreOf<T>(val first: List<T> = emptyList(), val all: Int = f
 private fun <T> List<T>.few() = MoreOf(take(MOST_IN_A_ROW), size)
 
 /** One of Discover's rows. */
-internal data class DiscoverShelf(val row: DiscoverRow, val cards: List<DiscoverCard>)
-
-/** [item]: the library's own, when it has the title. */
-internal data class DiscoverCard(
-    val hit: CatalogHit,
-    val kind: MediaKind,
-    val item: UUID?,
-    val adding: Boolean,
-    val release: Release?
-)
+internal data class DiscoverShelf(val row: DiscoverRow, val cards: List<CatalogCard>)
 
 /**
  * @property behind why the rows are from an earlier load.
@@ -106,9 +97,6 @@ internal data class HomeState(
 )
 
 private const val MOST_IN_A_ROW = 12
-
-/** What a write to a title from the catalog waits under: it has no library item yet. */
-internal val CatalogHit.writing: UUID get() = UUID.nameUUIDFromBytes(key.toByteArray())
 
 internal fun homeState(
     parts: HomeParts,
@@ -176,15 +164,7 @@ private fun discover(
     val library = LibraryIndex(entries)
     return discoverForHome(rows, entries.mapNotNull { it.title.kind }).map { row ->
         val cards = row.items.distinctBy { it.key }.mapNotNull { hit ->
-            hit.kind?.let {
-                DiscoverCard(
-                    hit,
-                    it,
-                    library.find(hit),
-                    hit.writing in pending,
-                    Release.of(hit.releaseDate, row.id, today)
-                )
-            }
+            CatalogCard.of(hit, library, pending, Release.of(hit.releaseDate, row.id, today))
         }
         DiscoverShelf(row, cards)
     }

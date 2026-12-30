@@ -7,12 +7,9 @@ import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.TonightFeedback.Verdict
 import app.aaru.data.library.NowWrite
-import app.aaru.rules.MediaKind
 import app.aaru.rules.NowItem
 import app.aaru.rules.Pick
-
-/** A title from the catalog to add, as what. */
-internal data class Adding(val hit: CatalogHit, val kind: MediaKind, val status: LibraryStatus)
+import app.aaru.shelf.CatalogCard
 
 /** Marking the next episode, its season or the whole title, and setting one of Tonight's two aside. */
 internal class MarkCallbacks(
@@ -29,7 +26,10 @@ internal class AiringCallbacks(
 )
 
 /** A title out there: to the library, or to a list. */
-internal class DiscoverCallbacks(val onAdd: (Adding) -> Unit = {}, val onList: (CatalogHit) -> Unit = {})
+internal class DiscoverCallbacks(
+    val onAdd: (CatalogCard, LibraryStatus) -> Unit = { _, _ -> },
+    val onList: (CatalogHit) -> Unit = {}
+)
 
 internal class HomeCallbacks(
     val to: HomePlaces = HomePlaces(),

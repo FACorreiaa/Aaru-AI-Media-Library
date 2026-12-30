@@ -15,6 +15,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -53,6 +54,9 @@ internal class HomeFeed @Inject constructor(
     private var running: Job? = null
     private var read: Read? = null
 
+    /** The rows of Discover on their way, and the session they are for. */
+    private var asking: Pair<Int, Deferred<CallResult<Unit>>>? = null
+
     /** A refresh was asked for during one, which may have started before the change it is wanted for. */
     private var again = false
 
@@ -84,6 +88,8 @@ internal class HomeFeed @Inject constructor(
     private suspend fun run(started: Int) {
         loading.join()
         while (wanted(started)) {
+            // Not waited for: a server that has none kept takes its time over them, and nothing else is about them.
+            scope.launch(start = CoroutineStart.UNDISPATCHED) { Writer(started).askDiscover() }
             coroutineScope {
                 launch { core(started) }
                 launch {
@@ -97,7 +103,6 @@ internal class HomeFeed @Inject constructor(
                         api.getStats(span = SpanGetStats.last7, tz = zone)
                     }, { it }) { copy(week = it) }
                 }
-                launch { keep(started, HomeCache.discover, { api.getDiscover() }, { it.rows }) { copy(discover = it) } }
                 launch { tonight(started) }
             }
         }
@@ -130,7 +135,7 @@ internal class HomeFeed @Inject constructor(
         }
     }
 
-    /** For a change made in this session. */
+    /** For a change made in this session, or a part of it read alone. */
     fun writer(): Writer = Writer(synchronized(lock) { session })
 
     inner class Writer(private val started: Int) {
@@ -139,6 +144,21 @@ internal class HomeFeed @Inject constructor(
         }
 
         suspend fun askTonight() = tonight(started)
+
+        /** Home and Discover share one read of the rows. */
+        suspend fun askDiscover(): CallResult<Unit> = synchronized(lock) {
+            asking?.takeIf { (session, answer) -> session == started && answer.isActive }
+                ?: (started to scope.async { discover() }).also { asking = it }
+        }.second.await()
+
+        private suspend fun discover(): CallResult<Unit> {
+            // What the disk had comes first, or it would replace what is read here.
+            loading.join()
+            val answer = call({ api.getDiscover() }) { it.body()?.rows }
+            if (answer !is CallResult.Done) return answer as CallResult.Failure
+            if (put(started) { it.copy(discover = answer.value) }) save(started, HomeCache.discover, answer.value)
+            return CallResult.Done(Unit)
+        }
     }
 
     private suspend fun tonight(started: Int) {
@@ -173,6 +193,8 @@ internal class HomeFeed @Inject constructor(
             session++
             running?.cancel()
             running = null
+            asking?.second?.cancel()
+            asking = null
             read = null
             again = false
             current.value = HomeParts()

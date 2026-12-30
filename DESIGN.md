@@ -733,6 +733,9 @@ more" rather than endless scroll. A new season comes in from the side it lies on
 entrance only; a fade with reduced motion). While a season loads, still placeholders at the
 real poster size stand in: nothing shimmers. A provider that is down says so on its own kind.
 
+**Android (AND-050, 2026-12-30).** The same three views. A season's kinds are chips, only its name
+slides in from the side, and "Where to watch" is offered by holding a card on On air.
+
 **Concerts (MUS-003, 2026-10-21; on the Music page since 2026-10-25).** A view of the Music
 page (§13d), absent while the server has no concert provider. Two sections: "Your artists on tour" (artists of
 the user's own albums, like the calendar, so not a recommendation) and "Near <city>" with "Use my

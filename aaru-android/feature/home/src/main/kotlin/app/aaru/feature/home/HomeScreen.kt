@@ -58,6 +58,8 @@ import app.aaru.design.R as Design
 import app.aaru.design.ToastHost
 import app.aaru.design.isPhoneWindow
 import app.aaru.shelf.AiringSheet
+import app.aaru.shelf.CardRow
+import app.aaru.shelf.CardSizes
 import app.aaru.shelf.failureWords
 import app.aaru.shelf.writing
 
@@ -258,7 +260,7 @@ private fun LazyListScope.summary(rows: HomeContent.Rows, on: HomeCallbacks) {
 private fun LazyListScope.lists(lists: List<ListSummary>, to: HomePlaces) {
     if (lists.isEmpty()) return
     item("lists") {
-        HomeRow(
+        CardRow(
             stringResource(R.string.lists_row),
             lists,
             { it.id.toString() },

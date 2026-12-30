@@ -1,6 +1,6 @@
-package app.aaru.feature.home
+package app.aaru.shelf
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -16,20 +16,17 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import app.aaru.design.AaruSpace
-import app.aaru.design.AaruTheme
 import app.aaru.design.Muted
 import app.aaru.design.SectionTitle
 import app.aaru.design.StaysAtStart
 
 /** A heading and a strip of cards. [more] says what is where [onMore] leads. */
 @Composable
-internal fun <T> HomeRow(
+public fun <T> CardRow(
     title: String,
     items: List<T>,
     key: (T) -> String,
@@ -63,8 +60,9 @@ internal fun <T> HomeRow(
     }
 }
 
+/** A card's title. */
 @Composable
-internal fun CardName(text: String, modifier: Modifier = Modifier, lines: Int = 2) {
+public fun CardName(text: String, modifier: Modifier = Modifier, lines: Int = 2) {
     Text(
         text,
         modifier,
@@ -74,3 +72,8 @@ internal fun CardName(text: String, modifier: Modifier = Modifier, lines: Int = 
         overflow = TextOverflow.Ellipsis
     )
 }
+
+/** Opens the title a card shows. */
+@Composable
+public fun Modifier.opens(onOpen: () -> Unit): Modifier =
+    clickable(onClickLabel = stringResource(R.string.library_open_title), onClick = onOpen)

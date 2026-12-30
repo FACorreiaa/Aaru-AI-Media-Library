@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -79,7 +80,7 @@ internal fun ListsScreen(
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     val lists = state.index.lists
     Scaffold(
-        modifier,
+        modifier.imePadding(),
         topBar = {
             ListsBar(stringResource(R.string.lists_title), on.onBack) {
                 IconButton({ on.onName(Naming()) }) {

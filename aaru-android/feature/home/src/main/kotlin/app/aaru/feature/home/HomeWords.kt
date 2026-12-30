@@ -15,7 +15,6 @@ import app.aaru.design.episodeCode
 import app.aaru.design.leftWords
 import app.aaru.rules.Daypart
 import app.aaru.rules.Pick
-import app.aaru.rules.Release
 import app.aaru.rules.badge
 import app.aaru.rules.weeks
 import app.aaru.shelf.badgeWords
@@ -100,17 +99,6 @@ internal fun whyWords(entry: UnfinishedEntry, now: ZonedDateTime): String? = whe
     }
 
     UnfinishedEntry.Reason.unknown -> null
-}
-
-/** "Out now", "In 3 days", "Nov 14", "Nov 2027". */
-@Composable
-@ReadOnlyComposable
-internal fun releaseWords(release: Release): String = when (release) {
-    Release.Out -> stringResource(R.string.release_out)
-    Release.Today -> stringResource(R.string.release_today)
-    Release.Tomorrow -> stringResource(app.aaru.design.R.string.airs_tomorrow)
-    is Release.InDays -> pluralStringResource(app.aaru.design.R.plurals.airs_days, release.count, release.count)
-    is Release.On -> dateWords(release.date, if (release.thisYear) "MMMd" else "MMMy")
 }
 
 /** [date] with the [parts] of it to show, in the order the reader's language has them. */

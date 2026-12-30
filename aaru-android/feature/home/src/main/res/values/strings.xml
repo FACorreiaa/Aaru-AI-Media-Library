@@ -12,7 +12,6 @@
     <string name="home_empty_import">Bring your history</string>
     <string name="home_last_import">Last import</string>
     <string name="home_empty_library">Your library</string>
-    <string name="home_open">Open its page</string>
     <string name="home_all">All %1$d</string>
     <string name="home_calendar">See calendar</string>
 
@@ -123,6 +122,4 @@
 
     <string name="discover_title">Discover</string>
     <string name="discover_body">What is out there, the same for everyone.</string>
-    <string name="release_out">Out now</string>
-    <string name="release_today">Today</string>
 </resources>

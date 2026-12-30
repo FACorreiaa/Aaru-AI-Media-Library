@@ -59,6 +59,7 @@ dependencies {
     implementation(project(":core:design"))
     implementation(project(":core:rules"))
     implementation(project(":feature:calendar"))
+    implementation(project(":feature:discover"))
     implementation(project(":feature:firstrun"))
     implementation(project(":feature:home"))
     implementation(project(":feature:imports"))

@@ -105,4 +105,9 @@
     </plurals>
     <string name="capture_all_there">Already in your library</string>
     <string name="capture_nothing">Nothing chosen</string>
+
+    <!-- A title out there. -->
+    <string name="release_out">Out now</string>
+    <string name="release_today">Today</string>
+    <string name="where_to_watch">Where to watch</string>
 </resources>
