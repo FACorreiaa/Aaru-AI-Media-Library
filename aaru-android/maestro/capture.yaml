@@ -1,0 +1,56 @@
+# Capture: text waits for the answer about AI sharing, becomes a plan that waits on Home, and is approved
+# there; a link needs no answer. It needs what sign-in.yaml needs, the internet for AniList, and a server
+# whose model names "Berserk" (1989) and one title nobody knows, whatever it is sent. A stand-in does:
+# ANTHROPIC_BASE_URL and any ANTHROPIC_API_KEY.
+#   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/capture.yaml   (the dev flavor)
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: parts/enter-code.yaml
+- runFlow: parts/to-home.yaml
+- tapOn: "Capture"
+- inputText: "Berserk and one more"
+- hideKeyboard
+- tapOn: "Send"
+- assertVisible: "Let Aaru use AI with your data\\?"
+- scrollUntilVisible:
+    element: "Not now"
+- tapOn: "Not now"
+- assertVisible: "Berserk and one more"
+- tapOn: "Send"
+- scrollUntilVisible:
+    element: "Allow"
+- tapOn: "Allow"
+- extendedWaitUntil:
+    visible: "Add 1 · 1 needs a pick"
+    timeout: 60000
+# It waits on Home until it is approved.
+- back
+- assertVisible: "Waiting for you"
+- assertVisible: "Nothing changes until you approve"
+- assertVisible: "Paste titles, a link or a screenshot"
+- tapOn: "Add 1 · 1 needs a pick"
+- scrollUntilVisible:
+    element: "Approve"
+- tapOn: "Approve"
+- extendedWaitUntil:
+    visible: "Undo"
+    timeout: 30000
+- back
+- assertNotVisible: "Waiting for you"
+- tapOn: "Capture"
+- inputText: "https://anilist.co/manga/30013"
+- hideKeyboard
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Add 1"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Not this"
+- tapOn: "Not this"
+- tapOn: "Discard"
+- extendedWaitUntil:
+    visible: "Paste titles, a link or a screenshot"
+    timeout: 30000
+- assertNotVisible: "Waiting for you"

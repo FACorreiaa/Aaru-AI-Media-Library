@@ -3,11 +3,14 @@ package app.aaru.shelf
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.aaru.api.generated.models.ImportJob
 import app.aaru.api.generated.models.ImportJob.Source
 import app.aaru.api.generated.models.ImportJob.State
 import app.aaru.design.numeral
+import app.aaru.rules.Captured
+import app.aaru.rules.captured
 import app.aaru.rules.isCapture
 import app.aaru.rules.isListens
 import app.aaru.rules.matched
@@ -51,7 +54,9 @@ public fun importStateWords(job: ImportJob): String = when (job.state) {
 
     State.running -> matchingWords(job)
 
-    State.planned -> stringResource(R.string.import_state_planned)
+    State.planned ->
+        job.captured?.takeIf { job.isCapture }?.let { captureWords(it) }
+            ?: stringResource(R.string.import_state_planned)
 
     State.succeeded -> stringResource(R.string.import_state_imported)
 
@@ -60,6 +65,20 @@ public fun importStateWords(job: ImportJob): String = when (job.state) {
     State.failed -> stringResource(R.string.import_state_failed)
 
     State.unknown -> stringResource(R.string.import_state_unknown)
+}
+
+/** "Add 7 · 2 need a pick". */
+@Composable
+@ReadOnlyComposable
+public fun captureWords(plan: Captured): String = when (plan) {
+    is Captured.Found -> listOfNotNull(
+        if (plan.adds > 0) stringResource(R.string.capture_adds, numeral(plan.adds)) else null,
+        if (plan.picks > 0) pluralStringResource(R.plurals.capture_picks, plan.picks, numeral(plan.picks)) else null
+    ).joinToString(" · ")
+
+    Captured.AllThere -> stringResource(R.string.capture_all_there)
+
+    Captured.NothingChosen -> stringResource(R.string.capture_nothing)
 }
 
 @Composable

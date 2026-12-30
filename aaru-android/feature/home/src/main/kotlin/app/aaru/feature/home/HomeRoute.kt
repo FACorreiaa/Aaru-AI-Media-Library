@@ -41,7 +41,8 @@ public fun HomeRoute(places: HomePlaces, modifier: Modifier = Modifier) {
                 airing = AiringCallbacks(model::open, model::mark)
             )
         },
-        modifier = modifier
+        modifier = modifier,
+        composer = { Capturing(onStarted = places.onImport) }
     )
     AddToListSheet(listing)
 }

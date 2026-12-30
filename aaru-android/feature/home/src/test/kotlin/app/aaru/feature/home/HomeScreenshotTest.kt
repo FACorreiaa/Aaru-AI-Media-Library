@@ -1,5 +1,8 @@
 package app.aaru.feature.home
 
+import android.graphics.Bitmap
+import android.graphics.Color
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -11,12 +14,14 @@ import androidx.compose.ui.test.performScrollToNode
 import app.aaru.api.generated.models.ImportJob
 import app.aaru.api.generated.models.LibraryCounts
 import app.aaru.api.generated.models.LibraryEntry
-import app.aaru.api.generated.models.ListSummary
 import app.aaru.api.generated.models.UpNext
 import app.aaru.data.CallResult
 import app.aaru.data.home.HomeParts
 import app.aaru.design.AaruTheme
+import app.aaru.shelf.AiSharingAsk
+import app.aaru.shelf.SharingAsk
 import com.github.takahirom.roborazzi.captureRoboImage
+import java.io.ByteArrayOutputStream
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,17 +41,17 @@ class HomeScreenshotTest {
         parts: HomeParts = everything,
         to: String? = null,
         library: List<LibraryEntry> = entries,
-        lists: List<ListSummary> = listOf(friday, bookClub),
-        lastImport: ImportJob? = null
+        sides: Sides = Sides(listOf(friday, bookClub)),
+        composer: CaptureState = CaptureState()
     ) {
         compose.setContent {
             AaruTheme {
                 Surface {
                     HomeScreen(
-                        homeState(parts, library, emptySet(), now, sides = Sides(lists, lastImport)),
+                        homeState(parts, library, emptySet(), now, sides = sides),
                         SnackbarHostState(),
                         HomeCallbacks()
-                    )
+                    ) { CaptureComposer(TextFieldState(), composer, CaptureCallbacks()) }
                 }
             }
         }
@@ -57,7 +62,10 @@ class HomeScreenshotTest {
     /** All of it at once, taller than any phone. */
     @Test
     @Config(qualifiers = "w411dp-h2900dp-notnight-420dpi")
-    fun `phone, light, the whole page`() = capture("phone-light", lastImport = ratings)
+    fun `phone, light, the whole page`() = capture(
+        "phone-light",
+        sides = Sides(listOf(friday, bookClub), ratings, listOf(found, capture(ImportJob.State.running)))
+    )
 
     @Test
     @Config(qualifiers = "w411dp-h2900dp-night-420dpi")
@@ -66,7 +74,8 @@ class HomeScreenshotTest {
 
     @Test
     @Config(qualifiers = "w411dp-h4600dp-notnight-420dpi", fontScale = 2f)
-    fun `phone, text at 200 percent, the whole page`() = capture("phone-large-text")
+    fun `phone, text at 200 percent, the whole page`() =
+        capture("phone-large-text", sides = Sides(listOf(friday, bookClub), waiting = listOf(found)))
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-notnight-mdpi")
@@ -87,8 +96,32 @@ class HomeScreenshotTest {
             listOf(inTheaters)
         ),
         library = emptyList(),
-        lists = emptyList()
+        sides = Sides()
     )
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-420dpi")
+    fun `pictures to send, and one that was too long`() =
+        capture("capture-dark", composer = CaptureState(List(2) { jpeg }, problem = CaptureProblem.TooLong))
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-420dpi")
+    fun `the question in place, dark`() = question("dark")
+
+    @Test
+    @Config(qualifiers = "w411dp-h2100dp-notnight-420dpi", fontScale = 2f)
+    fun `the question in place, text at 200 percent`() = question("large-text")
+
+    private fun question(name: String) {
+        compose.setContent { AaruTheme { Surface { AiSharingAsk(SharingAsk(), {}, {}) } } }
+        compose.onRoot().captureRoboImage("src/test/screenshots/sharing-ask-$name.png")
+    }
+
+    private val jpeg = ByteArrayOutputStream().also {
+        val picture = Bitmap.createBitmap(480, 640, Bitmap.Config.ARGB_8888)
+        picture.eraseColor(Color.rgb(90, 130, 170))
+        picture.compress(Bitmap.CompressFormat.JPEG, 90, it)
+    }.toByteArray()
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-420dpi", fontScale = 2f)

@@ -1,6 +1,7 @@
 package app.aaru.feature.home
 
 import app.aaru.api.generated.models.EpisodeRef
+import app.aaru.api.generated.models.ImportJob
 import app.aaru.api.generated.models.LibraryCounts
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.MediaType
@@ -19,6 +20,7 @@ import app.cash.turbine.test
 import java.time.Clock
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -203,5 +205,14 @@ class HomeViewModelTest {
             model.setAside(Pick.Continuing(severance), Verdict.notTonight)
             assertEquals(Said.Failed(CallResult.Offline), awaitItem())
         }
+    }
+
+    @Test
+    fun `a capture waits beside the last import, newest first, until it is approved`() = runTest {
+        val old = capture(ImportJob.State.planned, number = 2, created = ratings.createdAt.minusDays(1))
+        val done = capture(ImportJob.State.succeeded, number = 3)
+        val sides = HomeSides(FakeLists(), FakeImports(old, ratings, done, found)).all.first()
+        assertEquals(listOf(found, old), sides.waiting)
+        assertEquals(ratings, sides.lastImport)
     }
 }

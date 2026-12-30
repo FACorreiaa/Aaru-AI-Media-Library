@@ -179,7 +179,8 @@ user's rows, the last 7 days, the status counts (a tap opens Library on that sta
 art stands beside its words from 760 dp. A tick, a season and a Reading step each show the toast with Undo;
 "Not tonight" and "Not for me" say nothing, as on Apple. Offline it opens on the last load and says so. The
 user's lists are chips after the counts (AND-032), and the last import is a card above the last 7 days, with its bar while
-Aaru matches (AND-033). The composer, "Waiting for you" and the side column wait for their own milestones
+Aaru matches (AND-033). The composer stands under the heading with its picture button and Send in a row of their
+own, and captures wait under it (AND-034). Agents' requests and the side column wait for their own milestones
 (`aaru-android/PLAN.md`, M3).
 
 ## 2. Intent preview (before it writes)

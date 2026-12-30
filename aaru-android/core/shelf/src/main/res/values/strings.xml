@@ -84,4 +84,23 @@
     <string name="import_state_partial">Imported, %1$s unmatched</string>
     <string name="import_state_failed">Failed</string>
     <string name="import_state_unknown">Update Aaru to see this import</string>
+
+    <string name="sharing_title">Let Aaru use AI with your data?</string>
+    <string name="sharing_lead">The owl, capture and @aaru in groups are answered by an AI model from Anthropic. If you allow it, Aaru sends Anthropic:</string>
+    <string name="sharing_asked">What you ask Aaru, typed or spoken, with the screen you are on and your time zone, and the files, pictures and long pastes you attach.</string>
+    <string name="sharing_capture">Text and pictures you send to capture.</string>
+    <string name="sharing_account">What Aaru reads from your account to answer: titles in your library with their status, progress and rating, your lists, stats, favorites, listens and followed sports.</string>
+    <string name="sharing_groups">In a group, your messages among a channel\'s last 30 when someone tags @aaru.</string>
+    <string name="sharing_note">Anthropic uses it to write Aaru\'s answer and does not train on it. Aaru does not sell it or use it for ads. If you don\'t allow it, these features stay off and the rest of Aaru works the same. You can change this in Settings.</string>
+    <string name="sharing_privacy">Privacy policy</string>
+    <string name="sharing_allow">Allow</string>
+    <string name="sharing_not_now">Not now</string>
+
+    <string name="capture_adds">Add %1$s</string>
+    <plurals name="capture_picks">
+        <item quantity="one">%1$s needs a pick</item>
+        <item quantity="other">%1$s need a pick</item>
+    </plurals>
+    <string name="capture_all_there">Already in your library</string>
+    <string name="capture_nothing">Nothing chosen</string>
 </resources>
