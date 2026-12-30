@@ -5,6 +5,9 @@ import app.aaru.rules.ImportAsk
 import app.aaru.rules.ImportSource
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 
 /** What the server calls it. */
 internal val ImportSource.asked: String
@@ -29,3 +32,12 @@ internal val ImportSource.mediaType: MediaType
         this == ImportSource.MyAnimeList -> "application/xml"
         else -> "text/csv"
     }.toMediaType()
+
+/** A capture's JPEGs: one as it is, several in one form. */
+internal fun List<ByteArray>.toBody(): RequestBody {
+    val pictures = map { it.toRequestBody("image/jpeg".toMediaType()) }
+    pictures.singleOrNull()?.let { return it }
+    val form = MultipartBody.Builder().setType(MultipartBody.FORM)
+    pictures.forEach { form.addFormDataPart("image", "capture.jpg", it) }
+    return form.build()
+}

@@ -35,4 +35,7 @@ public interface AiSharing {
 
     /** A [CallResult.Failure] leaves the answer as it was. */
     public suspend fun answer(allowed: Boolean): CallResult<Unit>
+
+    /** The server would not send something to the provider: the answer changed elsewhere, and is asked for again. */
+    public fun refused()
 }

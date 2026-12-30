@@ -207,4 +207,18 @@ class StandingRepositoryTest {
         assertEquals(CallResult.Refused("Not now."), app.answer(allowed = true))
         assertNull(app.standing.value.sharing)
     }
+
+    @Test
+    fun `a refusal means the answer changed elsewhere, so it is asked for again`() {
+        me(""","onboardingPending":false,"aiSharing":{"state":"allowed"}""")
+        val app = app()
+        app.checked()
+        app.until { it.sharing == AISharing.State.allowed }
+        app.refused()
+        assertEquals(AISharing.State.unanswered, app.standing.value.sharing)
+        server.answer(200, """{"state":"declined"}""")
+        runBlocking { app.answer(false) }
+        app.refused()
+        assertEquals("a no stays a no", AISharing.State.declined, app.standing.value.sharing)
+    }
 }

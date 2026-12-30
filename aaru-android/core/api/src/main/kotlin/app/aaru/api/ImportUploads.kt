@@ -20,4 +20,8 @@ public interface ImportUploads {
     /** A pasted list of shows or a calendar file: the server tells which. */
     @POST("v1/imports/cat")
     public suspend fun cat(@Body shows: RequestBody): Response<ImportJob>
+
+    /** One JPEG as it is, or several as a form. Text and links go through the generated client. */
+    @POST("v1/imports/capture")
+    public suspend fun pictures(@Body pictures: RequestBody): Response<ImportJob>
 }
