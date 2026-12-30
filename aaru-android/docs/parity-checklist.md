@@ -259,7 +259,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 | ☐ | Behaviour | iPhone source | Id | Proof |
 |---|---|---|---|---|
 | ☐ | Favorites, All and Tables, for any day up to a year either way; scores refresh while something shown is live | `SportsScreen`, `SportTablesView`, `SportsModel` | AND-054 | not built |
-| ☐ | Search follows a league, team or player; a star puts it first; each has its own sheet | `SportsSearchView`, `SportEntityView`, `SportPins` | AND-054 | not built |
+| ☐ | Search follows a league, team or player, and each has its own sheet; a star on a match, 50 at most, puts it in Favorites on its day | `SportsSearchView`, `SportEntityView`, `SportPins` | AND-054 | not built |
 | ☐ | A match's sheet has where to watch in the chosen country, its table or its results, and Share | `SportEventDetailView`, `SportCardResults` | AND-054 | not built |
 | ☐ | Alerts for followed matches are offered once | `SportsAlertOffer` | AND-041, AND-054 | not built |
 
