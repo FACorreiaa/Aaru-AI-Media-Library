@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -63,6 +65,19 @@ internal fun DiscoverScreen(
     }
 }
 
+/** Smaller where large text would be cut off: a third of a small phone's width is all there is. */
+@Composable
+private fun SectionName(name: String) {
+    val size = LocalTextStyle.current.fontSize
+    Text(
+        name,
+        autoSize = TextAutoSize.StepBased(minFontSize = size * SMALLEST, maxFontSize = size),
+        maxLines = 1
+    )
+}
+
+private const val SMALLEST = 0.6f
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DiscoverBar(onSearch: () -> Unit) {
@@ -107,7 +122,7 @@ private fun Sections(selected: DiscoverSection, onSelect: (DiscoverSection) -> U
                         inactiveBorderColor = AaruTheme.colors.lineStrong
                     ),
                     icon = {}
-                ) { Text(sectionWords(section), maxLines = 1) }
+                ) { SectionName(sectionWords(section)) }
             }
         }
     }

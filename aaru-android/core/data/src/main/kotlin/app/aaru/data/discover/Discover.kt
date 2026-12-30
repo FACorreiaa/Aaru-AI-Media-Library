@@ -36,7 +36,7 @@ internal class DiscoverRepository @Inject constructor(private val feed: HomeFeed
     Discover {
     override val rows: Flow<List<DiscoverRow>?> = feed.parts.map { it.discover }.distinctUntilChanged()
 
-    override suspend fun refresh(): CallResult<Unit> = feed.discover()
+    override suspend fun refresh(): CallResult<Unit> = feed.writer().askDiscover()
 
     override suspend fun onAir(region: String?): CallResult<DiscoverOnAir> =
         call({ api.getDiscoverOnAir(region) }) { it.body() }

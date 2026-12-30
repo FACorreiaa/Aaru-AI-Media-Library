@@ -68,7 +68,12 @@ internal abstract class LibraryBindings {
 
     @Binds
     abstract fun lists(lists: ListRepository): Lists
+}
 
+/** What a session holds, and drops when it ends. */
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class HeldBindings {
     @Binds
     @IntoSet
     abstract fun listsHeld(lists: ListRepository): SessionScoped

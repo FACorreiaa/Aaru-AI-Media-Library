@@ -10,6 +10,8 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
@@ -29,8 +31,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.aaru.design.AaruTheme
 import app.aaru.design.BETWEEN
-import app.aaru.design.Muted
 import app.aaru.design.R as Design
 import app.aaru.design.dayWords
 import app.aaru.design.numeral
@@ -46,6 +48,9 @@ internal fun SeasonHeader(state: SeasonsState, onStep: (Int) -> Unit) {
     val step by rememberUpdatedState(onStep)
     Row(
         Modifier
+            .fillMaxWidth()
+            .wrapContentWidth()
+            .widthIn(max = 420.dp)
             .fillMaxWidth()
             .pointerInput(Unit) {
                 var moved = 0f
@@ -76,7 +81,12 @@ internal fun SeasonHeader(state: SeasonsState, onStep: (Int) -> Unit) {
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center
                 )
-                Muted(listOfNotNull(monthWords(season), total).joinToString(BETWEEN))
+                Text(
+                    listOfNotNull(monthWords(season), total).joinToString(BETWEEN),
+                    color = AaruTheme.colors.muted,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
+                )
             }
         }
         Step(state, 1, onStep)

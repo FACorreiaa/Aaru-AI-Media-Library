@@ -75,13 +75,16 @@ public class CatalogTaps(
     public val onList: (CatalogHit) -> Unit = {}
 )
 
-/** The poster, what it is and [lines] about it, to be opened or added. Holding it offers [onWatch], where there is one. */
+/**
+ * The poster and what it is, to be opened or added. [lines] stand under it in place of the byline.
+ * Holding it offers [onWatch], where there is one.
+ */
 @Composable
 public fun CatalogPoster(
     card: CatalogCard,
     taps: CatalogTaps,
     modifier: Modifier = Modifier,
-    lines: List<String> = listOfNotNull(card.hit.byline),
+    lines: List<String>? = null,
     onWatch: (() -> Unit)? = null
 ) {
     val hit = card.hit
@@ -103,7 +106,7 @@ public fun CatalogPoster(
                 chipWords(card)?.let { ArtChip(it) }
             }
             CardName(hit.title, Modifier.padding(top = 2.dp))
-            lines.forEach { Muted(it, small = true, lines = if (lines.size > 1) 2 else 1) }
+            lines?.forEach { Muted(it, small = true) } ?: hit.byline?.let { Muted(it, small = true, lines = 1) }
         }
         Corner(card, { taps.onAdd(card, it) }, { taps.onList(hit) }, Modifier.align(Alignment.TopEnd))
         onWatch?.let { watch ->

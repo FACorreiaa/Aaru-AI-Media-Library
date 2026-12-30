@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -18,7 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipe
 import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
 import app.aaru.rules.Season
@@ -74,7 +75,7 @@ class DiscoverScreenTest {
         open()
         compose.onNodeWithText("Severance").performClick()
         compose.onNodeWithText("Pluribus").performClick()
-        compose.onNodeWithContentDescription("Add Pluribus to Plan to watch").performClick()
+        compose.onNodeWithContentDescription("Add Pluribus: Plan to watch").performClick()
         assertEquals(listOf("open $inLibrary", "show Pluribus", "add Pluribus wishlist"), did)
     }
 
@@ -153,7 +154,7 @@ class DiscoverScreenTest {
         compose.onNodeWithText("Oct – Dec · 84 anime").assertIsDisplayed()
         compose.onNodeWithContentDescription("Previous season, Summer 2026").performClick()
         compose.onNodeWithContentDescription("Next season, Winter 2027").performClick()
-        compose.onNodeWithText("Fall 2026").performTouchInput { swipeLeft() }
+        compose.onNodeWithText("Fall 2026").performTouchInput { swipe(center, center - Offset(400f, 0f)) }
         compose.onNodeWithText("New shows").performClick()
         scrollTo("Show more")
         compose.onNodeWithText("Show more").performClick()
