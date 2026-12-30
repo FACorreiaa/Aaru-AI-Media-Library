@@ -2,6 +2,7 @@ package app.aaru.feature.library
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.text.input.TextFieldState
@@ -54,7 +55,7 @@ internal fun LibraryScreen(
     var pulled by remember { mutableStateOf(false) }
     if (!state.syncing) pulled = false
     Scaffold(
-        modifier,
+        modifier.imePadding(),
         topBar = { LibraryBar(state, on) },
         snackbarHost = { ToastHost(toasts) },
         contentWindowInsets = WindowInsets()

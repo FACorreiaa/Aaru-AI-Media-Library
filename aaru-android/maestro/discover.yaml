@@ -26,9 +26,6 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: ".* · [0-9,]+ anime"
     timeout: 60000
-- extendedWaitUntil:
-    visible: "Add .*: Plan to watch"
-    timeout: 60000
 - takeScreenshot: discover-season
 - copyTextFrom: "(Winter|Spring|Summer|Fall) 20[0-9][0-9]"
 - evalScript: ${output.season = maestro.copiedText}
@@ -43,6 +40,9 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "${output.season}"
     timeout: 15000
+- scrollUntilVisible:
+    element: "Add .*: Plan to watch"
+    centerElement: true
 - tapOn:
     text: "Add .*: Plan to watch"
     index: 0
@@ -52,6 +52,7 @@ appId: ${APP_ID}
 - tapOn: "Today"
 - tapOn: "Filter Discover"
 - inputText: "zzzz"
+- hideKeyboard
 - extendedWaitUntil:
     visible: "Search finds every title."
     timeout: 15000

@@ -1,10 +1,12 @@
 package app.aaru.feature.discover
 
+import android.view.View
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -16,16 +18,21 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
 import app.aaru.rules.Season
 import app.aaru.rules.SeasonOfYear
 import app.aaru.shelf.CatalogTaps
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -102,6 +109,25 @@ class DiscoverScreenTest {
         compose.onNodeWithText("Search finds every title.").assertIsDisplayed()
         compose.onAllNodesWithText("Search").onFirst().performClick()
         assertEquals(listOf("search"), did)
+    }
+
+    @Test
+    fun `the keyboard covers nothing that cannot be scrolled to`() {
+        lateinit var window: View
+        compose.setContent {
+            window = LocalView.current
+            AaruTheme { DiscoverScreen(section, shown, SnackbarHostState(), on) }
+        }
+        compose.onNodeWithText("Filter Discover").performTextInput("zzzz")
+        val keyboard = window.height * 2 / 3
+        compose.runOnIdle {
+            val insets = WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, keyboard))
+                .build()
+            ViewCompat.dispatchApplyWindowInsets(window, insets)
+        }
+        val button = compose.onNodeWithText("Search").performScrollTo().fetchSemanticsNode().boundsInRoot
+        assertTrue("$button ends under the keyboard", button.bottom <= window.height - keyboard)
     }
 
     @Test

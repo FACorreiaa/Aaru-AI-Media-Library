@@ -10,11 +10,11 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** The Discover tab (AND-050) is on `feat/android-discover` (draft #420). It waits for the owner's OK to merge, once GitHub's `android check` has passed on its last commit. `maestro/discover.yaml` passed on an emulator, with anime only, because the local server had no TMDB key: On air and the film and show rows have only been seen in tests. The parts are `Discover` in `core/data/discover`, the rules in `core/rules/Discover.kt`, the views in `feature/discover`, and `CatalogPoster` and `CardRow` in `core/shelf`, which Home uses too.
+**Where it stopped:** The Discover tab (AND-050) is on `feat/android-discover` (draft #420). It waits for the owner's OK to merge, once GitHub's `android check` has passed on its last commit. `maestro/discover.yaml` passed on an emulator with Android 10 and a small screen, with anime only, because the local server had no TMDB key: On air and the film and show rows have only been seen in tests. The parts are `Discover` in `core/data/discover`, the rules in `core/rules/Discover.kt`, the views in `feature/discover`, and `CatalogPoster` and `CardRow` in `core/shelf`, which Home uses too.
 
 **Found on the way, in the server, not fixed:** Fall 2026 read "5,000 anime", which cannot be right. The server passes AniList's own total on as it comes (`internal/catalog/anilist_extra.go`), so every client would show it. Probably AniList caps its total there; nobody has checked. And right after a start, `/v1/discover` took over 20 seconds while ListenBrainz was not answering.
 
-Every other Android branch is merged, agents' requests (AND-035, #417) the AI data sharing switch (AND-093, #418) and the iPhone's Home on a phone (HOME-001, #419) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
+Every other Android branch is merged, agents' requests (AND-035, #417), the AI data sharing switch (AND-093, #418) and the iPhone's Home on a phone (HOME-001, #419) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
 
 A phone's Home is `WatchingList` in `core/rules` (the order and what each row says), `WatchingRows.kt` in `feature/home`, and `GET /v1/library/watching`, which also brings the shelf level. `isPhoneWindow()` in `core/design` says what a phone is.
 

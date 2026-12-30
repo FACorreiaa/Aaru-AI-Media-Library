@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
@@ -52,7 +53,7 @@ internal fun DiscoverScreen(
     // It stays while another view is open.
     val words = rememberTextFieldState()
     Scaffold(
-        modifier,
+        modifier.imePadding(),
         topBar = { DiscoverBar(on.onSearch) },
         snackbarHost = { ToastHost(toasts) },
         contentWindowInsets = WindowInsets()
