@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import app.aaru.api.generated.models.ImportJob
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.MainButton
 import app.aaru.design.OutlineButton
 import app.aaru.design.R as Design
 import app.aaru.design.SectionTitle
@@ -83,8 +84,10 @@ internal fun Decide(state: ImportState, job: ImportJob, on: ImportCallbacks, onD
             }
 
             else -> {
-                OutlineButton(stringResource(R.string.import_history), on.leads.onHistory)
-                Note(stringResource(R.string.import_history_note))
+                on.leads.onHistory?.let {
+                    OutlineButton(stringResource(R.string.import_history), it)
+                    Note(stringResource(R.string.import_history_note))
+                }
             }
         }
     }

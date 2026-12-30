@@ -54,6 +54,10 @@ class ImportUploadsTest {
             Request(server.url.resolve("v1/imports/1/apply")!!) to 45_000,
             Request(server.url.resolve("v1/me/export?format=csv")!!) to 45_000,
             Request(server.url.resolve("v1/me")!!, method = "DELETE") to 45_000,
+            Request(server.url.resolve("v1/onboarding/picks")!!) to 130_000,
+            Request(server.url.resolve("v1/onboarding/rows?kind=film")!!) to 45_000,
+            Request(server.url.resolve("v1/onboarding/related")!!) to 45_000,
+            Request(server.url.resolve("v1/me/onboarding")!!) to usual,
             Request(server.url.resolve("v1/me")!!) to usual,
             Request(server.url.resolve("v1/library/sync")!!) to usual
         )

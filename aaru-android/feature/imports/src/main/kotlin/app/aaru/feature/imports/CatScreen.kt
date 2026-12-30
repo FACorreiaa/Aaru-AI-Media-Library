@@ -33,6 +33,7 @@ import app.aaru.data.imports.ImportStart
 import app.aaru.data.imports.Imports
 import app.aaru.data.imports.PickedFile
 import app.aaru.design.AaruSpace
+import app.aaru.design.MainButton
 import app.aaru.design.OutlineButton
 import app.aaru.rules.ImportSource
 import app.aaru.shelf.R as Shelf

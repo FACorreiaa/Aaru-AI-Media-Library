@@ -25,6 +25,21 @@ public object Onboarding {
 
         /** Airing alerts follow shows and anime alone. */
         internal val airs: Boolean get() = this == Show || this == Anime
+
+        /** The same kind, as the library is browsed by it. */
+        public val media: MediaKind
+            get() = when (this) {
+                Film -> MediaKind.Film
+                Show -> MediaKind.Show
+                Anime -> MediaKind.Anime
+                Manga -> MediaKind.Manga
+                Book -> MediaKind.Book
+                Album -> MediaKind.Music
+            }
+
+        public companion object {
+            public fun of(media: MediaKind): Kind = entries.first { it.media == media }
+        }
     }
 
     /** The two ways on from the first screen: pick titles from rows, or bring a history in. */

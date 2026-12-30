@@ -44,4 +44,43 @@ class ScreensForgetTest {
         compose.waitForIdle()
         assertEquals(2, seen.size)
     }
+
+    /** The import pages have a stack of their own inside the first run's. */
+    @Test
+    fun `the next account's first run starts with nothing of the last one's, nor do the pages inside it`() {
+        val pending = mutableStateOf(true)
+        val flows = mutableSetOf<Holds>()
+        val inside = mutableSetOf<Holds>()
+        compose.setContent {
+            if (pending.value) {
+                val stack = rememberNavBackStack(FirstRunPage)
+                NavDisplay(
+                    rememberEntries(stack) {
+                        entryProvider<NavKey> {
+                            entry<FirstRunPage> {
+                                flows += viewModel { Holds() }
+                                val pages = rememberNavBackStack(ImportsPage)
+                                NavDisplay(
+                                    rememberEntries(pages) {
+                                        entryProvider<NavKey> {
+                                            entry<ImportsPage> { inside += viewModel { Holds() } }
+                                        }
+                                    },
+                                    onBack = {}
+                                )
+                            }
+                        }
+                    },
+                    onBack = {}
+                )
+            }
+        }
+        compose.waitForIdle()
+        pending.value = false
+        compose.waitForIdle()
+        pending.value = true
+        compose.waitForIdle()
+        assertEquals(2, flows.size)
+        assertEquals(2, inside.size)
+    }
 }

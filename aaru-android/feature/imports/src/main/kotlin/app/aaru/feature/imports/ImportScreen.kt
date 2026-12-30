@@ -42,7 +42,8 @@ internal fun ImportScreen(
     state: ImportState,
     toasts: SnackbarHostState,
     on: ImportCallbacks,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    end: @Composable () -> Unit = {}
 ) {
     var discarding by rememberSaveable { mutableStateOf(false) }
     val detail = state.detail
@@ -51,7 +52,8 @@ internal fun ImportScreen(
         if (job == null) stringResource(R.string.import_title) else importName(job),
         toasts,
         on.onBack,
-        modifier
+        modifier,
+        end
     ) {
         if (detail == null || job == null) {
             NotHere(state.problem, on.onRetry)

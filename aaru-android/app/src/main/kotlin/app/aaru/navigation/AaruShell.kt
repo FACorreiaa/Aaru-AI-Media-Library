@@ -192,7 +192,7 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
         pages(stack, between.onRemoved)
     }
 
-private fun EntryProviderScope<NavKey>.lists(stack: NavBackStack<NavKey>, onSearch: (Search) -> Unit) {
+internal fun EntryProviderScope<NavKey>.lists(stack: NavBackStack<NavKey>, onSearch: (Search) -> Unit) {
     entry<ListsPage> {
         ListsRoute(
             onBack = { stack.close() },

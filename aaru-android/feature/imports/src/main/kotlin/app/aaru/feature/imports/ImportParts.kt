@@ -7,21 +7,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -34,7 +29,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,6 +52,7 @@ internal fun ImportPage(
     toasts: SnackbarHostState,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    end: @Composable () -> Unit = {},
     content: @Composable BoxScope.() -> Unit
 ) = Scaffold(
     modifier.imePadding(),
@@ -77,6 +72,7 @@ internal fun ImportPage(
                     Icon(painterResource(Design.drawable.ic_back), stringResource(Design.string.back))
                 }
             },
+            actions = { end() },
             windowInsets = WindowInsets.statusBars,
             colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = AaruTheme.colors.paper)
         )
@@ -106,33 +102,6 @@ internal fun BoxScope.NotHere(why: CallResult.Failure?, onRetry: () -> Unit) {
             verticalArrangement = Arrangement.Center
         ) {
             LoadFailed(stringResource(R.string.import_failed_to_load), failureWords(why), onRetry)
-        }
-    }
-}
-
-/** The one thing to do on a page. While [working] it keeps its size, turns, and takes no tap. */
-@Composable
-internal fun MainButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    working: Boolean = false
-) {
-    val busy = stringResource(Design.string.working)
-    Button(
-        onClick,
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .semantics { if (working) stateDescription = busy },
-        enabled = enabled && !working,
-        shape = CircleShape
-    ) {
-        if (working) {
-            CircularProgressIndicator(Modifier.size(20.dp), color = AaruTheme.colors.muted, strokeWidth = 2.dp)
-        } else {
-            Text(text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         }
     }
 }

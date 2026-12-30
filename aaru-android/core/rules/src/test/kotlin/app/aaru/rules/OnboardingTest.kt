@@ -23,6 +23,12 @@ class OnboardingTest {
     ) = Onboarding.steps(kinds, picks, hasRelated, pushSupported, path)
 
     @Test
+    fun `its kinds are the library's, in the library's order`() {
+        assertEquals(MediaKind.entries, Kind.entries.map { it.media })
+        assertEquals(Kind.entries, MediaKind.entries.map(Kind::of))
+    }
+
+    @Test
     fun `kinds you can be in the middle of cycle through in progress`() {
         for (kind in listOf(Kind.Show, Kind.Anime, Kind.Book, Kind.Manga)) {
             assertEquals(

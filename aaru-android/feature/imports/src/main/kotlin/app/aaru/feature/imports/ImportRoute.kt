@@ -49,7 +49,8 @@ public fun ImportRoute(id: UUID, places: ImportPlaces, modifier: Modifier = Modi
                 leads = ImportLeads(places.onHistory, places.onList)
             )
         },
-        modifier = modifier
+        modifier = modifier,
+        end = places.end
     )
 }
 
