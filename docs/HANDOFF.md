@@ -10,7 +10,13 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** `feat/android-home-phone` gives a phone the iPhone's Home (HOME-001; the owner said yes on 2026-12-30) (the draft's description says which checks ran). **Unfinished:** the whole local check has not passed on it yet, `maestro/watching.yaml` and the changed `capture.yaml`, `capture-pictures.yaml` have never been run, and the AI sharing text still says "Settings" where Android's page is More → Your data. Every other Android branch is merged, agents' requests (AND-035, #417) and the AI data sharing switch (AND-093, #418) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
+**Where it stopped:** Android work is paused (owner, 2026-12-30). `feat/android-home-phone` (draft #419) gives a phone the iPhone's Home (HOME-001; the owner said yes that day). The code is written, and it is **unfinished**: do not merge it yet. To resume, in this order:
+
+1. Run the whole check that `ci-android.yml` runs. It has not passed on this branch: the last local run was stopped before it got to a test. The 7 rows newly ticked in the parity checklist (six under Home, and the Watching page as rows) rest on tests that have not all passed in one run. Untick any whose test fails. Look at the pictures of `feature/home` again if they change.
+2. Run on an emulator `maestro/watching.yaml` (new, never run; two of the 7 ticks name it), then `capture.yaml` and `capture-pictures.yaml` (changed, because the composer is now last, and not run since), and `requests.yaml`. See that the keyboard does not cover the composer.
+3. The AI sharing text says "You can change this in Settings", but on Android the place is More → Your data. The owner wants it changed: `sharing_note` in `core/shelf`, its pictures, and a note in `DESIGN.md`. Not started.
+
+Every other Android branch is merged, agents' requests (AND-035, #417) and the AI data sharing switch (AND-093, #418) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
 
 A phone's Home is `WatchingList` in `core/rules` (the order and what each row says), `WatchingRows.kt` in `feature/home`, and `GET /v1/library/watching`, which also brings the shelf level. `isPhoneWindow()` in `core/design` says what a phone is.
 
