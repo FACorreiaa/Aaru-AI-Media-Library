@@ -10,7 +10,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** Books, Manga and Music (AND-051) are on `feat/android-kind-pages` (draft PRNUM). `maestro/kinds.yaml` has not run yet. The rules are in `core/rules/KindPage.kt`, the page is `KindScreen` in `feature/discover`, beside Discover because both show the server's rows (`RowsReader`, `CatalogRow`), and the capture composer moved from `feature/home` to `core/shelf` so that both pages have it.
+**Where it stopped:** Books, Manga and Music (AND-051) are on `feat/android-kind-pages` (draft #421). It waits for the owner's OK to merge, once GitHub's `android check` has passed on its last commit. `maestro/kinds.yaml` and `capture.yaml` passed on an emulator with Android 10 and a small screen, with real rows from Open Library, AniList and ListenBrainz. The rules are in `core/rules/KindPage.kt`, the page is `KindScreen` in `feature/discover`, beside Discover because both show the server's rows (`RowsReader`, `CatalogRow`), and the capture composer moved from `feature/home` to `core/shelf` so that both pages have it.
 
 **Found on the way, in the server, not fixed:** Fall 2026 read "5,000 anime", which cannot be right. The server passes AniList's own total on as it comes (`internal/catalog/anilist_extra.go`), so every client would show it. Probably AniList caps its total there; nobody has checked. And right after a start, `/v1/discover` took over 20 seconds while ListenBrainz was not answering.
 

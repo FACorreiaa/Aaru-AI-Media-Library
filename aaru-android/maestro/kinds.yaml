@@ -36,11 +36,13 @@ appId: ${APP_ID}
     visible: "Filter your library"
     timeout: 15000
 - assertVisible:
-    text: "Books"
-    selected: true
+    checked: true
+    containsDescendants:
+      - text: "Books"
 - assertVisible:
-    text: "Plan to read.*"
-    selected: true
+    checked: true
+    containsDescendants:
+      - text: "Plan to read"
 # More is where it was left.
 - tapOn: "More"
 - tapOn: "Import books"
@@ -52,8 +54,11 @@ appId: ${APP_ID}
 - takeScreenshot: kinds-import
 - tapOn: "Send"
 - extendedWaitUntil:
-    visible: "Not this"
+    visible: "The plan"
     timeout: 60000
+- scrollUntilVisible:
+    element: "Not this"
+    centerElement: true
 - tapOn: "Not this"
 - tapOn: "Discard"
 - extendedWaitUntil:
