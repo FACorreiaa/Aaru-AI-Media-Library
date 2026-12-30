@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -245,6 +246,26 @@ class StandingRepositoryTest {
         gate.countDown()
         look.join()
         assertEquals(AISharing.State.declined, app.standing.value.sharing)
+    }
+
+    @Test
+    fun `an answer counts also when its screen was left before the server had it`() = runBlocking {
+        val app = app()
+        val gate = CountDownLatch(1)
+        server.server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                gate.await(5, TimeUnit.SECONDS)
+                return MockResponse.Builder()
+                    .addHeader("Content-Type", "application/json")
+                    .body("""{"state":"declined"}""")
+                    .build()
+            }
+        }
+        val screen = launch(Dispatchers.Default) { app.answer(allowed = false) }
+        assertEquals("PUT /v1/me/ai-sharing", asked())
+        screen.cancelAndJoin()
+        gate.countDown()
+        assertEquals(AISharing.State.declined, app.until { it.sharing != null }.sharing)
     }
 
     @Test

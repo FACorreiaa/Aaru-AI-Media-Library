@@ -1,5 +1,5 @@
 # The switch for AI data sharing: turned on and off in More → Your data, kept after the app was closed.
-# It needs the server of sign-in.yaml.
+# It needs the server of sign-in.yaml, and starts from off. "Checked" is on the row, which holds the name.
 #   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/ai-sharing.yaml   (the dev flavor)
 appId: ${APP_ID}
 ---
@@ -22,8 +22,9 @@ appId: ${APP_ID}
     index: 1
 - extendedWaitUntil:
     visible:
-      text: "AI data sharing"
       checked: true
+      containsDescendants:
+        - text: "AI data sharing"
     timeout: 15000
 - back
 - extendedWaitUntil:

@@ -21,6 +21,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -106,7 +107,11 @@ internal class StandingRepository @Inject constructor(
         }
     }
 
-    override suspend fun answer(allowed: Boolean): CallResult<Unit> {
+    /** Leaving the page right after the tap must not take the answer back, so it outlives the screen that gave it. */
+    override suspend fun answer(allowed: Boolean): CallResult<Unit> =
+        scope.async(start = CoroutineStart.UNDISPATCHED) { send(allowed) }.await()
+
+    private suspend fun send(allowed: Boolean): CallResult<Unit> {
         val now = synchronized(lock) {
             answers++
             session
