@@ -97,7 +97,7 @@ internal class HomeFeed @Inject constructor(
                         api.getStats(span = SpanGetStats.last7, tz = zone)
                     }, { it }) { copy(week = it) }
                 }
-                launch { keep(started, HomeCache.discover, { api.getDiscover() }, { it.rows }) { copy(discover = it) } }
+                launch { discover(started) }
                 launch { tonight(started) }
             }
         }
@@ -128,6 +128,19 @@ internal class HomeFeed @Inject constructor(
         } else {
             put(started) { it.copy(problem = next as? CallResult.Failure ?: airing as CallResult.Failure) }
         }
+    }
+
+    /** Reads Discover's rows alone, for its own page. */
+    suspend fun discover(): CallResult<Unit> {
+        loading.join()
+        return discover(synchronized(lock) { session })
+    }
+
+    private suspend fun discover(started: Int): CallResult<Unit> {
+        val answer = call({ api.getDiscover() }) { it.body()?.rows }
+        if (answer !is CallResult.Done) return answer as CallResult.Failure
+        if (put(started) { it.copy(discover = answer.value) }) save(started, HomeCache.discover, answer.value)
+        return CallResult.Done(Unit)
     }
 
     /** For a change made in this session. */

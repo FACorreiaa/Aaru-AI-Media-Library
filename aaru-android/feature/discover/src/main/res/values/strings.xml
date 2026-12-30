@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="discover_page_title">Discover</string>
+    <string name="discover_search">Search</string>
+    <string name="discover_view">What Discover shows</string>
+    <string name="discover_today">Today</string>
+    <string name="discover_on_air">On air</string>
+    <string name="discover_seasons">Seasons</string>
+    <string name="discover_offline">Offline. Showing the last load.</string>
+    <string name="discover_not_updated">Not updated. Showing the last load.</string>
+    <!-- "Rows from TMDB and AniList" -->
+    <string name="discover_credit">Rows from %1$s</string>
+
+    <string name="today_filter">Filter Discover</string>
+    <string name="today_all_seasons">All seasons</string>
+    <string name="today_by_channel">By channel</string>
+    <string name="today_failed_title">Couldn\'t load Discover</string>
+    <string name="today_failed_body">The catalog rows didn\'t load. Search still works.</string>
+    <string name="today_empty_title">Nothing to discover right now</string>
+    <string name="today_empty_body">The catalog rows are empty for now. Search still works.</string>
+    <string name="today_nothing_title">Nothing on Discover matches “%1$s”</string>
+    <string name="today_nothing_body">Search finds every title.</string>
+
+    <string name="on_air_body">Shows with a new episode this week, by where they air.</string>
+    <plurals name="on_air_shows">
+        <item quantity="one">%1$d show</item>
+        <item quantity="other">%1$d shows</item>
+    </plurals>
+    <!-- "S2 E5 · Thu 9:00 PM" -->
+    <string name="on_air_episode">S%1$d E%2$d · %3$s</string>
+    <string name="on_air_also">Also on %1$s</string>
+    <string name="on_air_failed_title">Couldn\'t load On air</string>
+    <string name="on_air_failed_body">This week\'s airings didn\'t load. Try again in a few minutes.</string>
+    <string name="on_air_empty_title">Nothing on air right now</string>
+    <string name="on_air_empty_body">The week\'s airings aren\'t answering right now. Try again in a few minutes.</string>
+
+    <string name="season_winter">Winter %1$s</string>
+    <string name="season_spring">Spring %1$s</string>
+    <string name="season_summer">Summer %1$s</string>
+    <string name="season_fall">Fall %1$s</string>
+    <string name="season_previous">Previous season, %1$s</string>
+    <string name="season_next">Next season, %1$s</string>
+    <!-- "Oct – Dec" -->
+    <string name="season_months">%1$s – %2$s</string>
+    <string name="season_kinds">What to list</string>
+    <string name="season_kind_anime">Anime</string>
+    <string name="season_kind_new">New shows</string>
+    <string name="season_kind_returning">Returning</string>
+    <string name="season_kind_films">Movies</string>
+    <plurals name="season_count_anime">
+        <item quantity="one">%1$s anime</item>
+        <item quantity="other">%1$s anime</item>
+    </plurals>
+    <plurals name="season_count_new">
+        <item quantity="one">%1$s new show</item>
+        <item quantity="other">%1$s new shows</item>
+    </plurals>
+    <plurals name="season_count_returning">
+        <item quantity="one">%1$s returning show</item>
+        <item quantity="other">%1$s returning shows</item>
+    </plurals>
+    <plurals name="season_count_films">
+        <item quantity="one">%1$s film</item>
+        <item quantity="other">%1$s films</item>
+    </plurals>
+    <string name="season_loading">Loading %1$s</string>
+    <string name="season_more">Show more</string>
+    <string name="season_loading_more">Loading…</string>
+    <string name="season_failed">%1$s could not be loaded</string>
+    <string name="season_unavailable_title">This season\'s list isn\'t answering</string>
+    <string name="season_unavailable_body">Try %1$s again in a few minutes.</string>
+    <string name="season_empty_title">Nothing listed for %1$s yet</string>
+    <string name="season_empty_body">Try another season or kind.</string>
+</resources>

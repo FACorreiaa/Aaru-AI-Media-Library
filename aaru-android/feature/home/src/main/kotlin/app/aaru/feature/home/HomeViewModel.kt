@@ -3,7 +3,6 @@ package app.aaru.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.aaru.api.generated.models.CalendarEntry
-import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.ContinueEntry
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
@@ -18,6 +17,7 @@ import app.aaru.rules.NowItem
 import app.aaru.rules.Pick
 import app.aaru.rules.key
 import app.aaru.rules.kind
+import app.aaru.shelf.CatalogCard
 import app.aaru.shelf.LibraryActions
 import app.aaru.shelf.Said
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -113,9 +113,7 @@ internal class HomeViewModel @Inject constructor(
 
     fun step(item: NowItem, step: NowWrite) = write { actions.step(item, step) }
 
-    fun add(hit: CatalogHit, kind: MediaKind, status: LibraryStatus) = write {
-        actions.write(hit.writing, { library.add(hit, status) }) { Said.Added(hit.title, kind, status) }
-    }
+    fun add(card: CatalogCard, status: LibraryStatus) = write { actions.add(card.hit, card.kind, status) }
 
     fun undo(action: UUID) = write { actions.undo(action) }
 

@@ -53,7 +53,7 @@ public fun HomeRoute(places: HomePlaces, modifier: Modifier = Modifier) {
                     model::markWatched
                 ),
                 onStep = model::step,
-                discover = DiscoverCallbacks({ model.add(it.hit, it.kind, it.status) }) { listing.open(Listable(it)) },
+                discover = DiscoverCallbacks(model::add) { listing.open(Listable(it)) },
                 airing = AiringCallbacks(model::open, model::mark)
             )
         },

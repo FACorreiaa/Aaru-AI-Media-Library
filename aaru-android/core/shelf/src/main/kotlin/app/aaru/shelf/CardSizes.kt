@@ -1,19 +1,19 @@
-package app.aaru.feature.home
+package app.aaru.shelf
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** How wide Home's cards are in this window, at this text size. */
-internal class CardSizes(val wide: Dp, val poster: Dp, val banner: Dp, val isWide: Boolean) {
-    companion object {
+/** How wide a row's cards are in this window, at this text size. */
+public class CardSizes(public val wide: Dp, public val poster: Dp, public val banner: Dp, public val isWide: Boolean) {
+    public companion object {
         private val WIDE = 760.dp
         private const val LARGE_TEXT = 1.5f
 
         /** With large text a card takes the window's width, less a little so the next one shows. */
         @Composable
-        fun of(window: Dp): CardSizes {
+        public fun of(window: Dp): CardSizes {
             val isWide = window >= WIDE
             val scale = LocalDensity.current.fontScale
             val most = window - 48.dp

@@ -9,19 +9,25 @@ import java.io.Serializable
  *
  * It also gives each enum an `unknown` case, so a value the server adds later does not fail the
  * whole reply on an app already installed (the generator's own option does nothing for this
- * serializer). An enum in [fixed] stays closed.
+ * serializer). An enum in [fixed] stays closed. And it has a query's enum written as the server
+ * names it: Retrofit sends `toString()`, which the generator gives only to a model's enums.
  */
 class MendGeneratedApi : Transformer<String?, String>, Serializable {
     /** An annotation held back until the next line says whether it is an enum's. */
     private var annotation: String? = null
     private var openEnum: String? = null
+    private var inQueryEnum = false
 
     override fun transform(line: String): String? {
         if (line.trim() == "@Serializable") {
             annotation = line
             return null
         }
-        val held = annotation.also { annotation = null } ?: return mend(line)
+        val held = annotation.also { annotation = null }
+        if (held == null) {
+            if (textEnum.containsMatchIn(line)) inQueryEnum = true
+            return mend(line)
+        }
         val name = textEnum.find(line)?.groupValues?.get(1)?.takeIf { it !in fixed }
         openEnum = name
         val shown = if (name == null) held else "$held(with = $name.Serializer::class)"
@@ -36,6 +42,11 @@ class MendGeneratedApi : Transformer<String?, String>, Serializable {
             "        @SerialName(value = \"${emoji.key}\") ${emoji.value}(\"${emoji.key}\")$end"
         } else {
             line.replace(escapedName, "$1").replace("&#x60;", "`")
+        }
+        if (inQueryEnum && mended.endsWith("\")")) {
+            inQueryEnum = false
+            val indent = mended.takeWhile { it == ' ' }
+            return "$mended;\n\n${indent}override fun toString(): kotlin.String = value"
         }
         val name = openEnum
         if (name == null || !mended.endsWith("\");")) return mended
@@ -53,7 +64,7 @@ class MendGeneratedApi : Transformer<String?, String>, Serializable {
     }
 
     private companion object {
-        private const val serialVersionUID = 2L
+        private const val serialVersionUID = 3L
         val textEnum = Regex("^\\s*public enum class (\\w+)\\(public val value: kotlin\\.String\\)")
 
         /** Its five values never change (CLAUDE.md, Domain language). */

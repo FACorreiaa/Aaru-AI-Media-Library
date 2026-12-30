@@ -9,6 +9,8 @@ import app.aaru.data.calendar.AiringCalendar
 import app.aaru.data.calendar.AiringRepository
 import app.aaru.data.catalog.CatalogRepository
 import app.aaru.data.catalog.CatalogSearch
+import app.aaru.data.discover.Discover
+import app.aaru.data.discover.DiscoverRepository
 import app.aaru.data.history.Journal
 import app.aaru.data.history.JournalRepository
 import app.aaru.data.home.Home
@@ -57,6 +59,9 @@ internal abstract class LibraryBindings {
 
     @Binds
     abstract fun home(home: HomeRepository): Home
+
+    @Binds
+    abstract fun discover(discover: DiscoverRepository): Discover
 
     @Binds
     abstract fun calendar(calendar: AiringRepository): AiringCalendar

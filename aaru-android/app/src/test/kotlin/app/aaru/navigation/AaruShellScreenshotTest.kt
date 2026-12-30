@@ -46,7 +46,15 @@ class AaruShellScreenshotTest {
     @Test
     @Config(qualifiers = "w411dp-h891dp-notnight-420dpi")
     fun `a tab opens when it is tapped`() {
-        compose.setContent { AaruTheme { AaruShell(onSearch = {}, home = { TabName(AppTab.Home) }) } }
+        compose.setContent {
+            AaruTheme {
+                AaruShell(
+                    onSearch = {},
+                    home = { TabName(AppTab.Home) },
+                    discover = { TabName(AppTab.Discover) }
+                )
+            }
+        }
         compose.onNodeWithText("Discover").performClick()
         // Its name is now the page as well as the tab.
         compose.onAllNodesWithText("Discover").assertCountEquals(2)

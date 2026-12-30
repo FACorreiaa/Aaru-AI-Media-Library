@@ -1,6 +1,7 @@
 package app.aaru.shelf
 
 import app.aaru.api.generated.models.CalendarEntry
+import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
@@ -69,6 +70,9 @@ public sealed interface Said {
 /** What a mark of this episode waits under. */
 public val CalendarEntry.writing: UUID get() = UUID.nameUUIDFromBytes(key.toString().toByteArray())
 
+/** What a write to a title from the catalog waits under: it has no library item yet. */
+public val CatalogHit.writing: UUID get() = UUID.nameUUIDFromBytes(key.toByteArray())
+
 /** The writes a library screen makes: one at a time for each title, and each says what came of it. */
 public class LibraryActions @Inject public constructor(private val library: Library) {
     private val writing = MutableStateFlow(emptySet<UUID>())
@@ -87,6 +91,10 @@ public class LibraryActions @Inject public constructor(private val library: Libr
 
     public suspend fun remove(entry: LibraryEntry): Unit =
         write(entry.id, { library.remove(entry.id) }) { Said.Removed(entry.title.title) }
+
+    /** From the catalog, as what. */
+    public suspend fun add(hit: CatalogHit, kind: MediaKind, status: LibraryStatus): Unit =
+        write(hit.writing, { library.add(hit, status) }) { Said.Added(hit.title, kind, status) }
 
     public suspend fun undo(action: UUID): Unit = write(action, { library.undo(action) }) { Said.Undone }
 

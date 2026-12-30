@@ -60,7 +60,10 @@ class HomeScreenTest {
             onWatched = { did += "all of ${it.title.title}" }
         ),
         onStep = { item, step -> did += "${item.entry.title.title} $step" },
-        discover = DiscoverCallbacks({ did += "add ${it.hit.title} ${it.status}" }) { did += "list ${it.title}" },
+        discover = DiscoverCallbacks({ card, status -> did += "add ${card.hit.title} $status" }) {
+            did +=
+                "list ${it.title}"
+        },
         airing = AiringCallbacks(
             onOpen = { did += "airing ${it?.title?.title}" },
             onMark = { entry, watched -> did += "mark ${entry.title.title} $watched" }
