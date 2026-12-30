@@ -1539,6 +1539,8 @@ everywhere, taken from `docs/privacy.md`:
 > it for ads. If you don't allow it, these features stay off and the rest of Aaru works the same.
 > You can change this in Settings. *Privacy policy*
 
+Android's last sentence names its own place: "You can change this in More → Your data."
+
 It never says more than the policy does. The two answers have equal weight: same size, side by
 side, neither a faint link. It shows in three places and nowhere else, never on its own on opening
 the app (the full-screen ask of 2026-11-12 was removed on 2026-12-23):
