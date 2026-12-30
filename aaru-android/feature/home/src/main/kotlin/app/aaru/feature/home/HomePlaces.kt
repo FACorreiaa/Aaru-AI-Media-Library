@@ -19,5 +19,6 @@ public class HomePlaces(
 public class BeyondHome(
     public val onLibrary: (LibraryStatus?) -> Unit = {},
     public val onCalendar: () -> Unit = {},
-    public val onSearch: () -> Unit = {}
+    public val onSearch: () -> Unit = {},
+    public val onHistory: () -> Unit = {}
 )

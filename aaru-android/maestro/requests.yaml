@@ -1,0 +1,60 @@
+# An agent's requests on Home: one approved and taken back, one refused, one applied, and one too late because
+# the library changed. It needs what sign-in.yaml needs and the internet for AniList. The requests are made just
+# before it, on the same server:
+#   python3 maestro/tools/ask-as-agent.py http://127.0.0.1:8080 reviewer@example.com 424242
+#   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/requests.yaml   (the dev flavor)
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: parts/enter-code.yaml
+- runFlow: parts/to-home.yaml
+- extendedWaitUntil:
+    visible: "Waiting for you"
+    timeout: 30000
+- assertVisible: "Claude asks"
+- assertVisible: "2 titles added · nothing changes until you approve"
+# The newest first: Vinland Saga and Slam Dunk.
+- assertVisible: "Added Vinland Saga to Plan to read"
+- tapOn:
+    text: "Approve"
+    index: 0
+- extendedWaitUntil:
+    visible: "Applied: Add 2 titles"
+    timeout: 30000
+- tapOn: "Undo"
+- extendedWaitUntil:
+    visible: "Undone"
+    timeout: 30000
+- assertNotVisible: "Applied. You can undo it from History."
+# The same two, asked for again.
+- tapOn:
+    text: "Not this"
+    index: 0
+- extendedWaitUntil:
+    visible: "You said no. Nothing changed."
+    timeout: 30000
+# One Piece and Berserk are applied, so One Piece and Vagabond come too late.
+- scrollUntilVisible:
+    element: "Added Berserk to Plan to read"
+- tapOn:
+    text: "Approve"
+    index: 0
+- extendedWaitUntil:
+    visible: "Applied. You can undo it from History."
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Added Vagabond to Plan to read"
+- scrollUntilVisible:
+    element: "Approve"
+- tapOn: "Approve"
+- extendedWaitUntil:
+    visible: "Your library changed since, so nothing was applied."
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Open History"
+    direction: UP
+- tapOn: "Open History"
+- extendedWaitUntil:
+    visible: "Claude: add 2 titles"
+    timeout: 30000

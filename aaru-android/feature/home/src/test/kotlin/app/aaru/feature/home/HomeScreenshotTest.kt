@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
+import app.aaru.api.generated.models.AgentPlan.Status
 import app.aaru.api.generated.models.ImportJob
 import app.aaru.api.generated.models.LibraryCounts
 import app.aaru.api.generated.models.LibraryEntry
@@ -22,6 +23,7 @@ import app.aaru.shelf.AiSharingAsk
 import app.aaru.shelf.SharingAsk
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.io.ByteArrayOutputStream
+import java.util.UUID
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -103,6 +105,25 @@ class HomeScreenshotTest {
     @Config(qualifiers = "w411dp-h891dp-night-420dpi")
     fun `pictures to send, and one that was too long`() =
         capture("capture-dark", composer = CaptureState(List(2) { jpeg }, problem = CaptureProblem.TooLong))
+
+    @Test
+    @Config(qualifiers = "w411dp-h1100dp-night-420dpi")
+    fun `agents' requests, one waiting, one sent, one applied and one too late, dark`() = requests("dark")
+
+    @Test
+    @Config(qualifiers = "w411dp-h2300dp-notnight-420dpi", fontScale = 2f)
+    fun `agents' requests, text at 200 percent`() = requests("large-text")
+
+    private fun requests(name: String) {
+        val all = listOf(catchUp, removal, catchUp.ended(Status.applied), removal.ended(Status.stale))
+            .mapIndexed { at, plan -> plan.copy(id = UUID(9, at.toLong())) }
+        compose.setContent {
+            AaruTheme {
+                Surface { WaitingForYou(emptyList(), RequestsState(all, setOf(all[1].id)), HomePlaces(), { _, _ -> }) }
+            }
+        }
+        compose.onRoot().captureRoboImage("src/test/screenshots/requests-$name.png")
+    }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-420dpi")

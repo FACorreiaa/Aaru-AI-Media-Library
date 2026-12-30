@@ -68,9 +68,11 @@ internal class FakeLibrary(shelf: Shelf = Shelf(entries)) : Library {
 
     override suspend fun remove(id: UUID) = error("not from Home")
 
+    var undoFails: CallResult.Failure? = null
+
     override suspend fun undo(action: UUID): CallResult<Unit> {
         asked += "undo $action"
-        return CallResult.Done(Unit)
+        return undoFails ?: CallResult.Done(Unit)
     }
 
     override suspend fun watching() = error("not from Home")

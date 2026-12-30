@@ -44,7 +44,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.aaru.api.generated.models.ImportJob
+import app.aaru.api.generated.models.AgentPlan
 import app.aaru.api.generated.models.ListSummary
 import app.aaru.data.CallResult
 import app.aaru.design.AaruSpace
@@ -67,6 +67,8 @@ internal fun HomeScreen(
     toasts: SnackbarHostState,
     on: HomeCallbacks,
     modifier: Modifier = Modifier,
+    requests: RequestsState = RequestsState(),
+    onAnswer: (AgentPlan, Boolean) -> Unit = { _, _ -> },
     composer: @Composable () -> Unit = {}
 ) {
     var pulled by remember { mutableStateOf(false) }
@@ -99,7 +101,12 @@ internal fun HomeScreen(
                     LoadFailed(stringResource(R.string.home_failed), failureWords(content.why), on.onRefresh)
                 }
 
-                is HomeContent.Rows -> Rows(state, content, on, composer)
+                is HomeContent.Rows -> {
+                    val captures = content.sides.waiting
+                    val waiting = @Composable { WaitingForYou(captures, requests, on.to, onAnswer) }
+                    val any = captures.isNotEmpty() || requests.requests.isNotEmpty()
+                    Rows(state, content, on, waiting.takeIf { any }, composer)
+                }
             }
         }
     }
@@ -150,45 +157,47 @@ private fun HomeBar(onSearch: () -> Unit) {
 }
 
 @Composable
-private fun Rows(state: HomeState, rows: HomeContent.Rows, on: HomeCallbacks, composer: @Composable () -> Unit) =
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val sizes = CardSizes.of(maxWidth)
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = AaruSpace.section),
-            verticalArrangement = Arrangement.spacedBy(AaruSpace.xxlarge)
-        ) {
-            item("field") { Field(state, rows) }
-            item("composer") { Box(Modifier.padding(horizontal = AaruSpace.large)) { composer() } }
-            if (rows.sides.waiting.isNotEmpty()) {
-                item("waiting") {
-                    val open = { job: ImportJob -> on.to.onImport(job.id) }
-                    WaitingForYou(rows.sides.waiting, open, Modifier.padding(horizontal = AaruSpace.large))
-                }
-            }
-            rows.tonight?.let { tonight ->
-                item("tonight") {
-                    TonightCard(
-                        tonight,
-                        state,
-                        sizes.isWide,
-                        on,
-                        Modifier.padding(horizontal = AaruSpace.large)
-                    )
-                }
-            }
-            if (rows.isEmpty) item("welcome") { Welcome(rows.isBlank, on.to) }
-            ownRows(rows, state, sizes, on)
-            rows.sides.lastImport?.let { job ->
-                item("import") {
-                    LastImport(job, { on.to.onImport(job.id) }, Modifier.padding(horizontal = AaruSpace.large))
-                }
-            }
-            summary(rows, on)
-            lists(rows.sides.lists, on.to)
-            discover(rows.discover, sizes, on)
+private fun Rows(
+    state: HomeState,
+    rows: HomeContent.Rows,
+    on: HomeCallbacks,
+    waiting: (@Composable () -> Unit)?,
+    composer: @Composable () -> Unit
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val sizes = CardSizes.of(maxWidth)
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = AaruSpace.section),
+        verticalArrangement = Arrangement.spacedBy(AaruSpace.xxlarge)
+    ) {
+        item("field") { Field(state, rows) }
+        item("composer") { Box(Modifier.padding(horizontal = AaruSpace.large)) { composer() } }
+        if (waiting != null) {
+            item("waiting") { Box(Modifier.padding(horizontal = AaruSpace.large)) { waiting() } }
         }
+        rows.tonight?.let { tonight ->
+            item("tonight") {
+                TonightCard(
+                    tonight,
+                    state,
+                    sizes.isWide,
+                    on,
+                    Modifier.padding(horizontal = AaruSpace.large)
+                )
+            }
+        }
+        if (rows.isEmpty) item("welcome") { Welcome(rows.isBlank, on.to) }
+        ownRows(rows, state, sizes, on)
+        rows.sides.lastImport?.let { job ->
+            item("import") {
+                LastImport(job, { on.to.onImport(job.id) }, Modifier.padding(horizontal = AaruSpace.large))
+            }
+        }
+        summary(rows, on)
+        lists(rows.sides.lists, on.to)
+        discover(rows.discover, sizes, on)
     }
+}
 
 /** "Thursday evening · 3 in progress · 2 airing today", and why the rows may be out of date. */
 @Composable

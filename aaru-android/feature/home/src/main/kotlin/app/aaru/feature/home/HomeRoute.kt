@@ -15,27 +15,37 @@ import app.aaru.shelf.AddToListSheet
 import app.aaru.shelf.AddToListViewModel
 import app.aaru.shelf.Listable
 import app.aaru.shelf.SaidToasts
+import kotlinx.coroutines.launch
 
 /** The Home tab. */
 @Composable
 public fun HomeRoute(places: HomePlaces, modifier: Modifier = Modifier) {
     val model = hiltViewModel<HomeViewModel>()
     val capture = hiltViewModel<CaptureViewModel>()
+    val requests = hiltViewModel<RequestsViewModel>()
     val listing = hiltViewModel<AddToListViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
+    val asked by requests.state.collectAsStateWithLifecycle()
     val toasts = remember { SnackbarHostState() }
     val lifecycle = LocalLifecycleOwner.current
-    LaunchedEffect(model, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.follow() }
+    LaunchedEffect(model, requests, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            launch { requests.follow() }
+            model.follow()
+        }
     }
     SaidToasts(model.said, toasts, model::undo)
+    SaidToasts(requests.said, toasts, requests::undo)
     HomeScreen(
         state = state,
         toasts = toasts,
-        on = remember(model, listing, places) {
+        on = remember(model, requests, listing, places) {
             HomeCallbacks(
                 places,
-                onRefresh = model::refresh,
+                onRefresh = {
+                    model.refresh()
+                    requests.refresh()
+                },
                 marks = MarkCallbacks(model::tick, model::markSeason, model::setAside),
                 onStep = model::step,
                 discover = DiscoverCallbacks({ model.add(it.hit, it.kind, it.status) }) { listing.open(Listable(it)) },
@@ -43,6 +53,8 @@ public fun HomeRoute(places: HomePlaces, modifier: Modifier = Modifier) {
             )
         },
         modifier = modifier,
+        requests = asked,
+        onAnswer = requests::answer,
         composer = { Capturing(capture) }
     )
     CaptureLeads(capture, places.onImport)

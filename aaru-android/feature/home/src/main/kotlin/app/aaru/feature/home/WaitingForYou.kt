@@ -11,6 +11,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -18,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.aaru.api.generated.models.AgentPlan
 import app.aaru.api.generated.models.ImportJob
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
@@ -32,13 +34,23 @@ import app.aaru.shelf.captureWords
 import app.aaru.shelf.importName
 import app.aaru.shelf.importStateWords
 
-/** What does nothing until the user says yes: the captures being read, and those with a plan. */
+/** What does nothing until the user says yes: the captures being read or with a plan, and agents' [requests]. */
 @Composable
-internal fun WaitingForYou(captures: List<ImportJob>, onOpen: (ImportJob) -> Unit, modifier: Modifier = Modifier) =
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(AaruSpace.medium)) {
-        SectionTitle(stringResource(R.string.waiting_title))
-        captures.forEach { CaptureCard(it) { onOpen(it) } }
+internal fun WaitingForYou(
+    captures: List<ImportJob>,
+    requests: RequestsState,
+    to: HomePlaces,
+    onAnswer: (AgentPlan, Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) = Column(modifier, verticalArrangement = Arrangement.spacedBy(AaruSpace.medium)) {
+    SectionTitle(stringResource(R.string.waiting_title))
+    captures.forEach { CaptureCard(it) { to.onImport(it.id) } }
+    requests.requests.forEach { plan ->
+        key(plan.id) {
+            RequestCard(plan, plan.id in requests.answering, { onAnswer(plan, it) }, to.beyond.onHistory)
+        }
     }
+}
 
 @Composable
 private fun CaptureCard(job: ImportJob, onOpen: () -> Unit) = Row(

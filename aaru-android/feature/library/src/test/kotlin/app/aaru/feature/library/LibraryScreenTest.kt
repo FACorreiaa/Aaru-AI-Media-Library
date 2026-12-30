@@ -188,6 +188,8 @@ class LibraryScreenTest {
         assertEquals("Already caught up", said(Said.Marked(MarkedWatched(severance, 0, null))))
         val film = arrival.copy(status = LibraryStatus.finished)
         assertEquals("Marked Arrival watched", said(Said.Marked(MarkedWatched(film, 0, undo))))
+        val applied = Said.Applied("Add 2 titles", undo).toast(words)
+        assertEquals("Applied: Add 2 titles" to "Undo", applied.message to applied.actionLabel)
         val failed = Said.Failed(CallResult.Refused(null)).toast(words)
         assertEquals("That change was not saved. Try again." to ToastTone.Problem, failed.message to failed.tone)
         assertNull(failed.actionLabel)

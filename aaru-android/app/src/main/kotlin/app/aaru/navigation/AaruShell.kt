@@ -139,7 +139,12 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
                         onGroup = { stack.open(NowPage(it, kind = null, backlog = false)) },
                         onList = { stack.openList(it) },
                         onImport = { stack.openImport(it) },
-                        beyond = BeyondHome(between.onLibrary, between.onCalendar) { between.onSearch(Search()) }
+                        beyond = BeyondHome(
+                            onLibrary = between.onLibrary,
+                            onCalendar = between.onCalendar,
+                            onSearch = { between.onSearch(Search()) },
+                            onHistory = { stack.open(History) }
+                        )
                     )
                 )
 

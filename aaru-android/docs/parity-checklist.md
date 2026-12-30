@@ -223,8 +223,8 @@ On a wide window (iPad and Mac). Android shows these at every width, and their s
 |---|---|---|---|---|
 | ☑ | The composer takes text, a link or up to five pictures, a tall one cut in pieces; it asks about AI sharing first, except for a link, and keeps what was typed | `CaptureComposer`, `CaptureContent` | AND-034 | `CaptureTest`, `CapturePicturesTest`, `CaptureViewModelTest`; `ImportRepositoryTest`: `a capture sends its text, its link or its pictures`; `maestro/capture.yaml`, `maestro/capture-pictures.yaml` |
 | ☑ | A capture becomes a plan ("Add 7 · 2 need a pick"); nothing changes until it is approved | `CaptureCard` | AND-034 | `CaptureTest`: `its plan says what it adds and what needs a pick`; `CaptureScreenTest`: `captures wait on Home, and open their review`; `maestro/capture.yaml` |
-| ☐ | "Waiting for you" on Home shows an agent's request with what it would change: Approve or Not this | `PlanCardView` | AND-035 | not built |
-| ☐ | A request that is stale, expired or decided elsewhere says so; an applied one has Undo | `PlanModel` | AND-035 | not built |
+| ☐ | "Waiting for you" on Home shows an agent's request with what it would change: Approve or Not this | `PlanCardView` | AND-035 | built, unproven: its tests pass, `maestro/requests.yaml` has not run |
+| ☐ | A request that is stale, expired or decided elsewhere says so; an applied one has Undo | `PlanModel` | AND-035 | built, unproven: its tests pass, `maestro/requests.yaml` has not run |
 
 ## Alerts, widgets and Now playing
 
