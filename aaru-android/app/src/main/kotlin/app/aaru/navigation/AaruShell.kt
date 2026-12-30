@@ -132,21 +132,7 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
     entryProvider<NavKey> {
         entry<TabStart> { (tab) ->
             when (tab) {
-                AppTab.Home -> home(
-                    HomePlaces(
-                        onOpen = { stack.open(TitlePage(it.toString())) },
-                        onHit = { stack.open(CatalogTitle(it)) },
-                        onGroup = { stack.open(NowPage(it, kind = null, backlog = false)) },
-                        onList = { stack.openList(it) },
-                        onImport = { stack.openImport(it) },
-                        beyond = BeyondHome(
-                            onLibrary = between.onLibrary,
-                            onCalendar = between.onCalendar,
-                            onSearch = { between.onSearch(Search()) },
-                            onHistory = { stack.open(History) }
-                        )
-                    )
-                )
+                AppTab.Home -> home(homePlaces(stack, between))
 
                 AppTab.Library -> LibraryRoute(
                     LibraryPlaces(
@@ -196,6 +182,20 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
         entry<YourDataPage> { YourDataRoute({ stack.close() }) }
         pages(stack, between.onRemoved)
     }
+
+private fun homePlaces(stack: NavBackStack<NavKey>, between: BetweenTabs) = HomePlaces(
+    onOpen = { stack.open(TitlePage(it.toString())) },
+    onHit = { stack.open(CatalogTitle(it)) },
+    onGroup = { stack.open(NowPage(it, kind = null, backlog = false)) },
+    onList = { stack.openList(it) },
+    onImport = { stack.openImport(it) },
+    beyond = BeyondHome(
+        onLibrary = between.onLibrary,
+        onCalendar = between.onCalendar,
+        onSearch = { between.onSearch(Search()) },
+        onHistory = { stack.open(History) }
+    )
+)
 
 internal fun EntryProviderScope<NavKey>.lists(stack: NavBackStack<NavKey>, onSearch: (Search) -> Unit) {
     entry<ListsPage> {

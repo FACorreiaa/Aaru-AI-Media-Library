@@ -10,17 +10,12 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** `feat/android-plans` (draft #417) has agents' requests on Home (AND-035), under "Waiting for you". It is written and not finished: see the first item below. Every other Android branch is merged, capture (AND-034, #416) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports and Capture from M3.
+**Where it stopped:** `feat/android-plans` (draft #417) has agents' requests on Home (AND-035), under "Waiting for you". It is finished and checked on an emulator, and waits for the owner to merge it. Every other Android branch is merged, capture (AND-034, #416) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
 
 Capture is one more way to start an import: `Captures` and `CapturePictures` in `core/data/imports`, the composer and "Waiting for you" in `feature/home`, the review on the import's own page. The first run still lacks its alerts screen, which waits for push (AND-040).
 
 **Next, not blocked:**
 
-- [ ] Finish AND-035 on `feat/android-plans`. Its unit and screen tests pass. Not done, in this order:
-  1. Record the two new pictures of the request cards and look at them: `./gradlew :feature:home:recordRoborazziDebug`. Until they are committed, the picture check in CI fails.
-  2. Build the app. `AaruShell.kt` and `HomeRoute.kt` changed, and the app module was never compiled with them.
-  3. Run `maestro/requests.yaml`, which has never run. Its header says how, and `PLAN.md` §9 how to run a local server. The server allows about five sign-ins in a short time, so start it on a fresh database.
-  4. Run the whole check (`CLAUDE.md`, Android). Then tick the two AND-035 rows of the checklist, and correct the counts here and the rows in `PLAN.md` and `BACKLOG.md`.
 - [ ] The AI sharing switch (AND-093). The question promises it in Settings, and Android has none yet, so it comes before anyone outside the beta gets the app.
 - [ ] Home on a phone. Android has the layout the iPhone had before HOME-001 (2026-12-25). `BACKLOG.md` says Android's Home follows once the owner has used the new one on the iPhone, so ask them first.
 - [ ] Correct `PLAN.md` where the code has moved on: AND-030 describes the old Home; sports lacks tables, team and player pages and the match Live Activity; the push keys lack `sportEventId`; and Appendix B misses newer files.
@@ -33,7 +28,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 - [ ] AND-013: an Apple Services ID.
 - [ ] Push in M4: a Firebase project.
 
-**The checklist today:** 204 rows. 103 are ticked because a test asserts them, 17 are built but unproven, and 84 are not built. The rows for Discover, Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
+**The checklist today:** 204 rows. 105 are ticked because a test asserts them, 15 are built but unproven, and 84 are not built. The rows for Discover, Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
 
 **Never done:** a real phone, signing in against production, and a side-by-side check with an iPhone.
 

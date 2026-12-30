@@ -1365,7 +1365,7 @@ account or a stranger that has not happened yet.
 | AND-032 | Partial | `feature/lists` | Left: a list's Graph (AND-055), and list and title side by side on a wide window |
 | AND-033 | Built, unverified | `feature/imports` | Checked on an emulator only, never on a phone |
 | AND-034 | Built, unverified | #416; `Captures`, `CaptureComposer`, `maestro/capture.yaml`, `capture-pictures.yaml` | Checked on an emulator with a stand-in for the model. Left: a rotated camera photo and the real model's reading; `?kind=book` (AND-051); the "ready" alert (AND-040) |
-| AND-035 | Partial | branch `feat/android-plans`; `RequestRepository`, `RequestCard`, `RequestRepositoryTest`, `RequestScreenTest` | Tests pass. Left: its two pictures, the app build, `maestro/requests.yaml` and the whole check. The steps are in `docs/HANDOFF.md` |
+| AND-035 | Built, unverified | #417; `RequestRepository`, `RequestCard`, `RequestScreenTest`, `maestro/requests.yaml` | Checked on an emulator only, never on a phone. Left: the request a notification opens (AND-040), and the card in a chat reply (AND-062) |
 | AND-036 | Open | none | The closed beta. Needs AND-006 |
 | AND-040 and later | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
 

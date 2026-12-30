@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import app.aaru.api.generated.models.AgentPlan
 import app.aaru.api.generated.models.AgentPlan.Status
 import app.aaru.api.generated.models.AgentPlanCounts
@@ -36,17 +35,11 @@ internal fun RequestCard(plan: AgentPlan, answering: Boolean, onAnswer: (Boolean
         Text(plan.summary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
         val counts = countWords(plan.counts)
         val ended = endedWords(plan.status)
-        Muted(if (ended == null) stringResource(R.string.request_note, counts) else counts)
+        // Nothing here is cut short: it is what the user says yes to.
+        Muted(if (ended == null) stringResource(R.string.request_note, counts) else counts, lines = Int.MAX_VALUE)
         // One change is the summary already.
         if (plan.changes.size > 1) {
-            plan.changes.forEach {
-                Text(
-                    it.text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            plan.changes.forEach { Text(it.text, style = MaterialTheme.typography.bodyMedium) }
         }
         if (ended == null) {
             Answers(answering, onAnswer)
