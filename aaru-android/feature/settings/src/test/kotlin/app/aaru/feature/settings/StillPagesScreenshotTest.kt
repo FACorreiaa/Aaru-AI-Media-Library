@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import app.aaru.data.CallResult
+import app.aaru.data.account.ExportFormat
 import app.aaru.design.AaruTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
@@ -57,6 +58,16 @@ class StillPagesScreenshotTest {
     @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
     fun `delete account on a tablet`() = capture("delete-account-tablet-dark") {
         DeleteAccountScreen(DeleteAccountState.Deleting, DeleteAccountCallbacks())
+    }
+
+    @Test
+    fun `your data, light`() =
+        capture("your-data-light") { YourDataScreen(ExportState(came = Exported.Saved), YourDataCallbacks()) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-420dpi", fontScale = 2f)
+    fun `your data, dark, text at 200 percent`() = capture("your-data-dark-large-text") {
+        YourDataScreen(ExportState(making = ExportFormat.Everything), YourDataCallbacks())
     }
 
     @Test

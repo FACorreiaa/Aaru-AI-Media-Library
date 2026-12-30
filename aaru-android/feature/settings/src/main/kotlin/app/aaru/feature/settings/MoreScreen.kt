@@ -72,6 +72,12 @@ public fun MoreScreen(places: MorePlaces, modifier: Modifier = Modifier) {
                     places.onHistory
                 )
                 Destination(
+                    R.drawable.ic_export,
+                    stringResource(R.string.your_data),
+                    stringResource(R.string.more_data_body),
+                    places.onData
+                )
+                Destination(
                     R.drawable.ic_account,
                     stringResource(R.string.account),
                     stringResource(R.string.more_account_body),

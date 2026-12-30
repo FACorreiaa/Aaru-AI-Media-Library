@@ -52,6 +52,7 @@ import app.aaru.feature.settings.AccountRoute
 import app.aaru.feature.settings.DeleteAccountRoute
 import app.aaru.feature.settings.MorePlaces
 import app.aaru.feature.settings.MoreScreen
+import app.aaru.feature.settings.YourDataRoute
 import java.util.UUID
 import kotlin.math.roundToInt
 
@@ -159,6 +160,7 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
                     MorePlaces(
                         onImport = { stack.open(ImportsPage) },
                         onHistory = { stack.open(History) },
+                        onData = { stack.open(YourDataPage) },
                         onAccount = { stack.open(AccountPage) }
                     )
                 )
@@ -185,7 +187,8 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
         lists(stack, between.onSearch)
         imports(stack, between.onSearch)
         entry<AccountPage> { AccountRoute({ stack.close() }, onDelete = { stack.open(DeleteAccountPage) }) }
-        entry<DeleteAccountPage> { DeleteAccountRoute({ stack.close() }) }
+        entry<DeleteAccountPage> { DeleteAccountRoute({ stack.close() }, onExport = { stack.open(YourDataPage) }) }
+        entry<YourDataPage> { YourDataRoute({ stack.close() }) }
         pages(stack, between.onRemoved)
     }
 

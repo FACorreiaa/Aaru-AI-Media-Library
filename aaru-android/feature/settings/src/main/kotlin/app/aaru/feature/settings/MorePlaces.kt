@@ -4,5 +4,6 @@ package app.aaru.feature.settings
 public class MorePlaces(
     public val onImport: () -> Unit = {},
     public val onHistory: () -> Unit = {},
+    public val onData: () -> Unit = {},
     public val onAccount: () -> Unit = {}
 )

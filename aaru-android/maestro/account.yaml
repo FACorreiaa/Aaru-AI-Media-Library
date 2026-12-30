@@ -1,0 +1,51 @@
+# Signs out of the other devices, signs out, keeps a copy of the library, and deletes the account, which
+# the next sign-in makes again. It needs the server of sign-in.yaml, and the system's own page for saving
+# a file, in English.
+#   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/account.yaml   (the dev flavor)
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: parts/enter-code.yaml
+- tapOn: "More"
+- tapOn: "Account"
+- tapOn: "Sign out of other devices"
+- tapOn: "Sign out other devices"
+- extendedWaitUntil:
+    visible: "Done. Your other devices are signed out."
+    timeout: 15000
+- tapOn: "Sign out"
+- extendedWaitUntil:
+    visible: "Continue with email"
+    timeout: 15000
+- assertNotVisible: "You were signed out. Sign in again."
+# Signed out it stays, also after the app was closed.
+- stopApp
+- launchApp
+- runFlow: parts/enter-code.yaml
+- tapOn: "More"
+- tapOn: "Account"
+- tapOn: "Delete account"
+- tapOn: "Export your data first"
+- tapOn: "Library spreadsheet (CSV)"
+- extendedWaitUntil:
+    visible: "(?i)save"
+    timeout: 20000
+- tapOn: "(?i)save"
+- extendedWaitUntil:
+    visible: "Saved."
+    timeout: 20000
+- back
+- tapOn:
+    text: "Delete account"
+    index: 1
+- assertVisible: "This cannot be undone."
+- tapOn: "Keep it"
+- tapOn:
+    text: "Delete account"
+    index: 1
+- tapOn: "Delete account and library"
+- extendedWaitUntil:
+    visible: "Continue with email"
+    timeout: 45000
+- assertNotVisible: "You were signed out. Sign in again."

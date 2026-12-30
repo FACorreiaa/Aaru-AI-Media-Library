@@ -6,7 +6,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 
 - **Proof** of an open row is `built, unproven` (the code is there, no test asserts it) or `not built`.
 - **Id** is the item in [`PLAN.md`](../PLAN.md) §8, which holds the order, the milestones and the status. Differences made on purpose are in the list at the end, not in the tables.
-- Swift names are files in `aaru-ios/` or `aaru-api/`. Tests are under `src/test` of their module. `maestro/sign-in.yaml` is run by hand on an emulator, not in CI.
+- Swift names are files in `aaru-ios/` or `aaru-api/`. Tests are under `src/test` of their module. The flows in `maestro/` are run by hand on an emulator, not in CI.
 - No row has been checked on a real phone or side by side with an iPhone yet.
 
 ## Sign-in and session
@@ -27,7 +27,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 | ☑ | Signing out tells the server and always ends on the device, offline too | `SessionStore`, `AppServices` | AND-005 | `SessionManagerTest`: `signing out tells the server and forgets everything here`, `signing out works offline, and with a session the server already ended` |
 | ☑ | After a sign-out nothing of the last user's library, Home, lists or imports is left, nor comes in late | `AppServices` | AND-005 | `LibraryTest`: `an answer for the last user is kept nowhere`; `HomeRepositoryTest`: `signing out leaves nothing, on the device either`; `ListRepositoryTest`: `nothing of one user's is left for the next, nor comes in late`; `ImportRepositoryTest`: `nothing of one user's is left for the next` |
 | ☑ | A Sign out button; "Sign out other devices" asks first | `AccountPage` | AND-016 | `AccountScreensTest`: `signing out happens at once`, `other devices are asked about first`; `AccountRepositoryTest`: `signing out ends this session`, `other devices are signed out, and this one is not` |
-| ☐ | Delete account: offers the export, asks first, asks to sign in again when the server wants it; a failure keeps the account | `DeleteAccountPage` | AND-016 | not built (all but the export) |
+| ☑ | Delete account: offers the export, asks first, asks to sign in again when the server wants it; a failure keeps the account | `DeleteAccountPage` | AND-016 | `AccountScreensTest`: `a copy of everything is offered before the account goes`, `an account is asked about before it is deleted`, `an old session is offered to sign in again`; `AccountRepositoryTest`: `an old session has to sign in again before it deletes the account`, `an account that was not deleted is kept` |
 | ☑ | Each time the app comes to the front, signed in, counts as one open | `MainTabs` | AND-005 | `OpenedReporterTest`: `each time the app comes to the front is one open, on Android`, `signed out there is nobody to count, until they sign in` |
 | ☐ | Crash reports carry errors only, nothing personal | `CrashReporting` | AND-006 | not built |
 
@@ -312,7 +312,7 @@ On a wide window (iPad and Mac). Android shows these at every width, and their s
 | ☐ | Friends & privacy: share the library with friends, concert city, sports country | `SettingsView` | AND-093 | not built |
 | ☐ | Notifications: a switch per kind; asks the system first and says when it was refused | `NotificationsPage` | AND-040, AND-093 | not built |
 | ☐ | Connections: agents, the Stremio addon, MyAnimeList, music scrobblers, the browser extension; a secret is shown once | `ConnectionsPage`, `ConnectionSetupView`, `MALSection`, `MusicSection` | AND-093 | not built |
-| ☐ | Your data: export as JSON or CSV, the AI sharing switch, delete all chats; About with credits | `DataPage`, `AISharingPage`, `AboutView` | AND-093 | not built |
+| ☐ | Your data: export as JSON or CSV, the AI sharing switch, delete all chats; About with credits | `DataPage`, `AISharingPage`, `AboutView` | AND-093 | not built (all but the export) |
 | ☐ | Aaru Plus: buy, restore and manage; no section when there is nothing to sell | `PlusPaywall`, `PlusModel` | AND-094 | not built |
 
 ## Differences on purpose, and out of scope
@@ -324,7 +324,8 @@ On a wide window (iPad and Mac). Android shows these at every width, and their s
 | The library grid draws what shows instead of adding 20 titles at a time | `PLAN.md` §8, AND-023 |
 | An episode that has not aired cannot be marked in the calendar; the iPhone's rows allow it, its episode sheet does not | `PLAN.md` §8, AND-031 |
 | Removing a title and changing a list lead to History instead of offering Undo, because the API names no action for them | `PLAN.md` §8, AND-024 and AND-032 |
-| History and Import open from More until Settings is built | `PLAN.md` §8, AND-026 and AND-033 |
+| History, Import, Account and Your data open from More until Settings is built | `PLAN.md` §8, AND-016, AND-026 and AND-033 |
+| The JSON export is saved as the server wrote it, so what this version does not know is kept; the iPhone writes it again, indented | `Exports.kt`, AND-016 |
 | No second try of a dropped GET in our code: OkHttp does it. System backups are off | `PLAN.md` §2 |
 | Colours come from Aaru's tokens, not from the wallpaper | `PLAN.md` §5 |
 | Now playing is an ongoing notification, where the iPhone has a Live Activity | `PLAN.md` §7 S5 and §8, AND-086 |

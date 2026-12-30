@@ -43,6 +43,10 @@ public object AaruClient {
     public fun uploads(baseUrl: HttpUrl, http: OkHttpClient): ImportUploads =
         retrofit(baseUrl, http, AaruJson).create(ImportUploads::class.java)
 
+    /** The account's export, as the server wrote it. */
+    public fun exports(baseUrl: HttpUrl, http: OkHttpClient): AccountExports =
+        retrofit(baseUrl, http, AaruJson).create(AccountExports::class.java)
+
     private fun retrofit(baseUrl: HttpUrl, http: OkHttpClient, json: Json): Retrofit = Retrofit
         .Builder()
         .baseUrl(baseUrl)

@@ -72,6 +72,10 @@ internal data object StremioPage : NavKey
 @Serializable
 internal data object History : NavKey
 
+/** The export of what Aaru holds. */
+@Serializable
+internal data object YourDataPage : NavKey
+
 /** Signing out, and the way to delete the account. */
 @Serializable
 internal data object AccountPage : NavKey

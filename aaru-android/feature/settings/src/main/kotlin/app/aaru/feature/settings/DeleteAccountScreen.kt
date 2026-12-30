@@ -12,14 +12,16 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aaru.design.AaruTheme
 
-/** What goes with the account, and the button, which asks first. */
+/** What goes with the account, the way to keep a copy first, and the button, which asks first. */
 @Composable
-public fun DeleteAccountRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
+public fun DeleteAccountRoute(onBack: () -> Unit, onExport: () -> Unit, modifier: Modifier = Modifier) {
     val model = hiltViewModel<DeleteAccountViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     DeleteAccountScreen(
         state,
-        remember(model, onBack) { DeleteAccountCallbacks(onBack, model::delete, model::signInAgain) },
+        remember(model, onBack, onExport) {
+            DeleteAccountCallbacks(onBack, onExport, model::delete, model::signInAgain)
+        },
         modifier
     )
 }
@@ -30,6 +32,7 @@ internal fun DeleteAccountScreen(state: DeleteAccountState, on: DeleteAccountCal
     val danger = AaruTheme.colors.danger
     SettingsPage(stringResource(R.string.delete_account), on.onBack, modifier) {
         PageNote(stringResource(R.string.delete_body), color = AaruTheme.colors.ink)
+        DoesRow(stringResource(R.string.delete_export), on.onExport)
         DoesRow(
             stringResource(R.string.delete_account),
             onClick = { asks = true },

@@ -1,6 +1,9 @@
 package app.aaru.feature.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
@@ -11,6 +14,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.aaru.data.CallResult
+import app.aaru.data.account.ExportFormat
 import app.aaru.design.AaruTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -30,6 +34,7 @@ class AccountScreensTest {
         onDelete = { did += "to delete" }
     )
     private val onDelete = DeleteAccountCallbacks(
+        onExport = { did += "export" },
         onDelete = { did += "delete" },
         onSignInAgain = { did += "again" }
     )
@@ -110,5 +115,36 @@ class AccountScreensTest {
         compose.onNodeWithText("Not now.").assertExists()
         button("Sign in again").assertDoesNotExist()
         button("Delete account").assertIsEnabled()
+    }
+
+    @Test
+    fun `a copy of everything is offered before the account goes`() {
+        show { DeleteAccountScreen(DeleteAccountState.Ready, onDelete) }
+        button("Export your data first").performClick()
+        assertEquals(listOf("export"), did)
+    }
+
+    @Test
+    fun `everything or the library is exported, one at a time`() {
+        val asked = mutableListOf<ExportFormat>()
+        var state by mutableStateOf(ExportState())
+        show { YourDataScreen(state, YourDataCallbacks(onExport = { asked += it })) }
+        button("Everything (JSON)").performClick()
+        button("Library spreadsheet (CSV)").performClick()
+        assertEquals(listOf(ExportFormat.Everything, ExportFormat.Library), asked)
+        state = ExportState(making = ExportFormat.Library)
+        button("Everything (JSON)").assertIsNotEnabled()
+        button("Library spreadsheet (CSV)").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `the page says what came of an export`() {
+        var state by mutableStateOf(ExportState(came = Exported.Saved))
+        show { YourDataScreen(state, YourDataCallbacks()) }
+        compose.onNodeWithText("Saved.").assertExists()
+        state = ExportState(came = Exported.NotMade(CallResult.Offline))
+        compose.onNodeWithText("The export could not be made. Aaru could not reach the server.").assertExists()
+        state = ExportState(came = Exported.NotSaved)
+        compose.onNodeWithText("The export was not saved. Try again.").assertExists()
     }
 }
