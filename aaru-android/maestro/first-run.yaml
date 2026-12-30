@@ -1,0 +1,58 @@
+# A new account's first run: manga, one found by searching, starred, AI sharing declined, and Home. It
+# comes once. It needs the server of sign-in.yaml with a review account that is new, as account.yaml
+# leaves it, and AniList, which needs no key.
+#   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/first-run.yaml   (the dev flavor)
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: parts/enter-code.yaml
+- extendedWaitUntil:
+    visible: "What do you keep\\?"
+    timeout: 30000
+- tapOn: "Manga"
+- tapOn: "Continue"
+- assertVisible: "Pick manga you've read"
+- tapOn: "Manga, manhwa or light novel"
+- inputText: "berserk"
+- extendedWaitUntil:
+    visible: "Berserk, 1989"
+    timeout: 30000
+- tapOn: "Berserk, 1989"
+- tapOn: "Continue \\(1\\)"
+- extendedWaitUntil:
+    visible: "Your favorites"
+    timeout: 60000
+- tapOn: "Berserk"
+- tapOn: "Continue \\(1\\)"
+# Whether there is something related is the catalog's to say.
+- extendedWaitUntil:
+    visible: "More from what you picked|Let Aaru use AI with your data\\?"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "More from what you picked"
+    commands:
+      - tapOn: "Skip these"
+- extendedWaitUntil:
+    visible: "Let Aaru use AI with your data\\?"
+    timeout: 15000
+- tapOn: "Don't allow"
+- extendedWaitUntil:
+    visible:
+      selected: true
+      containsDescendants:
+        - text: "Home"
+    timeout: 30000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      selected: true
+      containsDescendants:
+        - text: "Home"
+    timeout: 30000
+- tapOn: "Library"
+- extendedWaitUntil:
+    visible: "Berserk.*"
+    timeout: 15000

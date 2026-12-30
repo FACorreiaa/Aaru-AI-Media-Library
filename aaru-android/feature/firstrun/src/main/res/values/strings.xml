@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="first_skip">Skip</string>
+    <string name="first_skip_hint">End setup. What you saved stays</string>
+    <string name="first_continue">Continue</string>
+    <string name="first_continue_with">Continue (%1$s)</string>
+
+    <string name="first_kinds">What do you keep?</string>
+    <string name="first_kinds_note">Pick what you watch, read and listen to. You can add the rest any time.</string>
+    <string name="first_albums">Albums</string>
+
+    <string name="first_pick_film">Pick films you\'ve watched</string>
+    <string name="first_pick_show">Pick shows you watch</string>
+    <string name="first_pick_anime">Pick anime you watch</string>
+    <string name="first_pick_manga">Pick manga you\'ve read</string>
+    <string name="first_pick_book">Pick books you\'ve read</string>
+    <string name="first_pick_album">Pick albums you\'ve heard</string>
+    <string name="first_skip_film">Skip films</string>
+    <string name="first_skip_show">Skip shows</string>
+    <string name="first_skip_anime">Skip anime</string>
+    <string name="first_skip_manga">Skip manga</string>
+    <string name="first_skip_book">Skip books</string>
+    <string name="first_skip_album">Skip albums</string>
+    <string name="first_search">Search for a title</string>
+    <string name="first_search_book">Title, author or ISBN</string>
+    <string name="first_search_manga">Manga, manhwa or light novel</string>
+    <string name="first_search_album">Album or artist</string>
+    <string name="first_no_rows">Couldn\'t load titles</string>
+    <string name="first_no_rows_note">%1$s Search still works.</string>
+    <string name="first_no_results">No results for “%1$s”</string>
+    <string name="first_no_results_note">Check the spelling or try a new search.</string>
+    <string name="first_search_failed">Search is not available right now.</string>
+
+    <string name="first_mark">mark it %1$s</string>
+    <string name="first_take_off">take it off</string>
+    <string name="first_choose">choose a status</string>
+    <string name="first_remove">Remove</string>
+    <string name="first_saved">%1$s, saved</string>
+
+    <string name="first_favorites">Your favorites</string>
+    <string name="first_favorites_note">Star the ones you love most. They show on your profile, first starred first.</string>
+    <string name="first_favorites_count">%1$d of %2$d</string>
+    <string name="first_favorite_at">Favorite %1$d</string>
+    <string name="first_favorites_skip">Skip favorites</string>
+
+    <string name="first_related">More from what you picked</string>
+    <string name="first_related_note">Sequels, prequels, spin-offs and adaptations. Tap to plan them.</string>
+    <string name="first_related_from">More from %1$s</string>
+    <string name="first_related_skip">Skip these</string>
+
+    <string name="first_full">%1$d is the most one screen saves. Continue, then add more from Search.</string>
+    <plurals name="first_not_found">
+        <item quantity="one">One title couldn\'t be found in the catalog. Continue to go on without it.</item>
+        <item quantity="other">%1$d titles couldn\'t be found in the catalog. Continue to go on without them.</item>
+    </plurals>
+    <string name="first_picks_not_saved">Your picks weren\'t saved.</string>
+    <string name="first_favorites_not_saved">Your favorites weren\'t saved.</string>
+    <string name="first_answer_not_saved">Your answer was not saved.</string>
+    <string name="first_offline">%1$s Aaru could not reach the server.</string>
+
+    <string name="sharing_title">Let Aaru use AI with your data?</string>
+    <string name="sharing_lead">The owl, capture and @aaru in groups are answered by an AI model from Anthropic. If you allow it, Aaru sends Anthropic:</string>
+    <string name="sharing_asked">What you ask Aaru, typed or spoken, with the screen you are on and your time zone, and the files, pictures and long pastes you attach.</string>
+    <string name="sharing_capture">Text and pictures you send to capture.</string>
+    <string name="sharing_account">What Aaru reads from your account to answer: titles in your library with their status, progress and rating, your lists, stats, favorites, listens and followed sports.</string>
+    <string name="sharing_groups">In a group, your messages among a channel\'s last 30 when someone tags @aaru.</string>
+    <string name="sharing_note">Anthropic uses it to write Aaru\'s answer and does not train on it. Aaru does not sell it or use it for ads. If you don\'t allow it, these features stay off and the rest of Aaru works the same. You can change this in Settings.</string>
+    <string name="sharing_privacy">Privacy policy</string>
+    <string name="sharing_allow">Allow</string>
+    <string name="sharing_decline">Don\'t allow</string>
+</resources>

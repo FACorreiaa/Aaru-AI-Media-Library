@@ -37,6 +37,7 @@ import app.aaru.api.generated.models.TraktConnection
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.BETWEEN
+import app.aaru.design.MainButton
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
 import app.aaru.design.SectionTitle

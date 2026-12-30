@@ -26,12 +26,7 @@ appId: ${APP_ID}
 - eraseText: 6
 - inputText: "424242"
 - tapOn: "Sign in"
-- extendedWaitUntil:
-    visible:
-      selected: true
-      containsDescendants:
-        - text: "Home"
-    timeout: 30000
+- runFlow: parts/to-home.yaml
 - tapOn: "Discover"
 - assertVisible:
     selected: true

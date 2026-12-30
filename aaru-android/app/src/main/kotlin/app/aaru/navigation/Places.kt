@@ -13,6 +13,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data object Tabs : NavKey
 
+/** A new account's first run, in place of the tabs. */
+@Serializable
+internal data object FirstRunPage : NavKey
+
 /** What is found is added to the library, to the [list] with that UUID, or is what an import's [row] means. */
 @Serializable
 data class Search(val list: String? = null, val row: Row? = null) : NavKey {

@@ -1,4 +1,4 @@
-# From Welcome to Home, with the review account's fixed code.
+# Signs in from Welcome with the review account's fixed code.
 appId: ${APP_ID}
 ---
 - extendedWaitUntil:
@@ -12,9 +12,3 @@ appId: ${APP_ID}
     timeout: 15000
 - inputText: "424242"
 - tapOn: "Sign in"
-- extendedWaitUntil:
-    visible:
-      selected: true
-      containsDescendants:
-        - text: "Home"
-    timeout: 30000

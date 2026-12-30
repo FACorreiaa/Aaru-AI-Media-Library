@@ -1,0 +1,17 @@
+# After signing in: past the first run, which a new account has, to Home.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "What do you keep\\?|Home"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "What do you keep\\?"
+    commands:
+      - tapOn: "Skip"
+- extendedWaitUntil:
+    visible:
+      selected: true
+      containsDescendants:
+        - text: "Home"
+    timeout: 30000

@@ -12,14 +12,14 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Where it stopped:** `feat/android-first-run` is building the first run (AND-014) and its AI sharing question (AND-015). Every other Android branch is merged, signing out, deleting the account and the export (AND-016, #413) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists and Imports from M3.
 
-On that branch so far: `core/data/firstrun` finds out whether the account still has its first run to do, holds the AI sharing answer, and asks for rows, saves picks, finds related titles and stars favorites. No screen uses it yet: a new account still goes straight to the tabs.
+On that branch so far: a new account is asked what it keeps, picks titles by kind, stars favorites, plans related titles and answers about AI sharing, then lands on Home (`feature/firstrun` over `core/data/firstrun`). "Bring your history instead" is not there yet.
 
 **Next, not blocked:**
 
-- [ ] AND-014, AND-015, in this order: kinds, pickers, Skip and the end; favorites and related titles; AI sharing; "Bring your history instead". The alerts screen waits for push (AND-040), and asking about AI sharing in place waits for capture (AND-034), the first to need it.
+- [ ] AND-014: "Bring your history instead". The app fills it with the import screens, because one feature may not import another. The alerts screen waits for push (AND-040), and asking about AI sharing in place waits for capture (AND-034), the first to need it.
 - [ ] AND-034, AND-035: capture, and approving plans.
 - [ ] Home on a phone. Android has the layout the iPhone had before HOME-001 (2026-12-25). `BACKLOG.md` says Android's Home follows once the owner has used the new one on the iPhone, so ask them first.
-- [ ] Correct `PLAN.md` where the code has moved on: AND-030 describes the old Home; first run lacks "Bring your history"; sports lacks tables, team and player pages and the match Live Activity; the push keys lack `sportEventId`; and Appendix B misses newer files.
+- [ ] Correct `PLAN.md` where the code has moved on: AND-030 describes the old Home; sports lacks tables, team and player pages and the match Live Activity; the push keys lack `sportEventId`; and Appendix B misses newer files.
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
 - [ ] Bring the AND- rows of the status table in `BACKLOG.md` up to date. They stop at AND-005.
 
@@ -30,7 +30,7 @@ On that branch so far: `core/data/firstrun` finds out whether the account still 
 - [ ] AND-013: an Apple Services ID.
 - [ ] Push in M4: a Firebase project.
 
-**The checklist today:** 204 rows. 95 are ticked because a test asserts them, 15 are built but unproven, and 94 are not built. The rows for Discover, Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
+**The checklist today:** 204 rows. 99 are ticked because a test asserts them, 15 are built but unproven, and 90 are not built. The rows for Discover, Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
 
 **Never done:** a real phone, signing in against production, and a side-by-side check with an iPhone.
 
