@@ -6,6 +6,8 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import app.aaru.api.AaruClient
 import app.aaru.api.ImportUploads
 import app.aaru.api.generated.DefaultApi
+import app.aaru.data.account.Account
+import app.aaru.data.account.AccountRepository
 import app.aaru.data.auth.AuthRepository
 import app.aaru.data.auth.EmailAuth
 import app.aaru.data.session.EncryptedTokenStore
@@ -40,6 +42,9 @@ internal abstract class SessionBindings {
 
     @Binds
     abstract fun emailAuth(auth: AuthRepository): EmailAuth
+
+    @Binds
+    abstract fun account(account: AccountRepository): Account
 }
 
 @Module

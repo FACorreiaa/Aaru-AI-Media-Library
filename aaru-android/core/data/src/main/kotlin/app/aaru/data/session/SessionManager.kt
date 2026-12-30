@@ -79,6 +79,12 @@ public class SessionManager @Inject internal constructor(
             }.join()
     }
 
+    /** Ends the session on this device alone: its account is gone, and the server has no session left to end. */
+    internal suspend fun forget() {
+        end(byServer = false)
+        persist()
+    }
+
     /** The server refused [rejected]. One that is no longer the session's says nothing about it. */
     internal fun rejected(rejected: String) {
         if (rejected != token) return

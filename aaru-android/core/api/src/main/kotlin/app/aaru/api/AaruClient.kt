@@ -33,7 +33,7 @@ public object AaruClient {
         .newBuilder()
         .addInterceptor(ServerOnly(server, SessionInterceptor(token, onUnauthorized)))
         .addInterceptor(ServerOnly(server, TimeZoneInterceptor(zone)))
-        .addInterceptor(ServerOnly(server, PatientImports))
+        .addInterceptor(ServerOnly(server, SlowRoutes))
         .build()
 
     public fun api(baseUrl: HttpUrl, http: OkHttpClient, json: Json = AaruJson): DefaultApi =

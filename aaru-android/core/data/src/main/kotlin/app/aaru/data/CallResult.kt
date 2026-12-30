@@ -22,22 +22,30 @@ public sealed interface CallResult<out T> {
 
 /** Makes [request] and sorts its outcome. [value] reads the answer; null means it was not usable. */
 internal suspend fun <R, T : Any> call(request: suspend () -> Response<R>, value: (Response<R>) -> T?): CallResult<T> =
-    try {
-        val response = request()
-        if (response.isSuccessful) {
-            value(response)?.let { CallResult.Done(it) } ?: CallResult.Refused(null)
-        } else {
-            CallResult.Refused(response.errorBody()?.string()?.let(::errorMessage))
-        }
-    } catch (_: IOException) {
-        CallResult.Offline
-    } catch (_: SerializationException) {
-        CallResult.Refused(null)
+    call(request, refused = { null }, value)
+
+/** The same, with [refused] making an answer of a refusal the app has its own way on from. */
+internal suspend fun <R, T : Any> call(
+    request: suspend () -> Response<R>,
+    refused: (ErrorResponse) -> T?,
+    value: (Response<R>) -> T?
+): CallResult<T> = try {
+    val response = request()
+    if (response.isSuccessful) {
+        value(response)?.let { CallResult.Done(it) } ?: CallResult.Refused(null)
+    } else {
+        val why = response.errorBody()?.string()?.let(::errorOf)
+        why?.let(refused)?.let { CallResult.Done(it) } ?: CallResult.Refused(why?.message)
     }
+} catch (_: IOException) {
+    CallResult.Offline
+} catch (_: SerializationException) {
+    CallResult.Refused(null)
+}
 
 /** A proxy in between answers in HTML, which is not for the user. */
-private fun errorMessage(body: String): String? = try {
-    AaruJson.decodeFromString<ErrorResponse>(body).message
+private fun errorOf(body: String): ErrorResponse? = try {
+    AaruJson.decodeFromString<ErrorResponse>(body)
 } catch (_: SerializationException) {
     null
 }

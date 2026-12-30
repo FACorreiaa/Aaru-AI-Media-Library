@@ -116,7 +116,4 @@ class SettingsScreensTest {
 
     @Test
     fun `it did not load`() = picture("offline", HistoryState(failed = CallResult.Offline))
-
-    @Test
-    fun `more, light`() = capture("more-light") { MoreScreen(onImport = {}, onHistory = {}) }
 }

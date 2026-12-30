@@ -21,7 +21,8 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | `core/design`: `Tokens.gen.kt`, `colors.gen.xml` (light and night), `AaruTheme` on Material 3; poster, card, choice strip, toast, load-failed and owl message, kind and status words | Done |
 | `core/rules`: Board, streak, first run, share link and assistant voice rules, with the Swift tests' cases; `koverVerify` holds 90% of lines | Done |
 | `core/data`: `SessionManager` (one sign-out per ended session, `SessionScoped.reset()` fan-out), the token sealed with a Keystore key in DataStore, the shared `OkHttpClient` and `DefaultApi`, dispatchers, `OpenedReporter` (OBS-001) | Done |
-| `feature/welcome`: Welcome and email sign-in (AND-012); the app routes on the session | Done. Google and Apple join Welcome with AND-011 and AND-013. A new account goes straight to the shell until the first run (AND-014), and the shell has no sign-out until AND-016 |
+| `feature/welcome`: Welcome and email sign-in (AND-012); the app routes on the session | Done. Google and Apple join Welcome with AND-011 and AND-013. A new account goes straight to the shell until the first run (AND-014) |
+| `core/data` `account`: signing out, here or on every other device, and deleting the account (AND-016) | Done |
 | `core/data` `library`: the shelf, level with `/v1/library/sync` and written through to Room (AND-021); `catalog`: search (AND-022); `title`: one item with its ticks and runs, its title, where to watch, and every write of its page (AND-024), and the page of a search result (AND-025); `history`: the action journal (AND-026); `home`: Home's parts, each read on its own and kept in Room (AND-030); `calendar`: the episodes of a range of days, in memory only (AND-031); `lists`: the lists and the titles on each, in memory only, with a removal, a move and a deletion shown at once (AND-032); `imports`: the import jobs, each one's rows, the Trakt connection and Stremio's code, in memory only (AND-033) | Done |
 | `core/shelf`: what the tabs share about a title (the Now card, the actions sheet, the sheet that puts one on a list, an episode's sheet, a write with its toast and undo, an import's name and state) | Done |
 | `feature/home`: the Home tab (AND-030) | Done but for what the M3 table names |
@@ -30,7 +31,7 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | `feature/imports`: every source, one import from its queue to its result, CAT and Stremio (AND-033) | Done but for what the M3 table names |
 | `feature/library`, `feature/search`: the Library tab, the Now group pages, search with adding (AND-022, AND-023) | Done but for what the M2 table names |
 | `feature/title`: a library item's page (AND-024, AND-027), and the page of a title not in the library (AND-025) | Done but for what the M2 table names |
-| `feature/settings`: the More tab and History (AND-026) | Done for History. More lists that and Import; the rest of Settings is AND-093 |
+| `feature/settings`: the More tab, History (AND-026) and Account (AND-016) | Done for History, and for signing out and deleting the account (AND-016), but for the export its page offers on iPhone. More lists those and Import; the rest of Settings is AND-093 |
 | `core/testing`: `ApiServerRule`, `MainDispatcherRule`; `ModuleBoundaryTest` and `ResourceNamesTest` in `app` | Done |
 | Screenshots of the shell, Welcome, email sign-in, Home, Calendar, Library, Now, Lists, Import, Search, the title pages and History (light, dark, 200% text, small phone, phone on its side, tablet), committed and compared in CI | Done |
 | `maestro/sign-in.yaml`: signs in with a code against a local server, taps every tab, reopens the app | Done, by hand on an emulator |
@@ -145,6 +146,9 @@ Gradle's checksums; they are used by tests only.
 - **Regex `\w` differs by platform**: ASCII on the JVM, Unicode on Android. Spell the class out in
   shared code, as `SpokenText` does, or a test proves nothing about the phone.
 - **Screenshots** are drawn on the JVM by Robolectric at API 36, the newest it has an image for.
+- **A blank picture** is a still page caught before its only frame, at times and only as the first of its
+  class. `StillPagesScreenshotTest` puts the page in after an empty frame; use its `capture` for a page on
+  which nothing moves. Tests that take no picture leave `@GraphicsMode` out, as they do elsewhere.
 - **Tab names at 200% text** broke inside words; `TabLabel` shrinks them to one line. The
   screenshot at that size is what found it, so every new screen gets one.
 - **Maestro and "selected"**: Compose marks the tab, not its text. Match the tab by

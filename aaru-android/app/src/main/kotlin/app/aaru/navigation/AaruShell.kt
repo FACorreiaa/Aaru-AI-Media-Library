@@ -48,6 +48,9 @@ import app.aaru.feature.library.NowGroupRoute
 import app.aaru.feature.lists.ListPlaces
 import app.aaru.feature.lists.ListRoute
 import app.aaru.feature.lists.ListsRoute
+import app.aaru.feature.settings.AccountRoute
+import app.aaru.feature.settings.DeleteAccountRoute
+import app.aaru.feature.settings.MorePlaces
 import app.aaru.feature.settings.MoreScreen
 import java.util.UUID
 import kotlin.math.roundToInt
@@ -153,8 +156,11 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
                 )
 
                 AppTab.More -> MoreScreen(
-                    onImport = { stack.open(ImportsPage) },
-                    onHistory = { stack.open(History) }
+                    MorePlaces(
+                        onImport = { stack.open(ImportsPage) },
+                        onHistory = { stack.open(History) },
+                        onAccount = { stack.open(AccountPage) }
+                    )
                 )
 
                 AppTab.Calendar -> CalendarRoute(
@@ -178,6 +184,8 @@ private fun screens(stack: NavBackStack<NavKey>, between: BetweenTabs, home: @Co
         }
         lists(stack, between.onSearch)
         imports(stack, between.onSearch)
+        entry<AccountPage> { AccountRoute({ stack.close() }, onDelete = { stack.open(DeleteAccountPage) }) }
+        entry<DeleteAccountPage> { DeleteAccountRoute({ stack.close() }) }
         pages(stack, between.onRemoved)
     }
 

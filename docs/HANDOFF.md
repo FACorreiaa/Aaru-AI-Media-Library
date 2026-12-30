@@ -6,15 +6,15 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Android
 
-*Written 2026-12-29 at `main` = `67e15209`.*
+*Written 2026-12-30 on `feat/android-sign-out`, from `main` = `d18c50d1`.*
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** every Android branch is merged. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists and Imports from M3.
+**Where it stopped:** `feat/android-sign-out` has signing out and deleting the account (More → Account); every other Android branch is merged. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists and Imports from M3.
 
 **Next, not blocked:**
 
-- [ ] AND-016: sign out and delete account. Until then there is no way to sign out of the app.
+- [ ] AND-016: what is left is the export that Delete account offers first on iPhone (`GET /v1/me/export`). A JSON export that failed half way still answers 200, so check that it is whole before saving it.
 - [ ] AND-014, AND-015: the first run, and asking about AI sharing. A new account goes straight to the tabs today.
 - [ ] AND-034, AND-035: capture, and approving plans.
 - [ ] Home on a phone. Android has the layout the iPhone had before HOME-001 (2026-12-25). `BACKLOG.md` says Android's Home follows once the owner has used the new one on the iPhone, so ask them first.
@@ -29,7 +29,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 - [ ] AND-013: an Apple Services ID.
 - [ ] Push in M4: a Firebase project.
 
-**The checklist today:** 204 rows. 93 are ticked because a test asserts them, 15 are built but unproven, and 96 are not built. The rows for Discover, Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
+**The checklist today:** 204 rows. 94 are ticked because a test asserts them, 15 are built but unproven, and 95 are not built. The rows for Discover, Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
 
 **Never done:** a real phone, signing in against production, and a side-by-side check with an iPhone.
 

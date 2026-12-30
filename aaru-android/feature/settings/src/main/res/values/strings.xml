@@ -5,6 +5,27 @@
     <string name="more_import_body">Bring your history from another app</string>
     <string name="more_history_body">What changed, with Undo</string>
 
+    <string name="more_account_body">Sign out, or delete your account</string>
+
+    <string name="account">Account</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_in_again">Sign in again</string>
+    <string name="others_sign_out">Sign out of other devices</string>
+    <string name="others_ask">Sign out of other devices?</string>
+    <string name="others_body">Every other device signed in to Aaru will need to sign in again. This one stays signed in.</string>
+    <string name="others_confirm">Sign out other devices</string>
+    <string name="others_done">Done. Your other devices are signed out.</string>
+    <string name="others_failed">Your other devices were not signed out.</string>
+    <string name="delete_account">Delete account</string>
+    <string name="delete_body">Deletes your library, lists, imports, friends and sessions from Aaru for good.</string>
+    <string name="delete_ask">Delete account?</string>
+    <string name="delete_forever">This cannot be undone.</string>
+    <string name="delete_confirm">Delete account and library</string>
+    <string name="delete_keep">Keep it</string>
+    <string name="delete_too_old">For your safety, sign in again, then delete your account.</string>
+    <string name="delete_failed">The account was not deleted.</string>
+    <string name="not_reached">%1$s Aaru could not reach the server.</string>
+
     <string name="history_failed">History didn\'t load</string>
     <string name="history_empty_title">Nothing yet</string>
     <string name="history_empty_body">What you add, change or remove shows up here, with Undo.</string>

@@ -72,6 +72,14 @@ internal data object StremioPage : NavKey
 @Serializable
 internal data object History : NavKey
 
+/** Signing out, and the way to delete the account. */
+@Serializable
+internal data object AccountPage : NavKey
+
+/** Deleting the account. */
+@Serializable
+internal data object DeleteAccountPage : NavKey
+
 /** A library item's own page, over whichever tab it was opened from. [id] is a UUID. */
 @Serializable
 internal data class TitlePage(val id: String) : NavKey

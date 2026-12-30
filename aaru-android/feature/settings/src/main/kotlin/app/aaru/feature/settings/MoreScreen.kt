@@ -35,7 +35,7 @@ import app.aaru.design.R as Design
 /** The More tab: the way to what the bar has no room for. It grows as those pages are built. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-public fun MoreScreen(onImport: () -> Unit, onHistory: () -> Unit, modifier: Modifier = Modifier) {
+public fun MoreScreen(places: MorePlaces, modifier: Modifier = Modifier) {
     Scaffold(
         modifier,
         topBar = {
@@ -63,13 +63,19 @@ public fun MoreScreen(onImport: () -> Unit, onHistory: () -> Unit, modifier: Mod
                     R.drawable.ic_imported,
                     stringResource(R.string.more_import),
                     stringResource(R.string.more_import_body),
-                    onImport
+                    places.onImport
                 )
                 Destination(
                     R.drawable.ic_history,
                     stringResource(Design.string.history),
                     stringResource(R.string.more_history_body),
-                    onHistory
+                    places.onHistory
+                )
+                Destination(
+                    R.drawable.ic_account,
+                    stringResource(R.string.account),
+                    stringResource(R.string.more_account_body),
+                    places.onAccount
                 )
             }
         }
