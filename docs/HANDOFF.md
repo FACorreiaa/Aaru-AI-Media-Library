@@ -6,15 +6,15 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Android
 
-*Written 2026-12-30 on `feat/android-kind-pages`, from `main` = `865c9dda`.*
+*Written 2026-12-30 on `docs/android-plan-correction`, from `main` = `49144af3`.*
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** Books, Manga and Music (AND-051) are on `feat/android-kind-pages` (draft #421). It waits for the owner's OK to merge, once GitHub's `android check` has passed on its last commit. `maestro/kinds.yaml` and `capture.yaml` passed on an emulator with Android 10 and a small screen, with real rows from Open Library, AniList and ListenBrainz. The rules are in `core/rules/KindPage.kt`, the page is `KindScreen` in `feature/discover`, beside Discover because both show the server's rows (`RowsReader`, `CatalogRow`), and the capture composer moved from `feature/home` to `core/shelf` so that both pages have it.
+**Where it stopped:** every Android branch with code is merged, Books, Manga and Music (AND-051, #421) as the last. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9. `docs/android-plan-correction` brings `PLAN.md` level with the code: sports, the push keys, the links and both appendices. It changes documents only.
+
+The kind pages: the rules are in `core/rules/KindPage.kt`, the page is `KindScreen` in `feature/discover`, beside Discover because both show the server's rows (`RowsReader`, `CatalogRow`). Discover's On air and its film and show rows have only been seen in tests: the local server had no TMDB key.
 
 **Found on the way, in the server, not fixed:** Fall 2026 read "5,000 anime", which cannot be right. The server passes AniList's own total on as it comes (`internal/catalog/anilist_extra.go`), so every client would show it. Probably AniList caps its total there; nobody has checked. And right after a start, `/v1/discover` took over 20 seconds while ListenBrainz was not answering.
-
-Every other Android branch is merged, agents' requests (AND-035, #417), the AI data sharing switch (AND-093, #418), the iPhone's Home on a phone (HOME-001, #419) and the Discover tab (AND-050, #420) with them. Discover's On air and its film and show rows have only been seen in tests: the local server had no TMDB key. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
 
 A phone's Home is `WatchingList` in `core/rules` (the order and what each row says), `WatchingRows.kt` in `feature/home`, and `GET /v1/library/watching`, which also brings the shelf level. `isPhoneWindow()` in `core/design` says what a phone is.
 
@@ -22,8 +22,9 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 
 **Next, not blocked:**
 
-- [ ] Correct `PLAN.md` where the code has moved on: sports lacks tables, team and player pages and the match Live Activity; the push keys lack `sportEventId`; and Appendix B misses newer files.
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
+- [ ] The widgets of M4 (AND-042, AND-043), which need no push.
+- [ ] The rest of M5: concerts, listens, sports, the graph, the title tree and Worlds (AND-052 to AND-057).
 
 **Blocked on the owner** (`PLAN.md` §10):
 

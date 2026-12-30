@@ -16,7 +16,7 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | --- | --- |
 | Gradle project (`settings`, wrapper 9.9.2, version catalog, `build-logic` convention plugins) | Done, builds |
 | Quality gates: Spotless + ktlint 1.8.0, detekt 1.23.8 with the Compose rules, Android Lint with warnings as errors, Kotlin `allWarningsAsErrors`, explicit API in libraries | Done, green for `dev` and `beta`. Only `core/api-generated` turns `allWarningsAsErrors` off |
-| `core/api-generated`: Retrofit client generated from `openapi.yaml` (223 operations, 325 files, committed under `src/generated`) | Done, compiles |
+| `core/api-generated`: Retrofit client generated from `openapi.yaml` (240 operations, 345 files, committed under `src/generated`) | Done, compiles |
 | `core/api` hand-written: `AaruJson`, `SessionInterceptor`, `TimeZoneInterceptor`, `ServerOnly` (both run for Aaru's own server alone, since the client also loads posters), `ChatFrameParser`, `AaruClient` | Done |
 | `core/design`: `Tokens.gen.kt`, `colors.gen.xml` (light and night), `AaruTheme` on Material 3; poster, card, choice strip, toast, load-failed and owl message, kind and status words | Done |
 | `core/rules`: Board, streak, first run, share link and assistant voice rules, with the Swift tests' cases; `koverVerify` holds 90% of lines | Done |
@@ -60,7 +60,8 @@ Not verified, check before relying on it:
   never on a phone. Signing in was checked against a local server, never production.
 - Facts about the Apple app and the server in sections 5 to 8 come from two read-only surveys of
   the code on 2026-11-24, not from my own reading of each file. Open the named file before
-  building on a detail.
+  building on a detail. The links, the push keys, sports and both appendices were read again on
+  2026-12-30.
 
 ## 2. Decisions the owner made (2026-11-24)
 
@@ -178,7 +179,7 @@ Gradle's checksums; they are used by tests only.
 
 ## 5. What "the same behaviour" means
 
-The Apple app is the reference: `aaru-ios/Aaru` (323 Swift files, about 48,000 lines), the
+The Apple app is the reference: `aaru-ios/Aaru` (343 Swift files, about 52,000 lines), the
 widget extension `aaru-ios/AaruWidgets`, shared code in `aaru-ios/Shared`, the client in
 `aaru-api`, the rules in `aaru-core`.
 
@@ -213,19 +214,23 @@ Rules to hold on Android:
 - **Navigation.** Phone: Home, Discover, Library, Calendar, More (More pushes Groups, Books,
   Manga, Music, Sports). Wide window: Home, Discover, Library, Calendar, Lists, Friends, a More
   section, Insights, Settings. On a phone Lists opens from Library, Friends from Groups, Insights
-  from Library's menu (`LibraryView.swift:238`) and from Home's last-7-days strip
-  (`HomeSections.swift:232`), Settings as a sheet from the account button. Sports shows only when
+  from Library's menu (`LibraryView.swift:246`) and from Home's last-7-days strip
+  (`HomeSections.swift:268`), Settings as a sheet from the account button. Sports shows only when
   `getSportSettings` says so. Search, linked title, plan, import, invite and share are sheets.
   The assistant card floats over the root and over each sheet. Reference:
   `aaru-ios/Aaru/MainTabs.swift`, `Navigation/AppRouter.swift`, `RootView.swift`.
 - **Gate order at launch.** Signed out: Welcome. Signed in: `GET /v1/me` onboarding check, then
   first run if not done, then the tabs. AI sharing is asked in the first run and in place, never
   on opening (2026-12-23).
-- **Links.** `https://aaruapp.com/i/{code}` (invite) and `/s/{code}` (share), also on `www.` and
-  `beta.`; handled signed in or out, and kept through sign-in. Custom scheme `aaru://`:
-  `title/{libraryItemId}`, `settings[/slug]` (`settings/trakt` and `settings/myanimelist` are
-  OAuth returns), `groups`, `group/{id}/channel/{id}`. Push payload keys: `libraryItemId`,
-  `planId`, `importId`, `url`.
+- **Links.** `https://aaruapp.com/i/{code}` (invite), `/s/{code}` (share) and `/r/{code}` (a shared
+  roadmap, AND-072b), also on `www.` and `beta.`; handled signed in or out, and kept through
+  sign-in. Custom scheme `aaru://`: `title/{libraryItemId}`, `sport/{eventId}`, `settings[/slug]`
+  (`settings/trakt` and `settings/myanimelist` are OAuth returns), `groups`,
+  `group/{id}/channel/{id}`.
+- **Push payload keys.** `libraryItemId` (airing), `planId` (an agent's request), `importId` (a
+  capture), `sportEventId` (a match or a card), and `url`, an `aaru://` link, for groups. A group
+  alert also carries `groupId` and `channelId`, or `groupInvite`, which only the web reads. A tap
+  waits for sign-in and launch: `Push/PushInbox.swift`.
 - **Brand.** Colours only from tokens; Material dynamic colour off; system sans; radii, spacing
   and motion from `Tokens.gen.kt`; motion on entrances only, 150/240/420 ms, one curve. English only.
 - **Accessibility.** Content descriptions, 48 dp targets, font scale to 200%, TalkBack order,
@@ -288,7 +293,7 @@ that needs it. `docs/privacy.md` changes first for S4 and S6. Tests use stub ser
 | S2 | Sign in with Apple from Android | Apple has no Android SDK: open Apple's web sign-in in a Custom Tab with a Services ID, and return to the app. `APPLE_AUDIENCES` (`config.go:361`) must accept the Services ID; `AppleSignInRequest.redirectUri` is documented "Web only" today; the return prefixes (`config.go:363`) already allow `aaru://` and `https://aaruapp.com/`. Read the web client's Apple flow first and reuse it. Needed by M1, because accounts are keyed on the provider's `sub` and never merged on email: an Apple-only user has no other way in |
 | S3 | `assetlinks.json` | Serve `/.well-known/assetlinks.json` from `aaru-client` beside `apple-app-site-association` (`aaru-client/src/routes/[.]well-known/`), listing the prod and beta package names and signing-certificate fingerprints for `/i/*` and `/s/*`. Needed by M7; harmless earlier |
 | S4 | Push through FCM | Today `DeviceRegistration` is `{token, environment: sandbox|production, bundleId}`, storage is `apns_devices`, and `internal/push/push.go:34` pins the allowed topics to the two Apple bundle ids. Add a platform to the device row (or an `fcm_devices` table), extend the DTO, add an FCM HTTP v1 sender beside `apns.go`, fan every alert out to both. Needs a Firebase project and a sealed service-account secret in the `horus` namespace (owner). Needed by M4 |
-| S5 | Now playing on Android | iOS starts, updates and ends a Live Activity by push (`internal/push/liveactivity.go`, tokens at `PUT /v1/devices/live-activity`). Android: send FCM data messages on the same three moments; the app shows an ongoing notification (a Live Update where the OS has it). `GET /v1/me/now-playing` is the fallback when a message is missed. Needed by M8 |
+| S5 | Now playing on Android | iOS starts, updates and ends a Live Activity by push (`internal/push/liveactivity.go`, tokens at `PUT /v1/devices/live-activity`). Android: send FCM data messages on the same three moments; the app shows an ongoing notification (a Live Update where the OS has it). `GET /v1/me/now-playing` is the fallback when a message is missed. A followed or starred match has a Live Activity of its own (SPT-008, `internal/sports/alerts.go`): started when the match is live, for two matches a user at once at most, changed with the score or the clock, ended at full time and gone 15 minutes later, all with the `sports` switch on. It needs the same three messages. Its tokens are ActivityKit's, so the server must learn which Android devices to send to instead. Needed by M8 |
 | S6 | Google Play Billing | `internal/billing` verifies StoreKit only; `Entitlement` has Apple-worded fields (`appAccountToken`, `sandbox`). Add `POST /v1/billing/google/purchases` (verify the purchase token with the Play Developer API, acknowledge it), a Real-time Developer Notifications receiver (Pub/Sub push), and make `Entitlement` store-neutral without breaking the Apple apps. Products mirror `aaru_plus_monthly` / `aaru_plus_yearly`. Needs a Play Console service account (owner). Needed by M9 |
 | S7 | Device link for TV | A code shown on the TV, approved on a signed-in phone or the web, returning a session. Specify when M11 starts; the Stremio link-code and OAuth device patterns in the server are the starting point |
 
@@ -325,7 +330,7 @@ lists every Swift file of the Apple app with its line count, by folder. Each mil
 ### M1 Session and first run
 
 iOS reference: `Aaru/Session` (6 files), `WelcomeView.swift`, `RootView.swift`, `Onboarding`
-(12 files, about 1,600 lines), `AISharing` (3 files), `Settings/Pages` delete account.
+(14 files, about 2,000 lines), `AISharing` (3 files), `Settings/Pages` delete account.
 Endpoints: `auth/apple`, `auth/google`, `auth/email/link`, `auth/email/verify`, `me`,
 `onboarding/*`, AI sharing under `me`. Server: S1, S2.
 
@@ -341,10 +346,10 @@ Endpoints: `auth/apple`, `auth/google`, `auth/email/link`, `auth/email/verify`, 
 
 ### M2 Basics: search, library, title
 
-iOS reference: `Search` (4 files), `Library` (10, about 2,200 lines: `LibraryModel`,
-`LibraryCache`, `LibraryRow`), `Title` (21, about 3,500 lines), `Design` components
+iOS reference: `Search` (4 files), `Library` (10, about 2,400 lines: `LibraryModel`,
+`LibraryCache`, `LibraryRow`), `Title` (24, about 4,100 lines), `Design` components
 (`PosterThumb`, card and well surfaces, `UndoToast`/`ToastCenter`, `LoadFailedView`,
-`ProblemBanner`). Endpoints: `search`, `library/*` (10 operations), `titles/*` (9), `actions/*`.
+`ProblemBanner`). Endpoints: `search`, `library/*` (16 operations), `titles/*` (9), `actions/*`.
 
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
@@ -359,7 +364,7 @@ iOS reference: `Search` (4 files), `Library` (10, about 2,200 lines: `LibraryMod
 
 ### M3 Home, Calendar, Lists, Imports → closed beta
 
-iOS reference: `Home` (19 files, about 3,100 lines, `HomeCache`), `Week` (5), `Calendar` (13),
+iOS reference: `Home` (22 files, about 3,600 lines, `HomeCache`), `Week` (5), `Calendar` (13),
 `Lists` (7), `Capture` (5), `Approvals` (2: `PlanCardView`, `PlanModel`), `Settings/Sections`
 import and connection sections. Endpoints: `up-next`, `tonight`, `calendar`, `lists/*`,
 `shelves/*`, `imports/*` (21), `plans/*`, `connections/*`.
@@ -376,22 +381,23 @@ import and connection sections. Endpoints: `up-next`, `tonight`, `calendar`, `li
 
 ### M4 Push and widgets
 
-iOS reference: `Push` (3 files), `Widgets` (2), `aaru-ios/AaruWidgets` (13 files, about 1,850
+iOS reference: `Push` (3 files), `Widgets` (2), `aaru-ios/AaruWidgets` (13 files, about 2,000
 lines), `aaru-ios/Shared` (`WidgetSnapshot`, `WidgetSync`, `MarkEpisodeWatchedIntent`).
 Server: S4.
 
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
 | AND-040 | FCM registration, token refresh, unregister on sign-out, Android 13 notification permission asked in first run's alerts step and in Settings | M | The server holds one row per signed-in device and none after sign-out |
-| AND-041 | Notification channels and handling for airing, group mention, group invite, plan and capture alerts; taps route through the same deep-link handler | M | Each payload key opens the right screen from a cold start |
+| AND-041 | Notification channels and handling for airing, group mention, group invite, plan, capture and sports alerts (kick-off, scores, full time, each fight's result); taps route through the same deep-link handler | M | Each payload key opens the right screen from a cold start |
 | AND-042 | Widget snapshot written by the app and refreshed hourly by WorkManager | S | Widgets never call the network from the widget process except "mark watched" |
 | AND-043 | Glance widgets: Up Next (small, medium, large, with mark watched), Next Episode countdown, This Week, Listening, Streak | L | Each matches its iOS content; colours from tokens; a signed-out widget says so |
 
 ### M5 Discover, kinds, sports, graphs
 
 iOS reference: `Discover` (14 files, about 2,500 lines), `Kinds` (3), `Music` (4), `Sports`
-(9, about 2,000), `Title` relation graph and title tree, `Worlds` (5, about 960).
-Endpoints: `discover/*`, `concerts/*`, `sports/*`, titles' relations, tree, world, watch.
+(16, about 3,100), `Title` relation graph and title tree, `Worlds` (5, about 960).
+Endpoints: `discover/*`, `concerts/*`, `sports/*` (8), `me/sport-follows`,
+`me/sport-pins`, `me/sport-settings`, titles' relations, tree, world, watch.
 
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
@@ -399,7 +405,7 @@ Endpoints: `discover/*`, `concerts/*`, `sports/*`, titles' relations, tree, worl
 | AND-051 | Books, Manga and Music pages: the kind's shelf plus its rows | M | `kindPageOnly` rows never show on Home. Built: one page per kind from More, with the shelf, the kind's rows, and for books this year's figures, the captures that wait and the import box. Different from the iPhone: the page says where to import only while the import box is on it. Left: the year's card leading to Insights (AND-091), and Music's Concerts (AND-052) and Listens (AND-053), with the switch between them |
 | AND-052 | Concerts: list and map, "Concerts near" city, a one-shot coarse location rounded to two decimals and never stored; tickets link out | M | Denying location still allows a typed city |
 | AND-053 | Listens: Recent and Top, music insights | S | |
-| AND-054 | Sports tab: Favorites, Schedule, event sheet, search to follow; hidden unless enabled | L | A sport follow is never shown to friends |
+| AND-054 | Sports, from More, and only while `getSportSettings` says the server has it. Favorites and All under one day bar (any day within a year, by strip, calendar or swipe); Tables, the standings of followed leagues and of followed teams' leagues (SPT-006); a match's sheet with its score, where to watch in the chosen country, its league's table or a card's results fight by fight (SPT-009), and Share; a page for a league, team or player with Follow, what is live, next and past (SPT-013); a star on one match, 50 at most, which puts it in Favorites on its day (SPT-014); search to follow; the offer to turn alerts on, once (needs AND-040). What is shown is read again every 90 s while something in it is live | L | A sport follow or a star is never shown to friends. Sports are drawn with Aaru's own symbols: the server sends no badge or photo (SPT-016). A league without a table says so. The match on the lock screen is AND-086 |
 | AND-055 | Relation graph, RelatedRow, "Start here" | M | Layout logic ported with the iOS tests (`AaruTests` TitleTree, TitleWatch) |
 | AND-056 | Title tree "From here" with person chips (one person's row at a time on a phone) | M | |
 | AND-057 | Worlds: WorldStrip, WorldMap with a lane per kind, Worlds index, share card | L | `WorldMap` layout tests ported from `AaruTests` |
@@ -422,7 +428,7 @@ attachments.
 
 ### M7 Social
 
-iOS reference: `Social` (13 files, about 2,300 lines), `Profile` (5), `Share` (4), `Board`
+iOS reference: `Social` (13 files, about 2,300 lines), `Profile` (5), `Share` (7), `Board`
 (12, about 2,100). Endpoints: `social/*` (18), `invites`, `shares`, `board/*` (11), `users`,
 `activity/*`. Server: S3.
 
@@ -440,7 +446,7 @@ iOS reference: `Social` (13 files, about 2,300 lines), `Profile` (5), `Share` (4
 ### M8 Groups, realtime, Now playing
 
 iOS reference: `Groups` (33 files, about 5,100 lines), `Realtime` (1), `Home` Now playing,
-`Shared/NowPlayingActivity`. Endpoints: `groups/*` (28), `group-invites`, `realtime`.
+`Shared/NowPlayingActivity`, `Shared/MatchActivity`. Endpoints: `groups/*` (28), `group-invites`, `realtime`.
 Server: S5.
 
 | Id | Item | Size | Done when |
@@ -451,12 +457,12 @@ Server: S5.
 | AND-083 | `@aaru` in a group, replies in `#ai-reply` (found by `is_agent_replies`), only members who allowed AI sharing are sent | M | |
 | AND-084 | Channel kinds: `title` with the spoiler veil, `shelf` (labelled "List"), `watch` | M | |
 | AND-085 | Watch party / Reading session: invite, ready, countdown, reactions, shared check-off, "Mark it for me", end marks each joined member's own Action | L | Undo works per member; a dropped item is never touched |
-| AND-086 | Now playing: ongoing notification from FCM data messages (S5), up to three rows, mark watched and end-time actions; the by-hand "Now watching" check-in | M | Starts, updates and ends from a scrobble with the app closed |
+| AND-086 | Now playing: ongoing notification from FCM data messages (S5), up to three rows, mark watched and end-time actions; the by-hand "Now watching" check-in; and a followed or starred match with its score and clock, "FT" or "Final" once over, opening the match (SPT-008) | M | Starts, updates and ends from a scrobble with the app closed; a match does the same from kick-off to full time |
 
 ### M9 Gamification, Settings, Plus → production
 
-iOS reference: `Achievements` (7), `Insights` (4, Swift Charts), `Recap` (9), `Settings` (38
-files, about 4,500 lines), `Plus` (3), `Review` (2). Server: S6.
+iOS reference: `Achievements` (7), `Insights` (4, Swift Charts), `Recap` (9), `Settings` (39
+files, about 4,700 lines), `Plus` (3), `Review` (2). Server: S6.
 
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
@@ -523,7 +529,7 @@ Aaru plays nothing, so TV is for looking and ticking. Server: S7.
 
 ## Appendix A: every /v1 operation
 
-Read from `core/api-generated/src/generated/.../DefaultApi.kt` on 2026-11-24: 223 operations, grouped by
+Read from `core/api-generated/src/generated/.../DefaultApi.kt` on 2026-12-30: 240 operations, grouped by
 the first path segment after `v1`. Regenerate the client and this list will drift; the source
 of truth is `aaru-server/Sources/AppAPI/openapi.yaml`.
 
@@ -719,7 +725,7 @@ of truth is `aaru-server/Sources/AppAPI/openapi.yaml`.
 | --- | --- | --- |
 | GET | `/v1/invites/{code}` | `getInvitePreview` |
 
-### `library` (10)
+### `library` (16)
 
 | Method | Path | Function |
 | --- | --- | --- |
@@ -729,6 +735,12 @@ of truth is `aaru-server/Sources/AppAPI/openapi.yaml`.
 | GET | `/v1/library/items/{id}` | `getLibraryItem` |
 | PATCH | `/v1/library/items/{id}` | `updateLibraryItem` |
 | PUT | `/v1/library/items/{id}/episodes/{season}/{episode}` | `setEpisodeWatched` |
+| POST | `/v1/library/items/{id}/runs` | `startLibraryRun` |
+| DELETE | `/v1/library/items/{id}/runs/{runId}` | `deleteLibraryRun` |
+| PATCH | `/v1/library/items/{id}/runs/{runId}` | `updateLibraryRun` |
+| PUT | `/v1/library/items/{id}/runs/{runId}/episodes/{season}/{episode}` | `setRunEpisodeWatched` |
+| POST | `/v1/library/items/{id}/runs/{runId}/seasons/{season}/watched` | `markRunSeasonWatched` |
+| POST | `/v1/library/items/{id}/runs/{runId}/watched` | `markRunShowWatched` |
 | POST | `/v1/library/items/{id}/seasons/{season}/watched` | `markSeasonWatched` |
 | POST | `/v1/library/items/{id}/watched` | `markShowWatched` |
 | GET | `/v1/library/sync` | `syncLibrary` |
@@ -751,7 +763,7 @@ of truth is `aaru-server/Sources/AppAPI/openapi.yaml`.
 | GET | `/v1/lists/{id}/share` | `getListShare` |
 | PUT | `/v1/lists/{id}/share` | `shareList` |
 
-### `me` (38)
+### `me` (41)
 
 | Method | Path | Function |
 | --- | --- | --- |
@@ -789,6 +801,9 @@ of truth is `aaru-server/Sources/AppAPI/openapi.yaml`.
 | GET | `/v1/me/sport-follows` | `listSportFollows` |
 | DELETE | `/v1/me/sport-follows/{kind}/{providerId}` | `unfollowSport` |
 | PUT | `/v1/me/sport-follows/{kind}/{providerId}` | `followSport` |
+| GET | `/v1/me/sport-pins` | `listSportPins` |
+| DELETE | `/v1/me/sport-pins/{eventId}` | `unpinSportEvent` |
+| PUT | `/v1/me/sport-pins/{eventId}` | `pinSportEvent` |
 | GET | `/v1/me/sport-settings` | `getSportSettings` |
 | PUT | `/v1/me/sport-settings` | `saveSportSettings` |
 | GET | `/v1/me/stats` | `getStats` |
@@ -831,13 +846,14 @@ of truth is `aaru-server/Sources/AppAPI/openapi.yaml`.
 | --- | --- | --- |
 | GET | `/v1/search` | `searchCatalog` |
 
-### `shares` (3)
+### `shares` (4)
 
 | Method | Path | Function |
 | --- | --- | --- |
 | POST | `/v1/shares` | `createShare` |
 | GET | `/v1/shares/{code}` | `getSharePreview` |
 | POST | `/v1/shares/{code}/plan` | `planSharedRoadmap` |
+| POST | `/v1/shares/{code}/report` | `reportSharedRoadmap` |
 
 ### `shelves` (5)
 
@@ -872,14 +888,17 @@ of truth is `aaru-server/Sources/AppAPI/openapi.yaml`.
 | POST | `/v1/social/reports` | `reportUser` |
 | GET | `/v1/social/users/{handle}` | `getSocialUser` |
 
-### `sports` (5)
+### `sports` (8)
 
 | Method | Path | Function |
 | --- | --- | --- |
+| GET | `/v1/sports/entities/{kind}/{id}` | `getSportEntity` |
 | GET | `/v1/sports/events/{id}` | `getSportEvent` |
 | GET | `/v1/sports/favorites` | `getSportFavorites` |
+| GET | `/v1/sports/leagues/{id}/standings` | `getSportStandings` |
 | GET | `/v1/sports/schedule` | `getSportSchedule` |
 | GET | `/v1/sports/search` | `searchSports` |
+| GET | `/v1/sports/standings` | `getSportStandingsList` |
 | GET | `/v1/sports/suggested` | `getSportSuggestions` |
 
 ### `titles` (9)
@@ -926,20 +945,20 @@ of truth is `aaru-server/Sources/AppAPI/openapi.yaml`.
 
 ## Appendix B: the Apple app, file by file
 
-Swift files and line counts under `aaru-ios` on 2026-11-24 (generated token files left out).
+Swift files and line counts under `aaru-ios` on 2026-12-30 (generated token files left out).
 The file to read before building the Android counterpart of anything.
 
 ### `aaru-ios/Aaru`
 
-`AaruApp.swift` 82, `AppEnvironment.swift` 22, `CrashReporting.swift` 38, `MainTabs.swift` 368, `RootView.swift` 261, `WelcomeView.swift` 197
+`AaruApp.swift` 82, `AppEnvironment.swift` 22, `CrashReporting.swift` 38, `MainTabs.swift` 374, `RootView.swift` 232, `WelcomeView.swift` 370
 
 ### `aaru-ios/Aaru/AISharing`
 
-`AISharingAsk.swift` 112, `AISharingDisclosure.swift` 151, `AISharingModel.swift` 144
+`AISharingAsk.swift` 76, `AISharingDisclosure.swift` 151, `AISharingModel.swift` 121
 
 ### `aaru-ios/Aaru/Achievements`
 
-`AchievementsView.swift` 146, `BadgeMedallion.swift` 129, `BadgeShelf.swift` 251, `LeaderboardSection.swift` 84, `ProgressModel.swift` 215, `StreakBar.swift` 142, `UnlockToast.swift` 152
+`AchievementsView.swift` 150, `BadgeMedallion.swift` 137, `BadgeShelf.swift` 251, `LeaderboardSection.swift` 84, `ProgressModel.swift` 215, `StreakBar.swift` 142, `UnlockToast.swift` 152
 
 ### `aaru-ios/Aaru/Approvals`
 
@@ -951,11 +970,11 @@ The file to read before building the Android counterpart of anything.
 
 ### `aaru-ios/Aaru/Board`
 
-`BoardModel.swift` 249, `BoardTypes.swift` 76, `BoardView.swift` 156, `CommentComposer.swift` 154, `CommentSafety.swift` 44, `CommentThread.swift` 234, `PostComposer.swift` 204, `PostModel.swift` 243, `PostRow.swift` 171, `PostScreen.swift` 370, `ReportPostSheet.swift` 130, `UpvoteButton.swift` 82
+`BoardModel.swift` 249, `BoardTypes.swift` 76, `BoardView.swift` 156, `CommentComposer.swift` 156, `CommentSafety.swift` 44, `CommentThread.swift` 234, `PostComposer.swift` 195, `PostModel.swift` 243, `PostRow.swift` 172, `PostScreen.swift` 370, `ReportPostSheet.swift` 130, `UpvoteButton.swift` 82
 
 ### `aaru-ios/Aaru/Calendar`
 
-`AgendaList.swift` 103, `AiringChannels.swift` 70, `CalendarEpisodeRow.swift` 81, `CalendarEpisodeSheet.swift` 148, `CalendarFeed.swift` 251, `CalendarFilter.swift` 176, `CalendarSample.swift` 93, `CalendarScreen.swift` 298, `CatchUpView.swift` 87, `DaySheet.swift` 46, `MonthGridView.swift` 198, `MonthModel.swift` 160, `MonthView.swift` 82
+`AgendaList.swift` 103, `AiringChannels.swift` 70, `CalendarEpisodeRow.swift` 81, `CalendarEpisodeSheet.swift` 148, `CalendarFeed.swift` 251, `CalendarFilter.swift` 176, `CalendarSample.swift` 93, `CalendarScreen.swift` 298, `CatchUpView.swift` 87, `DaySheet.swift` 48, `MonthGridView.swift` 200, `MonthModel.swift` 160, `MonthView.swift` 82
 
 ### `aaru-ios/Aaru/Capture`
 
@@ -967,7 +986,7 @@ The file to read before building the Android counterpart of anything.
 
 ### `aaru-ios/Aaru/Discover`
 
-`ApproximateLocation.swift` 48, `ConcertPlacePicker.swift` 122, `ConcertRow.swift` 211, `ConcertTypes.swift` 64, `ConcertsFetcher.swift` 66, `ConcertsModel.swift` 375, `ConcertsParts.swift` 119, `ConcertsView.swift` 388, `DiscoverModel.swift` 106, `DiscoverScreen.swift` 291, `OnAirModel.swift` 108, `OnAirView.swift` 109, `SeasonBrowser.swift` 203, `SeasonModel.swift` 250
+`ApproximateLocation.swift` 48, `ConcertPlacePicker.swift` 122, `ConcertRow.swift` 211, `ConcertTypes.swift` 64, `ConcertsFetcher.swift` 66, `ConcertsModel.swift` 375, `ConcertsParts.swift` 119, `ConcertsView.swift` 388, `DiscoverModel.swift` 106, `DiscoverScreen.swift` 302, `OnAirModel.swift` 108, `OnAirView.swift` 109, `SeasonBrowser.swift` 203, `SeasonModel.swift` 250
 
 ### `aaru-ios/Aaru/Groups`
 
@@ -975,27 +994,27 @@ The file to read before building the Android counterpart of anything.
 
 ### `aaru-ios/Aaru/Groups/Kinds`
 
-`DiscussInGroupSheet.swift` 123, `NewChannelSheet.swift` 160, `OpenPartySheet.swift` 118, `ShelfChannelView.swift` 143, `ShelfModel.swift` 111, `SpoilerChoice.swift` 141, `TitleChannelHeader.swift` 193, `TitleChannelModel.swift` 72, `TitlePickerModel.swift` 49, `TitlePickerSheet.swift` 148, `WatchPanel.swift` 274, `WatchPartyModel.swift` 278
+`DiscussInGroupSheet.swift` 123, `NewChannelSheet.swift` 160, `OpenPartySheet.swift` 120, `ShelfChannelView.swift` 143, `ShelfModel.swift` 111, `SpoilerChoice.swift` 141, `TitleChannelHeader.swift` 195, `TitleChannelModel.swift` 72, `TitlePickerModel.swift` 49, `TitlePickerSheet.swift` 148, `WatchPanel.swift` 274, `WatchPartyModel.swift` 278
 
 ### `aaru-ios/Aaru/Home`
 
-`DiscoverCard.swift` 242, `HomeCache.swift` 71, `HomeCards.swift` 225, `HomeLabels.swift` 60, `HomeModel+Discover.swift` 67, `HomeModel.swift` 396, `HomeRow.swift` 142, `HomeSample.swift` 171, `HomeScreen.swift` 255, `HomeScreenPreviews.swift` 45, `HomeSections.swift` 292, `HomeSummary.swift` 200, `LastImportCard.swift` 53, `NowPlaying.swift` 116, `NowPlayingCard.swift` 236, `ReadingRow.swift` 67, `Tonight.swift` 162, `TonightCard.swift` 213, `TonightFeed.swift` 75
+`DiscoverCard.swift` 258, `HomeCache.swift` 73, `HomeCards.swift` 229, `HomeLabels.swift` 60, `HomeModel+Discover.swift` 72, `HomeModel+Empty.swift` 41, `HomeModel.swift` 391, `HomeRow.swift` 142, `HomeSample.swift` 214, `HomeScreen.swift` 252, `HomeScreenPreviews.swift` 45, `HomeSections.swift` 328, `HomeSummary.swift` 200, `LastImportCard.swift` 53, `NowPlaying.swift` 116, `NowPlayingCard.swift` 236, `ReadingRow.swift` 67, `Tonight.swift` 167, `TonightCard.swift` 213, `TonightFeed.swift` 75, `WatchingList.swift` 225, `WatchingListView.swift` 184
 
 ### `aaru-ios/Aaru/Insights`
 
-`InsightsModel.swift` 177, `InsightsView.swift` 138, `StatsCharts.swift` 218, `StatsPanel.swift` 177
+`InsightsModel.swift` 177, `InsightsView.swift` 138, `StatsCharts.swift` 224, `StatsPanel.swift` 177
 
 ### `aaru-ios/Aaru/Kinds`
 
-`BooksImport.swift` 213, `KindScreen.swift` 249, `KindShelf.swift` 101
+`BooksImport.swift` 203, `KindScreen.swift` 257, `KindShelf.swift` 101
 
 ### `aaru-ios/Aaru/Library`
 
-`LibraryCache.swift` 32, `LibraryCards.swift` 288, `LibraryModel+Now.swift` 230, `LibraryModel.swift` 275, `LibraryRow.swift` 204, `LibraryView.swift` 262, `MarkWatched.swift` 269, `NowGroupView.swift` 368, `NowSection.swift` 278, `PosterView.swift` 26
+`LibraryCache.swift` 37, `LibraryCards.swift` 288, `LibraryModel+Now.swift` 359, `LibraryModel.swift` 304, `LibraryRow.swift` 204, `LibraryView.swift` 270, `MarkWatched.swift` 269, `NowGroupView.swift` 378, `NowSection.swift` 280, `PosterView.swift` 26
 
 ### `aaru-ios/Aaru/Lists`
 
-`ListDetailView.swift` 255, `ListItemRow.swift` 74, `ListPickerSheet.swift` 79, `ListsModel.swift` 209, `ListsScreen.swift` 60, `ListsView.swift` 259, `RoadmapSteps.swift` 244
+`ListDetailView.swift` 265, `ListItemRow.swift` 76, `ListPickerSheet.swift` 79, `ListsModel.swift` 209, `ListsScreen.swift` 60, `ListsView.swift` 259, `RoadmapSteps.swift` 271
 
 ### `aaru-ios/Aaru/Music`
 
@@ -1003,11 +1022,11 @@ The file to read before building the Android counterpart of anything.
 
 ### `aaru-ios/Aaru/Navigation`
 
-`AaruCommands.swift` 75, `AppRouter.swift` 375, `MoreScreen.swift` 46, `NavigationHelpers.swift` 126
+`AaruCommands.swift` 75, `AppRouter.swift` 376, `MoreScreen.swift` 46, `NavigationHelpers.swift` 126, `PageRoutes.swift` 25
 
 ### `aaru-ios/Aaru/Onboarding`
 
-`AISharingStep.swift` 28, `FavoritesStep.swift` 171, `KindsStep.swift` 92, `NotificationsStep.swift` 81, `OnboardingFlow.swift` 140, `OnboardingGate.swift` 44, `OnboardingKind+App.swift` 92, `OnboardingModel.swift` 371, `OnboardingParts.swift` 294, `OnboardingScreen.swift` 29, `PickerStep.swift` 162, `RelatedStep.swift` 84
+`AISharingStep.swift` 28, `FavoritesStep.swift` 179, `HistoryStep.swift` 206, `KindsStep.swift` 131, `NotificationsStep.swift` 84, `OnboardingFlow.swift` 180, `OnboardingGate.swift` 44, `OnboardingKind+App.swift` 92, `OnboardingModel+History.swift` 97, `OnboardingModel.swift` 386, `OnboardingParts.swift` 294, `OnboardingScreen.swift` 29, `PickerStep.swift` 162, `RelatedStep.swift` 84
 
 ### `aaru-ios/Aaru/Plus`
 
@@ -1019,7 +1038,7 @@ The file to read before building the Android counterpart of anything.
 
 ### `aaru-ios/Aaru/Push`
 
-`LiveActivityRegistrar.swift` 139, `PushInbox.swift` 19, `PushRegistrar.swift` 109
+`LiveActivityRegistrar.swift` 188, `PushInbox.swift` 21, `PushRegistrar.swift` 111
 
 ### `aaru-ios/Aaru/Realtime`
 
@@ -1027,7 +1046,7 @@ The file to read before building the Android counterpart of anything.
 
 ### `aaru-ios/Aaru/Recap`
 
-`RecapBanner.swift` 34, `RecapCardParts.swift` 187, `RecapCards.swift` 222, `RecapDeck.swift` 266, `RecapModel.swift` 58, `RecapOnRepeat.swift` 42, `RecapPeriod.swift` 64, `RecapShareCard.swift` 78, `RecapView.swift` 193
+`RecapBanner.swift` 34, `RecapCardParts.swift` 188, `RecapCards.swift` 223, `RecapDeck.swift` 266, `RecapModel.swift` 58, `RecapOnRepeat.swift` 42, `RecapPeriod.swift` 64, `RecapShareCard.swift` 78, `RecapView.swift` 193
 
 ### `aaru-ios/Aaru/Review`
 
@@ -1035,47 +1054,47 @@ The file to read before building the Android counterpart of anything.
 
 ### `aaru-ios/Aaru/Search`
 
-`AddMenu.swift` 33, `SearchModel.swift` 122, `SearchRows.swift` 116, `SearchView.swift` 248
+`AddMenu.swift` 33, `SearchModel.swift` 122, `SearchRows.swift` 132, `SearchView.swift` 274
 
 ### `aaru-ios/Aaru/Session`
 
-`APIStatusLabel.swift` 28, `AppServices.swift` 118, `AuthFlow.swift` 131, `EmailSignInSheet.swift` 126, `GoogleSignIn.swift` 107, `SessionStore.swift` 45
+`APIStatusLabel.swift` 28, `AppServices.swift` 118, `AuthFlow.swift` 131, `EmailSignInSheet.swift` 128, `GoogleSignIn.swift` 107, `SessionStore.swift` 45
 
 ### `aaru-ios/Aaru/Settings`
 
-`Gunzip.swift` 43, `ImportDetailView.swift` 396, `ImportLedger.swift` 160, `ImportSources.swift` 221, `ImportsModel+Listens.swift` 86, `ImportsModel.swift` 396, `SettingsPage.swift` 74, `SettingsView.swift` 180, `SettingsWindow.swift` 72
+`Gunzip.swift` 43, `ImportDetailView.swift` 398, `ImportLedger.swift` 160, `ImportSavedList.swift` 25, `ImportSources.swift` 237, `ImportsModel+Listens.swift` 86, `ImportsModel.swift` 396, `SettingsPage.swift` 83, `SettingsView.swift` 188, `SettingsWindow.swift` 73
 
 ### `aaru-ios/Aaru/Settings/Models`
 
-`AccountModel.swift` 91, `ConnectionsModel.swift` 211, `DataModel.swift` 134, `HistoryModel.swift` 127, `NotificationsModel.swift` 75, `SettingsServices.swift` 61
+`AccountModel.swift` 91, `ConnectionsModel.swift` 213, `DataModel.swift` 134, `HistoryModel.swift` 127, `NotificationsModel.swift` 81, `SettingsServices.swift` 61
 
 ### `aaru-ios/Aaru/Settings/Pages`
 
-`AISharingPage.swift` 51, `AboutView.swift` 129, `AccountPage.swift` 79, `ConnectionsPage.swift` 74, `DataPage.swift` 76, `DeleteAccountPage.swift` 71, `HistoryView.swift` 126, `ImportPage.swift` 201, `NotificationsPage.swift` 44
+`AISharingPage.swift` 51, `AboutView.swift` 129, `AccountPage.swift` 79, `ConnectionsPage.swift` 74, `DataPage.swift` 76, `DeleteAccountPage.swift` 71, `HistoryView.swift` 128, `ImportPage.swift` 240, `NotificationsPage.swift` 65
 
 ### `aaru-ios/Aaru/Settings/Sections`
 
-`AgentsSection.swift` 62, `BrowserExtensionView.swift` 44, `CATImportSheet.swift` 87, `ConcertPlaceSection.swift` 47, `ConnectionSetupView.swift` 174, `ExportDataSection.swift` 77, `LinkGoogleButton.swift` 34, `MALSection.swift` 95, `MusicSection.swift` 66, `MusicSetupView.swift` 220, `SportSettingsSection.swift` 46, `StremioHistoryImport.swift` 117, `StremioSection.swift` 194, `TraktSection.swift` 75
+`AgentsSection.swift` 94, `BrowserExtensionView.swift` 44, `CATImportSheet.swift` 87, `ConcertPlaceSection.swift` 47, `ConnectionSetupView.swift` 228, `ExportDataSection.swift` 77, `LinkGoogleButton.swift` 34, `MALSection.swift` 95, `MusicSection.swift` 66, `MusicSetupView.swift` 220, `SportSettingsSection.swift` 46, `StremioHistoryImport.swift` 117, `StremioSection.swift` 194, `TraktSection.swift` 75
 
 ### `aaru-ios/Aaru/Share`
 
-`ShareCards.swift` 63, `ShareComposerSheet.swift` 164, `SharePreviewView.swift` 231, `SharedLink.swift` 27
+`ShareCards.swift` 63, `ShareComposerSheet.swift` 136, `ShareLinkActions.swift` 38, `ShareListSheet.swift` 202, `SharePreviewView.swift` 276, `SharedLink.swift` 29, `SharedRoadmapView.swift` 84
 
 ### `aaru-ios/Aaru/Social`
 
-`FriendProfileView.swift` 310, `FriendsScreen.swift` 256, `FriendsView.swift` 351, `InviteLink.swift` 22, `InviteSheet.swift` 260, `InviteViews.swift` 93, `ProfileEditor.swift` 171, `RecommendViews.swift` 233, `SocialModel+Achievements.swift` 43, `SocialModel+Profile.swift` 67, `SocialModel+Report.swift` 26, `SocialModel.swift` 393, `SocialWords.swift` 39
+`FriendProfileView.swift` 311, `FriendsScreen.swift` 253, `FriendsView.swift` 353, `InviteLink.swift` 22, `InviteSheet.swift` 260, `InviteViews.swift` 93, `ProfileEditor.swift` 175, `RecommendViews.swift` 235, `SocialModel+Achievements.swift` 43, `SocialModel+Profile.swift` 67, `SocialModel+Report.swift` 26, `SocialModel.swift` 393, `SocialWords.swift` 39
 
 ### `aaru-ios/Aaru/Sports`
 
-`SportCountryPicker.swift` 100, `SportEventDetailView.swift` 347, `SportEventRow.swift` 209, `SportFavoritesView.swift` 212, `SportFormat.swift` 245, `SportScheduleView.swift` 184, `SportsModel.swift` 340, `SportsScreen.swift` 128, `SportsSearchView.swift` 192
+`SportCardResults.swift` 112, `SportCountryPicker.swift` 100, `SportEntityView.swift` 182, `SportEventDetailView.swift` 396, `SportEventFromPush.swift` 37, `SportEventRow.swift` 215, `SportFavoritesView.swift` 268, `SportFormat.swift` 288, `SportPins.swift` 54, `SportScheduleView.swift` 250, `SportSettingsModel.swift` 64, `SportTablesView.swift` 343, `SportsAlertOffer.swift` 72, `SportsModel.swift` 389, `SportsScreen.swift` 172, `SportsSearchView.swift` 207
 
 ### `aaru-ios/Aaru/Title`
 
-`AlbumHeader.swift` 66, `AlbumPagePreviews.swift` 39, `AlbumSample.swift` 51, `AlbumTracklist.swift` 105, `CenteredFlow.swift` 55, `EpisodeCode.swift` 49, `EpisodeSheet.swift` 136, `LibraryEntryDestination.swift` 37, `RelationGraphCanvas.swift` 149, `SeasonMap.swift` 152, `TitleDetailModel.swift` 351, `TitleDetailView.swift` 313, `TitleFromFriends.swift` 90, `TitlePreviewView.swift` 198, `TitleRelated.swift` 270, `TitleRelationsModel.swift` 204, `TitleRoomParts.swift` 177, `TitleRoomSections.swift` 284, `TitleTree.swift` 294, `TitleTreeModel.swift` 288, `TitleWatch.swift` 180
+`AlbumHeader.swift` 66, `AlbumPagePreviews.swift` 39, `AlbumSample.swift` 51, `AlbumTracklist.swift` 105, `CenteredFlow.swift` 55, `EpisodeCode.swift` 49, `EpisodeSheet.swift` 136, `LibraryEntryDestination.swift` 37, `RatingSlider.swift` 215, `RelationGraphCanvas.swift` 149, `SeasonMap.swift` 152, `TitleDetailModel+Runs.swift` 225, `TitleDetailModel.swift` 381, `TitleDetailView.swift` 315, `TitleFromFriends.swift` 90, `TitlePreviewView.swift` 198, `TitleRelated.swift` 270, `TitleRelationsModel.swift` 204, `TitleRevisit.swift` 218, `TitleRoomParts.swift` 149, `TitleRoomSections.swift` 282, `TitleTree.swift` 294, `TitleTreeModel.swift` 288, `TitleWatch.swift` 180
 
 ### `aaru-ios/Aaru/Week`
 
-`WeekCell.swift` 190, `WeekDayPager.swift` 124, `WeekGridView.swift` 111, `WeekModel.swift` 135, `WeekView.swift` 186
+`WeekCell.swift` 190, `WeekDayPager.swift` 126, `WeekGridView.swift` 113, `WeekModel.swift` 135, `WeekView.swift` 186
 
 ### `aaru-ios/Aaru/Widgets`
 
@@ -1087,8 +1106,8 @@ The file to read before building the Android counterpart of anything.
 
 ### `aaru-ios/AaruWidgets`
 
-`AaruWidgetsBundle.swift` 17, `CountdownWidget.swift` 194, `ListeningWidget.swift` 197, `NowPlayingIsland.swift` 158, `NowPlayingLiveActivity.swift` 158, `NowPlayingLiveActivityPreviews.swift` 98, `NowPlayingRowParts.swift` 212, `StreakWidget.swift` 177, `UpNextWidget.swift` 215, `WeekWidget.swift` 180, `WidgetCommon.swift` 137, `WidgetSample.swift` 64
+`AaruWidgetsBundle.swift` 18, `CountdownWidget.swift` 194, `ListeningWidget.swift` 197, `MatchLiveActivity.swift` 208, `NowPlayingIsland.swift` 158, `NowPlayingLiveActivity.swift` 158, `NowPlayingLiveActivityPreviews.swift` 98, `NowPlayingRowParts.swift` 212, `StreakWidget.swift` 177, `UpNextWidget.swift` 215, `WeekWidget.swift` 180, `WidgetCommon.swift` 137, `WidgetSample.swift` 64
 
 ### `aaru-ios/Shared`
 
-`AppGroup.swift` 9, `MarkEpisodeWatchedIntent.swift` 151, `NowPlayingActivity.swift` 101, `NowPlayingArtwork.swift` 107, `NowWatching.swift` 115, `SessionKeychain.swift` 52, `WidgetSnapshot.swift` 265, `WidgetSync.swift` 164
+`AppGroup.swift` 9, `MarkEpisodeWatchedIntent.swift` 151, `MatchActivity.swift` 49, `NowPlayingActivity.swift` 101, `NowPlayingArtwork.swift` 108, `NowWatching.swift` 115, `SessionKeychain.swift` 52, `WidgetSnapshot.swift` 278, `WidgetSync.swift` 164
