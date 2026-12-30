@@ -10,6 +10,17 @@ appId: ${APP_ID}
 - runFlow: parts/to-home.yaml
 - tapOn: "More"
 - tapOn: "Books"
+# Only an account without a book has the import box on the page itself.
+- runFlow:
+    when:
+      visible: "Have a Goodreads export\\? Import it"
+    commands:
+      - tapOn: "Capture"
+      - inputText: "Emma"
+      - assertVisible: "Send"
+      - takeScreenshot: kinds-box
+      - eraseText
+      - hideKeyboard
 - scrollUntilVisible:
     element: "Trending books"
     timeout: 60000

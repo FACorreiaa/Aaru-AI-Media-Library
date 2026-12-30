@@ -61,6 +61,13 @@ class CaptureScreenTest {
     }
 
     @Test
+    fun `on the page of books it asks for books`() {
+        compose.setContent { AaruTheme { CaptureComposer(words, CaptureState(), on, booksOnly = true) } }
+        compose.onNodeWithText("Paste a chat or list, or ask for books").assertIsDisplayed()
+        compose.onNodeWithText("“X-Men books in reading order”", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun `it sends once there is something to send`() {
         composer()
         compose.onNodeWithText("Nothing is added until you approve what Aaru found.").assertIsDisplayed()

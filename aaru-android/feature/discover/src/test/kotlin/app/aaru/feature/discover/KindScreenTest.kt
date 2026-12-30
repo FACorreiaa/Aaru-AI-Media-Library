@@ -1,10 +1,13 @@
 package app.aaru.feature.discover
 
+import android.view.View
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -16,12 +19,19 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import app.aaru.api.generated.models.ImportJob
 import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
 import app.aaru.rules.MediaKind
+import app.aaru.shelf.CaptureCallbacks
+import app.aaru.shelf.CaptureComposer
+import app.aaru.shelf.CaptureState
 import app.aaru.shelf.CatalogTaps
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -105,6 +115,31 @@ class KindScreenTest {
         compose.onNodeWithText("the composer").assertDoesNotExist()
         compose.onNodeWithContentDescription("Import books").performClick()
         assertEquals(listOf("import null", "box"), did)
+    }
+
+    @Test
+    fun `the keyboard covers none of the import box on the page`() {
+        lateinit var window: View
+        shown = page(MediaKind.Book, emptyList(), waiting = List(4) { waits(it.toLong()) })
+        compose.setContent {
+            window = LocalView.current
+            AaruTheme {
+                KindScreen(shown, SnackbarHostState(), on, composer = {
+                    CaptureComposer(TextFieldState("Emma"), CaptureState(), CaptureCallbacks(), booksOnly = true)
+                })
+            }
+        }
+        scrollTo("Send")
+        compose.onNodeWithContentDescription("Capture").performClick()
+        val keyboard = window.height / 2
+        compose.runOnIdle {
+            val insets = WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, keyboard))
+                .build()
+            ViewCompat.dispatchApplyWindowInsets(window, insets)
+        }
+        val send = compose.onNodeWithText("Send").fetchSemanticsNode().boundsInWindow
+        assertTrue("$send ends under the keyboard", send.bottom <= window.height - keyboard)
     }
 
     @Test

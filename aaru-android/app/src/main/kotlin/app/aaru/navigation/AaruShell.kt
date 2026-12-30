@@ -34,7 +34,6 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.design.AaruTheme
 import app.aaru.design.ToastHost
 import app.aaru.feature.calendar.CalendarPlaces
@@ -59,7 +58,6 @@ import app.aaru.feature.settings.MorePlaces
 import app.aaru.feature.settings.MoreScreen
 import app.aaru.feature.settings.SharingRoute
 import app.aaru.feature.settings.YourDataRoute
-import app.aaru.rules.MediaKind
 import java.util.UUID
 import kotlin.math.roundToInt
 
@@ -77,8 +75,7 @@ fun AaruShell(
     discover: @Composable (DiscoverPlaces) -> Unit = { DiscoverRoute(it) }
 ) {
     var selected by rememberSaveable { mutableStateOf(AppTab.Home) }
-    var askedStatus by rememberSaveable { mutableStateOf<LibraryStatus?>(null) }
-    var askedKind by rememberSaveable { mutableStateOf<MediaKind?>(null) }
+    var asked by rememberAsked()
     val said = remember { SnackbarHostState() }
     val stacks = AppTab.entries.associateWith { tab -> key(tab) { rememberNavBackStack(TabStart(tab)) } }
     val onRemoved = rememberSaysRemoved(said) { stacks.getValue(selected).open(History) }
@@ -86,8 +83,7 @@ fun AaruShell(
         onSearch = onSearch,
         onRemoved = onRemoved,
         onLibrary = { view ->
-            askedStatus = view?.status
-            askedKind = view?.kind
+            asked = view
             stacks.getValue(AppTab.Library).toStart()
             selected = AppTab.Library
         },
@@ -95,8 +91,8 @@ fun AaruShell(
             stacks.getValue(AppTab.Calendar).toStart()
             selected = AppTab.Calendar
         },
-        asked = { askedStatus?.let { LibraryView(it, askedKind) } },
-        onAsked = { askedStatus = null }
+        asked = { asked },
+        onAsked = { asked = null }
     )
     val entries = stacks.mapValues { (tab, stack) ->
         key(tab) { rememberEntries(stack) { screens(stack, between, home, discover) } }
