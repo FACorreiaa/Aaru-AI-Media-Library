@@ -1,0 +1,45 @@
+{
+  "action": {
+    "actor": "external_agent",
+    "createdAt": "2026-12-30T11:21:37Z",
+    "id": "4C2F04A5-B473-40C1-943A-620564FFF5D5",
+    "itemIds": [
+      "8665B434-B828-4C4C-AA12-BA77D3D280BB",
+      "C6CD2AEE-2194-405E-A2B2-46DD210C613D"
+    ],
+    "kind": "plan",
+    "summary": "Claude: add 2 titles"
+  },
+  "plan": {
+    "actionId": "4c2f04a5-b473-40c1-943a-620564fff5d5",
+    "agentName": "Claude",
+    "changes": [
+      {
+        "posterUrl": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-BeslEMqiPhlk.jpg",
+        "text": "Added One Piece to Plan to read",
+        "title": "One Piece",
+        "titleId": "0C2E5A84-DB56-452C-BB0A-482049A5A51B",
+        "type": "manga"
+      },
+      {
+        "posterUrl": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30656-9mW113O7rDnA.png",
+        "text": "Added Vagabond to Plan to read",
+        "title": "Vagabond",
+        "titleId": "244D6444-DA38-4BE6-AD18-C00D61920106",
+        "type": "manga"
+      }
+    ],
+    "counts": {
+      "adds": 2,
+      "episodes": 0,
+      "removes": 0,
+      "updates": 0
+    },
+    "createdAt": "2026-12-30T11:21:34Z",
+    "decidedAt": "2026-12-30T11:21:37Z",
+    "expiresAt": "2026-12-31T11:21:34Z",
+    "status": "applied",
+    "summary": "Add 2 titles",
+    "id": "ab3cce88-85d3-4576-a1da-86adefad037c"
+  }
+}

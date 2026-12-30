@@ -180,7 +180,7 @@ art stands beside its words from 760 dp. A tick, a season and a Reading step eac
 "Not tonight" and "Not for me" say nothing, as on Apple. Offline it opens on the last load and says so. The
 user's lists are chips after the counts (AND-032), and the last import is a card above the last 7 days, with its bar while
 Aaru matches (AND-033). The composer stands under the heading with its picture button and Send in a row of their
-own, and captures wait under it (AND-034). Agents' requests and the side column wait for their own milestones
+own, and captures wait under it (AND-034). Agents' requests follow the captures (AND-035). The side column waits for its own milestone
 (`aaru-android/PLAN.md`, M3).
 
 ## 2. Intent preview (before it writes)

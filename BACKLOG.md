@@ -1348,7 +1348,26 @@ account or a stranger that has not happened yet.
 | AND-002 | Built, unverified | `docs/brand/android_icon.py`, `mipmap-anydpi/ic_launcher.xml`, `src/prerelease/res` | Seen in an emulator's launcher (round mask); the themed (monochrome) icon only in a drawing |
 | AND-003 | Done | `aaru-android/DEPENDENCIES.md`, `gradle/verification-metadata.xml`, `gradle.lockfile` per module, `scripts/update-dependencies.sh` | Nothing in the app has a known vulnerability (2026-12-23); some build tools do and are listed. Nobody is told when a new one is published: run the script again |
 | AND-004 | Done | `core/rules`, `core/testing`, `core/api-generated`, `ModuleBoundaryTest`, `AaruShellScreenshotTest`, `maestro/shell.yaml` | Every gate and the R8 build pass; the tab flow passes on the beta debug and the release build on an emulator. CI does not run the emulator flow |
-| AND-005 | Built, unverified | `core/data/session`, `SessionManagerTest`, `OpenedReporterTest`, `KeystoreTokenCipherTest` (device), `LenientEnumTest` | No screen signs in yet, so no real session or visit until M1; the `unknown` case is on every text enum but `LibraryStatus` |
+| AND-005 | Built, unverified | `core/data/session`, `SessionManagerTest`, `OpenedReporterTest`, `KeystoreTokenCipherTest` (device), `LenientEnumTest` | Signs in, reopens and signs out on an emulator (2026-12-30); not yet on a phone; the `unknown` case is on every text enum but `LibraryStatus` |
+| AND-006 | Open | none | Needs a Play Console account and an upload key (owner) |
+| AND-010 | Partial | `feature/welcome` | Left: the Google and Apple buttons (AND-011, AND-013) |
+| AND-011 | Open | none | Needs a Google sign-in client for Android (owner) |
+| AND-012 | Done | `EmailSignInViewModelTest`, `maestro/sign-in.yaml` | Checked on an emulator only, never on a phone |
+| AND-013 | Open | none | Needs an Apple Services ID (owner) and server item S2 |
+| AND-014 | Partial | #415; `feature/firstrun`, `maestro/first-run.yaml`, `first-run-import.yaml` | Left: the alerts screen, with push (AND-040) |
+| AND-015 | Built, unverified | #415, #416; `AiSharingSheet`, `CaptureViewModelTest` | The question says it can be changed in Settings, and Android has no such switch until AND-093. **Build that before anyone outside the beta gets the app** |
+| AND-016 | Built, unverified | #413; `feature/settings`, `maestro/account.yaml` | Left: a pass with TalkBack |
+| AND-020, AND-021, AND-022 | Built, unverified | `core/design`, `core/data/library`, `feature/search` | Checked on an emulator only, never on a phone. Left: "Ask Aaru" in search (M6) |
+| AND-023 | Partial | `feature/library` | Left: the baseline profile, and a scroll through 1,000+ items on a real phone |
+| AND-024, AND-025, AND-026, AND-027 | Built, unverified | `feature/title`, History in `feature/settings` | Checked on an emulator only, never on a phone. What later milestones add to the pages is in `PLAN.md` §8 |
+| AND-030 | Partial | `feature/home` | Has the layout the iPhone had before HOME-001. **Owner to say** whether Android follows it now. Left: Now playing, the streak, the recap, the wide side column |
+| AND-031 | Built, unverified | `feature/calendar` | Checked on an emulator only, never on a phone |
+| AND-032 | Partial | `feature/lists` | Left: a list's Graph (AND-055), and list and title side by side on a wide window |
+| AND-033 | Built, unverified | `feature/imports` | Checked on an emulator only, never on a phone |
+| AND-034 | Built, unverified | #416; `Captures`, `CaptureComposer`, `maestro/capture.yaml`, `capture-pictures.yaml` | Checked on an emulator with a stand-in for the model. Left: a rotated camera photo and the real model's reading; `?kind=book` (AND-051); the "ready" alert (AND-040) |
+| AND-035 | Built, unverified | #417; `RequestRepository`, `RequestCard`, `RequestScreenTest`, `maestro/requests.yaml` | Checked on an emulator only, never on a phone. Left: the request a notification opens (AND-040), and the card in a chat reply (AND-062) |
+| AND-036 | Open | none | The closed beta. Needs AND-006 |
+| AND-040 and later | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
 
 ### P0 progress log (from 2026-10-09; merged in #1, deployed 2026-10-15)
 

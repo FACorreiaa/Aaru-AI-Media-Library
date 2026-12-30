@@ -45,17 +45,15 @@ public fun Said.toast(words: Resources): Toast {
             Toast(markedWords(words, result.entry, result.episodes), actionLabel = undoWord)
         }
 
-        is Said.Episode -> {
-            val code = words.getString(Design.string.episode_code, episode.season, episode.number)
-            val said = if (watched) R.string.said_episode else R.string.said_episode_not
-            Toast(words.getString(said, code, title), actionLabel = undoWord)
-        }
+        is Said.Episode -> Toast(message(words), actionLabel = undoWord)
 
         is Said.Season -> if (undo == null) {
             Toast(words.getString(Design.string.said_already), ToastTone.Quiet)
         } else {
             Toast(words.getString(R.string.said_season, number, title), actionLabel = undoWord)
         }
+
+        is Said.Applied -> Toast(words.getString(R.string.said_applied, summary), actionLabel = undoWord)
 
         is Said.Added -> Toast(words.getString(Design.string.said_added, title, words.getString(status.label(kind))))
 
@@ -65,6 +63,11 @@ public fun Said.toast(words: Resources): Toast {
 
         is Said.Failed -> Toast(why.message(words), ToastTone.Problem)
     }
+}
+
+private fun Said.Episode.message(words: Resources): String {
+    val code = words.getString(Design.string.episode_code, episode.season, episode.number)
+    return words.getString(if (watched) R.string.said_episode else R.string.said_episode_not, code, title)
 }
 
 private fun Said.InHistory.message(words: Resources): String = when (this) {

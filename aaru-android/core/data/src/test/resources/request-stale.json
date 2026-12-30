@@ -1,0 +1,31 @@
+{
+  "agentName": "Claude",
+  "changes": [
+    {
+      "posterUrl": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-BeslEMqiPhlk.jpg",
+      "text": "Added One Piece to Plan to read",
+      "title": "One Piece",
+      "titleId": "0C2E5A84-DB56-452C-BB0A-482049A5A51B",
+      "type": "manga"
+    },
+    {
+      "posterUrl": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30002-Cul4OeN7bYtn.jpg",
+      "text": "Added Berserk to Plan to read",
+      "title": "Berserk",
+      "titleId": "186F6DE8-98AA-4ECB-8230-019D581AA327",
+      "type": "manga"
+    }
+  ],
+  "counts": {
+    "adds": 2,
+    "episodes": 0,
+    "removes": 0,
+    "updates": 0
+  },
+  "createdAt": "2026-12-30T11:21:37Z",
+  "decidedAt": "2026-12-30T11:21:37Z",
+  "expiresAt": "2026-12-31T11:21:37Z",
+  "status": "stale",
+  "summary": "Add 2 titles",
+  "id": "c9654c65-157c-4b31-baf5-2bda60179d80"
+}

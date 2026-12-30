@@ -50,6 +50,7 @@
     <string name="list_name">Name</string>
     <string name="list_add_title">Add “%1$s” to a list</string>
     <string name="list_has_it">On this list</string>
+    <string name="said_applied">Applied: %1$s</string>
     <string name="said_off_list">Took %1$s off %2$s</string>
     <string name="said_list_deleted">Deleted %1$s</string>
 

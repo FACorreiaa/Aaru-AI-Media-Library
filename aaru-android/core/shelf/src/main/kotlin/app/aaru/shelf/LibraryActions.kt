@@ -48,6 +48,9 @@ public sealed interface Said {
     /** Every aired episode of a season. */
     public data class Season(val title: String, val number: Int, override val undo: UUID?) : Said
 
+    /** What an agent asked for, once the user said yes. */
+    public data class Applied(val summary: String, override val undo: UUID?) : Said
+
     /** From the catalog. History takes it back. */
     public data class Added(val title: String, val kind: MediaKind, val status: LibraryStatus) : Said
 
