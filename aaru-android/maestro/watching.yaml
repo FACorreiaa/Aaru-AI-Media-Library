@@ -29,8 +29,12 @@ appId: ${APP_ID}
     notVisible: "Mark Tokyo Ghoul S1 · E1 watched"
     timeout: 30000
 - assertVisible: "Mark Frieren.* S1 · E1 watched"
+- assertVisible: "All Anime"
+- assertNotVisible: "Cowboy Bebop"
 - tapOn: "All Anime"
 - extendedWaitUntil:
     visible: "Show as posters"
     timeout: 30000
-- assertVisible: "Mark Frieren.* S1 · E1 watched"
+- assertVisible: "Mark S1 · E1 watched: Frieren.*"
+- scrollUntilVisible:
+    element: "Mark S1 · E1 watched: Cowboy Bebop"

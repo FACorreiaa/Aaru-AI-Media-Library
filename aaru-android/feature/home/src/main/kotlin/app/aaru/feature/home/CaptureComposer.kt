@@ -11,10 +11,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -29,14 +33,21 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -94,7 +105,7 @@ internal fun CaptureComposer(
     on: CaptureCallbacks,
     modifier: Modifier = Modifier
 ) = Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AaruSpace.small)) {
-    Column(Modifier.fillMaxWidth().card().padding(bottom = AaruSpace.small)) {
+    Column(Modifier.fillMaxWidth().staysOverTheKeyboard().card().padding(bottom = AaruSpace.small)) {
         if (state.pictures.isNotEmpty()) Pictures(state, on.onRemove)
         Words(words, state)
         Row(
@@ -114,6 +125,28 @@ internal fun CaptureComposer(
         color = if (state.problem == null) AaruTheme.colors.muted else AaruTheme.colors.danger,
         style = MaterialTheme.typography.bodyMedium
     )
+}
+
+/**
+ * Keeps all of it in view while something in it is typed into. A page only follows the line being typed, which
+ * leaves what is under it, as Send is, behind the keyboard.
+ */
+@Composable
+private fun Modifier.staysOverTheKeyboard(): Modifier {
+    val whole = remember { BringIntoViewRequester() }
+    var typing by remember { mutableStateOf(false) }
+    var height by remember { mutableIntStateOf(0) }
+    val keyboard = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(typing, height, keyboard) {
+        if (typing && keyboard > 0) {
+            // The page takes the keyboard's new height in this frame's layout.
+            withFrameNanos { }
+            whole.bringIntoView()
+        }
+    }
+    return bringIntoViewRequester(whole)
+        .onFocusChanged { typing = it.hasFocus }
+        .onSizeChanged { height = it.height }
 }
 
 @Composable
