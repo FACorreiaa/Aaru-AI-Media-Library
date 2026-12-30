@@ -6,11 +6,13 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Android
 
-*Written 2026-12-30 on `feat/android-home-phone`, from `main` = `ec109e39`.*
+*Written 2026-12-30 on `feat/android-discover`, which starts from `feat/android-home-phone`.*
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
 **Where it stopped:** `feat/android-home-phone` (draft #419) gives a phone the iPhone's Home (HOME-001; the owner said yes on 2026-12-30), and has the AI sharing text name More → Your data, where Android has the switch. It is finished and waits for the owner's OK to merge. On an emulator `watching.yaml`, `capture.yaml`, `capture-pictures.yaml` and `requests.yaml` passed. `capture.yaml` found the keyboard covering the composer's Send, which is fixed.
+
+**In progress:** the Discover tab (AND-050) on `feat/android-discover`, which contains #419, so merge #419 first. Someone is on it: do not start it again. Built: `Discover` in `core/data/discover`, the rules in `core/rules/Discover.kt`, the three views in `feature/discover`, and `CatalogPoster` and `CardRow`, moved from Home to `core/shelf`. Left: two failing tests in `DiscoverScreenTest`, a look at the new pictures, a run on an emulator, and the checklist, `PLAN.md`, `DESIGN.md` and `VIEWS.md`.
 
 Every other Android branch is merged, agents' requests (AND-035, #417) and the AI data sharing switch (AND-093, #418) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
 
@@ -20,7 +22,6 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 
 **Next, not blocked:**
 
-- [ ] The Discover tab (AND-050). It is only a name, and a phone's Home no longer shows Discover's rows once there is something to go on with, so until it is built a phone has no other way to them. The last 7 days have no page either until Insights (AND-091).
 - [ ] Correct `PLAN.md` where the code has moved on: sports lacks tables, team and player pages and the match Live Activity; the push keys lack `sportEventId`; and Appendix B misses newer files.
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
 
