@@ -42,16 +42,22 @@ class ImportUploadsTest {
     }
 
     @Test
-    fun `only an import is waited for that long`() {
+    fun `only what the server works on for long is waited for that long`() {
         val waits = mutableListOf<Int>()
         val http = AaruClient.http(server.url, { null }, { }).newBuilder().addInterceptor { chain ->
             waits += chain.readTimeoutMillis()
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
                 .body("".toResponseBody()).build()
         }.build()
-        listOf("v1/imports/1/apply", "v1/library/sync").forEach {
-            http.newCall(Request(server.url.resolve(it)!!)).execute().close()
-        }
-        assertEquals(listOf(45_000, OkHttpClient().readTimeoutMillis), waits)
+        val usual = OkHttpClient().readTimeoutMillis
+        val asked = listOf(
+            Request(server.url.resolve("v1/imports/1/apply")!!) to 45_000,
+            Request(server.url.resolve("v1/me/export?format=csv")!!) to 45_000,
+            Request(server.url.resolve("v1/me")!!, method = "DELETE") to 45_000,
+            Request(server.url.resolve("v1/me")!!) to usual,
+            Request(server.url.resolve("v1/library/sync")!!) to usual
+        )
+        asked.forEach { (request) -> http.newCall(request).execute().close() }
+        assertEquals(asked.map { it.second }, waits)
     }
 }

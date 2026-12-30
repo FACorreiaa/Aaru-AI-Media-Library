@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,14 +16,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,12 +29,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import app.aaru.api.generated.models.Action
 import app.aaru.data.CallResult
 import app.aaru.design.AaruSpace
@@ -64,7 +55,7 @@ internal fun HistoryScreen(
     if (!state.loading) pulled = false
     Scaffold(
         modifier,
-        topBar = { HistoryBar(on.onBack) },
+        topBar = { PageBar(stringResource(Design.string.history), on.onBack) },
         snackbarHost = { ToastHost(toasts) },
         contentWindowInsets = WindowInsets()
     ) { inside ->
@@ -158,25 +149,6 @@ private fun UndoDialog(action: Action, onUndo: () -> Unit, onCancel: () -> Unit)
         },
         confirmButton = { TextButton(onUndo) { Text(stringResource(Design.string.undo)) } },
         dismissButton = { TextButton(onCancel) { Text(stringResource(Design.string.cancel)) } }
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun HistoryBar(onBack: () -> Unit) {
-    TopAppBar(
-        title = {
-            Text(
-                stringResource(Design.string.history),
-                Modifier.semantics { heading() },
-                fontWeight = FontWeight.SemiBold
-            )
-        },
-        navigationIcon = {
-            IconButton(onBack) { Icon(painterResource(Design.drawable.ic_back), stringResource(Design.string.back)) }
-        },
-        windowInsets = WindowInsets.statusBars,
-        colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = AaruTheme.colors.paper)
     )
 }
 

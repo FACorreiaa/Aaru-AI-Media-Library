@@ -1,10 +1,7 @@
 package app.aaru.api
 
 import app.aaru.api.generated.models.ImportJob
-import java.util.concurrent.TimeUnit
-import okhttp3.Interceptor
 import okhttp3.RequestBody
-import okhttp3.Response as HttpResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST
@@ -23,26 +20,4 @@ public interface ImportUploads {
     /** A pasted list of shows or a calendar file: the server tells which. */
     @POST("v1/imports/cat")
     public suspend fun cat(@Body shows: RequestBody): Response<ImportJob>
-}
-
-/**
- * Imports are worked on in the background, but not all of it: approving a large plan, matching what
- * is left and reading a Stremio library take longer than OkHttp waits by itself. The server gives up
- * on a request after 30 seconds, so by then its answer has come.
- */
-internal object PatientImports : Interceptor {
-    private const val WAIT_MILLIS = 45_000
-
-    override fun intercept(chain: Interceptor.Chain): HttpResponse {
-        val request = chain.request()
-        val isImport = request.url.encodedPath.contains("/v1/imports")
-        return if (isImport) {
-            chain
-                .withReadTimeout(WAIT_MILLIS, TimeUnit.MILLISECONDS)
-                .withWriteTimeout(WAIT_MILLIS, TimeUnit.MILLISECONDS)
-                .proceed(request)
-        } else {
-            chain.proceed(request)
-        }
-    }
 }
