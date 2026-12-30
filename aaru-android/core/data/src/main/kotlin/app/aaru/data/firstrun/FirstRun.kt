@@ -33,6 +33,9 @@ public interface FirstRun {
 public interface AiSharing {
     public val standing: StateFlow<Standing>
 
+    /** Reads the answer again: it may have changed on another device. A failure keeps the last one known. */
+    public suspend fun look(): CallResult<Unit>
+
     /** A [CallResult.Failure] leaves the answer as it was. */
     public suspend fun answer(allowed: Boolean): CallResult<Unit>
 

@@ -128,7 +128,7 @@ class AccountScreensTest {
     fun `everything or the library is exported, one at a time`() {
         val asked = mutableListOf<ExportFormat>()
         var state by mutableStateOf(ExportState())
-        show { YourDataScreen(state, YourDataCallbacks(onExport = { asked += it })) }
+        show { YourDataScreen(state, SharingState(), YourDataCallbacks(onExport = { asked += it })) }
         button("Everything (JSON)").performClick()
         button("Library spreadsheet (CSV)").performClick()
         assertEquals(listOf(ExportFormat.Everything, ExportFormat.Library), asked)
@@ -140,7 +140,7 @@ class AccountScreensTest {
     @Test
     fun `the page says what came of an export`() {
         var state by mutableStateOf(ExportState(came = Exported.Saved))
-        show { YourDataScreen(state, YourDataCallbacks()) }
+        show { YourDataScreen(state, SharingState(), YourDataCallbacks()) }
         compose.onNodeWithText("Saved.").assertExists()
         state = ExportState(came = Exported.NotMade(CallResult.Offline))
         compose.onNodeWithText("The export could not be made. Aaru could not reach the server.").assertExists()

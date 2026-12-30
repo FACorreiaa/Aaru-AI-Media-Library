@@ -46,6 +46,9 @@ internal class StandingRepository @Inject constructor(
     private var session = 0
     private var asked = false
 
+    /** Moves when an answer to AI sharing leaves and when it is in, so a look from before says nothing of it. */
+    private var answers = 0
+
     /** The store is read and written in the order that was asked for, so a sign-out comes before the next check. */
     private val turns = Mutex()
 
@@ -94,10 +97,27 @@ internal class StandingRepository @Inject constructor(
         scope.launch { attempt { api.finishOnboarding(OnboardingFinish(skipped)) } }
     }
 
+    override suspend fun look(): CallResult<Unit> {
+        val (now, before) = synchronized(lock) { session to answers }
+        return call({ api.getMe() }) { answer ->
+            answer.body()?.let { me ->
+                synchronized(lock) { if (answers == before) keep(now) { it.copy(sharing = me.sharing) } }
+            }
+        }
+    }
+
     override suspend fun answer(allowed: Boolean): CallResult<Unit> {
-        val now = synchronized(lock) { session }
+        val now = synchronized(lock) {
+            answers++
+            session
+        }
         return call({ api.setAISharing(AISharingUpdate(allowed)) }) { answer ->
-            answer.body()?.let { said -> keep(now) { it.copy(sharing = said.state) } }
+            answer.body()?.let { said ->
+                synchronized(lock) {
+                    answers++
+                    keep(now) { it.copy(sharing = said.state) }
+                }
+            }
         }
     }
 

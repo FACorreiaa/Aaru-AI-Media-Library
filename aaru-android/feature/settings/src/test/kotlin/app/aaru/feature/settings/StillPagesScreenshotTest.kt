@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import app.aaru.api.generated.models.AISharing
 import app.aaru.data.CallResult
 import app.aaru.data.account.ExportFormat
 import app.aaru.design.AaruTheme
@@ -23,6 +24,8 @@ import org.robolectric.annotation.GraphicsMode
 class StillPagesScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
+
+    private val shared = SharingState(AISharing.State.allowed)
 
     /** The page comes after an empty first frame. With nothing on it that moves, it was at times a blank picture. */
     private fun capture(name: String, screen: @Composable () -> Unit) {
@@ -68,18 +71,34 @@ class StillPagesScreenshotTest {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
     fun `your data on a tablet`() = capture("your-data-tablet-dark") {
-        YourDataScreen(ExportState(came = Exported.NotMade(CallResult.Offline)), YourDataCallbacks())
+        YourDataScreen(ExportState(came = Exported.NotMade(CallResult.Offline)), shared, YourDataCallbacks())
     }
 
     @Test
     fun `your data, light`() =
-        capture("your-data-light") { YourDataScreen(ExportState(came = Exported.Saved), YourDataCallbacks()) }
+        capture("your-data-light") { YourDataScreen(ExportState(came = Exported.Saved), shared, YourDataCallbacks()) }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-420dpi", fontScale = 2f)
     fun `your data, dark, text at 200 percent`() = capture("your-data-dark-large-text") {
-        YourDataScreen(ExportState(making = ExportFormat.Everything), YourDataCallbacks())
+        YourDataScreen(ExportState(making = ExportFormat.Everything), shared, YourDataCallbacks())
     }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1100dp-notnight-420dpi")
+    fun `AI data sharing, light`() = capture("sharing-light") { SharingScreen(shared, {}, {}) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h2300dp-night-420dpi", fontScale = 2f)
+    fun `AI data sharing not saved, dark, text at 200 percent`() = capture("sharing-dark-large-text") {
+        val problem = SharingProblem.NotSaved(CallResult.Offline)
+        SharingScreen(SharingState(AISharing.State.declined, problem = problem), {}, {})
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
+    fun `AI data sharing on a tablet`() =
+        capture("sharing-tablet-dark") { SharingScreen(shared.copy(saving = false), {}, {}) }
 
     @Test
     fun `more, light`() = capture("more-light") { MoreScreen(MorePlaces()) }

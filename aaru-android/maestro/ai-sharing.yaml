@@ -1,0 +1,50 @@
+# The switch for AI data sharing: turned on and off in More → Your data, kept after the app was closed.
+# It needs the server of sign-in.yaml.
+#   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/ai-sharing.yaml   (the dev flavor)
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: parts/enter-code.yaml
+- runFlow: parts/to-home.yaml
+- tapOn: "More"
+- tapOn: "Your data"
+- extendedWaitUntil:
+    visible: "Off"
+    timeout: 15000
+- tapOn: "AI data sharing"
+- assertVisible: "Let Aaru use AI with your data?"
+- scrollUntilVisible:
+    element: "Turning this off stops Aaru.*"
+# The page's name is the first, the switch the second.
+- tapOn:
+    text: "AI data sharing"
+    index: 1
+- extendedWaitUntil:
+    visible:
+      text: "AI data sharing"
+      checked: true
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: "On"
+    timeout: 15000
+# Asked of the server again, not remembered.
+- stopApp
+- launchApp
+- runFlow: parts/to-home.yaml
+- tapOn: "More"
+- tapOn: "Your data"
+- extendedWaitUntil:
+    visible: "On"
+    timeout: 15000
+- tapOn: "AI data sharing"
+- scrollUntilVisible:
+    element: "Turning this off stops Aaru.*"
+- tapOn:
+    text: "AI data sharing"
+    index: 1
+- back
+- extendedWaitUntil:
+    visible: "Off"
+    timeout: 15000

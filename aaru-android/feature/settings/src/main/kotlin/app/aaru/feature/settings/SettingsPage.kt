@@ -117,6 +117,24 @@ internal fun DoesRow(
     }
 }
 
+/** A row that opens a page, with what is set there. */
+@Composable
+internal fun OpensRow(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, value: String? = null) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = AaruSpace.large, vertical = AaruSpace.small),
+        horizontalArrangement = Arrangement.spacedBy(AaruSpace.small),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+        value?.let { Text(it, color = AaruTheme.colors.muted, style = MaterialTheme.typography.bodyLarge) }
+        Icon(painterResource(Design.drawable.ic_next), contentDescription = null, tint = AaruTheme.colors.muted)
+    }
+}
+
 /** What a page explains, or what came of a row, which is read out when it appears. */
 @Composable
 internal fun PageNote(

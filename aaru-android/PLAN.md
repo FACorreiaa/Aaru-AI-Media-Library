@@ -33,7 +33,7 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | `feature/imports`: every source, one import from its queue to its result, CAT and Stremio (AND-033) | Done but for what the M3 table names |
 | `feature/library`, `feature/search`: the Library tab, the Now group pages, search with adding (AND-022, AND-023) | Done but for what the M2 table names |
 | `feature/title`: a library item's page (AND-024, AND-027), and the page of a title not in the library (AND-025) | Done but for what the M2 table names |
-| `feature/settings`: the More tab, History (AND-026), Account and Your data (AND-016) | Done for History, for signing out and deleting the account, and for the export (AND-016). More lists those and Import; the rest of Settings is AND-093 |
+| `feature/settings`: the More tab, History (AND-026), Account and Your data (AND-016), AI data sharing | Done for History, for signing out and deleting the account, for the export (AND-016), and for the AI data sharing switch. More lists those and Import; the rest of Settings is AND-093 |
 | `core/testing`: `ApiServerRule`, `MainDispatcherRule`; `ModuleBoundaryTest` and `ResourceNamesTest` in `app` | Done |
 | Screenshots of the shell, Welcome, email sign-in, Home, Calendar, Library, Now, Lists, Import, Search, the title pages and History (light, dark, 200% text, small phone, phone on its side, tablet), committed and compared in CI | Done |
 | `maestro/sign-in.yaml`: signs in with a code against a local server, taps every tab, reopens the app | Done, by hand on an emulator |
@@ -41,6 +41,7 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | `maestro/first-run.yaml`: a new account picks a manga, stars it, declines AI sharing, reaches Home, and is not asked again | Done, by hand on an emulator (2026-12-30) |
 | `maestro/first-run-import.yaml`: a new account brings a MyAnimeList file, closes the app, approves the plan, stars from it, allows AI sharing | Done, by hand on an emulator (2026-12-30) |
 | `maestro/capture.yaml` and `capture-pictures.yaml`: text, a link and two pictures become plans, one is approved and one dropped, against `maestro/tools/stand-in-model.py` | Done, by hand on an emulator (2026-12-30) |
+| `maestro/ai-sharing.yaml`: AI data sharing turned on and off in Your data, kept after the app was closed | Done, by hand on an emulator (2026-12-30) |
 | `maestro/requests.yaml`: an agent's requests are approved, taken back, refused and too late, made by `maestro/tools/ask-as-agent.py` | Done, by hand on an emulator (2026-12-30) |
 | Locked versions, checksums of every download, licences and known vulnerabilities recorded | Done |
 | R8 release build | Done, 1.8 MB unsigned |
@@ -332,7 +333,7 @@ Endpoints: `auth/apple`, `auth/google`, `auth/email/link`, `auth/email/verify`, 
 | AND-012 | Email code: request, type the 6 digits, verify. The app opens no link | S | Wrong and expired codes show the server's message. Done |
 | AND-013 | Sign in with Apple through a Custom Tab (S2) | M | An account made with Apple on iOS reaches its library on Android |
 | AND-014 | Launch gate and first run (ONB-001): kinds, picks with a status, favorites, related titles, AI sharing, alerts; Skip on every screen | L | A new account lands on Home with its picks journaled as `onboarding`; rules come from `core/rules` Onboarding. Built: kinds, pickers, favorites, related titles, AI sharing, Skip, and "Bring your history instead" with Import's own pages. Left: the alerts screen, which waits for push (AND-040) |
-| AND-015 | AI sharing ask and the 403 `ai_sharing_required` path used by every later AI feature | S | Declining leaves every AI entry point asking, never failing silently. Built: the question in the first run, and in place (`AiSharingSheet` in `core/shelf`), which capture is the first to use. It says the answer can be changed in Settings, and on Android it cannot be until AND-093: build that switch before anyone outside the beta gets the app |
+| AND-015 | AI sharing ask and the 403 `ai_sharing_required` path used by every later AI feature | S | Declining leaves every AI entry point asking, never failing silently. Built: the question in the first run, and in place (`AiSharingSheet` in `core/shelf`), which capture is the first to use. The answer is changed in More → Your data → AI data sharing, which is the first piece of AND-093 |
 | AND-016 | Sign out, delete account with `reauth_required`, the export | S | Sign-out clears the token, Room and DataStore caches. Done but for a pass with TalkBack; once push is built (M4), signing out also forgets the device, as `AuthFlow.signOut` does |
 
 ### M2 Basics: search, library, title
@@ -459,7 +460,7 @@ files, about 4,500 lines), `Plus` (3), `Review` (2). Server: S6.
 | AND-090 | Level, streak, badges (hidden ones stay hidden), friends leaderboard with opt-in, unlock toast; Streak rules from `core/rules` | L | |
 | AND-091 | Insights with Vico charts | M | |
 | AND-092 | Recap: the story deck for a month or year, share card as an image | L | Nothing loops after it lands |
-| AND-093 | Settings, eight pages: Account, Friends & privacy, Notifications, Import, Connections (Trakt, Stremio, MyAnimeList, CAT), Your data (export, chats, History), About, Delete account; plus AI data sharing, music scrobblers, agent tokens and connections, sports | L | Every row iOS has exists and does the same thing |
+| AND-093 | Settings, eight pages: Account, Friends & privacy, Notifications, Import, Connections (Trakt, Stremio, MyAnimeList, CAT), Your data (export, chats, History), About, Delete account; plus AI data sharing, music scrobblers, agent tokens and connections, sports | L | Every row iOS has exists and does the same thing. Built: AI data sharing, with its switch, under Your data |
 | AND-094 | Aaru Plus with Play Billing (S6): paywall, purchase, restore, entitlement from `/v1/me/entitlement` | L | A licence-tester purchase grants Plus on Android, iOS and web |
 | AND-095 | In-app review prompt with the iOS gating (`Review/ReviewPrompter`) | S | |
 | AND-096 | 3D owl: the web's `owl.glb` and `owl-on-books.glb` (`cdn.aaruapp.com/aaru/owl3d/v2/`) bundled, drawn with Filament, moved by `design/owl-motion.json` and `owl-rig.json` (copies under `core/design/src/main/assets`, checked by the brand guard); motion math ported with the `OwlMotion` test values shared with iOS and web; a still image when animations are off or on battery saver | L | Welcome and first run show it. Can move earlier if wanted for the beta; nothing depends on it |

@@ -22,9 +22,9 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.SectionTitle
 
-/** The export: everything as JSON, or the library as a spreadsheet, saved where the user says. */
+/** The export, saved where the user says: everything as JSON, or the library as a spreadsheet. And AI data sharing. */
 @Composable
-public fun YourDataRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
+public fun YourDataRoute(onBack: () -> Unit, onSharing: () -> Unit, modifier: Modifier = Modifier) {
     val model = hiltViewModel<ExportViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val saveAs = rememberLauncherForActivityResult(SaveAs, model::picked)
@@ -37,7 +37,11 @@ public fun YourDataRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
         }
     }
-    YourDataScreen(state, remember(model, onBack) { YourDataCallbacks(onBack, model::make) }, modifier)
+    val sharing = hiltViewModel<SharingViewModel>()
+    val shares by sharing.state.collectAsStateWithLifecycle()
+    LooksWhenOpened(sharing)
+    val on = remember(model, onBack, onSharing) { YourDataCallbacks(onBack, model::make, onSharing) }
+    YourDataScreen(state, shares, on, modifier)
 }
 
 /** The system's own page for where a file goes, with this file's name and type. */
@@ -50,7 +54,12 @@ private object SaveAs : ActivityResultContract<ExportFile, Uri?>() {
 }
 
 @Composable
-internal fun YourDataScreen(state: ExportState, on: YourDataCallbacks, modifier: Modifier = Modifier) {
+internal fun YourDataScreen(
+    state: ExportState,
+    sharing: SharingState,
+    on: YourDataCallbacks,
+    modifier: Modifier = Modifier
+) {
     SettingsPage(stringResource(R.string.your_data), on.onBack, modifier) {
         SectionTitle(
             stringResource(R.string.export),
@@ -82,6 +91,9 @@ internal fun YourDataScreen(state: ExportState, on: YourDataCallbacks, modifier:
             )
         }
         PageNote(stringResource(R.string.export_body))
+        val answer = sharing.answer?.let { if (sharing.isOn) R.string.ai_sharing_on else R.string.ai_sharing_off }
+        OpensRow(stringResource(R.string.ai_sharing), on.onSharing, value = answer?.let { stringResource(it) })
+        PageNote(stringResource(R.string.ai_sharing_body))
     }
 }
 
