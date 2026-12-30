@@ -101,6 +101,12 @@ internal class StandingRepository @Inject constructor(
         }
     }
 
+    override fun refused() = synchronized(lock) {
+        if (held.value.sharing != AISharing.State.declined) {
+            held.value = held.value.copy(sharing = AISharing.State.unanswered)
+        }
+    }
+
     private fun keep(now: Int, change: (Standing) -> Standing) = synchronized(lock) {
         if (now == session) held.value = change(held.value)
     }

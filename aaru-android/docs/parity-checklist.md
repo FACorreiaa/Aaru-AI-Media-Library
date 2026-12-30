@@ -52,7 +52,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 | ☑ | Favorites, up to 10 per kind in the order tapped, then related titles | `FavoritesStep`, `RelatedStep` | AND-014 | `FirstRunViewModelTest`: `favorites are the finished picks, starred in the order of taps`, `a kind has ten stars`, `related titles are waited for, and planned as one action` |
 | ☑ | "Bring your history instead" imports inside the first run, which goes on while the import works | `HistoryStep` | AND-014 | `FirstRunViewModelTest`: `bringing a history takes the pickers' place, and favorites come from what landed`, `an import that has not landed leaves nothing to star`; `FirstRunScreenTest`: `the import's pages have the flow's own way on, and say what a plan waits for`, `an import begun before is named, with the way back to it`; `maestro/first-run-import.yaml` |
 | ☐ | Alerts are offered, with a sample, only when a show or anime is being watched | `NotificationsStep` | AND-014, AND-040 | not built (rule ported: `OnboardingTest`) |
-| ☐ | AI sharing is asked once in the first run, and in place when a feature needs it: Allow, Don't allow, Not now | `AISharingStep`, `AISharingAsk` | AND-015 | not built (all but the first run's question) |
+| ☑ | AI sharing is asked once in the first run, and in place when a feature needs it: Allow, Don't allow, Not now | `AISharingStep`, `AISharingAsk` | AND-015 | `FirstRunScreenTest` (the first run's two answers); `CaptureViewModelTest`: `without a yes the question comes first, and what was typed waits for it`, `a yes taken back on another device brings the question here`; `CaptureScreenTest`: `the question in place takes Allow or Not now, and says why an answer was not saved`; `maestro/capture.yaml` |
 
 ## Search and adding
 
@@ -221,8 +221,8 @@ On a wide window (iPad and Mac). Android shows these at every width, and their s
 
 | ☐ | Behaviour | iPhone source | Id | Proof |
 |---|---|---|---|---|
-| ☐ | The composer takes text, a link or up to five pictures, a tall one cut in pieces; it asks about AI sharing first, except for a link, and keeps what was typed | `CaptureComposer`, `CaptureContent` | AND-034 | not built |
-| ☐ | A capture becomes a plan ("Add 7 · 2 need a pick"); nothing changes until it is approved | `CaptureCard` | AND-034 | not built |
+| ☑ | The composer takes text, a link or up to five pictures, a tall one cut in pieces; it asks about AI sharing first, except for a link, and keeps what was typed | `CaptureComposer`, `CaptureContent` | AND-034 | `CaptureTest`, `CapturePicturesTest`, `CaptureViewModelTest`; `ImportRepositoryTest`: `a capture sends its text, its link or its pictures`; `maestro/capture.yaml`, `maestro/capture-pictures.yaml` |
+| ☑ | A capture becomes a plan ("Add 7 · 2 need a pick"); nothing changes until it is approved | `CaptureCard` | AND-034 | `CaptureTest`: `its plan says what it adds and what needs a pick`; `CaptureScreenTest`: `captures wait on Home, and open their review`; `maestro/capture.yaml` |
 | ☐ | "Waiting for you" on Home shows an agent's request with what it would change: Approve or Not this | `PlanCardView` | AND-035 | not built |
 | ☐ | A request that is stale, expired or decided elsewhere says so; an applied one has Undo | `PlanModel` | AND-035 | not built |
 

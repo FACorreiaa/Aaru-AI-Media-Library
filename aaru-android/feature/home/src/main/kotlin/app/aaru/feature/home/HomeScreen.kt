@@ -1,6 +1,7 @@
 package app.aaru.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -43,6 +44,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.aaru.api.generated.models.ImportJob
 import app.aaru.api.generated.models.ListSummary
 import app.aaru.data.CallResult
 import app.aaru.design.AaruSpace
@@ -60,7 +62,13 @@ import app.aaru.shelf.writing
 /** What to watch, read and listen to next, from the user's own library, and then what is out there. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun HomeScreen(state: HomeState, toasts: SnackbarHostState, on: HomeCallbacks, modifier: Modifier = Modifier) {
+internal fun HomeScreen(
+    state: HomeState,
+    toasts: SnackbarHostState,
+    on: HomeCallbacks,
+    modifier: Modifier = Modifier,
+    composer: @Composable () -> Unit = {}
+) {
     var pulled by remember { mutableStateOf(false) }
     if (!state.loading) pulled = false
     Scaffold(
@@ -91,7 +99,7 @@ internal fun HomeScreen(state: HomeState, toasts: SnackbarHostState, on: HomeCal
                     LoadFailed(stringResource(R.string.home_failed), failureWords(content.why), on.onRefresh)
                 }
 
-                is HomeContent.Rows -> Rows(state, content, on)
+                is HomeContent.Rows -> Rows(state, content, on, composer)
             }
         }
     }
@@ -142,7 +150,7 @@ private fun HomeBar(onSearch: () -> Unit) {
 }
 
 @Composable
-private fun Rows(state: HomeState, rows: HomeContent.Rows, on: HomeCallbacks) =
+private fun Rows(state: HomeState, rows: HomeContent.Rows, on: HomeCallbacks, composer: @Composable () -> Unit) =
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val sizes = CardSizes.of(maxWidth)
         LazyColumn(
@@ -151,6 +159,13 @@ private fun Rows(state: HomeState, rows: HomeContent.Rows, on: HomeCallbacks) =
             verticalArrangement = Arrangement.spacedBy(AaruSpace.xxlarge)
         ) {
             item("field") { Field(state, rows) }
+            item("composer") { Box(Modifier.padding(horizontal = AaruSpace.large)) { composer() } }
+            if (rows.sides.waiting.isNotEmpty()) {
+                item("waiting") {
+                    val open = { job: ImportJob -> on.to.onImport(job.id) }
+                    WaitingForYou(rows.sides.waiting, open, Modifier.padding(horizontal = AaruSpace.large))
+                }
+            }
             rows.tonight?.let { tonight ->
                 item("tonight") {
                     TonightCard(

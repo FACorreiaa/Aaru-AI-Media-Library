@@ -5,6 +5,7 @@ import app.aaru.api.generated.DefaultApi
 import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.CreateAniListImportRequest
 import app.aaru.api.generated.models.CreateCATFeedImportRequest
+import app.aaru.api.generated.models.CreateCaptureImportRequest
 import app.aaru.api.generated.models.ImportDetail
 import app.aaru.api.generated.models.ImportJob
 import app.aaru.api.generated.models.LeaveOutImportRow200Response
@@ -19,6 +20,7 @@ import app.aaru.data.library.ShelfWrites
 import app.aaru.data.library.SyncedShelf
 import app.aaru.data.lists.ListRepository
 import app.aaru.data.session.SessionScoped
+import app.aaru.rules.Capture
 import app.aaru.rules.ImportSource
 import app.aaru.rules.isImported
 import app.aaru.rules.isListens
@@ -218,10 +220,32 @@ internal class ImportRepository @Inject constructor(
         }
     }
 
+    internal inner class Sending : Captures {
+        override suspend fun send(capture: Capture): CallResult<CaptureAnswer> = writes.outlivingTheScreen {
+            val session = held.value.session
+            val answer = call(
+                { post(capture) },
+                refused = { if (it.code == SHARING_REQUIRED) CaptureAnswer.SharingNeeded else null }
+            ) { said -> said.body()?.let(CaptureAnswer::Started) }
+            held.keep(session) {
+                val done = it.copy(settled = it.settled + 1)
+                ((answer as? CallResult.Done)?.value as? CaptureAnswer.Started)?.let { done.with(it.job) } ?: done
+            }
+            answer
+        }
+
+        private suspend fun post(capture: Capture): Response<ImportJob> = when (capture) {
+            is Capture.Text -> api.createCaptureImport(CreateCaptureImportRequest(text = capture.text))
+            is Capture.Link -> api.createCaptureImport(CreateCaptureImportRequest(url = capture.url))
+            is Capture.Pictures -> uploads.pictures(capture.jpegs.toBody())
+        }
+    }
+
     private data class StremioAnswer(val job: ImportJob?)
 
     private companion object {
         val PAUSE = 2.seconds
+        const val SHARING_REQUIRED = "ai_sharing_required"
     }
 }
 

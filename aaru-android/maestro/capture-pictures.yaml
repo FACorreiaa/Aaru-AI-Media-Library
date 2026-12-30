@@ -1,0 +1,33 @@
+# Capture: two pictures from the system's photo picker, a tall screenshot among them, sent together. It runs
+# after capture.yaml, signed in and with AI sharing allowed, and needs the same server. The device's only
+# pictures are the two that tools/make-pictures.py writes:
+#   python3 maestro/tools/make-pictures.py /tmp && adb push /tmp/photo.png /tmp/tall.png /sdcard/Pictures/
+#   for each: adb shell content call --uri content://media --method scan_file --arg /sdcard/Pictures/photo.png
+# The stand-in then prints four pictures: the photo, and the tall one in three pieces.
+#   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/capture-pictures.yaml   (the dev flavor)
+appId: ${APP_ID}
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Add a screenshot"
+    timeout: 30000
+- tapOn: "Add a screenshot"
+- extendedWaitUntil:
+    visible: "Photo taken.*"
+    timeout: 20000
+- tapOn:
+    text: "Photo taken.*"
+    index: 0
+- tapOn:
+    text: "Photo taken.*"
+    index: 1
+- tapOn: "Add.*|Done"
+- extendedWaitUntil:
+    visible: "Aaru reads the titles in the picture"
+    timeout: 20000
+- tapOn:
+    text: "Send"
+- extendedWaitUntil:
+    visible: "Your capture"
+    timeout: 60000
+- assertVisible: ".*need.? a pick.*|Already in your library"

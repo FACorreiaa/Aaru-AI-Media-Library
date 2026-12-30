@@ -119,6 +119,8 @@ internal class FakeFirstRun(sharing: AISharing.State? = AISharing.State.allowed)
         gate.await()
         return answer
     }
+
+    override fun refused() = error("not here")
 }
 
 /** Saves everything it is given but what is [unknown]. */

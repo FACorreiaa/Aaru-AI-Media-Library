@@ -1,6 +1,9 @@
 package app.aaru.data.di
 
+import app.aaru.data.imports.CapturePictures
+import app.aaru.data.imports.Captures
 import app.aaru.data.imports.ContentFiles
+import app.aaru.data.imports.DecodedPictures
 import app.aaru.data.imports.ImportFiles
 import app.aaru.data.imports.ImportPlans
 import app.aaru.data.imports.ImportRepository
@@ -26,6 +29,9 @@ internal abstract class ImportBindings {
     abstract fun files(files: ContentFiles): ImportFiles
 
     @Binds
+    abstract fun pictures(pictures: DecodedPictures): CapturePictures
+
+    @Binds
     abstract fun trakt(trakt: TraktRepository): TraktAccount
 
     @Binds
@@ -42,6 +48,9 @@ internal abstract class ImportBindings {
 internal object ImportModule {
     @Provides
     fun plans(imports: ImportRepository): ImportPlans = imports.Plans()
+
+    @Provides
+    fun captures(imports: ImportRepository): Captures = imports.Sending()
 
     @Provides
     fun stremio(imports: ImportRepository): StremioLinks = imports.Stremio()

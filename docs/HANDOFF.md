@@ -10,13 +10,14 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** `feat/android-first-run` has the first run (AND-014) and its AI sharing question (AND-015), as draft #415. Every other Android branch is merged, signing out, deleting the account and the export (AND-016, #413) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists and Imports from M3.
+**Where it stopped:** `feat/android-capture` has capture (AND-034) and the AI sharing question in place (AND-015), as draft #416. Every other Android branch is merged, the first run (AND-014, #415) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports and Capture from M3.
 
-The first run is whole but for its alerts screen, which waits for push (AND-040): what a new account keeps, titles by kind or "Bring your history instead", favorites, related titles, AI sharing, then Home (`feature/firstrun` over `core/data/firstrun`). The import pages are another feature's, so the app puts them in (`FirstRunNavigation`).
+Capture is one more way to start an import: `Captures` and `CapturePictures` in `core/data/imports`, the composer and "Waiting for you" in `feature/home`, the review on the import's own page. The first run still lacks its alerts screen, which waits for push (AND-040).
 
 **Next, not blocked:**
 
-- [ ] AND-034, AND-035: capture, and approving plans. Capture is the first to need the AI sharing question asked in place (the rest of AND-015); `AiSharing` in `core/data/firstrun` holds the answer.
+- [ ] AND-035: approving agents' plans, in the same "Waiting for you" on Home.
+- [ ] The AI sharing switch (AND-093). The question promises it in Settings, and Android has none yet, so it comes before anyone outside the beta gets the app.
 - [ ] Home on a phone. Android has the layout the iPhone had before HOME-001 (2026-12-25). `BACKLOG.md` says Android's Home follows once the owner has used the new one on the iPhone, so ask them first.
 - [ ] Correct `PLAN.md` where the code has moved on: AND-030 describes the old Home; sports lacks tables, team and player pages and the match Live Activity; the push keys lack `sportEventId`; and Appendix B misses newer files.
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
@@ -29,7 +30,7 @@ The first run is whole but for its alerts screen, which waits for push (AND-040)
 - [ ] AND-013: an Apple Services ID.
 - [ ] Push in M4: a Firebase project.
 
-**The checklist today:** 204 rows. 100 are ticked because a test asserts them, 15 are built but unproven, and 89 are not built. The rows for Discover, Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
+**The checklist today:** 204 rows. 103 are ticked because a test asserts them, 15 are built but unproven, and 86 are not built. The rows for Discover, Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
 
 **Never done:** a real phone, signing in against production, and a side-by-side check with an iPhone.
 

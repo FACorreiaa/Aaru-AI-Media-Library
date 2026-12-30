@@ -14,6 +14,7 @@ import app.aaru.data.library.LibraryDatabase
 import app.aaru.data.library.ShelfWrites
 import app.aaru.data.library.SyncedShelf
 import app.aaru.data.lists.ListRepository
+import app.aaru.rules.Capture
 import app.aaru.rules.ImportSource
 import app.aaru.testing.ApiServerRule
 import java.util.UUID
@@ -93,6 +94,7 @@ class ImportRepositoryTest {
         ImportRepository(api, AaruClient.uploads(server.url, http), writes, shelf, ListRepository(api, writes), scope)
     }
     private val plans: ImportPlans by lazy { imports.Plans() }
+    private val captures: Captures by lazy { imports.Sending() }
     private val stremio: StremioLinks by lazy { imports.Stremio() }
 
     private val id = UUID.fromString("6A1A590A-8655-4E9D-9619-F8459BC27561")
@@ -100,6 +102,7 @@ class ImportRepositoryTest {
     private val planned = file("import-planned")
     private val applied = file("import-applied")
     private val path = "/v1/imports/$id"
+    private val fresh by lazy { applied.replace("$id".uppercase(), "${UUID(0, 9)}").replace("succeeded", "queued") }
 
     private fun file(name: String) = checkNotNull(javaClass.getResource("/$name.json")).readText()
 
@@ -160,7 +163,6 @@ class ImportRepositoryTest {
     @Test
     fun `each file goes under its own source and type, and is first in the list`() = test {
         imports.refresh()
-        val fresh = applied.replace("$id".uppercase(), "${UUID(0, 9)}").replace("succeeded", "queued")
         answers["POST /v1/imports/csv"] = json(fresh, code = 202)
         val sent = listOf(ImportSource.AnyCsv, ImportSource.MyAnimeList, ImportSource.Spotify).map {
             imports.start(ImportStart.Export(it, ImportFile("a b.csv", "Title".toByteArray())))
@@ -197,6 +199,39 @@ class ImportRepositoryTest {
         assertEquals("""{"url":"https://example.com/a.ics"}""", asked[3].second)
         assertEquals("cat" to "Severance\n", asked[4])
         assertEquals(6, asked.map { it.first }.toSet().size)
+        assertNull("nothing began", jobs())
+    }
+
+    @Test
+    fun `a capture sends its text, its link or its pictures`() = test {
+        imports.refresh()
+        fun sent() = answers.last("POST /v1/imports/capture")
+        answers["POST /v1/imports/capture"] = json(fresh, code = 202)
+        captures.send(Capture.Text("Dune \"part two\""))
+        assertEquals("""{"text":"Dune \"part two\""}""", sent().body?.utf8())
+        captures.send(Capture.Link("https://anilist.co/manga/30002"))
+        assertEquals("""{"url":"https://anilist.co/manga/30002"}""", sent().body?.utf8())
+        captures.send(Capture.Pictures(listOf("one".toByteArray())))
+        assertEquals("image/jpeg" to "one", sent().run { headers["Content-Type"] to body?.utf8() })
+        val answer = captures.send(Capture.Pictures(listOf("one".toByteArray(), "two".toByteArray())))
+        assertEquals(CallResult.Done(CaptureAnswer.Started(checkNotNull(jobs()).first())), answer)
+        val form = sent()
+        assertTrue(form.headers["Content-Type"].orEmpty().startsWith("multipart/form-data; boundary="))
+        val parts = form.body?.utf8().orEmpty()
+        assertEquals(
+            2,
+            Regex("""name="image"; filename="capture.jpg"\r\nContent-Type: image/jpeg""").findAll(parts).count()
+        )
+        assertTrue(parts.indexOf("one") in 0 until parts.indexOf("two"))
+        assertEquals("one import, however often it came", 4, jobs()?.size)
+    }
+
+    @Test
+    fun `a capture refused for want of a yes to AI says so, and any other refusal in the server's words`() = test {
+        answers["POST /v1/imports/capture"] = json("""{"code":"ai_sharing_required","message":"Allow it."}""", 403)
+        assertEquals(CallResult.Done(CaptureAnswer.SharingNeeded), captures.send(Capture.Text("Dune")))
+        answers["POST /v1/imports/capture"] = json("""{"code":"capture_fair_use","message":"That's 30."}""", 429)
+        assertEquals(CallResult.Refused("That's 30."), captures.send(Capture.Text("Dune")))
         assertNull("nothing began", jobs())
     }
 
