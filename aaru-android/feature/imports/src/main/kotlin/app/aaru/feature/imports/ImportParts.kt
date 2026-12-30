@@ -52,6 +52,7 @@ internal fun ImportPage(
     toasts: SnackbarHostState,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    end: @Composable () -> Unit = {},
     content: @Composable BoxScope.() -> Unit
 ) = Scaffold(
     modifier.imePadding(),
@@ -71,6 +72,7 @@ internal fun ImportPage(
                     Icon(painterResource(Design.drawable.ic_back), stringResource(Design.string.back))
                 }
             },
+            actions = { end() },
             windowInsets = WindowInsets.statusBars,
             colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = AaruTheme.colors.paper)
         )

@@ -27,7 +27,10 @@ appId: ${APP_ID}
 - inputText: "424242"
 - tapOn: "Sign in"
 - runFlow: parts/to-home.yaml
-- tapOn: "Discover"
+# Home has a heading of the same name.
+- tapOn:
+    text: "Discover"
+    rightOf: "Home"
 - assertVisible:
     selected: true
     containsDescendants:

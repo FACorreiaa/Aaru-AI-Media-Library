@@ -27,7 +27,7 @@ internal fun RelatedScreen(state: FirstRunState, wide: Boolean, on: FirstRunCall
             } else {
                 stringResource(R.string.first_continue_with, numeral(state.chosen.size))
             }
-            MainButton(buttonWords(state.problem, says), on.onNext, working = state.busy)
+            MainButton(buttonWords(state.problem, says), on.moves.onNext, working = state.busy)
         }
     ) {
         state.relatedGroups.forEachIndexed { index, group ->

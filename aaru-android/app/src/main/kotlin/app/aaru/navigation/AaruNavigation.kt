@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -30,15 +31,7 @@ fun AaruNavigation(modifier: Modifier = Modifier) {
             entries = rememberEntries(stack) {
                 entryProvider {
                     entry<Tabs> { AaruShell(onSearch = { stack.open(it) }) }
-                    entry<Search> { search ->
-                        SearchRoute(
-                            onClose = { stack.close() },
-                            onOpen = { hit, item ->
-                                stack.open(if (item == null) CatalogTitle(hit) else TitlePage(item.toString()))
-                            },
-                            purpose = remember(search) { search.purpose }
-                        )
-                    }
+                    search(stack)
                     pages(stack, onRemoved, Modifier.safeDrawingPadding())
                 }
             },
@@ -51,6 +44,14 @@ fun AaruNavigation(modifier: Modifier = Modifier) {
                 .safeDrawingPadding()
         )
     }
+}
+
+internal fun EntryProviderScope<NavKey>.search(stack: NavBackStack<NavKey>) = entry<Search> { search ->
+    SearchRoute(
+        onClose = { stack.close() },
+        onOpen = { hit, item -> stack.open(if (item == null) CatalogTitle(hit) else TitlePage(item.toString())) },
+        purpose = remember(search) { search.purpose }
+    )
 }
 
 /** A stack's screens, each keeping its own state and view models for as long as it is on the stack. */

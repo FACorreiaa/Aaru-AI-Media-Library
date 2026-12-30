@@ -2,6 +2,7 @@ package app.aaru.feature.firstrun
 
 import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.DiscoverRow
+import app.aaru.api.generated.models.ImportJob
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.OnboardingRelatedItem
 import app.aaru.data.CallResult
@@ -9,6 +10,7 @@ import app.aaru.data.firstrun.MOST_FAVORITES
 import app.aaru.rules.LibraryIndex
 import app.aaru.rules.Onboarding
 import app.aaru.rules.Onboarding.Kind
+import app.aaru.rules.Onboarding.Path
 import app.aaru.rules.Onboarding.Step
 import app.aaru.rules.key
 import java.util.UUID
@@ -68,6 +70,9 @@ internal data class RelatedGroup(val from: String, val hits: List<CatalogHit>)
  *
  * @property forward which way the last move went.
  * @property asksSharing fixed when the flow starts, so the question keeps its place once it is answered.
+ * @property path picking, or bringing a history in its place, from which [brought] is what landed.
+ * @property imports the account's, newest first.
+ * @property opening the import the history path starts at, or null for all of them.
  * @property picks in the order of their first tap.
  * @property unknown picks the catalog could not find, by key: a second Continue goes on without them.
  * @property related null until it is known what there is.
@@ -80,6 +85,10 @@ internal data class FirstRunState(
     val screen: Screen = Screen.Of(Step.Kinds),
     val forward: Boolean = true,
     val asksSharing: Boolean = false,
+    val path: Path = Path.Picks,
+    val imports: List<ImportJob> = emptyList(),
+    val opening: UUID? = null,
+    val brought: Brought = Brought(),
     val kinds: Set<Kind> = emptySet(),
     val picks: List<Pick> = emptyList(),
     val unknown: Set<String> = emptySet(),
@@ -100,16 +109,20 @@ internal data class FirstRunState(
         get() {
             val steps = Onboarding.steps(
                 kinds = kinds,
-                picks = counted.map { Onboarding.Pick(it.kind, it.status) },
+                picks = when (path) {
+                    Path.Picks -> counted.map { Onboarding.Pick(it.kind, it.status) }
+                    Path.History -> brought.picks
+                },
                 hasRelated = !related.isNullOrEmpty(),
-                pushSupported = false
+                pushSupported = false,
+                path = path
             ).map(Screen::Of)
             return if (asksSharing) steps + Screen.AiSharing else steps
         }
 
-    val next: Screen? get() = screens.let { it.getOrNull(it.indexOf(screen) + 1) }
-
     val previous: Screen? get() = screens.let { it.getOrNull(it.indexOf(screen) - 1) }
+
+    fun after(from: Screen): Screen? = screens.let { it.getOrNull(it.indexOf(from) + 1) }
 
     val canGoBack: Boolean get() = previous != null
 
@@ -135,7 +148,10 @@ internal data class FirstRunState(
     /** What favorites are starred from, by kind. */
     val toStar: List<Pair<Kind, List<Pick>>>
         get() = Kind.entries.mapNotNull { kind ->
-            val finished = counted.filter { it.kind == kind && it.saved != null && it.status == LibraryStatus.finished }
+            val finished = when (path) {
+                Path.Picks -> counted.filter { it.saved != null && it.status == LibraryStatus.finished }
+                Path.History -> brought.favorites
+            }.filter { it.kind == kind }
             if (finished.isEmpty()) null else kind to finished
         }
 
@@ -155,6 +171,10 @@ internal data class FirstRunState(
 
 internal fun FirstRunState.toggled(kind: Kind): FirstRunState =
     copy(kinds = if (kind in kinds) kinds - kind else kinds + kind)
+
+/** Another path starts its favorites anew. */
+internal fun FirstRunState.onto(path: Path): FirstRunState =
+    if (path == this.path) this else copy(path = path, stars = emptyMap())
 
 /** A tap on a poster: on to the kind's next status. */
 internal fun FirstRunState.tapped(hit: CatalogHit, kind: Kind): FirstRunState =

@@ -6,6 +6,8 @@ import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.DiscoverRow
 import app.aaru.api.generated.models.DiscoverRowKind
 import app.aaru.api.generated.models.ExternalIds
+import app.aaru.api.generated.models.ImportJob
+import app.aaru.api.generated.models.ImportStats
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.MediaRef
@@ -22,6 +24,9 @@ import app.aaru.data.firstrun.FirstPicks
 import app.aaru.data.firstrun.FirstRun
 import app.aaru.data.firstrun.FirstRunStands
 import app.aaru.data.firstrun.Standing
+import app.aaru.data.imports.ImportStart
+import app.aaru.data.imports.Imports
+import app.aaru.data.imports.ImportsIndex
 import app.aaru.data.library.Library
 import app.aaru.data.library.MarkedWatched
 import app.aaru.data.library.NowWrite
@@ -66,6 +71,33 @@ internal fun entry(hit: CatalogHit, status: LibraryStatus = LibraryStatus.finish
         inBacklog = false,
         rating = rating?.let(::BigDecimal)
     )
+
+internal fun job(state: ImportJob.State, source: ImportJob.Source = ImportJob.Source.trakt, days: Long = 0) = ImportJob(
+    UUID.nameUUIDFromBytes("$state $source $days".toByteArray()),
+    source,
+    state,
+    ImportStats(0, 0, 0, 0),
+    added.plusDays(days),
+    added,
+    0,
+    0
+)
+
+/** What [index] holds is all there is: nothing here starts an import. */
+internal class FakeImports(vararg jobs: ImportJob) : Imports {
+    override val index = MutableStateFlow(ImportsIndex(jobs.toList()))
+    var refreshed = 0
+
+    override suspend fun refresh() {
+        refreshed++
+    }
+
+    override suspend fun watch() = error("not here")
+
+    override suspend fun settled(id: UUID) = error("not here")
+
+    override suspend fun start(start: ImportStart): CallResult<ImportJob> = error("not here")
+}
 
 internal class FakeFirstRun(sharing: AISharing.State? = AISharing.State.allowed) :
     FirstRun,

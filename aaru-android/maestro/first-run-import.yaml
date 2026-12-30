@@ -1,0 +1,61 @@
+# A new account brings a MyAnimeList export instead of picking: its plan is approved inside the first run,
+# and favorites come from it. It needs what first-run.yaml needs, and the file where the system's own page
+# for opening one, in English, finds it:
+#   adb push maestro/files/mangalist.xml /sdcard/Download/
+#   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/first-run-import.yaml   (the dev flavor)
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: parts/enter-code.yaml
+- extendedWaitUntil:
+    visible: "What do you keep\\?"
+    timeout: 30000
+- tapOn: "Bring your history instead"
+- assertVisible: "Skip import"
+# Back from the import's first page is the first run's own.
+- back
+- assertVisible: "What do you keep\\?"
+- tapOn: "Bring your history instead"
+- scrollUntilVisible:
+    element: "MyAnimeList.*"
+- tapOn: "MyAnimeList.*"
+- extendedWaitUntil:
+    visible: "mangalist.xml"
+    timeout: 15000
+- tapOn: "mangalist.xml"
+- extendedWaitUntil:
+    visible: "Approve and import"
+    timeout: 60000
+- assertVisible: "Your plan waits on Home. Nothing is added until you approve it."
+# Closed before the plan is approved, the first run says so when it starts again.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Your MyAnimeList import is ready to review"
+    timeout: 30000
+- tapOn: "Review import"
+- extendedWaitUntil:
+    visible: "Approve and import"
+    timeout: 30000
+- tapOn: "Approve and import"
+- extendedWaitUntil:
+    notVisible: "Your plan waits on Home. Nothing is added until you approve it."
+    timeout: 30000
+- assertNotVisible: "History"
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "From what you imported, highest rated first.*"
+    timeout: 30000
+- tapOn: "Death Note"
+- tapOn: "Continue \\(1\\)"
+- extendedWaitUntil:
+    visible: "Let Aaru use AI with your data\\?"
+    timeout: 30000
+- tapOn: "Allow"
+- extendedWaitUntil:
+    visible:
+      selected: true
+      containsDescendants:
+        - text: "Home"
+    timeout: 30000

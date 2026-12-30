@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import app.aaru.api.generated.models.ImportJob.State
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.MediaType
 import app.aaru.data.CallResult
@@ -37,7 +38,7 @@ class FirstRunScreenshotTest {
         compose.setContent {
             AaruTheme {
                 if (opened) {
-                    FirstRunScreen(state, FirstRunCallbacks()) { kind, wide ->
+                    FirstRunScreen(state, FirstRunCallbacks(), history = {}) { kind, wide ->
                         PickerScreen(kind, state, TextFieldState(), found, wide, FirstRunCallbacks())
                     }
                 }
@@ -97,6 +98,11 @@ class FirstRunScreenshotTest {
     @Test
     @Config(qualifiers = PHONE_DARK, fontScale = 2f)
     fun `kinds, dark, text at 200 percent`() = capture("first-kinds-dark-large-text", kinds)
+
+    @Test
+    @Config(qualifiers = PHONE_DARK)
+    fun `kinds with an import that waits, dark`() =
+        capture("first-kinds-import-dark", kinds.copy(imports = listOf(job(State.planned))))
 
     @Test
     @Config(qualifiers = TABLET)

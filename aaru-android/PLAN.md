@@ -38,6 +38,7 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | `maestro/sign-in.yaml`: signs in with a code against a local server, taps every tab, reopens the app | Done, by hand on an emulator |
 | `maestro/account.yaml`: signs out the other devices and this one, exports the library, deletes the account | Done, by hand on an emulator (2026-12-30) |
 | `maestro/first-run.yaml`: a new account picks a manga, stars it, declines AI sharing, reaches Home, and is not asked again | Done, by hand on an emulator (2026-12-30) |
+| `maestro/first-run-import.yaml`: a new account brings a MyAnimeList file, closes the app, approves the plan, stars from it, allows AI sharing | Done, by hand on an emulator (2026-12-30) |
 | Locked versions, checksums of every download, licences and known vulnerabilities recorded | Done |
 | R8 release build | Done, 1.8 MB unsigned |
 | `scripts/generate-tokens.mjs`: three Android outputs; `--check` covers them | Done |
@@ -149,6 +150,10 @@ Gradle's checksums; they are used by tests only.
 - **Regex `\w` differs by platform**: ASCII on the JVM, Unicode on Android. Spell the class out in
   shared code, as `SpokenText` does, or a test proves nothing about the phone.
 - **Screenshots** are drawn on the JVM by Robolectric at API 36, the newest it has an image for.
+- **Lint and a release build in one Gradle run** can fail in `lintAnalyzeBetaDebugUnitTest` with "No such file"
+  for a file under `generated/ksp/prodRelease`: lint reads what the release build is writing. Run
+  `:app:assembleProdRelease` on its own after lint, as CI does.
+- **A new module's pictures** are compared in CI only once `ci-android.yml` names the module.
 - **Blank pictures.** A picture of a page on which nothing moves came out blank at times, once for every
   picture of a class. The cause was not found. Two things together stopped it, 15 recordings out of 15:
   tests that take no picture leave `@GraphicsMode` out, and `StillPagesScreenshotTest` puts the page in after
@@ -320,7 +325,7 @@ Endpoints: `auth/apple`, `auth/google`, `auth/email/link`, `auth/email/verify`, 
 | AND-011 | Google sign-in through Credential Manager (id token + nonce to `auth/google`) | M | A Google account signs in on a device; hidden when no client id is configured, as on iOS |
 | AND-012 | Email code: request, type the 6 digits, verify. The app opens no link | S | Wrong and expired codes show the server's message. Done |
 | AND-013 | Sign in with Apple through a Custom Tab (S2) | M | An account made with Apple on iOS reaches its library on Android |
-| AND-014 | Launch gate and first run (ONB-001): kinds, picks with a status, favorites, related titles, AI sharing, alerts; Skip on every screen | L | A new account lands on Home with its picks journaled as `onboarding`; rules come from `core/rules` Onboarding. Built: kinds, pickers, favorites, related titles, AI sharing, Skip. Left: "Bring your history instead", and the alerts screen, which waits for push (AND-040) |
+| AND-014 | Launch gate and first run (ONB-001): kinds, picks with a status, favorites, related titles, AI sharing, alerts; Skip on every screen | L | A new account lands on Home with its picks journaled as `onboarding`; rules come from `core/rules` Onboarding. Built: kinds, pickers, favorites, related titles, AI sharing, Skip, and "Bring your history instead" with Import's own pages. Left: the alerts screen, which waits for push (AND-040) |
 | AND-015 | AI sharing ask and the 403 `ai_sharing_required` path used by every later AI feature | S | Declining leaves every AI entry point asking, never failing silently. Built: the question in the first run. Left: asking in place, which capture (AND-034) is the first to need |
 | AND-016 | Sign out, delete account with `reauth_required`, the export | S | Sign-out clears the token, Room and DataStore caches. Done but for a pass with TalkBack; once push is built (M4), signing out also forgets the device, as `AuthFlow.signOut` does |
 

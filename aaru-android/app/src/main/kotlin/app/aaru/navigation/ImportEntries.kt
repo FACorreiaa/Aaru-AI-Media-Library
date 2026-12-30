@@ -4,6 +4,7 @@ import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import app.aaru.feature.firstrun.HistoryPlace
 import app.aaru.feature.imports.CatRoute
 import app.aaru.feature.imports.ImportPlaces
 import app.aaru.feature.imports.ImportRoute
@@ -12,15 +13,21 @@ import app.aaru.feature.imports.ImportsRoute
 import app.aaru.feature.imports.StremioRoute
 import java.util.UUID
 
-/** Bringing a history in, over whichever tab it was opened from. */
-internal fun EntryProviderScope<NavKey>.imports(stack: NavBackStack<NavKey>, onSearch: (Search) -> Unit) {
+/** Bringing a history in, over whichever tab it was opened from, or in the first run, [within] which it stays. */
+internal fun EntryProviderScope<NavKey>.imports(
+    stack: NavBackStack<NavKey>,
+    onSearch: (Search) -> Unit,
+    within: HistoryPlace? = null
+) {
+    val end = within?.skip ?: {}
     entry<ImportsPage> {
-        val places = remember(stack) {
+        val places = remember(stack, within) {
             ImportsPlaces(
-                onBack = { stack.close() },
+                onBack = { if (within == null || stack.size > 1) stack.close() else within.onBack() },
                 onImport = { stack.openImport(it) },
                 onCat = { stack.open(CatPage) },
-                onStremio = { stack.open(StremioPage) }
+                onStremio = { stack.open(StremioPage) },
+                end = end
             )
         }
         ImportsRoute(places)
@@ -29,14 +36,16 @@ internal fun EntryProviderScope<NavKey>.imports(stack: NavBackStack<NavKey>, onS
     entry<CatPage> { page -> CatRoute({ stack.close() }, { stack.replace(page, ImportPage(it.toString())) }) }
     entry<StremioPage> { page -> StremioRoute({ stack.close() }, { stack.replace(page, ImportPage(it.toString())) }) }
     entry<ImportPage> { page ->
-        val places = remember(stack, page, onSearch) {
+        val places = remember(stack, page, onSearch, within) {
             ImportPlaces(
                 onBack = { stack.close() },
                 onFind = { row, kind ->
                     onSearch(Search(row = Search.Row(page.id, row.index, row.title, row.year, kind)))
                 },
-                onHistory = { stack.open(History) },
-                onList = { stack.open(ListPage(it.toString())) }
+                // In the first run it would open over an app that is not shown yet.
+                onHistory = if (within == null) ({ stack.open(History) }) else null,
+                onList = { stack.open(ListPage(it.toString())) },
+                end = end
             )
         }
         ImportRoute(remember(page) { UUID.fromString(page.id) }, places)

@@ -84,8 +84,10 @@ internal fun Decide(state: ImportState, job: ImportJob, on: ImportCallbacks, onD
             }
 
             else -> {
-                OutlineButton(stringResource(R.string.import_history), on.leads.onHistory)
-                Note(stringResource(R.string.import_history_note))
+                on.leads.onHistory?.let {
+                    OutlineButton(stringResource(R.string.import_history), it)
+                    Note(stringResource(R.string.import_history_note))
+                }
             }
         }
     }

@@ -68,7 +68,7 @@ internal fun PickerScreen(
             } else {
                 stringResource(kind.skip)
             }
-            MainButton(buttonWords(state.problem, says), on.onNext, working = state.busy)
+            MainButton(buttonWords(state.problem, says), on.moves.onNext, working = state.busy)
         }
     ) {
         whole("search") { FilterField(words, stringResource(kind.searchHint), margin) }

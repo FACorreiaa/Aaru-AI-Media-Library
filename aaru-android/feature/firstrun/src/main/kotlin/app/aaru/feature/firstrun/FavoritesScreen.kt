@@ -36,6 +36,7 @@ import app.aaru.design.SectionTitle
 import app.aaru.design.numeral
 import app.aaru.design.whole
 import app.aaru.rules.Onboarding.Kind
+import app.aaru.rules.Onboarding.Path
 
 /** The finished titles, to star up to ten of each kind (FAV-001). */
 @Composable
@@ -45,7 +46,7 @@ internal fun FavoritesScreen(
     on: FirstRunCallbacks,
     modifier: Modifier = Modifier
 ) = FirstRunPage(
-    head = PageHead(stringResource(R.string.first_favorites), stringResource(R.string.first_favorites_note)),
+    head = PageHead(stringResource(R.string.first_favorites), favoritesNote(state.path)),
     ways = state.ways(on),
     columns = GridCells.Adaptive(if (wide) 128.dp else 96.dp),
     modifier = modifier,
@@ -57,7 +58,7 @@ internal fun FavoritesScreen(
         } else {
             stringResource(R.string.first_favorites_skip)
         }
-        MainButton(buttonWords(state.problem, says), on.onNext, working = state.busy)
+        MainButton(buttonWords(state.problem, says), on.moves.onNext, working = state.busy)
     }
 ) {
     state.toStar.forEach { (kind, picks) ->
@@ -71,6 +72,11 @@ internal fun FavoritesScreen(
         }
     }
 }
+
+@Composable
+private fun favoritesNote(path: Path): String = stringResource(
+    if (path == Path.History) R.string.first_favorites_brought else R.string.first_favorites_note
+)
 
 @Composable
 private fun KindTitle(kind: Kind, starred: Int) = FlowRow(

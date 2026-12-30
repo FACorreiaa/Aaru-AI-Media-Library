@@ -65,7 +65,8 @@ public fun ImportsRoute(places: ImportsPlaces, modifier: Modifier = Modifier) {
                 )
             )
         },
-        modifier = modifier
+        modifier = modifier,
+        end = places.end
     )
 }
 

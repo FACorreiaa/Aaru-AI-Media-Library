@@ -21,7 +21,7 @@ import app.aaru.design.whole
 
 /**
  * "Let Aaru use AI with your data?" (PRV-002), before anything goes to the AI provider. The words are
- * `docs/privacy.md`'s, the same on every client. Both answers are the same size: neither is the quiet one.
+ * the same on every client. Both answers are the same size: neither is the quiet one.
  */
 @Composable
 internal fun AiSharingScreen(state: FirstRunState, on: FirstRunCallbacks, modifier: Modifier = Modifier) = FirstRunPage(

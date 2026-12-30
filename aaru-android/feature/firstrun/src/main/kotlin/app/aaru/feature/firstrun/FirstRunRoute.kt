@@ -19,33 +19,36 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aaru.rules.Onboarding.Kind
 import app.aaru.rules.Onboarding.Step
 
-/** A new account's first screens, once, in place of the app (ONB-001). It ends by saying so to `FirstRun`. */
+/**
+ * A new account's first screens, once, in place of the app (ONB-001). It ends by saying so to `FirstRun`. The
+ * import pages are another feature's, so the app puts them in as [history].
+ */
 @Composable
-public fun FirstRunRoute(modifier: Modifier = Modifier) {
+public fun FirstRunRoute(modifier: Modifier = Modifier, history: @Composable (HistoryPlace) -> Unit) {
     val model = hiltViewModel<FirstRunViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val on = remember(model) {
         FirstRunCallbacks(
             onChange = model::change,
-            onNext = model::next,
-            onBack = model::back,
-            onSkip = model::skip,
+            moves = Moves(model::next, model::back, model::skip),
             onRows = model::loadRows,
-            onAnswer = model::answer
+            onAnswer = model::answer,
+            onBring = model::bring
         )
     }
-    FirstRunScreen(state, on, modifier) { kind, wide -> Picker(kind, state, wide, on) }
+    FirstRunScreen(state, on, history, modifier) { kind, wide -> Picker(kind, state, wide, on) }
 }
 
 @Composable
 internal fun FirstRunScreen(
     state: FirstRunState,
     on: FirstRunCallbacks,
+    history: @Composable (HistoryPlace) -> Unit,
     modifier: Modifier = Modifier,
     picker: @Composable (Kind, Boolean) -> Unit
 ) {
     // While a screen saves, back waits like the buttons do.
-    BackHandler(enabled = state.canGoBack, onBack = on.onBack)
+    BackHandler(enabled = state.canGoBack, onBack = on.moves.onBack)
     BoxWithConstraints(modifier) {
         val wide = maxWidth >= WIDE
         // The screens come in from the side the flow moves to.
@@ -69,8 +72,10 @@ internal fun FirstRunScreen(
 
                     Step.Related -> RelatedScreen(state, wide, on)
 
-                    // The rules leave these out until they are built.
-                    Step.History, Step.Notifications -> Unit
+                    Step.History -> HistoryScreen(state, on, history)
+
+                    // The rules leave it out until there is push (AND-040).
+                    Step.Notifications -> Unit
                 }
             }
         }

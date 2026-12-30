@@ -72,9 +72,10 @@ internal fun ImportsScreen(
     state: ImportsState,
     toasts: SnackbarHostState,
     on: ImportsCallbacks,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    end: @Composable () -> Unit = {}
 ) {
-    ImportPage(stringResource(R.string.import_title), toasts, on.onBack, modifier) {
+    ImportPage(stringResource(R.string.import_title), toasts, on.onBack, modifier, end) {
         val list = rememberLazyListState()
         StaysAtStart(list, listOf(state.index.problem, state.underWay.firstOrNull()?.id))
         LazyColumn(

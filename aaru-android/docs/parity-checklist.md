@@ -50,7 +50,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 | ☑ | "What do you keep?", then one picker per kind; a tap goes through the statuses and holding lists them; Skip works on every screen and keeps what was saved | `KindsStep`, `PickerStep` | AND-014 | `FirstRunViewModelTest`: `each kind chosen gets a picker, which loads its rows once`, `a tap goes through the statuses, and off again`, `Skip ends the first run, and what was saved stays saved`; `FirstRunScreenTest`: `holding a poster lists the statuses, and takes it off`, `without a kind there is no way on but Skip` |
 | ☑ | Each screen's picks are saved as one action; a failed save keeps the picks and offers "Try again" | `OnboardingModel` | AND-014 | `FirstRunViewModelTest`: `a screen's picks are saved as one action, and nothing without picks`, `a failed save keeps the picks and stays, and is tried again`; `FirstRunScreenTest`: `picks that were not saved say why, and can be tried again` |
 | ☑ | Favorites, up to 10 per kind in the order tapped, then related titles | `FavoritesStep`, `RelatedStep` | AND-014 | `FirstRunViewModelTest`: `favorites are the finished picks, starred in the order of taps`, `a kind has ten stars`, `related titles are waited for, and planned as one action` |
-| ☐ | "Bring your history instead" imports inside the first run, which goes on while the import works | `HistoryStep` | AND-014 | not built |
+| ☑ | "Bring your history instead" imports inside the first run, which goes on while the import works | `HistoryStep` | AND-014 | `FirstRunViewModelTest`: `bringing a history takes the pickers' place, and favorites come from what landed`, `an import that has not landed leaves nothing to star`; `FirstRunScreenTest`: `the import's pages have the flow's own way on, and say what a plan waits for`, `an import begun before is named, with the way back to it`; `maestro/first-run-import.yaml` |
 | ☐ | Alerts are offered, with a sample, only when a show or anime is being watched | `NotificationsStep` | AND-014, AND-040 | not built (rule ported: `OnboardingTest`) |
 | ☐ | AI sharing is asked once in the first run, and in place when a feature needs it: Allow, Don't allow, Not now | `AISharingStep`, `AISharingAsk` | AND-015 | not built (all but the first run's question) |
 
@@ -320,6 +320,7 @@ On a wide window (iPad and Mac). Android shows these at every width, and their s
 | Difference | Decided in |
 |---|---|
 | The email code opens no link in the app | `PLAN.md` §8, AND-012 |
+| The first run has the still owl, not the 3D one | `PLAN.md` §8, AND-096 |
 | Search is a screen, not a sheet | `PLAN.md` §8, AND-022 |
 | The library grid draws what shows instead of adding 20 titles at a time | `PLAN.md` §8, AND-023 |
 | An episode that has not aired cannot be marked in the calendar; the iPhone's rows allow it, its episode sheet does not | `PLAN.md` §8, AND-031 |

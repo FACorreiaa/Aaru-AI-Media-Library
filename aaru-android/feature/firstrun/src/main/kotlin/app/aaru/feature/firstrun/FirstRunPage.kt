@@ -93,7 +93,6 @@ internal fun FirstRunPage(
 
 @Composable
 private fun Ways(ways: PageWays) {
-    val hint = stringResource(R.string.first_skip_hint)
     Row(
         Modifier
             .fillMaxWidth()
@@ -106,11 +105,15 @@ private fun Ways(ways: PageWays) {
             }
         }
         Spacer(Modifier.weight(1f))
-        TextButton(
-            ways.onSkip,
-            Modifier.semantics { onClick(hint, action = null) },
-            enabled = !ways.busy
-        ) { Text(stringResource(R.string.first_skip), style = MaterialTheme.typography.bodyLarge) }
+        SkipButton(ways.onSkip, enabled = !ways.busy)
+    }
+}
+
+@Composable
+internal fun SkipButton(onSkip: () -> Unit, enabled: Boolean) {
+    val hint = stringResource(R.string.first_skip_hint)
+    TextButton(onSkip, Modifier.semantics { onClick(hint, action = null) }, enabled = enabled) {
+        Text(stringResource(R.string.first_skip), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -134,7 +137,7 @@ private fun Head(head: PageHead, modifier: Modifier) =
     }
 
 @Composable
-private fun Foot(foot: @Composable ColumnScope.() -> Unit, modifier: Modifier = Modifier) =
+internal fun Foot(foot: @Composable ColumnScope.() -> Unit, modifier: Modifier = Modifier) =
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Column(
             Modifier

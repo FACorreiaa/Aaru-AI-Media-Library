@@ -1,6 +1,8 @@
 package app.aaru.feature.firstrun
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,10 +22,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import app.aaru.api.generated.models.ImportJob.State
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
 import app.aaru.rules.Onboarding.Kind
+import app.aaru.rules.Onboarding.Path
 import app.aaru.rules.Onboarding.Step
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -46,11 +50,10 @@ class FirstRunScreenTest {
         state = start
         val on = FirstRunCallbacks(
             onChange = { state = it(state) },
-            onNext = { did += "next" },
-            onBack = { did += "back" },
-            onSkip = { did += "skip" },
+            moves = Moves({ did += "next" }, { did += "back" }, { did += "skip" }),
             onRows = { did += "rows $it" },
-            onAnswer = { did += "answer $it" }
+            onAnswer = { did += "answer $it" },
+            onBring = { did += "bring ${it?.stands}" }
         )
         val browser = object : UriHandler {
             override fun openUri(uri: String) {
@@ -60,7 +63,12 @@ class FirstRunScreenTest {
         compose.setContent {
             CompositionLocalProvider(LocalUriHandler provides browser) {
                 AaruTheme {
-                    FirstRunScreen(state, on) { kind, wide ->
+                    FirstRunScreen(state, on, history = { place ->
+                        Column {
+                            Text("Sources")
+                            place.skip()
+                        }
+                    }) { kind, wide ->
                         PickerScreen(kind, state, TextFieldState(), found, wide, on)
                     }
                 }
@@ -190,5 +198,34 @@ class FirstRunScreenTest {
         tap("Allow")
         compose.onNodeWithText("Privacy policy").performScrollTo().performClick()
         assertEquals(listOf("answer false", "answer true", "https://aaruapp.com/privacy"), did)
+    }
+
+    @Test
+    fun `a history can be brought in place of picking`() {
+        open(FirstRunState())
+        tap("Bring your history instead")
+        assertEquals(listOf("bring null"), did)
+    }
+
+    @Test
+    fun `an import begun before is named, with the way back to it`() {
+        open(FirstRunState(imports = listOf(job(State.planned))))
+        compose.onNodeWithText("Your Trakt import is ready to review").assertExists()
+        compose.onNodeWithText("Nothing is in your library until you approve it.").assertExists()
+        tap("Review import")
+        assertEquals(listOf("bring Waiting"), did)
+    }
+
+    @Test
+    fun `the import's pages have the flow's own way on, and say what a plan waits for`() {
+        val history = FirstRunState(screen = Screen.Of(Step.History), path = Path.History)
+        open(history)
+        compose.onNodeWithText("Sources").assertExists()
+        tap("Skip import")
+        tap("Skip")
+        assertEquals(listOf("next", "skip"), did)
+        state = history.copy(imports = listOf(job(State.planned)))
+        compose.onNodeWithText("Your plan waits on Home. Nothing is added until you approve it.").assertExists()
+        compose.onNodeWithText("Continue").assertIsEnabled()
     }
 }

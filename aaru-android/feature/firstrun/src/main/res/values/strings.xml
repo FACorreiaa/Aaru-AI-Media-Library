@@ -9,6 +9,21 @@
     <string name="first_kinds_note">Pick what you watch, read and listen to. You can add the rest any time.</string>
     <string name="first_albums">Albums</string>
 
+    <string name="first_history">Bring your history instead</string>
+    <string name="first_history_from">From Trakt, Letterboxd, Goodreads, MyAnimeList and more</string>
+    <string name="first_history_skip">Skip import</string>
+    <string name="first_history_matching">Aaru keeps matching while you go on. The plan waits on Home, and nothing is added until you approve it.</string>
+    <string name="first_history_waiting">Your plan waits on Home. Nothing is added until you approve it.</string>
+    <string name="first_waiting">Your %1$s import is ready to review</string>
+    <string name="first_waiting_note">Nothing is in your library until you approve it.</string>
+    <string name="first_waiting_open">Review import</string>
+    <string name="first_matching">Aaru is matching your %1$s import</string>
+    <string name="first_matching_note">It goes on while you do something else.</string>
+    <string name="first_matching_open">See how far it is</string>
+    <string name="first_landed">Your %1$s import is in your library</string>
+    <string name="first_landed_note">Go on from there to finish setting up.</string>
+    <string name="first_landed_open">Continue setup</string>
+
     <string name="first_pick_film">Pick films you\'ve watched</string>
     <string name="first_pick_show">Pick shows you watch</string>
     <string name="first_pick_anime">Pick anime you watch</string>
@@ -39,6 +54,7 @@
 
     <string name="first_favorites">Your favorites</string>
     <string name="first_favorites_note">Star the ones you love most. They show on your profile, first starred first.</string>
+    <string name="first_favorites_brought">From what you imported, highest rated first. Star the ones you love most. They show on your profile, first starred first.</string>
     <string name="first_favorites_count">%1$d of %2$d</string>
     <string name="first_favorite_at">Favorite %1$d</string>
     <string name="first_favorites_skip">Skip favorites</string>

@@ -27,8 +27,11 @@ import app.aaru.design.AaruAlpha
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.MainButton
+import app.aaru.design.Muted
+import app.aaru.design.OutlineButton
 import app.aaru.design.R as Design
 import app.aaru.design.icon
+import app.aaru.design.whole
 import app.aaru.rules.Onboarding.Kind
 
 /** The first screen: what the user keeps, any number of kinds. */
@@ -41,14 +44,17 @@ internal fun KindsScreen(state: FirstRunState, wide: Boolean, on: FirstRunCallba
         tall = true,
         modifier = modifier,
         foot = {
+            OutlineButton(stringResource(R.string.first_history), { on.onBring(null) }, enabled = !state.busy)
+            Muted(stringResource(R.string.first_history_from))
             MainButton(
                 stringResource(R.string.first_continue),
-                on.onNext,
+                on.moves.onNext,
                 enabled = state.kinds.isNotEmpty(),
                 working = state.busy
             )
         }
     ) {
+        startedImport(state.imports)?.let { whole("import") { StartedCard(it) { on.onBring(it) } } }
         items(Kind.entries, key = { it.name }) { kind ->
             KindCard(kind, kind in state.kinds) { on.onChange { it.toggled(kind) } }
         }

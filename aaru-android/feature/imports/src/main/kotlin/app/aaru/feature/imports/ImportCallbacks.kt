@@ -27,4 +27,4 @@ internal class RowCallbacks(
 )
 
 /** Where a finished import leads. */
-internal class ImportLeads(val onHistory: () -> Unit = {}, val onList: (UUID) -> Unit = {})
+internal class ImportLeads(val onHistory: (() -> Unit)? = {}, val onList: (UUID) -> Unit = {})

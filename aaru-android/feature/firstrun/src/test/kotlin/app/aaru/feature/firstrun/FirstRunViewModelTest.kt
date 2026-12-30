@@ -2,8 +2,10 @@ package app.aaru.feature.firstrun
 
 import app.aaru.api.generated.models.AISharing
 import app.aaru.api.generated.models.CatalogHit
+import app.aaru.api.generated.models.ImportJob.State
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.data.CallResult
+import app.aaru.data.library.Shelf
 import app.aaru.rules.Onboarding.Kind
 import app.aaru.rules.Onboarding.Step
 import app.aaru.testing.MainDispatcherRule
@@ -24,7 +26,8 @@ class FirstRunViewModelTest {
     private var gate = FakeFirstRun()
     private val picks = FakePicks()
     private var library = FakeLibrary()
-    private val model by lazy { FirstRunViewModel(gate, gate, picks, library, main.dispatcher) }
+    private var imports = FakeImports()
+    private val model by lazy { FirstRunViewModel(gate, gate, picks, imports, library, main.dispatcher) }
     private val state get() = model.state.value
 
     private fun step(step: Step) = Screen.Of(step)
@@ -208,6 +211,23 @@ class FirstRunViewModelTest {
     }
 
     @Test
+    fun `a related title that was chosen is still there after going back to pick more`() {
+        picks.related = CallResult.Done(listOf(related(partTwo, dune), related(messiah, dune)))
+        picking(dune)
+        model.next()
+        model.next()
+        model.change { it.toggledRelated(messiah) }
+        repeat(2) { model.back() }
+        mark(arrival, Kind.Film)
+        model.next()
+        assertEquals("related 2", picks.asked.last { it.startsWith("related") })
+        model.next()
+        assertEquals(listOf(partTwo, messiah), state.relatedGroups.flatMap { it.hits })
+        model.next()
+        assertTrue("add Dune Messiah wishlist" in picks.asked)
+    }
+
+    @Test
     fun `without related titles there is no such screen, nor when they did not come`() {
         picks.related = CallResult.Offline
         picking(dune)
@@ -285,5 +305,68 @@ class FirstRunViewModelTest {
         model.back()
         choose(Kind.Film, Kind.Show)
         assertEquals(listOf(step(Step.Kinds), step(Step.Pick(Kind.Show))), state.screens)
+    }
+
+    @Test
+    fun `bringing a history takes the pickers' place, and favorites come from what landed`() {
+        choose(Kind.Film)
+        library.onSync = {
+            library.shelf.value = Shelf(listOf(entry(arrival, rating = "9"), entry(severance, LibraryStatus.wishlist)))
+        }
+        model.bring()
+        assertEquals(step(Step.History), state.screen)
+        assertNull(state.opening)
+        model.next()
+        assertEquals(step(Step.Favorites), state.screen)
+        assertEquals(
+            listOf(Kind.Film to listOf(arrival.title)),
+            state.toStar.map { (kind, of) ->
+                kind to
+                    of.map { it.hit.title }
+            }
+        )
+        model.change { it.starred(it.toStar.first().second.first()) }
+        model.next()
+        assertTrue("star Film 1" in picks.asked)
+        assertEquals(listOf("finished"), gate.finished)
+    }
+
+    @Test
+    fun `an import that has not landed leaves nothing to star`() {
+        imports = FakeImports(job(State.running))
+        model.bring()
+        assertEquals(ImportProgress.Matching, importProgress(state.imports))
+        model.next()
+        assertEquals(listOf("finished"), gate.finished)
+    }
+
+    @Test
+    fun `an import begun before is gone back to, and one that landed is gone on from`() {
+        val waiting = job(State.planned)
+        model.bring(StartedImport(waiting, StartedImport.Stands.Waiting))
+        assertEquals(step(Step.History), state.screen)
+        assertEquals(waiting.id, state.opening)
+        model.back()
+        library.shelf.value = Shelf(listOf(entry(dune)))
+        model.bring(StartedImport(job(State.succeeded), StartedImport.Stands.Landed))
+        assertEquals(step(Step.Favorites), state.screen)
+        model.back()
+        assertEquals(step(Step.History), state.screen)
+    }
+
+    @Test
+    fun `Continue on the first screen goes to the pickers again`() {
+        choose(Kind.Film)
+        model.bring()
+        model.back()
+        model.next()
+        assertEquals(step(Step.Pick(Kind.Film)), state.screen)
+    }
+
+    @Test
+    fun `the imports there are, are asked for once at the start`() {
+        imports = FakeImports(job(State.planned))
+        assertEquals(1, state.imports.size)
+        assertEquals(1, imports.refreshed)
     }
 }
