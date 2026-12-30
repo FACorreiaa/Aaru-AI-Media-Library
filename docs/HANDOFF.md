@@ -6,15 +6,17 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Android
 
-*Written 2026-12-30 on `feat/android-sign-out`, from `main` = `d18c50d1`.*
+*Written 2026-12-30 on `feat/android-first-run`, from `main` = `1a271bc7`.*
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** `feat/android-sign-out` has AND-016 whole: signing out, deleting the account and the export (draft #413); every other Android branch is merged. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists and Imports from M3.
+**Where it stopped:** `feat/android-first-run` is building the first run (AND-014) and its AI sharing question (AND-015). Every other Android branch is merged, signing out, deleting the account and the export (AND-016, #413) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists and Imports from M3.
+
+On that branch so far: `core/data/firstrun` finds out whether the account still has its first run to do, holds the AI sharing answer, and asks for rows, saves picks, finds related titles and stars favorites. No screen uses it yet: a new account still goes straight to the tabs.
 
 **Next, not blocked:**
 
-- [ ] AND-014, AND-015: the first run, and asking about AI sharing. A new account goes straight to the tabs today.
+- [ ] AND-014, AND-015, in this order: kinds, pickers, Skip and the end; favorites and related titles; AI sharing; "Bring your history instead". The alerts screen waits for push (AND-040), and asking about AI sharing in place waits for capture (AND-034), the first to need it.
 - [ ] AND-034, AND-035: capture, and approving plans.
 - [ ] Home on a phone. Android has the layout the iPhone had before HOME-001 (2026-12-25). `BACKLOG.md` says Android's Home follows once the owner has used the new one on the iPhone, so ask them first.
 - [ ] Correct `PLAN.md` where the code has moved on: AND-030 describes the old Home; first run lacks "Bring your history"; sports lacks tables, team and player pages and the match Live Activity; the push keys lack `sportEventId`; and Appendix B misses newer files.

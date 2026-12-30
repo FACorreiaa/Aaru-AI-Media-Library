@@ -8,29 +8,35 @@ import okhttp3.Response
 /**
  * Some answers take longer than OkHttp waits by itself. Imports are worked on in the background, but
  * not all of it: approving a large plan, matching what is left and reading a Stremio library are not.
- * Nor is gathering an account's export, or deleting it. The server gives up on a request after 30
- * seconds, so by then its answer has come.
+ * Nor is gathering an account's export, or deleting it, or finding a first run's titles. The server gives
+ * up on a request after 30 seconds, so by then its answer has come. A first run's picks alone have two
+ * minutes there: up to 60 titles are looked up at their catalog's pace.
  */
 internal object SlowRoutes : Interceptor {
     private const val WAIT_MILLIS = 45_000
+    private const val PICKS_WAIT_MILLIS = 130_000
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        return if (request.isSlow) {
-            chain
-                .withReadTimeout(WAIT_MILLIS, TimeUnit.MILLISECONDS)
-                .withWriteTimeout(WAIT_MILLIS, TimeUnit.MILLISECONDS)
-                .proceed(request)
-        } else {
-            chain.proceed(request)
-        }
+        val wait = request.wait ?: return chain.proceed(request)
+        return chain
+            .withReadTimeout(wait, TimeUnit.MILLISECONDS)
+            .withWriteTimeout(wait, TimeUnit.MILLISECONDS)
+            .proceed(request)
     }
 
-    private val Request.isSlow: Boolean
+    private val Request.wait: Int?
         get() {
             val path = url.encodedPath
-            return path.contains("/v1/imports") ||
-                path.endsWith("/v1/me/export") ||
-                (method == "DELETE" && path.endsWith("/v1/me"))
+            return when {
+                path.endsWith("/v1/onboarding/picks") -> PICKS_WAIT_MILLIS
+
+                path.contains("/v1/imports") ||
+                    path.contains("/v1/onboarding/") ||
+                    path.endsWith("/v1/me/export") ||
+                    (method == "DELETE" && path.endsWith("/v1/me")) -> WAIT_MILLIS
+
+                else -> null
+            }
         }
 }
