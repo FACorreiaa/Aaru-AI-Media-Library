@@ -1,7 +1,7 @@
 # Capture: text waits for the answer about AI sharing, becomes a plan that waits on Home, and is approved
 # there; a link needs no answer. It needs what sign-in.yaml needs, the internet for AniList, and a server
-# whose model names "Berserk" (1989) and one title nobody knows, whatever it is sent. A stand-in does:
-# ANTHROPIC_BASE_URL and any ANTHROPIC_API_KEY.
+# whose model names "Berserk" (1989) and one title nobody knows, whatever it is sent:
+# tools/stand-in-model.py says how.
 #   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/capture.yaml   (the dev flavor)
 appId: ${APP_ID}
 ---

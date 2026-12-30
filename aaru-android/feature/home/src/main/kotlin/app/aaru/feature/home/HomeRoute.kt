@@ -20,6 +20,7 @@ import app.aaru.shelf.SaidToasts
 @Composable
 public fun HomeRoute(places: HomePlaces, modifier: Modifier = Modifier) {
     val model = hiltViewModel<HomeViewModel>()
+    val capture = hiltViewModel<CaptureViewModel>()
     val listing = hiltViewModel<AddToListViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val toasts = remember { SnackbarHostState() }
@@ -42,7 +43,8 @@ public fun HomeRoute(places: HomePlaces, modifier: Modifier = Modifier) {
             )
         },
         modifier = modifier,
-        composer = { Capturing(onStarted = places.onImport) }
+        composer = { Capturing(capture) }
     )
+    CaptureLeads(capture, places.onImport)
     AddToListSheet(listing)
 }

@@ -45,7 +45,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
@@ -55,13 +54,22 @@ import app.aaru.shelf.AiSharingSheet
 import app.aaru.shelf.failureWords
 import java.util.UUID
 
-/** The composer with the system's photo picker, and the question about AI sharing when it is needed. */
+/**
+ * What a capture leads to: its review once it is taken, and before that the question about AI sharing when it is
+ * needed. Beside the page and not in it, so it also comes when the composer was scrolled away.
+ */
 @Composable
-internal fun Capturing(onStarted: (UUID) -> Unit, modifier: Modifier = Modifier) {
-    val model = hiltViewModel<CaptureViewModel>()
+internal fun CaptureLeads(model: CaptureViewModel, onStarted: (UUID) -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     val open by rememberUpdatedState(onStarted)
     LaunchedEffect(model) { model.started.collect { open(it) } }
+    state.asking?.let { AiSharingSheet(it, model::allow, model::notNow) }
+}
+
+/** The composer with the system's photo picker. */
+@Composable
+internal fun Capturing(model: CaptureViewModel, modifier: Modifier = Modifier) {
+    val state by model.state.collectAsStateWithLifecycle()
     // The picker for several takes two at least.
     val several = rememberLauncherForActivityResult(PickMultipleVisualMedia(maxOf(2, state.room)), model::add)
     val one = rememberLauncherForActivityResult(PickVisualMedia()) { model.add(listOfNotNull(it)) }
@@ -76,7 +84,6 @@ internal fun Capturing(onStarted: (UUID) -> Unit, modifier: Modifier = Modifier)
         ),
         modifier
     )
-    state.asking?.let { AiSharingSheet(it, model::allow, model::notNow) }
 }
 
 /** The Field's one composer: titles, a link or pictures, which become a plan to review. */

@@ -39,6 +39,7 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | `maestro/account.yaml`: signs out the other devices and this one, exports the library, deletes the account | Done, by hand on an emulator (2026-12-30) |
 | `maestro/first-run.yaml`: a new account picks a manga, stars it, declines AI sharing, reaches Home, and is not asked again | Done, by hand on an emulator (2026-12-30) |
 | `maestro/first-run-import.yaml`: a new account brings a MyAnimeList file, closes the app, approves the plan, stars from it, allows AI sharing | Done, by hand on an emulator (2026-12-30) |
+| `maestro/capture.yaml` and `capture-pictures.yaml`: text, a link and two pictures become plans, one is approved and one dropped, against `maestro/tools/stand-in-model.py` | Done, by hand on an emulator (2026-12-30) |
 | Locked versions, checksums of every download, licences and known vulnerabilities recorded | Done |
 | R8 release build | Done, 1.8 MB unsigned |
 | `scripts/generate-tokens.mjs`: three Android outputs; `--check` covers them | Done |
