@@ -395,7 +395,7 @@ Endpoints: `discover/*`, `concerts/*`, `sports/*`, titles' relations, tree, worl
 
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
-| AND-050 | Discover: Today rows, On air guide (country from the device language, per request), Seasons browser | L | Rows are the same for every user; nothing is called a recommendation. Built. Different from the iPhone: the kinds of a season are chips and only the season's name slides, not the grid. Left: "Ask Aaru" when the filter finds nothing (AND-062), and the credits leading to About (AND-093) |
+| AND-050 | Discover: Today rows, On air guide (country from the device language, per request), Seasons browser | L | Rows are the same for every user; nothing is called a recommendation. Built. Different from the iPhone: the kinds of a season are chips and only the season's name slides, not the grid; the filter does not page. Home starts reading Discover's rows but does not wait for them. Left: "Ask Aaru" when the filter finds nothing (AND-062), and the credits leading to About (AND-093) |
 | AND-051 | Books, Manga and Music pages: the kind's shelf plus its rows | M | `kindPageOnly` rows never show on Home |
 | AND-052 | Concerts: list and map, "Concerts near" city, a one-shot coarse location rounded to two decimals and never stored; tickets link out | M | Denying location still allows a typed city |
 | AND-053 | Listens: Recent and Top, music insights | S | |

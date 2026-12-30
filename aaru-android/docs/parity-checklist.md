@@ -327,7 +327,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 | The first run has the still owl, not the 3D one | `PLAN.md` §8, AND-096 |
 | Search is a screen, not a sheet | `PLAN.md` §8, AND-022 |
 | A season's kinds are chips, and only its name slides in, not the grid | `PLAN.md` §8, AND-050 |
-| The library grid draws what shows instead of adding 20 titles at a time | `PLAN.md` §8, AND-023 |
+| The library grid and Discover's filter draw what shows instead of adding 20 titles at a time | `PLAN.md` §8, AND-023 and AND-050 |
 | An episode that has not aired cannot be marked in the calendar; the iPhone's rows allow it, its episode sheet does not | `PLAN.md` §8, AND-031 |
 | Removing a title and changing a list lead to History instead of offering Undo, because the API names no action for them | `PLAN.md` §8, AND-024 and AND-032 |
 | History, Import, Account and Your data open from More until Settings is built | `PLAN.md` §8, AND-016, AND-026 and AND-033 |

@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 internal data class Known(
     val library: LibraryIndex = LibraryIndex(emptyList()),
     val pending: Set<UUID> = emptySet(),
-    val today: LocalDate = LocalDate.EPOCH
+    val today: LocalDate = LocalDate.ofEpochDay(0)
 ) {
     /** [row] is where the title stands, which its badge goes by. Null for a kind this version does not know. */
     fun card(hit: CatalogHit, row: String? = null): CatalogCard? =

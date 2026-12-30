@@ -35,6 +35,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -100,7 +101,13 @@ class HomeRepositoryTest {
 
         fun signOut() = feed.reset()
 
-        fun refresh(asked: Boolean = false) = also { runBlocking { home.refresh(asked) } }
+        /** Discover's rows too, which Home itself does not wait for. */
+        fun refresh(asked: Boolean = false) = also {
+            runBlocking {
+                home.refresh(asked)
+                feed.writer().askDiscover()
+            }
+        }
     }
 
     @Before
@@ -172,6 +179,21 @@ class HomeRepositoryTest {
         assertEquals(CallResult.Refused("Not now."), app.parts.problem)
         assertNotNull("still there", app.parts.upNext)
         assertNotNull(app.parts.discover)
+    }
+
+    @Test
+    fun `Home does not wait for Discover's rows, which are asked for once and come in later`() {
+        answers.by["/v1/discover"] =
+            answer("home-discover").newBuilder().headersDelay(1, TimeUnit.SECONDS).build()
+        val app = App()
+        runBlocking { app.home.refresh(asked = true) }
+        assertNotNull(app.parts.upNext)
+        assertFalse(app.parts.loading)
+        assertNull("still on their way", app.parts.discover)
+        runBlocking { app.home.refresh(asked = true) }
+        assertEquals("a second look at Home is not held up either", 2, answers.count("/v1/up-next"))
+        until("the rows") { app.parts.discover != null }
+        assertEquals(1, answers.count("/v1/discover"))
     }
 
     @Test
