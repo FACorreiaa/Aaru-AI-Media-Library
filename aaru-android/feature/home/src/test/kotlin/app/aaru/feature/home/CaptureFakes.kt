@@ -44,6 +44,8 @@ internal class FakeSharing(state: AISharing.State?) : AiSharing {
     var answer: CallResult<Unit> = CallResult.Done(Unit)
     val answers = mutableListOf<Boolean>()
 
+    override suspend fun look(): CallResult<Unit> = error("not from Home")
+
     override suspend fun answer(allowed: Boolean): CallResult<Unit> {
         answers += allowed
         if (answer is CallResult.Done) {

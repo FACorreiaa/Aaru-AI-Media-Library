@@ -29,6 +29,16 @@ import app.aaru.design.MainButton
 import app.aaru.design.OutlineButton
 import app.aaru.design.SectionTitle
 
+/** The question with everything it is about, for a page or a sheet that has no heading of its own. */
+@Composable
+public fun AiSharingDisclosure(modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(AaruSpace.medium)) {
+        SectionTitle(stringResource(R.string.sharing_title))
+        Text(stringResource(R.string.sharing_lead), color = AaruTheme.colors.muted)
+        AiSharingDetails()
+    }
+}
+
 /** What Aaru says before anything goes to its AI provider (PRV-002), under the question. The same on every client. */
 @Composable
 public fun AiSharingDetails(modifier: Modifier = Modifier) {
@@ -74,9 +84,7 @@ public fun AiSharingAsk(ask: SharingAsk, onAllow: () -> Unit, onNotNow: () -> Un
             .padding(bottom = AaruSpace.xxlarge),
         verticalArrangement = Arrangement.spacedBy(AaruSpace.medium)
     ) {
-        SectionTitle(stringResource(R.string.sharing_title))
-        Text(stringResource(R.string.sharing_lead), color = AaruTheme.colors.muted)
-        AiSharingDetails()
+        AiSharingDisclosure()
         ask.problem?.let {
             Text(
                 failureWords(it),

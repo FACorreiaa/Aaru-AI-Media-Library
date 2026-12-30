@@ -21,6 +21,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,6 +46,9 @@ internal class StandingRepository @Inject constructor(
     /** Which account this is about: what comes in for an earlier one is dropped. */
     private var session = 0
     private var asked = false
+
+    /** Moves when an answer to AI sharing leaves and when it is in, so a look from before says nothing of it. */
+    private var answers = 0
 
     /** The store is read and written in the order that was asked for, so a sign-out comes before the next check. */
     private val turns = Mutex()
@@ -94,10 +98,31 @@ internal class StandingRepository @Inject constructor(
         scope.launch { attempt { api.finishOnboarding(OnboardingFinish(skipped)) } }
     }
 
-    override suspend fun answer(allowed: Boolean): CallResult<Unit> {
-        val now = synchronized(lock) { session }
+    override suspend fun look(): CallResult<Unit> {
+        val (now, before) = synchronized(lock) { session to answers }
+        return call({ api.getMe() }) { answer ->
+            answer.body()?.let { me ->
+                synchronized(lock) { if (answers == before) keep(now) { it.copy(sharing = me.sharing) } }
+            }
+        }
+    }
+
+    /** Leaving the page right after the tap must not take the answer back, so it outlives the screen that gave it. */
+    override suspend fun answer(allowed: Boolean): CallResult<Unit> =
+        scope.async(start = CoroutineStart.UNDISPATCHED) { send(allowed) }.await()
+
+    private suspend fun send(allowed: Boolean): CallResult<Unit> {
+        val now = synchronized(lock) {
+            answers++
+            session
+        }
         return call({ api.setAISharing(AISharingUpdate(allowed)) }) { answer ->
-            answer.body()?.let { said -> keep(now) { it.copy(sharing = said.state) } }
+            answer.body()?.let { said ->
+                synchronized(lock) {
+                    answers++
+                    keep(now) { it.copy(sharing = said.state) }
+                }
+            }
         }
     }
 

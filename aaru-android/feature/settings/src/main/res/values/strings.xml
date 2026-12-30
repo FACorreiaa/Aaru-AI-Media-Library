@@ -5,7 +5,7 @@
     <string name="more_import_body">Bring your history from another app</string>
     <string name="more_history_body">What changed, with Undo</string>
 
-    <string name="more_data_body">Keep a copy of everything in Aaru</string>
+    <string name="more_data_body">Export, and AI data sharing</string>
     <string name="more_account_body">Sign out, or delete your account</string>
 
     <string name="account">Account</string>
@@ -36,6 +36,14 @@
     <string name="export_saved">Saved.</string>
     <string name="export_not_made">The export could not be made.</string>
     <string name="export_not_saved">The export was not saved. Try again.</string>
+
+    <string name="ai_sharing">AI data sharing</string>
+    <string name="ai_sharing_on">On</string>
+    <string name="ai_sharing_off">Off</string>
+    <string name="ai_sharing_body">Whether Aaru may send your data to Anthropic to answer the owl, capture and @aaru in groups.</string>
+    <string name="ai_sharing_off_body">Turning this off stops Aaru sending anything new to Anthropic. Chats you already had stay until you delete them.</string>
+    <string name="ai_sharing_not_read">Your answer could not be read.</string>
+    <string name="ai_sharing_not_saved">Your answer was not saved.</string>
 
     <string name="history_failed">History didn\'t load</string>
     <string name="history_empty_title">Nothing yet</string>

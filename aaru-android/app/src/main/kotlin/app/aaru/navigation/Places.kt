@@ -76,9 +76,13 @@ internal data object StremioPage : NavKey
 @Serializable
 internal data object History : NavKey
 
-/** The export of what Aaru holds. */
+/** The export of what Aaru holds, and the way to AI data sharing. */
 @Serializable
 internal data object YourDataPage : NavKey
+
+/** Whether Aaru may send the user's data to its AI provider. */
+@Serializable
+internal data object SharingPage : NavKey
 
 /** Signing out, and the way to delete the account. */
 @Serializable

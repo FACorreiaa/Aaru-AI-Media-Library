@@ -6,6 +6,7 @@ import app.aaru.api.generated.models.AISharing
 import app.aaru.data.CallResult
 import app.aaru.testing.ApiServerRule
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -14,10 +15,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
+import mockwebserver3.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -206,6 +211,61 @@ class StandingRepositoryTest {
         server.answer(500, """{"code":"internal","message":"Not now."}""")
         assertEquals(CallResult.Refused("Not now."), app.answer(allowed = true))
         assertNull(app.standing.value.sharing)
+    }
+
+    @Test
+    fun `another look brings an answer given elsewhere, and a failed one keeps the last`() = runBlocking {
+        val app = app()
+        me(""","aiSharing":{"state":"allowed"}""")
+        assertEquals(CallResult.Done(Unit), app.look())
+        assertEquals(AISharing.State.allowed, app.standing.value.sharing)
+        server.answer(500, """{"code":"internal","message":"Not now."}""")
+        assertEquals(CallResult.Refused("Not now."), app.look())
+        assertEquals(AISharing.State.allowed, app.standing.value.sharing)
+    }
+
+    @Test
+    fun `a look from before a no does not bring the yes back`() = runBlocking {
+        val app = app()
+        val gate = CountDownLatch(1)
+        server.server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val looks = request.method == "GET"
+                if (looks) gate.await(5, TimeUnit.SECONDS)
+                val sharing = """{"state":"${if (looks) "allowed" else "declined"}"}"""
+                val me = """{"userId":"438868CD-F89D-45E0-BA48-51E3CE9543DC","providers":[],"aiSharing":$sharing}"""
+                return MockResponse.Builder()
+                    .addHeader("Content-Type", "application/json")
+                    .body(if (looks) me else sharing)
+                    .build()
+            }
+        }
+        val look = launch(Dispatchers.Default) { app.look() }
+        assertEquals("GET /v1/me", asked())
+        app.answer(allowed = false)
+        gate.countDown()
+        look.join()
+        assertEquals(AISharing.State.declined, app.standing.value.sharing)
+    }
+
+    @Test
+    fun `an answer counts also when its screen was left before the server had it`() = runBlocking {
+        val app = app()
+        val gate = CountDownLatch(1)
+        server.server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                gate.await(5, TimeUnit.SECONDS)
+                return MockResponse.Builder()
+                    .addHeader("Content-Type", "application/json")
+                    .body("""{"state":"declined"}""")
+                    .build()
+            }
+        }
+        val screen = launch(Dispatchers.Default) { app.answer(allowed = false) }
+        assertEquals("PUT /v1/me/ai-sharing", asked())
+        screen.cancelAndJoin()
+        gate.countDown()
+        assertEquals(AISharing.State.declined, app.until { it.sharing != null }.sharing)
     }
 
     @Test

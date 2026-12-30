@@ -1355,7 +1355,7 @@ account or a stranger that has not happened yet.
 | AND-012 | Done | `EmailSignInViewModelTest`, `maestro/sign-in.yaml` | Checked on an emulator only, never on a phone |
 | AND-013 | Open | none | Needs an Apple Services ID (owner) and server item S2 |
 | AND-014 | Partial | #415; `feature/firstrun`, `maestro/first-run.yaml`, `first-run-import.yaml` | Left: the alerts screen, with push (AND-040) |
-| AND-015 | Built, unverified | #415, #416; `AiSharingSheet`, `CaptureViewModelTest` | The question says it can be changed in Settings, and Android has no such switch until AND-093. **Build that before anyone outside the beta gets the app** |
+| AND-015 | Built, unverified | #415, #416; `AiSharingSheet`, `CaptureViewModelTest`; the switch in Your data: `SharingScreen`, `maestro/ai-sharing.yaml` | Checked on an emulator only, never on a phone |
 | AND-016 | Built, unverified | #413; `feature/settings`, `maestro/account.yaml` | Left: a pass with TalkBack |
 | AND-020, AND-021, AND-022 | Built, unverified | `core/design`, `core/data/library`, `feature/search` | Checked on an emulator only, never on a phone. Left: "Ask Aaru" in search (M6) |
 | AND-023 | Partial | `feature/library` | Left: the baseline profile, and a scroll through 1,000+ items on a real phone |
@@ -1367,6 +1367,7 @@ account or a stranger that has not happened yet.
 | AND-034 | Built, unverified | #416; `Captures`, `CaptureComposer`, `maestro/capture.yaml`, `capture-pictures.yaml` | Checked on an emulator with a stand-in for the model. Left: a rotated camera photo and the real model's reading; `?kind=book` (AND-051); the "ready" alert (AND-040) |
 | AND-035 | Built, unverified | #417; `RequestRepository`, `RequestCard`, `RequestScreenTest`, `maestro/requests.yaml` | Checked on an emulator only, never on a phone. Left: the request a notification opens (AND-040), and the card in a chat reply (AND-062) |
 | AND-036 | Open | none | The closed beta. Needs AND-006 |
+| AND-093 | Partial | `SharingScreen`, `SharingViewModelTest`, `maestro/ai-sharing.yaml` | Only the AI data sharing switch is built (AND-016 has the export and the account). Left: every other settings page |
 | AND-040 and later | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
 
 ### P0 progress log (from 2026-10-09; merged in #1, deployed 2026-10-15)

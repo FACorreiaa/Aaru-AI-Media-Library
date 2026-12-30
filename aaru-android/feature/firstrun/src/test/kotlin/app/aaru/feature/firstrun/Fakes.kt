@@ -114,6 +114,8 @@ internal class FakeFirstRun(sharing: AISharing.State? = AISharing.State.allowed)
         finished += if (skipped) "skipped" else "finished"
     }
 
+    override suspend fun look(): CallResult<Unit> = error("not here")
+
     override suspend fun answer(allowed: Boolean): CallResult<Unit> {
         answers += allowed
         gate.await()
