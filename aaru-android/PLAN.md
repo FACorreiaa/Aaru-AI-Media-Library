@@ -42,7 +42,7 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | `maestro/first-run-import.yaml`: a new account brings a MyAnimeList file, closes the app, approves the plan, stars from it, allows AI sharing | Done, by hand on an emulator (2026-12-30) |
 | `maestro/capture.yaml` and `capture-pictures.yaml`: text, a link and two pictures become plans, one is approved and one dropped, against `maestro/tools/stand-in-model.py` | Done, by hand on an emulator (2026-12-30) |
 | `maestro/ai-sharing.yaml`: AI data sharing turned on and off in Your data, kept after the app was closed | Done, by hand on an emulator (2026-12-30) |
-| `maestro/watching.yaml`: a tick on Home and its Undo, a show marked watched, and the Watching page as rows, with titles put there by `maestro/tools/start-watching.py` | Written, not run yet |
+| `maestro/watching.yaml`: a tick on Home and its Undo, a show marked watched, and the Watching page as rows, with titles put there by `maestro/tools/start-watching.py` | Done, by hand on an emulator (2026-12-30) |
 | `maestro/requests.yaml`: an agent's requests are approved, taken back, refused and too late, made by `maestro/tools/ask-as-agent.py` | Done, by hand on an emulator (2026-12-30) |
 | Locked versions, checksums of every download, licences and known vulnerabilities recorded | Done |
 | R8 release build | Done, 1.8 MB unsigned |

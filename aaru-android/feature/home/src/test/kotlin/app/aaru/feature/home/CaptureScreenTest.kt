@@ -1,8 +1,18 @@
 package app.aaru.feature.home
 
+import android.view.View
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -14,6 +24,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import app.aaru.api.generated.models.ImportJob
 import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
@@ -52,6 +66,30 @@ class CaptureScreenTest {
         shown.value = CaptureState(sending = true)
         compose.onNodeWithContentDescription("Add a screenshot").assertIsNotEnabled()
         assertEquals(listOf("send"), did)
+    }
+
+    @Test
+    fun `the keyboard covers none of it, also once more lines are typed`() {
+        lateinit var window: View
+        compose.setContent {
+            window = LocalView.current
+            AaruTheme {
+                Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())) {
+                    Spacer(Modifier.height(600.dp))
+                    CaptureComposer(words, shown.value, on)
+                    Spacer(Modifier.height(600.dp))
+                }
+            }
+        }
+        compose.onNodeWithContentDescription("Capture").performClick()
+        compose.runOnIdle {
+            val keyboard = Insets.of(0, 0, 0, window.height * 2 / 5)
+            val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.ime(), keyboard).build()
+            ViewCompat.dispatchApplyWindowInsets(window, insets)
+        }
+        compose.onNodeWithText("Send").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Capture").performTextInput("Dune\nBerserk\nSeverance")
+        compose.onNodeWithText("Send").assertIsDisplayed()
     }
 
     @Test
