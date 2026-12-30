@@ -11,6 +11,8 @@ import androidx.compose.ui.test.performClick
 import app.aaru.api.generated.models.AISharing
 import app.aaru.api.generated.models.AgentPlan.Status
 import app.aaru.design.AaruTheme
+import app.aaru.shelf.CaptureLeads
+import app.aaru.shelf.CaptureViewModel
 import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Rule

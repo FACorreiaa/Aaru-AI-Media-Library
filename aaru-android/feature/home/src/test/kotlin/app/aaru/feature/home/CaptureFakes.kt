@@ -20,11 +20,13 @@ import kotlinx.coroutines.flow.update
 
 internal class FakeCaptures : Captures {
     val sent = mutableListOf<Capture>()
+    val books = mutableListOf<Boolean>()
     var answer: CallResult<CaptureAnswer> = CallResult.Done(CaptureAnswer.Started(capture()))
     var held: CompletableDeferred<Unit>? = null
 
-    override suspend fun send(capture: Capture): CallResult<CaptureAnswer> {
+    override suspend fun send(capture: Capture, booksOnly: Boolean): CallResult<CaptureAnswer> {
         sent += capture
+        books += booksOnly
         held?.await()
         return answer
     }

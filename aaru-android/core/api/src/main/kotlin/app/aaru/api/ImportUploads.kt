@@ -21,7 +21,10 @@ public interface ImportUploads {
     @POST("v1/imports/cat")
     public suspend fun cat(@Body shows: RequestBody): Response<ImportJob>
 
-    /** One JPEG as it is, or several as a form. Text and links go through the generated client. */
+    /**
+     * One JPEG as it is, or several as a form. Text and links go through the generated client. [kind] is a value
+     * of `KindCreateCaptureImport`.
+     */
     @POST("v1/imports/capture")
-    public suspend fun pictures(@Body pictures: RequestBody): Response<ImportJob>
+    public suspend fun pictures(@Body pictures: RequestBody, @Query("kind") kind: String? = null): Response<ImportJob>
 }

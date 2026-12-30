@@ -31,14 +31,15 @@ class DiscoverViewModelTest {
     private val library = FakeLibrary()
     private val clock = Clock.fixed(Instant.parse("2026-12-30T15:00:00Z"), zone)
 
-    private fun model() = DiscoverViewModel(discover, library, LibraryActions(library), clock, main.dispatcher)
+    private fun model() =
+        DiscoverViewModel(RowsReader(discover), Shelved(library, LibraryActions(library), clock), main.dispatcher)
 
     @Test
     fun `the rows are read once a visit, and again after a failure`() = runTest(main.dispatcher) {
         val model = model()
         discover.failure = CallResult.Offline
         model.open()
-        assertEquals(TodayState(null, loading = false, CallResult.Offline), model.today.first { !it.loading })
+        assertEquals(RowsState(null, loading = false, CallResult.Offline), model.today.first { !it.loading })
         discover.failure = null
         model.open()
         val came = model.today.first { it.rows != null && !it.loading }

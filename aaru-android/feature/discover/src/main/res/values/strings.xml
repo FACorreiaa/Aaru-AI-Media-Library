@@ -71,4 +71,14 @@
     <string name="season_unavailable_body">Try %1$s again in a few minutes.</string>
     <string name="season_empty_title">Nothing listed for %1$s yet</string>
     <string name="season_empty_body">Try another season or kind.</string>
+
+    <!-- Books, Manga and Music -->
+    <string name="kind_see_all">See all</string>
+    <string name="kind_nothing_music">No albums on your shelf yet. Add one from the rows below, or search.</string>
+    <string name="kind_nothing_manga">No manga on your shelf yet. Add one from the rows below, or search.</string>
+    <string name="kind_nothing_books">No books on your shelf yet. Add one from the rows below, or search.</string>
+    <string name="kind_nothing_books_import">No books on your shelf yet. Import a list above, or add one from the rows below.</string>
+    <string name="kind_import">Import books</string>
+    <string name="kind_goodreads">Have a Goodreads export? Import it</string>
+    <string name="kind_read_this_year">Read this year</string>
 </resources>

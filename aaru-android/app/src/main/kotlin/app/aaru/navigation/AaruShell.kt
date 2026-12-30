@@ -34,18 +34,20 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.design.AaruTheme
 import app.aaru.design.ToastHost
 import app.aaru.feature.calendar.CalendarPlaces
 import app.aaru.feature.calendar.CalendarRoute
 import app.aaru.feature.discover.DiscoverPlaces
 import app.aaru.feature.discover.DiscoverRoute
+import app.aaru.feature.discover.KindPlaces
+import app.aaru.feature.discover.KindRoute
 import app.aaru.feature.home.BeyondHome
 import app.aaru.feature.home.HomePlaces
 import app.aaru.feature.home.HomeRoute
 import app.aaru.feature.library.LibraryPlaces
 import app.aaru.feature.library.LibraryRoute
+import app.aaru.feature.library.LibraryView
 import app.aaru.feature.library.NowGroupRoute
 import app.aaru.feature.lists.ListPlaces
 import app.aaru.feature.lists.ListRoute
@@ -73,15 +75,15 @@ fun AaruShell(
     discover: @Composable (DiscoverPlaces) -> Unit = { DiscoverRoute(it) }
 ) {
     var selected by rememberSaveable { mutableStateOf(AppTab.Home) }
-    var asked by rememberSaveable { mutableStateOf<LibraryStatus?>(null) }
+    var asked by rememberAsked()
     val said = remember { SnackbarHostState() }
     val stacks = AppTab.entries.associateWith { tab -> key(tab) { rememberNavBackStack(TabStart(tab)) } }
     val onRemoved = rememberSaysRemoved(said) { stacks.getValue(selected).open(History) }
     val between = BetweenTabs(
         onSearch = onSearch,
         onRemoved = onRemoved,
-        onLibrary = { status ->
-            asked = status
+        onLibrary = { view ->
+            asked = view
             stacks.getValue(AppTab.Library).toStart()
             selected = AppTab.Library
         },
@@ -121,13 +123,13 @@ fun AaruShell(
     }
 }
 
-/** What a tab's screens reach outside their own tab. [asked] is the status Home wants the library opened on. */
+/** What a tab's screens reach outside their own tab. [asked] is what another tab wants the library opened on. */
 private class BetweenTabs(
     val onSearch: (Search) -> Unit,
     val onRemoved: (String) -> Unit,
-    val onLibrary: (LibraryStatus?) -> Unit,
+    val onLibrary: (LibraryView?) -> Unit,
     val onCalendar: () -> Unit,
-    val asked: () -> LibraryStatus?,
+    val asked: () -> LibraryView?,
     val onAsked: () -> Unit
 )
 
@@ -156,6 +158,7 @@ private fun screens(
 
             AppTab.More -> MoreScreen(
                 MorePlaces(
+                    onKind = { stack.open(KindPage(it)) },
                     onImport = { stack.open(ImportsPage) },
                     onHistory = { stack.open(History) },
                     onData = { stack.open(YourDataPage) },
@@ -188,6 +191,7 @@ private fun screens(
             onOpen = { stack.open(TitlePage(it.toString())) }
         )
     }
+    kindPages(stack, between)
     lists(stack, between.onSearch)
     imports(stack, between.onSearch)
     entry<AccountPage> { AccountRoute({ stack.close() }, onDelete = { stack.open(DeleteAccountPage) }) }
@@ -204,12 +208,27 @@ private fun homePlaces(stack: NavBackStack<NavKey>, between: BetweenTabs) = Home
     onList = { stack.openList(it) },
     onImport = { stack.openImport(it) },
     beyond = BeyondHome(
-        onLibrary = between.onLibrary,
+        onLibrary = { status -> between.onLibrary(status?.let { LibraryView(it) }) },
         onCalendar = between.onCalendar,
         onSearch = { between.onSearch(Search()) },
         onHistory = { stack.open(History) }
     )
 )
+
+private fun EntryProviderScope<NavKey>.kindPages(stack: NavBackStack<NavKey>, between: BetweenTabs) =
+    entry<KindPage> { (kind) ->
+        val places = remember(stack, between, kind) {
+            KindPlaces(
+                onBack = { stack.close() },
+                onOpen = { stack.open(TitlePage(it.toString())) },
+                onHit = { stack.open(CatalogTitle(it)) },
+                onSearch = { between.onSearch(Search()) },
+                onLibrary = { between.onLibrary(LibraryView(it, kind)) },
+                onImport = { stack.openImport(it) }
+            )
+        }
+        KindRoute(kind, places)
+    }
 
 internal fun EntryProviderScope<NavKey>.lists(stack: NavBackStack<NavKey>, onSearch: (Search) -> Unit) {
     entry<ListsPage> {

@@ -98,6 +98,19 @@
     <string name="sharing_allow">Allow</string>
     <string name="sharing_not_now">Not now</string>
 
+    <string name="capture_label">Capture</string>
+    <string name="capture_hint">Paste titles, a link or a screenshot</string>
+    <string name="capture_hint_pictures">Aaru reads the titles in the picture</string>
+    <string name="capture_note">Nothing is added until you approve what Aaru found.</string>
+    <string name="capture_pick">Add a screenshot</string>
+    <string name="capture_remove">Remove the picture</string>
+    <string name="capture_send">Send</string>
+    <string name="capture_too_long">That\'s long. Paste the text instead.</string>
+    <string name="capture_unreadable">Aaru could not open that picture.</string>
+    <string name="waiting_note">Nothing changes until you approve</string>
+    <string name="capture_hint_books">Paste a chat or list, or ask for books</string>
+    <string name="capture_hint_books_pictures">Aaru reads the books in the picture</string>
+    <string name="capture_note_books">A whole ChatGPT chat, screenshots, a photo of a list, or a request like “X-Men books in reading order”. Nothing is added until you approve.</string>
     <string name="capture_adds">Add %1$s</string>
     <plurals name="capture_picks">
         <item quantity="one">%1$s needs a pick</item>

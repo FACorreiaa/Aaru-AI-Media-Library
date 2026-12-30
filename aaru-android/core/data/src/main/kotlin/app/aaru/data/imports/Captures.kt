@@ -7,8 +7,11 @@ import app.aaru.rules.Capture
 
 /** Pasted text, a link or pictures, which the server makes an import of to review (AG-006). */
 public interface Captures {
-    /** It is under way when this returns, also when the screen that asked is gone. */
-    public suspend fun send(capture: Capture): CallResult<CaptureAnswer>
+    /**
+     * It is under way when this returns, also when the screen that asked is gone. With [booksOnly] the server
+     * reads books and nothing else (BOOK-001).
+     */
+    public suspend fun send(capture: Capture, booksOnly: Boolean = false): CallResult<CaptureAnswer>
 }
 
 public sealed interface CaptureAnswer {

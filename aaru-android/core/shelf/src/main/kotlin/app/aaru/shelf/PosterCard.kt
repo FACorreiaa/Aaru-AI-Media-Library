@@ -1,4 +1,4 @@
-package app.aaru.feature.library
+package app.aaru.shelf
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,13 +19,10 @@ import app.aaru.design.label
 import app.aaru.design.positionWords
 import app.aaru.rules.MediaKind
 import app.aaru.rules.position
-import app.aaru.shelf.ShelfTitle
-import app.aaru.shelf.TitleTaps
-import app.aaru.shelf.opens
 
 /** The grid's card: the poster, the title, and how far along it is, else its status. */
 @Composable
-internal fun PosterCard(title: ShelfTitle, taps: TitleTaps, modifier: Modifier = Modifier) {
+public fun PosterCard(title: ShelfTitle, taps: TitleTaps, modifier: Modifier = Modifier) {
     val (entry, kind) = title
     Column(
         modifier

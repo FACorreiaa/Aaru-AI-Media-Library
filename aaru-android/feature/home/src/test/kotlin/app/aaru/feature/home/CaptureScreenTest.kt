@@ -32,6 +32,10 @@ import app.aaru.api.generated.models.ImportJob
 import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
 import app.aaru.shelf.AiSharingAsk
+import app.aaru.shelf.CaptureCallbacks
+import app.aaru.shelf.CaptureComposer
+import app.aaru.shelf.CaptureProblem
+import app.aaru.shelf.CaptureState
 import app.aaru.shelf.SharingAsk
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -54,6 +58,13 @@ class CaptureScreenTest {
     private fun composer(state: CaptureState = CaptureState()) {
         shown.value = state
         compose.setContent { AaruTheme { CaptureComposer(words, shown.value, on) } }
+    }
+
+    @Test
+    fun `on the page of books it asks for books`() {
+        compose.setContent { AaruTheme { CaptureComposer(words, CaptureState(), on, booksOnly = true) } }
+        compose.onNodeWithText("Paste a chat or list, or ask for books").assertIsDisplayed()
+        compose.onNodeWithText("“X-Men books in reading order”", substring = true).assertIsDisplayed()
     }
 
     @Test

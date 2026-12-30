@@ -1,5 +1,7 @@
 package app.aaru.data.di
 
+import app.aaru.data.books.BooksYear
+import app.aaru.data.books.BooksYearRepository
 import app.aaru.data.imports.CapturePictures
 import app.aaru.data.imports.Captures
 import app.aaru.data.imports.ContentFiles
@@ -30,6 +32,9 @@ internal abstract class ImportBindings {
 
     @Binds
     abstract fun pictures(pictures: DecodedPictures): CapturePictures
+
+    @Binds
+    abstract fun booksYear(year: BooksYearRepository): BooksYear
 
     @Binds
     abstract fun trakt(trakt: TraktRepository): TraktAccount

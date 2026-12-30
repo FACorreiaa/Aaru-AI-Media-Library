@@ -227,6 +227,19 @@ class ImportRepositoryTest {
     }
 
     @Test
+    fun `a capture for books says so, whatever it sends`() = test {
+        answers["POST /v1/imports/capture"] = json(fresh, code = 202)
+        val picture = "one".toByteArray()
+        listOf(Capture.Text("Dune"), Capture.Pictures(listOf(picture)), Capture.Pictures(listOf(picture, picture)))
+            .forEach {
+                captures.send(it, booksOnly = true)
+                assertEquals("kind=book", answers.last("POST /v1/imports/capture").url.query)
+                captures.send(it)
+                assertNull(answers.last("POST /v1/imports/capture").url.query)
+            }
+    }
+
+    @Test
     fun `a capture refused for want of a yes to AI says so, and any other refusal in the server's words`() = test {
         answers["POST /v1/imports/capture"] = json("""{"code":"ai_sharing_required","message":"Allow it."}""", 403)
         assertEquals(CallResult.Done(CaptureAnswer.SharingNeeded), captures.send(Capture.Text("Dune")))

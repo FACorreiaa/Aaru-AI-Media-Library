@@ -3,11 +3,16 @@ package app.aaru.feature.discover
 import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.DiscoverOnAir
 import app.aaru.api.generated.models.DiscoverRow
+import app.aaru.api.generated.models.ImportJob
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.SeasonPage
 import app.aaru.data.CallResult
+import app.aaru.data.books.BooksYear
 import app.aaru.data.discover.Discover
+import app.aaru.data.imports.ImportStart
+import app.aaru.data.imports.Imports
+import app.aaru.data.imports.ImportsIndex
 import app.aaru.data.library.Library
 import app.aaru.data.library.NowWrite
 import app.aaru.data.library.Shelf
@@ -23,6 +28,7 @@ internal class FakeDiscover : Discover {
     override val rows = MutableStateFlow<List<DiscoverRow>?>(null)
     val asked = mutableListOf<String>()
     var gate = CompletableDeferred(Unit)
+    var sent = app.aaru.feature.discover.rows
     var failure: CallResult.Failure? = null
     var pages: (Int) -> SeasonPage = { page(frieren, number = it) }
 
@@ -32,7 +38,7 @@ internal class FakeDiscover : Discover {
         return failure ?: CallResult.Done(value())
     }
 
-    override suspend fun refresh(): CallResult<Unit> = read("rows") { rows.value = app.aaru.feature.discover.rows }
+    override suspend fun refresh(): CallResult<Unit> = read("rows") { rows.value = sent }
 
     override suspend fun onAir(region: String?): CallResult<DiscoverOnAir> =
         read("on air in $region") { DiscoverOnAir(channels) }
@@ -63,4 +69,26 @@ internal class FakeLibrary : Library {
     override suspend fun remove(id: UUID) = error("not from Discover")
 
     override suspend fun watching() = error("not from Discover")
+}
+
+internal class FakeYear : BooksYear {
+    var answer: CallResult<Int> = CallResult.Done(7)
+    var asked = 0
+
+    override suspend fun read(): CallResult<Int> = answer.also { asked++ }
+}
+
+internal class FakeImports(vararg jobs: ImportJob) : Imports {
+    override val index = MutableStateFlow(ImportsIndex(jobs.toList()))
+    var reads = 0
+
+    override suspend fun refresh() {
+        reads++
+    }
+
+    override suspend fun watch() = refresh()
+
+    override suspend fun settled(id: UUID) = error("not from a kind's page")
+
+    override suspend fun start(start: ImportStart) = error("not from a kind's page")
 }

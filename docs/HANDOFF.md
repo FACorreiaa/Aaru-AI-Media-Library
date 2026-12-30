@@ -6,19 +6,19 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Android
 
-*Written 2026-12-30 on `feat/android-discover`, from `main` = `3cf61ba2`.*
+*Written 2026-12-30 on `feat/android-kind-pages`, from `main` = `865c9dda`.*
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** The Discover tab (AND-050) is on `feat/android-discover` (draft #420). It waits for the owner's OK to merge, once GitHub's `android check` has passed on its last commit. `maestro/discover.yaml` passed on an emulator with Android 10 and a small screen, with anime only, because the local server had no TMDB key: On air and the film and show rows have only been seen in tests. The parts are `Discover` in `core/data/discover`, the rules in `core/rules/Discover.kt`, the views in `feature/discover`, and `CatalogPoster` and `CardRow` in `core/shelf`, which Home uses too.
+**Where it stopped:** Books, Manga and Music (AND-051) are on `feat/android-kind-pages` (draft #421). It waits for the owner's OK to merge, once GitHub's `android check` has passed on its last commit. `maestro/kinds.yaml` and `capture.yaml` passed on an emulator with Android 10 and a small screen, with real rows from Open Library, AniList and ListenBrainz. The rules are in `core/rules/KindPage.kt`, the page is `KindScreen` in `feature/discover`, beside Discover because both show the server's rows (`RowsReader`, `CatalogRow`), and the capture composer moved from `feature/home` to `core/shelf` so that both pages have it.
 
 **Found on the way, in the server, not fixed:** Fall 2026 read "5,000 anime", which cannot be right. The server passes AniList's own total on as it comes (`internal/catalog/anilist_extra.go`), so every client would show it. Probably AniList caps its total there; nobody has checked. And right after a start, `/v1/discover` took over 20 seconds while ListenBrainz was not answering.
 
-Every other Android branch is merged, agents' requests (AND-035, #417), the AI data sharing switch (AND-093, #418) and the iPhone's Home on a phone (HOME-001, #419) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
+Every other Android branch is merged, agents' requests (AND-035, #417), the AI data sharing switch (AND-093, #418), the iPhone's Home on a phone (HOME-001, #419) and the Discover tab (AND-050, #420) with them. Discover's On air and its film and show rows have only been seen in tests: the local server had no TMDB key. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
 
 A phone's Home is `WatchingList` in `core/rules` (the order and what each row says), `WatchingRows.kt` in `feature/home`, and `GET /v1/library/watching`, which also brings the shelf level. `isPhoneWindow()` in `core/design` says what a phone is.
 
-Capture is one more way to start an import: `Captures` and `CapturePictures` in `core/data/imports`, the composer and "Waiting for you" in `feature/home`, the review on the import's own page. The first run still lacks its alerts screen, which waits for push (AND-040).
+Capture is one more way to start an import: `Captures` and `CapturePictures` in `core/data/imports`, the composer in `core/shelf`, "Waiting for you" in `feature/home`, the review on the import's own page. The first run still lacks its alerts screen, which waits for push (AND-040).
 
 **Next, not blocked:**
 

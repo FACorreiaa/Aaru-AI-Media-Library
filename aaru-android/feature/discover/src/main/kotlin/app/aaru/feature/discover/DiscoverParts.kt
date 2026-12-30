@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,11 +29,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.aaru.api.generated.models.DiscoverRow
 import app.aaru.data.CallResult
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
+import app.aaru.rules.key
+import app.aaru.shelf.CardRow
+import app.aaru.shelf.CardSizes
+import app.aaru.shelf.CatalogPoster
+import app.aaru.shelf.CatalogTaps
 
 @Composable
 internal fun sectionWords(section: DiscoverSection): String = stringResource(
@@ -114,3 +121,19 @@ internal fun posterWidth(window: Dp): Dp {
 
 private val WIDE = 760.dp
 private const val LARGEST = 1.5f
+
+/** One of the server's rows. [more] says what is where [onMore] leads. */
+@Composable
+internal fun CatalogRow(
+    row: DiscoverRow,
+    known: Known,
+    sizes: CardSizes,
+    taps: CatalogTaps,
+    more: String? = null,
+    onMore: () -> Unit = {}
+) {
+    val cards = remember(row, known) { row.items.distinctBy { it.key }.mapNotNull { known.card(it, row.id) } }
+    CardRow(row.title, cards, { it.hit.key }, note = row.note, more = more, onMore = onMore) {
+        CatalogPoster(it, taps, Modifier.width(sizes.poster))
+    }
+}

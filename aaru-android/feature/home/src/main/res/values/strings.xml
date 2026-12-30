@@ -39,17 +39,7 @@
         <item quantity="other">%1$d airing today</item>
     </plurals>
 
-    <string name="capture_label">Capture</string>
-    <string name="capture_hint">Paste titles, a link or a screenshot</string>
-    <string name="capture_hint_pictures">Aaru reads the titles in the picture</string>
-    <string name="capture_note">Nothing is added until you approve what Aaru found.</string>
-    <string name="capture_pick">Add a screenshot</string>
-    <string name="capture_remove">Remove the picture</string>
-    <string name="capture_send">Send</string>
-    <string name="capture_too_long">That\'s long. Paste the text instead.</string>
-    <string name="capture_unreadable">Aaru could not open that picture.</string>
     <string name="waiting_title">Waiting for you</string>
-    <string name="waiting_note">Nothing changes until you approve</string>
     <string name="request_asks">%1$s asks</string>
     <string name="request_note">%1$s · nothing changes until you approve</string>
     <string name="request_approve">Approve</string>

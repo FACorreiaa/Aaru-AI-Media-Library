@@ -1,5 +1,6 @@
 package app.aaru.feature.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +34,10 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
+import app.aaru.design.icon
+import app.aaru.design.label
+import app.aaru.rules.MediaKind
+import app.aaru.rules.pagedKinds
 
 /** The More tab: the way to what the bar has no room for. It grows as those pages are built. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +65,12 @@ public fun MoreScreen(places: MorePlaces, modifier: Modifier = Modifier) {
                 .fillMaxSize(),
             contentAlignment = Alignment.TopCenter
         ) {
-            Column(Modifier.widthIn(max = WIDEST)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).widthIn(max = WIDEST)) {
+                pagedKinds.forEach { kind ->
+                    Destination(kind.icon, stringResource(kind.label), stringResource(kind.body)) {
+                        places.onKind(kind)
+                    }
+                }
                 Destination(
                     R.drawable.ic_imported,
                     stringResource(R.string.more_import),
@@ -87,6 +99,14 @@ public fun MoreScreen(places: MorePlaces, modifier: Modifier = Modifier) {
         }
     }
 }
+
+@get:StringRes
+private val MediaKind.body: Int
+    get() = when (this) {
+        MediaKind.Manga -> R.string.more_manga_body
+        MediaKind.Music -> R.string.more_music_body
+        else -> R.string.more_books_body
+    }
 
 @Composable
 private fun Destination(icon: Int, name: String, body: String, onOpen: () -> Unit) {

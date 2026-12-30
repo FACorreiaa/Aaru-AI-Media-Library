@@ -37,7 +37,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 |---|---|---|---|---|
 | ☑ | Five tabs on a phone: Home, Discover, Library, Calendar, More | `MainTabs` | AND-004 | `maestro/sign-in.yaml` |
 | ☐ | Each tab keeps its own screens; tapping the open tab goes back to its first | `MainTabs`, `AppRouter` | AND-004 | built, unproven |
-| ☐ | More lists Groups, Books, Manga, Music, and Sports while the server has it | `MoreScreen` | AND-051, AND-054, AND-081 | not built |
+| ☐ | More lists Groups, Books, Manga, Music, and Sports while the server has it | `MoreScreen` | AND-051, AND-054, AND-081 | Books, Manga and Music are there (`maestro/kinds.yaml`); Groups and Sports are not built |
 | ☐ | A wide window has a sidebar that also holds Lists, Friends, Groups, Insights and Settings | `MainTabs` | AND-004 | not built (a rail with the five tabs) |
 | ☐ | The account button opens Settings from every tab | `NavigationHelpers` | AND-093 | not built |
 | ☐ | `aaru://` links open a title in a sheet, a Settings page, Groups or one channel | `AppRouter`, `GroupLink` | AND-070 | not built (only Trakt's return) |
@@ -248,7 +248,8 @@ On a tablet's window (iPad and Mac on the Apple side):
 | ☑ | On air: the week by channel, each show's next episode where the user is, and where else it streams in the device's country; holding one offers where to watch | `OnAirView` | AND-050 | `DiscoverScreenTest`: `a channel says how many it has, when each airs where the user is, and where else it streams`, `holding a show offers where to watch it`; `DiscoverViewModelTest`: `the guide is read once with the country, and keeps what it has` |
 | ☑ | Seasons: from 1970 to next year, by button and by swipe, for four kinds, with "Show more" | `SeasonBrowser` | AND-050 | `DiscoverScreenTest`: `a season says its months and how many it has, and steps by button and by swipe`; `DiscoverViewModelTest`: `the steps end where the server's seasons do`; `DiscoverTest`; `maestro/discover.yaml` |
 | ☐ | The filter finding nothing offers "Ask Aaru" beside Search | `DiscoverScreen` | AND-062 | not built |
-| ☐ | Books, Manga and Music pages: the shelf of that kind, then its rows; Books also has the Goodreads import and the year's figures | `KindScreen`, `KindShelf`, `BooksImport` | AND-051 | not built |
+| ☑ | Books, Manga and Music pages: the shelf of that kind, then its rows; Books also has the Goodreads import and the year's figures | `KindScreen`, `KindShelf`, `BooksImport` | AND-051 | `KindPageTest`; `BooksYearTest`; `KindViewModelTest`: `books have their shelf, this year's figures, what waits and the kind's rows`; `KindScreenTest`: `the shelf comes first, opens its titles, and leads to the library on its status`, `then come the kind's rows, to be added from, and whose they are`, `without a book the import box is on the page, and once there is one behind the plus`, `music has its albums and no import, and manga says when there is none`; `maestro/kinds.yaml` |
+| ☐ | The year's figures on Books open Insights | `BooksYearStrip` | AND-091 | not built |
 | ☐ | Concerts of the user's artists as a list or a map, near a typed city or the place of the moment, which is never kept; tickets open in the browser | `ConcertsView`, `ApproximateLocation` | AND-052 | not built |
 | ☐ | Listens: Recent by day, and Top 20 by artist, track or album over a chosen time | `Listening`, `MusicInsights` | AND-053 | not built |
 | ☐ | A World is a strip on a title's page and a map with a lane per kind; Worlds lists each with "5 of 11", adds the rest, and shares a card | `WorldScreen`, `WorldMap`, `WorldsView` | AND-057 | not built |

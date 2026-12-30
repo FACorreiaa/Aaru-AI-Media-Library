@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -30,13 +29,12 @@ import app.aaru.design.OwlMessage
 import app.aaru.rules.discoverMatches
 import app.aaru.rules.discoverProviders
 import app.aaru.rules.key
-import app.aaru.shelf.CardRow
 import app.aaru.shelf.CardSizes
 import app.aaru.shelf.CatalogPoster
 
 /** The server's rows of films, shows and anime. What is typed turns them into one grid of what matches (LIB-005). */
 @Composable
-internal fun Today(state: TodayState, known: Known, words: TextFieldState, on: DiscoverCallbacks) {
+internal fun Today(state: RowsState, known: Known, words: TextFieldState, on: DiscoverCallbacks) {
     val rows = state.rows.orEmpty()
     Refreshes(state.loading, on.today.onRefresh) {
         when {
@@ -89,20 +87,12 @@ private fun Rows(rows: List<DiscoverRow>, known: Known, on: DiscoverCallbacks) =
 /** A row with a view of its own leads there. */
 @Composable
 private fun DiscoverRowOf(row: DiscoverRow, known: Known, sizes: CardSizes, on: DiscoverCallbacks) {
-    val cards = remember(row, known) { row.items.distinctBy { it.key }.mapNotNull { known.card(it, row.id) } }
     val more = when (row.id) {
         "anime_season" -> R.string.today_all_seasons to on.today.onSeasons
         "tv_on_air" -> R.string.today_by_channel to { on.onSection(DiscoverSection.OnAir) }
         else -> null
     }
-    CardRow(
-        row.title,
-        cards,
-        { it.hit.key },
-        note = row.note,
-        more = more?.let { stringResource(it.first) },
-        onMore = more?.second ?: {}
-    ) { CatalogPoster(it, on.cards, Modifier.width(sizes.poster)) }
+    CatalogRow(row, known, sizes, on.cards, more?.let { stringResource(it.first) }, more?.second ?: {})
 }
 
 @Composable

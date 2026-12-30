@@ -1,5 +1,6 @@
 package app.aaru.feature.library
 
+import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
 import java.util.UUID
@@ -13,3 +14,6 @@ public class LibraryPlaces(
     public val onHistory: () -> Unit = {},
     public val onImport: () -> Unit = {}
 )
+
+/** The library narrowed to one [status], and to one [kind] or to none. */
+public data class LibraryView(public val status: LibraryStatus, public val kind: MediaKind? = null)

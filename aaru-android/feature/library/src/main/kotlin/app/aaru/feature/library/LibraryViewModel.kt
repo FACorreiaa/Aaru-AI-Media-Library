@@ -115,10 +115,10 @@ internal class LibraryViewModel @Inject constructor(
         filter.update { it.copy(status = status) }
     }
 
-    /** Everything with [status], whatever was chosen before. */
-    fun open(status: LibraryStatus) {
-        choose(kind = null)
-        choose(status)
+    /** All of [view], whatever was chosen before. */
+    fun open(view: LibraryView) {
+        choose(view.kind)
+        choose(view.status)
         type("")
     }
 

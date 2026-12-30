@@ -40,6 +40,10 @@ internal data class TabStart(val tab: AppTab) : NavKey
 @Serializable
 internal data class NowPage(val group: NowGroup, val kind: MediaKind?, val backlog: Boolean) : NavKey
 
+/** Books, Manga or Music, over the More tab. */
+@Serializable
+internal data class KindPage(val kind: MediaKind) : NavKey
+
 /** The page of a search result that is not in the library. [hit] is the `CatalogHit` as JSON, which survives the app. */
 @Serializable
 internal data class CatalogTitle(val hit: String) : NavKey {

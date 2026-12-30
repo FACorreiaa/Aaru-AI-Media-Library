@@ -20,6 +20,10 @@ import app.aaru.data.CallResult
 import app.aaru.data.home.HomeParts
 import app.aaru.design.AaruTheme
 import app.aaru.shelf.AiSharingAsk
+import app.aaru.shelf.CaptureCallbacks
+import app.aaru.shelf.CaptureComposer
+import app.aaru.shelf.CaptureProblem
+import app.aaru.shelf.CaptureState
 import app.aaru.shelf.SharingAsk
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.io.ByteArrayOutputStream
