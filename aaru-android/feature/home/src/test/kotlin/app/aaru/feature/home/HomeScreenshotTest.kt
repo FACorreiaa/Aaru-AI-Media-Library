@@ -40,9 +40,9 @@ class HomeScreenshotTest {
 
     private fun capture(
         name: String,
-        parts: HomeParts = everything,
+        parts: HomeParts = onPhone,
         to: String? = null,
-        library: List<LibraryEntry> = entries,
+        library: List<LibraryEntry> = phoneShelf,
         sides: Sides = Sides(listOf(friday, bookClub)),
         composer: CaptureState = CaptureState()
     ) {
@@ -61,31 +61,48 @@ class HomeScreenshotTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/home-$name.png")
     }
 
+    private fun wide(name: String, to: String? = null, sides: Sides = Sides(listOf(friday, bookClub))) =
+        capture(name, everything, to, entries, sides)
+
     /** All of it at once, taller than any phone. */
     @Test
-    @Config(qualifiers = "w411dp-h2900dp-notnight-420dpi")
+    @Config(qualifiers = "w411dp-h2000dp-notnight-420dpi")
     fun `phone, light, the whole page`() = capture(
         "phone-light",
         sides = Sides(listOf(friday, bookClub), ratings, listOf(found, capture(ImportJob.State.running)))
     )
 
     @Test
-    @Config(qualifiers = "w411dp-h2900dp-night-420dpi")
+    @Config(qualifiers = "w411dp-h1760dp-night-420dpi")
     fun `phone, dark, offline, the whole page`() =
-        capture("phone-dark-offline", everything.copy(problem = CallResult.Offline))
+        capture("phone-dark-offline", onPhone.copy(problem = CallResult.Offline))
 
     @Test
-    @Config(qualifiers = "w411dp-h4600dp-notnight-420dpi", fontScale = 2f)
+    @Config(qualifiers = "w411dp-h3000dp-notnight-420dpi", fontScale = 2f)
     fun `phone, text at 200 percent, the whole page`() =
         capture("phone-large-text", sides = Sides(listOf(friday, bookClub), waiting = listOf(found)))
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-notnight-mdpi")
-    fun `tablet, light`() = capture("tablet-light")
+    fun `tablet, light`() = wide("tablet-light")
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
-    fun `tablet, dark, further down`() = capture("tablet-dark-discover", to = "In theaters")
+    fun `tablet, dark, further down`() = wide("tablet-dark-discover", to = "In theaters")
+
+    @Test
+    @Config(qualifiers = "w900dp-h3300dp-notnight-mdpi")
+    fun `tablet, upright, the whole page`() =
+        wide("tablet-whole", sides = Sides(listOf(friday, bookClub), ratings, listOf(found)))
+
+    @Test
+    @Config(qualifiers = "w800dp-h4200dp-night-mdpi", fontScale = 2f)
+    fun `tablet, text at 200 percent, the whole page`() =
+        wide("tablet-large-text", sides = Sides(listOf(friday, bookClub), ratings))
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land-notnight-420dpi")
+    fun `a phone on its side is still a phone`() = capture("phone-sideways")
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-notnight-420dpi")

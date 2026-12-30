@@ -53,32 +53,18 @@ import app.aaru.rules.season
 
 /** The one thing to watch or read now, with why it is here and its next step, and one more under it (AG-005). */
 @Composable
-internal fun TonightCard(
-    tonight: TonightPicks,
-    state: HomeState,
-    isWide: Boolean,
-    on: HomeCallbacks,
-    modifier: Modifier = Modifier
-) {
+internal fun TonightCard(tonight: TonightPicks, state: HomeState, on: HomeCallbacks, modifier: Modifier = Modifier) {
     val pick = tonight.first
-    val art = @Composable { size: Modifier ->
-        Backdrop(
-            pick.title.backdropUrl ?: pick.title.posterUrl,
-            size.clickable(onClickLabel = stringResource(R.string.tonight_open)) { on.to.onOpen(pick.item) }
-        )
-    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(AaruSpace.medium)) {
         SectionTitle(stringResource(R.string.tonight_title))
-        if (isWide) {
-            Row(Modifier.fillMaxWidth().card(), verticalAlignment = Alignment.CenterVertically) {
-                art(Modifier.weight(1f))
-                Details(pick, state, on, Modifier.weight(1f).padding(AaruSpace.xxlarge))
-            }
-        } else {
-            Column(Modifier.fillMaxWidth().card()) {
-                art(Modifier)
-                Details(pick, state, on, Modifier.padding(AaruSpace.large))
-            }
+        Row(Modifier.fillMaxWidth().card(), verticalAlignment = Alignment.CenterVertically) {
+            Backdrop(
+                pick.title.backdropUrl ?: pick.title.posterUrl,
+                Modifier
+                    .weight(1f)
+                    .clickable(onClickLabel = stringResource(R.string.tonight_open)) { on.to.onOpen(pick.item) }
+            )
+            Details(pick, state, on, Modifier.weight(1f).padding(AaruSpace.xxlarge))
         }
         tonight.also?.let { Also(it, on) }
     }

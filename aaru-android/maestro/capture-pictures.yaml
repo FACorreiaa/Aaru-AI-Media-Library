@@ -8,9 +8,9 @@
 appId: ${APP_ID}
 ---
 - launchApp
-- extendedWaitUntil:
-    visible: "Add a screenshot"
-    timeout: 30000
+- runFlow: parts/to-home.yaml
+- scrollUntilVisible:
+    element: "Add a screenshot"
 - tapOn: "Add a screenshot"
 - extendedWaitUntil:
     visible: "Photo taken.*"

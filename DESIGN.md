@@ -690,9 +690,10 @@ Reading, Listening, Airing soon, and the composer last.
   watch, Unfinished and the counts (Library), the streak, the last 7 days and recaps (Insights),
   lists (Lists), the last import (Settings → Imports) and Discover's rows (Discover). A phone with nothing
   under way and nothing airing still gets Discover's rows, and a new account the welcome above them.
-- The Watching page opens as rows on an iPhone, as cards elsewhere, until the user picks.
+- The Watching page opens as rows on a phone, as cards elsewhere, until the user picks.
 
-iPad, Mac and web keep the layout above. Android's Home follows once the owner has used this one.
+iPad, Mac and web keep the layout above. Android follows this one on a phone, also on its side, and
+the layout above on a tablet (owner, 2026-12-30).
 
 ## 13a. Discover (pulled forward 2026-10-20)
 

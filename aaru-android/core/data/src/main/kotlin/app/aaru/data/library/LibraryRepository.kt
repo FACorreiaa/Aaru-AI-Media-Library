@@ -64,7 +64,12 @@ internal class LibraryRepository @Inject constructor(
         }
     }
 
-    override suspend fun watching(): CallResult<List<WatchingItem>> = call({ api.listWatching() }) { it.body()?.items }
+    override suspend fun watching(): CallResult<List<WatchingItem>> {
+        val shelf = synced.writer()
+        val answer = call({ api.listWatching() }) { it.body()?.items }
+        if (answer is CallResult.Done) shelf.refresh(answer.value.map { it.entry })
+        return answer
+    }
 }
 
 private suspend fun DefaultApi.send(id: UUID, step: NowWrite): Response<LibraryEntry> = when (step) {

@@ -46,7 +46,12 @@ public fun HomeRoute(places: HomePlaces, modifier: Modifier = Modifier) {
                     model.refresh()
                     requests.refresh()
                 },
-                marks = MarkCallbacks(model::tick, model::markSeason, model::setAside),
+                marks = MarkCallbacks(
+                    onTick = { model.tick(it) },
+                    onSeason = { model.tick(it, season = true) },
+                    model::setAside,
+                    model::markWatched
+                ),
                 onStep = model::step,
                 discover = DiscoverCallbacks({ model.add(it.hit, it.kind, it.status) }) { listing.open(Listable(it)) },
                 airing = AiringCallbacks(model::open, model::mark)

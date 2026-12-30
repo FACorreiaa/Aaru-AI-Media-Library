@@ -6,18 +6,20 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Android
 
-*Written 2026-12-30 on `feat/android-sharing-switch`, which starts from `feat/android-plans`, from `main` = `7ddccdc1`.*
+*Written 2026-12-30 on `feat/android-home-phone`, from `main` = `ec109e39`.*
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** `feat/android-plans` (draft #417) has agents' requests on Home (AND-035), under "Waiting for you". It is finished and checked on an emulator, and waits for the owner to merge it. `feat/android-sharing-switch` (draft #418) is stacked on it: the AI data sharing switch in More → Your data (AND-093), finished and checked on an emulator. Merge #417 first. Every other Android branch is merged, capture (AND-034, #416) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
+**Where it stopped:** `feat/android-home-phone` gives a phone the iPhone's Home (HOME-001; the owner said yes on 2026-12-30) (the draft's description says which checks ran). **Unfinished:** the whole local check has not passed on it yet, `maestro/watching.yaml` and the changed `capture.yaml`, `capture-pictures.yaml` have never been run, and the AI sharing text still says "Settings" where Android's page is More → Your data. Every other Android branch is merged, agents' requests (AND-035, #417) and the AI data sharing switch (AND-093, #418) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
+
+A phone's Home is `WatchingList` in `core/rules` (the order and what each row says), `WatchingRows.kt` in `feature/home`, and `GET /v1/library/watching`, which also brings the shelf level. `isPhoneWindow()` in `core/design` says what a phone is.
 
 Capture is one more way to start an import: `Captures` and `CapturePictures` in `core/data/imports`, the composer and "Waiting for you" in `feature/home`, the review on the import's own page. The first run still lacks its alerts screen, which waits for push (AND-040).
 
 **Next, not blocked:**
 
-- [ ] Home on a phone. Android has the layout the iPhone had before HOME-001 (2026-12-25). `BACKLOG.md` says Android's Home follows once the owner has used the new one on the iPhone, so ask them first.
-- [ ] Correct `PLAN.md` where the code has moved on: AND-030 describes the old Home; sports lacks tables, team and player pages and the match Live Activity; the push keys lack `sportEventId`; and Appendix B misses newer files.
+- [ ] The Discover tab (AND-050). It is only a name, and a phone's Home no longer shows Discover's rows once there is something to go on with, so until it is built a phone has no other way to them. The last 7 days have no page either until Insights (AND-091).
+- [ ] Correct `PLAN.md` where the code has moved on: sports lacks tables, team and player pages and the match Live Activity; the push keys lack `sportEventId`; and Appendix B misses newer files.
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
 
 **Blocked on the owner** (`PLAN.md` §10):
@@ -27,7 +29,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 - [ ] AND-013: an Apple Services ID.
 - [ ] Push in M4: a Firebase project.
 
-**The checklist today:** 205 rows. 106 are ticked because a test asserts them, 15 are built but unproven, and 84 are not built. The rows for Discover, Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
+**The checklist today:** 207 rows. 113 are ticked because a test asserts them, 15 are built but unproven, and 79 are not built. The rows for Discover, Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
 
 **Never done:** a real phone, signing in against production, and a side-by-side check with an iPhone.
 

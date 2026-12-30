@@ -2,6 +2,7 @@ package app.aaru.feature.home
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -14,13 +15,17 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import app.aaru.api.generated.models.EpisodeRef
+import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.data.home.HomeParts
+import app.aaru.data.library.NowWrite
 import app.aaru.design.AaruTheme
-import app.aaru.rules.NowGroup
 import java.util.UUID
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,7 +44,7 @@ class HomeScreenTest {
         to = HomePlaces(
             onOpen = { did += "open $it" },
             onHit = { did += "hit ${it.title}" },
-            onGroup = { did += "group $it" },
+            onGroup = { group, kind, backlog -> did += "group $group $kind $backlog" },
             onList = { did += "list $it" },
             onImport = { did += "import $it" },
             beyond = BeyondHome(
@@ -51,7 +56,8 @@ class HomeScreenTest {
         marks = MarkCallbacks(
             onTick = { did += "tick ${it.title.title}" },
             onSeason = { did += "season ${it.next.season}" },
-            onSetAside = { pick, verdict -> did += "aside ${pick.title.title} ${verdict.value}" }
+            onSetAside = { pick, verdict -> did += "aside ${pick.title.title} ${verdict.value}" },
+            onWatched = { did += "all of ${it.title.title}" }
         ),
         onStep = { item, step -> did += "${item.entry.title.title} $step" },
         discover = DiscoverCallbacks({ did += "add ${it.hit.title} ${it.status}" }) { did += "list ${it.title}" },
@@ -70,13 +76,21 @@ class HomeScreenTest {
         compose.setContent { AaruTheme { HomeScreen(shown.value, SnackbarHostState(), on) } }
     }
 
+    private val page get() = compose.onAllNodes(hasScrollToNodeAction()).onFirst()
+
     private fun scrollTo(text: String) {
-        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(text))
+        page.performScrollToNode(hasText(text))
+    }
+
+    /** From a row's heading, which may be all of it there is room for, to the row. */
+    private fun further() {
+        page.performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f, FURTHER) }
     }
 
     private fun tap(text: String) = compose.onNodeWithText(text).performClick()
 
     @Test
+    @Config(qualifiers = WIDE)
     fun `Tonight is marked, opened and set aside`() {
         show()
         compose.onNodeWithText("Thursday evening · 4 in progress · 1 airing today").assertIsDisplayed()
@@ -92,6 +106,7 @@ class HomeScreenTest {
     }
 
     @Test
+    @Config(qualifiers = WIDE)
     fun `a card on its way cannot be marked twice`() {
         show(state(pending = setOf(wire.libraryItemId, severance.libraryItemId)))
         compose.onNodeWithText("Mark S2 · E12 watched").assertIsNotEnabled()
@@ -100,6 +115,7 @@ class HomeScreenTest {
     }
 
     @Test
+    @Config(qualifiers = WIDE)
     fun `each row leads where it says`() {
         val many = upNext.copy(continueWatching = List(14) { bear.copy(libraryItemId = id("$it")) })
         show(state(everything.copy(upNext = many)))
@@ -111,21 +127,24 @@ class HomeScreenTest {
         scrollTo("Finished")
         tap("Finished")
         assertEquals(
-            listOf("group ${NowGroup.Watching}", "open ${id("Lost")}", "library ${LibraryStatus.finished}"),
+            listOf("group Watching null false", "open ${id("Lost")}", "library ${LibraryStatus.finished}"),
             did
         )
     }
 
     @Test
+    @Config(qualifiers = WIDE)
     fun `a list opens, and the row leads to all of them`() {
         show(homeState(everything, entries, emptySet(), now, sides = Sides(listOf(friday, bookClub))))
         scrollTo("What is out there, the same for everyone.")
         tap("Friday nights")
+        scrollTo("All lists")
         tap("All lists")
         assertEquals(listOf("list ${friday.id}", "list null"), did)
     }
 
     @Test
+    @Config(qualifiers = WIDE)
     fun `the last import opens, with how far it is`() {
         show(homeState(everything, entries, emptySet(), now, sides = Sides(lastImport = ratings)))
         scrollTo("Matching titles… 41%")
@@ -138,6 +157,7 @@ class HomeScreenTest {
         show()
         scrollTo("Airing soon")
         tap("See calendar")
+        further()
         tap("Slow Horses")
         shown.value = state().copy(opened = airings.first())
         compose.onNodeWithText("Not aired yet").assertIsNotEnabled()
@@ -147,6 +167,7 @@ class HomeScreenTest {
     }
 
     @Test
+    @Config(qualifiers = WIDE)
     fun `Discover opens what the library has, shows what it has not, and adds it`() {
         show(state(everything.copy(discover = listOf(inTheaters))))
         scrollTo("In theaters")
@@ -158,11 +179,13 @@ class HomeScreenTest {
     }
 
     @Test
+    @Config(qualifiers = WIDE)
     fun `a show just moved to the front is seen, not hidden before the row`() {
         val cards = List(5) { bear.copy(libraryItemId = id("$it"), title = bear.title.copy(title = "Show $it")) }
         val parts = everything.copy(upNext = upNext.copy(continueWatching = cards), tonight = null)
         show(state(parts.copy(airing = emptyList())))
         scrollTo("Show 1")
+        further()
         val back = parts.copy(
             airing = emptyList(),
             upNext = upNext.copy(
@@ -182,5 +205,90 @@ class HomeScreenTest {
         tap("Search")
         tap("Your library")
         assertEquals(listOf("search", "library null"), did)
+    }
+
+    private fun onPhone(library: List<LibraryEntry> = phoneShelf, pending: Set<UUID> = emptySet()) =
+        homeState(onPhone, library, pending, now, sides = Sides(listOf(friday), ratings))
+
+    @Test
+    fun `a phone opens on what is being watched, and leaves out what has its own page`() {
+        show(onPhone())
+        compose.onNodeWithText("Thursday evening · 1 airing today").assertIsDisplayed()
+        compose.onNodeWithText("TV shows").assertIsDisplayed()
+        compose.onNodeWithText("S1 · E8 · What’s for Dinner?").assertIsDisplayed()
+        compose.onNodeWithText("S2 · E3 airs Tuesday", substring = true).assertExists()
+        scrollTo("Anime")
+        compose.onNodeWithText("S2 · E3 airs Jan 10").assertExists()
+        scrollTo("Airing soon")
+        val elsewhere = listOf(
+            "Tonight",
+            "Continue watching",
+            "Start watching",
+            "Unfinished",
+            "Last 7 days",
+            "Your lists",
+            "Last import",
+            "Discover"
+        )
+        elsewhere.forEach { text ->
+            val found = runCatching { scrollTo(text) }
+            assertTrue("$text is not on a phone's Home", found.isFailure)
+        }
+    }
+
+    @Test
+    fun `a row opens its title, its check marks what is next, and holding marks all of it`() {
+        val rings = "The Lord of the Rings: The Rings of Power"
+        show(onPhone())
+        tap(rings)
+        compose.onNodeWithContentDescription("Mark $rings S1 · E3 watched").performClick()
+        compose.onNodeWithText("Severance").performTouchInput { longClick() }
+        tap("Mark show watched")
+        assertEquals(
+            listOf("open ${id(rings)}", "$rings ${NowWrite.Tick(EpisodeRef(1, 3))}", "all of Severance"),
+            did
+        )
+        compose.onNodeWithContentDescription("Mark Slow Horses", substring = true).assertDoesNotExist()
+        shown.value = onPhone(pending = setOf(id(rings)))
+        compose.onNodeWithContentDescription("Mark $rings S1 · E3 watched").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `the rest of a list and the backlog open on the Watching page`() {
+        show(onPhone())
+        compose.onNodeWithText("Dark").assertDoesNotExist()
+        compose.onNodeWithContentDescription("All TV shows").performClick()
+        scrollTo("Backlog · 1")
+        tap("Backlog · 1")
+        val film = phoneShelf.map { if (it.title.title == "The Bear") arrivalUnderWay else it }
+        shown.value = onPhone(film)
+        scrollTo("TV & films")
+        tap("See all")
+        compose.onNodeWithContentDescription("Mark Arrival watched").performClick()
+        assertEquals(
+            listOf(
+                "group Watching Show false",
+                "group Watching null true",
+                "group Watching null false",
+                "Arrival ${NowWrite.Finish}"
+            ),
+            did
+        )
+    }
+
+    @Test
+    fun `a phone with nothing to list shows what is out there, under the welcome`() {
+        val parts = HomeParts(upNext.copy(continueWatching = emptyList()), discover = listOf(inTheaters))
+        show(homeState(parts, emptyList(), emptySet(), now))
+        compose.onNodeWithText("What's next?").assertDoesNotExist()
+        scrollTo("In theaters")
+        shown.value = homeState(parts, listOf(untouched), emptySet(), now)
+        compose.onNodeWithText("Backlog · 1").assertExists()
+        compose.onNodeWithText("In theaters").assertDoesNotExist()
+    }
+
+    private companion object {
+        const val FURTHER = 500f
+        const val WIDE = "w1280dp-h800dp-land-mdpi"
     }
 }

@@ -2,10 +2,11 @@
 """A stand-in for the model on this machine, for capture.yaml: whatever it is sent, it names two titles.
 
 Run it, and start the server with ANTHROPIC_BASE_URL=http://127.0.0.1:8091 and any ANTHROPIC_API_KEY.
-It prints what each call held, so nothing of a test goes to a real provider.
+Give it another port if that one is taken. It prints what each call held, so nothing of a test goes to a real provider.
 """
 
 import json
+import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 TITLES = [
@@ -36,4 +37,4 @@ class Model(BaseHTTPRequestHandler):
         pass
 
 
-HTTPServer(("127.0.0.1", 8091), Model).serve_forever()
+HTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8091), Model).serve_forever()

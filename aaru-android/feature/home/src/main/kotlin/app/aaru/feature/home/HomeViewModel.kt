@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.aaru.api.generated.models.CalendarEntry
 import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.ContinueEntry
+import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.TonightFeedback.Verdict
 import app.aaru.data.CallResult
@@ -76,17 +77,19 @@ internal class HomeViewModel @Inject constructor(
         viewModelScope.launch { home.refresh(asked = true) }
     }
 
-    fun tick(card: ContinueEntry) = write {
-        actions.write(card.libraryItemId, { home.tick(card) }) {
-            Said.Stepped(NowItem(it.entry, card.title.kind ?: MediaKind.Show), NowWrite.Tick(card.next), it.action)
+    /** The next episode of a show, or with [season] the whole season that one is in. */
+    fun tick(card: ContinueEntry, season: Boolean = false) = write {
+        actions.write(card.libraryItemId, { if (season) home.markSeason(card) else home.tick(card) }) {
+            if (season) {
+                Said.Season(card.title.title, card.next.season, it.action)
+            } else {
+                Said.Stepped(NowItem(it.entry, card.title.kind ?: MediaKind.Show), NowWrite.Tick(card.next), it.action)
+            }
         }
     }
 
-    fun markSeason(card: ContinueEntry) = write {
-        actions.write(card.libraryItemId, { home.markSeason(card) }) {
-            Said.Season(card.title.title, card.next.season, it.action)
-        }
-    }
+    /** A film, or all that has aired of a show. */
+    fun markWatched(entry: LibraryEntry) = write { actions.markWatched(entry) }
 
     /** Shows an airing up close, or with null closes it. */
     fun open(airing: CalendarEntry?) {

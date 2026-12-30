@@ -10,6 +10,7 @@ import app.aaru.data.CallResult
 import app.aaru.data.home.Home
 import app.aaru.data.home.HomeParts
 import app.aaru.data.library.Library
+import app.aaru.data.library.MarkedWatched
 import app.aaru.data.library.NowWrite
 import app.aaru.data.library.Saved
 import app.aaru.data.library.Shelf
@@ -62,9 +63,17 @@ internal class FakeLibrary(shelf: Shelf = Shelf(entries)) : Library {
         return CallResult.Done(dune)
     }
 
-    override suspend fun write(item: NowItem, step: NowWrite): CallResult<Saved> = error("not from Home's fakes")
+    val action: UUID = UUID(0, 8)
 
-    override suspend fun markWatched(entry: LibraryEntry) = error("not from Home")
+    override suspend fun write(item: NowItem, step: NowWrite): CallResult<Saved> {
+        asked += "${item.entry.title.title} $step"
+        return CallResult.Done(Saved(item.entry, action))
+    }
+
+    override suspend fun markWatched(entry: LibraryEntry): CallResult<MarkedWatched> {
+        asked += "all of ${entry.title.title}"
+        return CallResult.Done(MarkedWatched(entry, episodes = 3, action))
+    }
 
     override suspend fun remove(id: UUID) = error("not from Home")
 

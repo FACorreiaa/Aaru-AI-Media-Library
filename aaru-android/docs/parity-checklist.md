@@ -75,7 +75,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 | ☑ | Offline keeps the last library; a failed first load is never "empty" | `LibraryModel`, `LibraryView` | AND-021 | `LibraryTest`: `offline keeps the last library and says why`; `LibraryViewModelTest`: `a failure never reads as an empty library, and neither does a sync on its way` |
 | ☑ | Status tabs count the titles of the chosen kind | `LibraryView` | AND-023 | `LibraryViewModelTest`: `counts the chosen kind in each status` |
 | ☑ | The filter finds a title by its name or its maker, inside the chosen kind and status | `LibraryView` | AND-023 | `LibraryViewModelTest`: `words find a title by its maker too, inside the chosen kind and status` |
-| ☑ | Posters or rows is remembered | `LibraryView` | AND-023 | `DisplaySettingsTest`: `each screen remembers its own layout, posters first` |
+| ☑ | Posters or rows is remembered | `LibraryView` | AND-023 | `DisplaySettingsTest`: `each screen remembers its own layout, and says when none was chosen` |
 | ☑ | What is in progress or being watched again comes first, latest activity first; it steps aside for a filter or another status | `NowSection`, `LibraryModel+Now` | AND-023 | `NowTest`: `now holds what is in progress or being rewatched, newest activity first`; `LibraryViewModelTest`: `now leads, until another status or a word leads instead` |
 | ☑ | A card marks the next episode or chapter, or asks for a book's page, digits only; it waits while a step is on its way | `LibraryCards` | AND-023 | `NowTest`: `a show ticks its next episode, and finishes only when there is none`, `a manga reads its next chapter`; `LibraryScreenTest`: `a card takes the next step, and waits while one is on its way`, `a book asks for its page, numbers only` |
 | ☑ | A step says what it did, with Undo | `LibraryModel+Now`, `UndoToast` | AND-023 | `LibraryScreenTest`: `each write is said in the words of what it was on`; `LibraryViewModelTest`: `one write at a time for a title, and it says what came of it` |
@@ -132,25 +132,27 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 
 ## Home
 
-An iPhone's Home has opened on what is being watched since 2026-12-25 (HOME-001 in `BACKLOG.md`). Android still shows on a phone what the iPhone app now keeps for a wide window; `BACKLOG.md` says Android's Home follows once the owner has used the new one.
+The Home of a phone, which a phone keeps when it is turned on its side (HOME-001 in `BACKLOG.md`). The table after it is a tablet's.
 
 | ☐ | Behaviour | iPhone source | Id | Proof |
 |---|---|---|---|---|
-| ☐ | On a phone, TV shows and Anime being watched come first as two short lists: four rows, then "All N"; each row says the next episode, how many are left, and "New" for a week | `WatchingList`, `WatchingListView` | AND-030 | not built |
-| ☐ | One tap on a row's check marks the next episode, with Undo; holding offers "Mark show watched" | `WatchingListView` | AND-030 | not built |
-| ☐ | A Backlog line opens the backlog; Discover's rows show only when there is nothing to go on with | `HomeSections`, `WatchingListView` | AND-030 | not built |
-| ☐ | On a phone, Tonight, the Continue watching cards, Start watching, Unfinished, the last import, the last 7 days, the status counts and the list chips are left out | `HomeSections` | AND-030 | not built (Android shows them all) |
-| ☐ | The header says the part of the day and how many episodes air today; on a phone it does not count what is in progress | `Tonight`, `HomeSections` | AND-030 | not built as on the iPhone (the count shows on a phone) |
+| ☑ | On a phone, TV shows and Anime being watched come first as two short lists: four rows, then "All N"; each row says the next episode, how many are left, and "New" for a week | `WatchingList`, `WatchingListView` | AND-030 | `WatchingTest`: `the section watched last comes first`, `a new episode leads, then what was watched last`, `shows that are up to date go last, the next to air first, with nothing to mark`; `HomeScreenTest`: `a phone opens on what is being watched, and leaves out what has its own page`, `the rest of a list and the backlog open on the Watching page`; `maestro/watching.yaml` |
+| ☑ | One tap on a row's check marks the next episode, with Undo; holding offers "Mark show watched" | `WatchingListView` | AND-030 | `HomeScreenTest`: `a row opens its title, its check marks what is next, and holding marks all of it`; `HomeViewModelTest`: `a check goes to the library, and can be taken back`; `maestro/watching.yaml` |
+| ☐ | Holding a row also offers "Watching now…" | `WatchingListView` | AND-086 | not built |
+| ☑ | A Backlog line opens the backlog; Discover's rows show only when there is nothing to go on with | `HomeSections`, `WatchingListView` | AND-030 | `HomeScreenTest`: `the rest of a list and the backlog open on the Watching page`, `a phone with nothing to list shows what is out there, under the welcome` |
+| ☑ | On a phone, Tonight, the Continue watching cards, Start watching, Unfinished, the last import, the last 7 days, the status counts and the list chips are left out | `HomeSections` | AND-030 | `HomeScreenTest`: `a phone opens on what is being watched, and leaves out what has its own page` |
+| ☑ | The header says the part of the day and how many episodes air today; on a phone it does not count what is in progress | `Tonight`, `HomeSections` | AND-030 | `HomeScreenTest`: `a phone opens on what is being watched, and leaves out what has its own page` |
+| ☑ | The Watching page opens as rows on a phone and as cards elsewhere, until the user picks | `NowGroupView` | AND-023 | `LibraryScreenTest`: `a group opens as rows on a phone`, `a group opens as cards on a phone where the user chose them`, `a group opens as cards on a tablet` |
 | ☑ | Reading and Listening show what is in progress in the library | `ReadingRow`, `HomeCards` | AND-030 | `HomeViewModelTest`: `the rows come from the library too, and an album is not started here` |
 | ☐ | A Reading card takes the next page or chapter, or finishes, with Undo | `ReadingRow` | AND-030 | built, unproven |
 | ☑ | Airing soon lists what is unwatched from today on; one opens its sheet, the row opens the calendar | `HomeSections` | AND-030 | `AiringsTest`: `from today on, unwatched, by day, with no known time first`; `HomeScreenTest`: `an airing opens up close, and the row leads to the calendar` |
 | ☐ | Now playing, read again every 30 s while Home is open | `NowPlaying`, `NowPlayingCard` | AND-086 | not built |
 | ☑ | Offline, Home opens from the last load; a failed first load is never an empty Home; a part that fails leaves the others alone | `HomeCache`, `HomeModel` | AND-030 | `HomeRepositoryTest`: `opens with the last Home, offline too, and says why it is old`, `a part that fails keeps what it had, and the rest come in`; `HomeViewModelTest`: `a failure never reads as an empty Home, and neither does a load on its way` |
 | ☑ | It is read again on a pull and after a library change | `HomeScreen`, `HomeModel` | AND-030 | `HomeRepositoryTest`: `asks again only for a reason`; `HomeViewModelTest`: `it is read when it comes into view, and again when the library changes` |
-| ☐ | Coming back to the app reads it again when the last load is over 30 minutes old | `WatchingList`, `HomeScreen` | AND-030 | not built as on the iPhone (Android reads it again after 15 minutes) |
+| ☑ | Coming back to the app reads it again when the last load is over 30 minutes old | `WatchingList`, `HomeScreen` | AND-030 | `HomeRepositoryTest`: `asks again only for a reason`; `HomeViewModelTest`: `it is read when it comes into view, and again when the library changes` |
 | ☑ | With nothing to go on with, Home leads to Search | `HomeModel+Empty` | AND-030 | `HomeScreenTest`: `with nothing to go on with it leads to search and to the library` |
 
-On a wide window (iPad and Mac). Android shows these at every width, and their screen tests ran at a phone's width:
+On a tablet's window (iPad and Mac on the Apple side):
 
 | ☐ | Behaviour | iPhone source | Id | Proof |
 |---|---|---|---|---|

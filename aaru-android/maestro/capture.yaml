@@ -9,8 +9,12 @@ appId: ${APP_ID}
     clearState: true
 - runFlow: parts/enter-code.yaml
 - runFlow: parts/to-home.yaml
+- scrollUntilVisible:
+    element: "Capture"
 - tapOn: "Capture"
 - inputText: "Berserk and one more"
+# The composer comes last on a phone, and the keyboard does not cover it.
+- assertVisible: "Send"
 - hideKeyboard
 - tapOn: "Send"
 - assertVisible: "Let Aaru use AI with your data\\?"
@@ -27,9 +31,15 @@ appId: ${APP_ID}
     timeout: 60000
 # It waits on Home until it is approved.
 - back
-- assertVisible: "Waiting for you"
+- scrollUntilVisible:
+    element: "Waiting for you"
+    direction: UP
 - assertVisible: "Nothing changes until you approve"
-- assertVisible: "Paste titles, a link or a screenshot"
+- scrollUntilVisible:
+    element: "Paste titles, a link or a screenshot"
+- scrollUntilVisible:
+    element: "Add 1 · 1 needs a pick"
+    direction: UP
 - tapOn: "Add 1 · 1 needs a pick"
 - scrollUntilVisible:
     element: "Approve"
@@ -39,6 +49,8 @@ appId: ${APP_ID}
     timeout: 30000
 - back
 - assertNotVisible: "Waiting for you"
+- scrollUntilVisible:
+    element: "Capture"
 - tapOn: "Capture"
 - inputText: "https://anilist.co/manga/30013"
 - hideKeyboard
@@ -51,6 +63,8 @@ appId: ${APP_ID}
 - tapOn: "Not this"
 - tapOn: "Discard"
 - extendedWaitUntil:
-    visible: "Paste titles, a link or a screenshot"
+    visible: "The Field"
     timeout: 30000
+- scrollUntilVisible:
+    element: "Paste titles, a link or a screenshot"
 - assertNotVisible: "Waiting for you"

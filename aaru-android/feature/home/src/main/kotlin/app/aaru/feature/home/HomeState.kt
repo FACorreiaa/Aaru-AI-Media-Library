@@ -18,6 +18,7 @@ import app.aaru.rules.NowGroup
 import app.aaru.rules.NowItem
 import app.aaru.rules.Release
 import app.aaru.rules.TonightPicks
+import app.aaru.rules.WatchingList
 import app.aaru.rules.airingToday
 import app.aaru.rules.discoverForHome
 import app.aaru.rules.isFor
@@ -36,7 +37,13 @@ internal sealed interface HomeContent {
     /** There is nothing from before to show either. */
     data class Failed(val why: CallResult.Failure) : HomeContent
 
+    /**
+     * Everything Home can show, for a phone's window and for a wide one: the screen knows which it is.
+     *
+     * @property lists what a phone opens on instead of [tonight] and [watching].
+     */
     data class Rows(
+        val lists: WatchingList = WatchingList(),
         val tonight: TonightPicks? = null,
         val watching: MoreOf<ContinueEntry> = MoreOf(),
         val reading: MoreOf<NowItem> = MoreOf(),
@@ -57,6 +64,10 @@ internal sealed interface HomeContent {
         val isEmpty: Boolean
             get() = tonight == null &&
                 listOf(watching.first, reading.first, listening.first, airing, start, unfinished).all { it.isEmpty() }
+
+        /** Nothing for a phone to list: it leaves out what was not started and what was left. */
+        val isEmptyOnPhone: Boolean
+            get() = lists.isEmpty && listOf(reading.first, listening.first, airing).all { it.isEmpty() }
     }
 }
 
@@ -136,7 +147,9 @@ private fun rows(
     // What Tonight leads with is already there to be marked.
     val lead = tonight?.first?.next?.libraryItemId
     val inProgress = nowTitles(entries).associateBy { it.group }
+    val facts = parts.watching.orEmpty().associateBy { it.entry.id }
     return HomeContent.Rows(
+        lists = WatchingList.of(inProgress[NowGroup.Watching], facts, now),
         tonight = tonight,
         watching = continuing.filter { it.libraryItemId != lead }.few(),
         reading = inProgress[NowGroup.Reading]?.active.orEmpty().few(),

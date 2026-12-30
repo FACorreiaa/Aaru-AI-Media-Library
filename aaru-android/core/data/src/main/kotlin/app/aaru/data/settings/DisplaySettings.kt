@@ -20,7 +20,8 @@ public enum class RowsSetting { Library, Now }
 
 /** How this device likes to see things. It says nothing about the user, so signing out keeps it. */
 public interface DisplaySettings {
-    public fun showsRows(on: RowsSetting): Flow<Boolean>
+    /** Null until the user has chosen, which leaves it to the screen. */
+    public fun showsRows(on: RowsSetting): Flow<Boolean?>
 
     public suspend fun setShowsRows(on: RowsSetting, rows: Boolean)
 
@@ -34,8 +35,8 @@ public interface DisplaySettings {
 internal class StoredDisplaySettings(private val store: DataStore<Preferences>) : DisplaySettings {
     private val stored = store.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
 
-    override fun showsRows(on: RowsSetting): Flow<Boolean> = stored
-        .map { it[on.key] ?: false }
+    override fun showsRows(on: RowsSetting): Flow<Boolean?> = stored
+        .map { it[on.key] }
         .distinctUntilChanged()
 
     override suspend fun setShowsRows(on: RowsSetting, rows: Boolean) {

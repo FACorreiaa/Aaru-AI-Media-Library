@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -55,11 +56,15 @@ import app.aaru.design.Owl
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
 import app.aaru.design.ToastHost
+import app.aaru.design.isPhoneWindow
 import app.aaru.shelf.AiringSheet
 import app.aaru.shelf.failureWords
 import app.aaru.shelf.writing
 
-/** What to watch, read and listen to next, from the user's own library, and then what is out there. */
+/**
+ * What to watch, read and listen to next, from the user's own library. A phone opens on what is being watched
+ * (HOME-001); a wide window has Tonight, the rows as cards, the counts, and then what is out there.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeScreen(
@@ -74,7 +79,7 @@ internal fun HomeScreen(
     var pulled by remember { mutableStateOf(false) }
     if (!state.loading) pulled = false
     Scaffold(
-        modifier,
+        modifier.imePadding(),
         topBar = { HomeBar(on.to.beyond.onSearch) },
         snackbarHost = { ToastHost(toasts) },
         contentWindowInsets = WindowInsets()
@@ -165,48 +170,52 @@ private fun Rows(
     composer: @Composable () -> Unit
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val sizes = CardSizes.of(maxWidth)
+    val onPhone = !sizes.isWide || isPhoneWindow()
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = AaruSpace.section),
         verticalArrangement = Arrangement.spacedBy(AaruSpace.xxlarge)
     ) {
-        item("field") { Field(state, rows) }
-        item("composer") { Box(Modifier.padding(horizontal = AaruSpace.large)) { composer() } }
-        if (waiting != null) {
-            item("waiting") { Box(Modifier.padding(horizontal = AaruSpace.large)) { waiting() } }
+        item("field") { Field(state, rows, countsInProgress = !onPhone) }
+        if (onPhone) {
+            part("waiting", waiting)
+            if (rows.isEmpty && rows.lists.isEmpty) item("welcome") { Welcome(rows.isBlank, on.to) }
+            watchingLists(rows.lists, state.pending, on)
+            shelfRows(rows, state, sizes, on)
+            part("composer", composer)
+            if (rows.isEmptyOnPhone) discover(rows.discover, sizes, on)
+        } else {
+            part("composer", composer)
+            part("waiting", waiting)
+            wideRows(rows, state, sizes, on)
         }
-        rows.tonight?.let { tonight ->
-            item("tonight") {
-                TonightCard(
-                    tonight,
-                    state,
-                    sizes.isWide,
-                    on,
-                    Modifier.padding(horizontal = AaruSpace.large)
-                )
-            }
-        }
-        if (rows.isEmpty) item("welcome") { Welcome(rows.isBlank, on.to) }
-        ownRows(rows, state, sizes, on)
-        rows.sides.lastImport?.let { job ->
-            item("import") {
-                LastImport(job, { on.to.onImport(job.id) }, Modifier.padding(horizontal = AaruSpace.large))
-            }
-        }
-        summary(rows, on)
-        lists(rows.sides.lists, on.to)
-        discover(rows.discover, sizes, on)
     }
+}
+
+private fun LazyListScope.part(key: String, content: (@Composable () -> Unit)?) {
+    if (content != null) item(key) { Box(Modifier.padding(horizontal = AaruSpace.large)) { content() } }
+}
+
+private fun LazyListScope.wideRows(rows: HomeContent.Rows, state: HomeState, sizes: CardSizes, on: HomeCallbacks) {
+    part("tonight", rows.tonight?.let { tonight -> { TonightCard(tonight, state, on) } })
+    if (rows.isEmpty) item("welcome") { Welcome(rows.isBlank, on.to) }
+    continueRow(rows, state, sizes, on)
+    shelfRows(rows, state, sizes, on)
+    laterRows(rows, state, sizes, on.to.onOpen)
+    part("import", rows.sides.lastImport?.let { job -> { LastImport(job, { on.to.onImport(job.id) }) } })
+    summary(rows, on)
+    lists(rows.sides.lists, on.to)
+    discover(rows.discover, sizes, on)
 }
 
 /** "Thursday evening · 3 in progress · 2 airing today", and why the rows may be out of date. */
 @Composable
-private fun Field(state: HomeState, rows: HomeContent.Rows) {
+private fun Field(state: HomeState, rows: HomeContent.Rows, countsInProgress: Boolean) {
     Column(
         Modifier.padding(horizontal = AaruSpace.large),
         verticalArrangement = Arrangement.spacedBy(AaruSpace.small)
     ) {
-        Muted(fieldWords(state.now, rows))
+        Muted(fieldWords(state.now, rows, countsInProgress))
         state.behind?.let { why ->
             val offline = why == CallResult.Offline
             Row(

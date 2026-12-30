@@ -31,11 +31,14 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** [facts]: what airs next and how much is left, by library item id. Empty until they arrive. */
+/**
+ * @property facts what airs next and how much is left, by library item id. Empty until they arrive.
+ * @property showsRows what the user chose, or null for what suits the window.
+ */
 internal data class NowGroupState(
     val entries: List<LibraryEntry> = emptyList(),
     val facts: Map<UUID, WatchingItem> = emptyMap(),
-    val showsRows: Boolean = false,
+    val showsRows: Boolean? = null,
     val pending: Set<UUID> = emptySet()
 )
 
