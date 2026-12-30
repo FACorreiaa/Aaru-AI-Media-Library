@@ -10,7 +10,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** `feat/android-plans` (draft #417) has agents' requests on Home (AND-035), under "Waiting for you". It is finished and checked on an emulator, and waits for the owner to merge it. `feat/android-sharing-switch` is stacked on it: the AI data sharing switch in More → Your data (AND-093), finished and checked on an emulator. Merge #417 first. Every other Android branch is merged, capture (AND-034, #416) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
+**Where it stopped:** `feat/android-plans` (draft #417) has agents' requests on Home (AND-035), under "Waiting for you". It is finished and checked on an emulator, and waits for the owner to merge it. `feat/android-sharing-switch` (draft #418) is stacked on it: the AI data sharing switch in More → Your data (AND-093), finished and checked on an emulator. Merge #417 first. Every other Android branch is merged, capture (AND-034, #416) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
 
 Capture is one more way to start an import: `Captures` and `CapturePictures` in `core/data/imports`, the composer and "Waiting for you" in `feature/home`, the review on the import's own page. The first run still lacks its alerts screen, which waits for push (AND-040).
 
