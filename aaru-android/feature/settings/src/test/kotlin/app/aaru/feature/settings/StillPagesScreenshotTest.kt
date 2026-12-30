@@ -61,6 +61,17 @@ class StillPagesScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
+    fun `account on a tablet`() =
+        capture("account-tablet-dark") { AccountScreen(AccountState(signingOut = true), AccountCallbacks()) }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-night-mdpi")
+    fun `your data on a tablet`() = capture("your-data-tablet-dark") {
+        YourDataScreen(ExportState(came = Exported.NotMade(CallResult.Offline)), YourDataCallbacks())
+    }
+
+    @Test
     fun `your data, light`() =
         capture("your-data-light") { YourDataScreen(ExportState(came = Exported.Saved), YourDataCallbacks()) }
 

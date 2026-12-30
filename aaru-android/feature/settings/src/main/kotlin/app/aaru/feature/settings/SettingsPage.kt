@@ -109,7 +109,7 @@ internal fun DoesRow(
         Text(
             text,
             Modifier.weight(1f),
-            color = color,
+            color = if (enabled) color else AaruTheme.colors.muted,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium
         )

@@ -60,7 +60,7 @@ internal fun YourDataScreen(state: ExportState, on: YourDataCallbacks, modifier:
             DoesRow(
                 stringResource(format.label),
                 onClick = { on.onExport(format) },
-                enabled = state.making == null,
+                enabled = state.making == null || state.making == format,
                 working = state.making == format
             )
         }

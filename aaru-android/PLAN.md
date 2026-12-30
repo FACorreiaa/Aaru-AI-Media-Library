@@ -147,9 +147,10 @@ Gradle's checksums; they are used by tests only.
 - **Regex `\w` differs by platform**: ASCII on the JVM, Unicode on Android. Spell the class out in
   shared code, as `SpokenText` does, or a test proves nothing about the phone.
 - **Screenshots** are drawn on the JVM by Robolectric at API 36, the newest it has an image for.
-- **A blank picture** is a still page caught before its only frame, at times and only as the first of its
-  class. `StillPagesScreenshotTest` puts the page in after an empty frame; use its `capture` for a page on
-  which nothing moves. Tests that take no picture leave `@GraphicsMode` out, as they do elsewhere.
+- **Blank pictures.** A picture of a page on which nothing moves came out blank at times, once for every
+  picture of a class. The cause was not found. Two things together stopped it, 15 recordings out of 15:
+  tests that take no picture leave `@GraphicsMode` out, and `StillPagesScreenshotTest` puts the page in after
+  an empty first frame. Use its `capture` for such a page, and look at a new picture before committing it.
 - **Tab names at 200% text** broke inside words; `TabLabel` shrinks them to one line. The
   screenshot at that size is what found it, so every new screen gets one.
 - **Maestro and "selected"**: Compose marks the tab, not its text. Match the tab by
@@ -319,7 +320,7 @@ Endpoints: `auth/apple`, `auth/google`, `auth/email/link`, `auth/email/verify`, 
 | AND-013 | Sign in with Apple through a Custom Tab (S2) | M | An account made with Apple on iOS reaches its library on Android |
 | AND-014 | Launch gate and first run (ONB-001): kinds, picks with a status, favorites, related titles, AI sharing, alerts; Skip on every screen | L | A new account lands on Home with its picks journaled as `onboarding`; rules come from `core/rules` Onboarding |
 | AND-015 | AI sharing ask and the 403 `ai_sharing_required` path used by every later AI feature | S | Declining leaves every AI entry point asking, never failing silently |
-| AND-016 | Sign out, delete account with `reauth_required`, the export | S | Sign-out clears the token, Room and DataStore caches. Done; once push is built (M4), signing out also forgets the device, as `AuthFlow.signOut` does |
+| AND-016 | Sign out, delete account with `reauth_required`, the export | S | Sign-out clears the token, Room and DataStore caches. Done but for a pass with TalkBack; once push is built (M4), signing out also forgets the device, as `AuthFlow.signOut` does |
 
 ### M2 Basics: search, library, title
 
@@ -480,6 +481,12 @@ Aaru plays nothing, so TV is for looking and ticking. Server: S7.
   stale (`./gradlew :core:api-generated:generateApi --rerun && git diff --exit-code -- aaru-android/core/api-generated/src/generated`).
 - Against a real server: `cd aaru-server-v2 && docker compose up -d && go run ./cmd/aaru`, then
   the `dev` flavor on an emulator (it reaches the host at `10.0.2.2:8080`).
+  - The server also needs `TMDB_API_KEY` (any text will do when nothing is searched) and
+    `POSTGRES_DATABASE`, `POSTGRES_USER` and `POSTGRES_PASSWORD`, as in its `docker-compose.yml`.
+  - When something else has port 8080, set `HTTP_PORT`, and send the emulator there: `adb root`, then
+    `adb shell iptables -t nat -A OUTPUT -d 10.0.2.2 -p tcp --dport 8080 -j DNAT --to-destination 10.0.2.2:8090`.
+  - The emulator may hold a build signed with another key. Started with `-read-only -no-snapshot`, it can be
+    uninstalled for that run alone.
 - Parity: one account on an iPhone and an Android device side by side; for each surface in the
   milestone, compare against the `VIEWS.md` catalog and check that a write on one shows on the
   other after a refresh.

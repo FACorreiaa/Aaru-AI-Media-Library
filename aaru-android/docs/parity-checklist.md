@@ -312,7 +312,7 @@ On a wide window (iPad and Mac). Android shows these at every width, and their s
 | ☐ | Friends & privacy: share the library with friends, concert city, sports country | `SettingsView` | AND-093 | not built |
 | ☐ | Notifications: a switch per kind; asks the system first and says when it was refused | `NotificationsPage` | AND-040, AND-093 | not built |
 | ☐ | Connections: agents, the Stremio addon, MyAnimeList, music scrobblers, the browser extension; a secret is shown once | `ConnectionsPage`, `ConnectionSetupView`, `MALSection`, `MusicSection` | AND-093 | not built |
-| ☐ | Your data: export as JSON or CSV, the AI sharing switch, delete all chats; About with credits | `DataPage`, `AISharingPage`, `AboutView` | AND-093 | not built (all but the export) |
+| ☐ | Your data: export as JSON or CSV, the AI sharing switch, delete all chats; About with credits | `DataPage`, `AISharingPage`, `AboutView` | AND-093 | the export is built (AND-016), the rest is not |
 | ☐ | Aaru Plus: buy, restore and manage; no section when there is nothing to sell | `PlusPaywall`, `PlusModel` | AND-094 | not built |
 
 ## Differences on purpose, and out of scope
