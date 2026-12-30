@@ -6,6 +6,8 @@ import app.aaru.api.generated.models.AISharing
 import app.aaru.data.CallResult
 import app.aaru.data.imports.CaptureAnswer
 import app.aaru.rules.Capture
+import app.aaru.shelf.CaptureProblem
+import app.aaru.shelf.CaptureViewModel
 import app.aaru.shelf.SharingAsk
 import app.aaru.testing.MainDispatcherRule
 import java.util.UUID
@@ -72,6 +74,17 @@ class CaptureViewModelTest {
         assertNull(state.asking)
         assertEquals(listOf(true), sharing.answers)
         assertEquals(listOf(Capture.Text("Dune")), captures.sent)
+    }
+
+    @Test
+    fun `a request for books stays one while it waits for the yes`() {
+        sharing = FakeSharing(AISharing.State.unanswered)
+        type("X-Men in reading order")
+        model.send(booksOnly = true)
+        model.allow()
+        type("Dune")
+        model.send()
+        assertEquals(listOf(true, false), captures.books)
     }
 
     @Test

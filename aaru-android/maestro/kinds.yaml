@@ -1,0 +1,73 @@
+# Books, Manga and Music, from More: a book added from its row stands on the shelf, "See all" opens the library
+# on that kind and status, and a link in the import box becomes a review. Each run adds the first book that is
+# not in the library yet. It needs what sign-in.yaml needs, and the internet for Open Library and AniList.
+#   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/kinds.yaml   (the dev flavor)
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: parts/enter-code.yaml
+- runFlow: parts/to-home.yaml
+- tapOn: "More"
+- tapOn: "Books"
+- scrollUntilVisible:
+    element: "Trending books"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Add .*: Plan to read"
+    centerElement: true
+- tapOn:
+    text: "Add .*: Plan to read"
+    index: 0
+- extendedWaitUntil:
+    visible: "Added .*: Plan to read"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Read this year"
+    direction: UP
+- takeScreenshot: kinds-books
+- scrollUntilVisible:
+    element: "Plan to read"
+    centerElement: true
+- tapOn:
+    text: "See all"
+    rightOf: "Plan to read"
+- extendedWaitUntil:
+    visible: "Filter your library"
+    timeout: 15000
+- assertVisible:
+    text: "Books"
+    selected: true
+- assertVisible:
+    text: "Plan to read.*"
+    selected: true
+# More is where it was left.
+- tapOn: "More"
+- tapOn: "Import books"
+- assertVisible: "Have a Goodreads export\\? Import it"
+- tapOn: "Capture"
+- inputText: "https://openlibrary.org/works/OL45804W"
+# The keyboard does not cover it.
+- assertVisible: "Send"
+- takeScreenshot: kinds-import
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Not this"
+    timeout: 60000
+- tapOn: "Not this"
+- tapOn: "Discard"
+- extendedWaitUntil:
+    visible: "Import books"
+    timeout: 30000
+- tapOn: "Back"
+- tapOn: "Manga"
+- scrollUntilVisible:
+    element: "Rows from AniList"
+    timeout: 60000
+- takeScreenshot: kinds-manga
+- tapOn: "Back"
+- tapOn: "Music"
+- extendedWaitUntil:
+    visible: "(Listening|Plan to listen|No albums on your shelf yet.*)"
+    timeout: 30000
+- takeScreenshot: kinds-music

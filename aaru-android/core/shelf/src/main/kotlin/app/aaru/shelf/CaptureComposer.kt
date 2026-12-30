@@ -1,4 +1,4 @@
-package app.aaru.feature.home
+package app.aaru.shelf
 
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -61,8 +61,6 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.R as Design
 import app.aaru.design.card
-import app.aaru.shelf.AiSharingSheet
-import app.aaru.shelf.failureWords
 import java.util.UUID
 
 /**
@@ -70,16 +68,16 @@ import java.util.UUID
  * needed. Beside the page and not in it, so it also comes when the composer was scrolled away.
  */
 @Composable
-internal fun CaptureLeads(model: CaptureViewModel, onStarted: (UUID) -> Unit) {
+public fun CaptureLeads(model: CaptureViewModel, onStarted: (UUID) -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     val open by rememberUpdatedState(onStarted)
     LaunchedEffect(model) { model.started.collect { open(it) } }
     state.asking?.let { AiSharingSheet(it, model::allow, model::notNow) }
 }
 
-/** The composer with the system's photo picker. */
+/** The composer with the system's photo picker. [booksOnly]: it reads books and nothing else, and says so. */
 @Composable
-internal fun Capturing(model: CaptureViewModel, modifier: Modifier = Modifier) {
+public fun Capturing(model: CaptureViewModel, modifier: Modifier = Modifier, booksOnly: Boolean = false) {
     val state by model.state.collectAsStateWithLifecycle()
     // The picker for several takes two at least.
     val several = rememberLauncherForActivityResult(PickMultipleVisualMedia(maxOf(2, state.room)), model::add)
@@ -91,23 +89,25 @@ internal fun Capturing(model: CaptureViewModel, modifier: Modifier = Modifier) {
         CaptureCallbacks(
             onPick = { if (state.room > 1) several.launch(pictures) else one.launch(pictures) },
             onRemove = model::remove,
-            onSend = model::send
+            onSend = { model.send(booksOnly) }
         ),
-        modifier
+        modifier,
+        booksOnly
     )
 }
 
-/** The Field's one composer: titles, a link or pictures, which become a plan to review. */
+/** The one composer: titles, a link or pictures, which become a plan to review. */
 @Composable
-internal fun CaptureComposer(
+public fun CaptureComposer(
     words: TextFieldState,
     state: CaptureState,
     on: CaptureCallbacks,
-    modifier: Modifier = Modifier
-) = Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AaruSpace.small)) {
+    modifier: Modifier = Modifier,
+    booksOnly: Boolean = false
+): Unit = Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AaruSpace.small)) {
     Column(Modifier.fillMaxWidth().staysOverTheKeyboard().card().padding(bottom = AaruSpace.small)) {
         if (state.pictures.isNotEmpty()) Pictures(state, on.onRemove)
-        Words(words, state)
+        Words(words, state, booksOnly)
         Row(
             Modifier.fillMaxWidth().padding(horizontal = AaruSpace.small),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -120,7 +120,8 @@ internal fun CaptureComposer(
         }
     }
     Text(
-        problemWords(state.problem) ?: stringResource(R.string.capture_note),
+        problemWords(state.problem)
+            ?: stringResource(if (booksOnly) R.string.capture_note_books else R.string.capture_note),
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         color = if (state.problem == null) AaruTheme.colors.muted else AaruTheme.colors.danger,
         style = MaterialTheme.typography.bodyMedium
@@ -150,9 +151,13 @@ private fun Modifier.staysOverTheKeyboard(): Modifier {
 }
 
 @Composable
-private fun Words(words: TextFieldState, state: CaptureState) {
+private fun Words(words: TextFieldState, state: CaptureState, booksOnly: Boolean) {
     val label = stringResource(R.string.capture_label)
-    val hint = if (state.pictures.isEmpty()) R.string.capture_hint else R.string.capture_hint_pictures
+    val hint = if (state.pictures.isEmpty()) {
+        if (booksOnly) R.string.capture_hint_books else R.string.capture_hint
+    } else {
+        if (booksOnly) R.string.capture_hint_books_pictures else R.string.capture_hint_pictures
+    }
     TextField(
         words,
         Modifier

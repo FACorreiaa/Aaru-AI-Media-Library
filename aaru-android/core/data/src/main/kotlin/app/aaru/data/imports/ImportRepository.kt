@@ -2,6 +2,7 @@ package app.aaru.data.imports
 
 import app.aaru.api.ImportUploads
 import app.aaru.api.generated.DefaultApi
+import app.aaru.api.generated.DefaultApi.KindCreateCaptureImport
 import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.CreateAniListImportRequest
 import app.aaru.api.generated.models.CreateCATFeedImportRequest
@@ -221,24 +222,26 @@ internal class ImportRepository @Inject constructor(
     }
 
     internal inner class Sending : Captures {
-        override suspend fun send(capture: Capture): CallResult<CaptureAnswer> = writes.outlivingTheScreen {
-            val session = held.value.session
-            val answer = call(
-                { post(capture) },
-                refused = { if (it.code == SHARING_REQUIRED) CaptureAnswer.SharingNeeded else null }
-            ) { said -> said.body()?.let(CaptureAnswer::Started) }
-            held.keep(session) {
-                val done = it.copy(settled = it.settled + 1)
-                ((answer as? CallResult.Done)?.value as? CaptureAnswer.Started)?.let { done.with(it.job) } ?: done
+        override suspend fun send(capture: Capture, booksOnly: Boolean): CallResult<CaptureAnswer> =
+            writes.outlivingTheScreen {
+                val session = held.value.session
+                val answer = call(
+                    { post(capture, KindCreateCaptureImport.book.takeIf { booksOnly }) },
+                    refused = { if (it.code == SHARING_REQUIRED) CaptureAnswer.SharingNeeded else null }
+                ) { said -> said.body()?.let(CaptureAnswer::Started) }
+                held.keep(session) {
+                    val done = it.copy(settled = it.settled + 1)
+                    ((answer as? CallResult.Done)?.value as? CaptureAnswer.Started)?.let { done.with(it.job) } ?: done
+                }
+                answer
             }
-            answer
-        }
 
-        private suspend fun post(capture: Capture): Response<ImportJob> = when (capture) {
-            is Capture.Text -> api.createCaptureImport(CreateCaptureImportRequest(text = capture.text))
-            is Capture.Link -> api.createCaptureImport(CreateCaptureImportRequest(url = capture.url))
-            is Capture.Pictures -> uploads.pictures(capture.jpegs.toBody())
-        }
+        private suspend fun post(capture: Capture, kind: KindCreateCaptureImport?): Response<ImportJob> =
+            when (capture) {
+                is Capture.Text -> api.createCaptureImport(CreateCaptureImportRequest(text = capture.text), kind)
+                is Capture.Link -> api.createCaptureImport(CreateCaptureImportRequest(url = capture.url), kind)
+                is Capture.Pictures -> uploads.pictures(capture.jpegs.toBody(), kind?.value)
+            }
     }
 
     private data class StremioAnswer(val job: ImportJob?)

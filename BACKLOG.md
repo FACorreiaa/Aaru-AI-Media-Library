@@ -1365,11 +1365,12 @@ account or a stranger that has not happened yet.
 | AND-031 | Built, unverified | `feature/calendar` | Checked on an emulator only, never on a phone |
 | AND-032 | Partial | `feature/lists` | Left: a list's Graph (AND-055), and list and title side by side on a wide window |
 | AND-033 | Built, unverified | `feature/imports` | Checked on an emulator only, never on a phone |
-| AND-034 | Built, unverified | #416; `Captures`, `CaptureComposer`, `maestro/capture.yaml`, `capture-pictures.yaml` | Checked on an emulator with a stand-in for the model. Left: a rotated camera photo and the real model's reading; `?kind=book` (AND-051); the "ready" alert (AND-040) |
+| AND-034 | Built, unverified | #416; `Captures`, `CaptureComposer`, `maestro/capture.yaml`, `capture-pictures.yaml` | Checked on an emulator with a stand-in for the model. Left: a rotated camera photo and the real model's reading; the "ready" alert (AND-040) |
 | AND-035 | Built, unverified | #417; `RequestRepository`, `RequestCard`, `RequestScreenTest`, `maestro/requests.yaml` | Checked on an emulator only, never on a phone. Left: the request a notification opens (AND-040), and the card in a chat reply (AND-062) |
 | AND-036 | Open | none | The closed beta. Needs AND-006 |
 | AND-093 | Partial | `SharingScreen`, `SharingViewModelTest`, `maestro/ai-sharing.yaml` | Only the AI data sharing switch is built (AND-016 has the export and the account). Left: every other settings page |
-| AND-050 | Built, unverified | #420, not merged; `feature/discover`, `maestro/discover.yaml` | Checked on an emulator with anime only, never on a phone: On air and the film and show rows were never seen with real data. Left: "Ask Aaru" (AND-062) |
+| AND-050 | Built, unverified | #420; `feature/discover`, `maestro/discover.yaml` | Checked on an emulator with anime only, never on a phone: On air and the film and show rows were never seen with real data. Left: "Ask Aaru" (AND-062) |
+| AND-051 | Built, unverified | PRNUM, not merged; `KindScreen`, `KindViewModel`, `maestro/kinds.yaml` | Unit tests and pictures only so far. Left: the year's card opens nothing until Insights (AND-091); Music has its albums only (AND-052, AND-053) |
 | The rest from AND-040 | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
 
 ### P0 progress log (from 2026-10-09; merged in #1, deployed 2026-10-15)

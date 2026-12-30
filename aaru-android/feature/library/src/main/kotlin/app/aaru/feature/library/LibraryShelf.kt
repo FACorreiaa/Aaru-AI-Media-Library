@@ -60,6 +60,7 @@ import app.aaru.design.whole
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowTitles
 import app.aaru.rules.statusTabs
+import app.aaru.shelf.PosterCard
 import app.aaru.shelf.TitleRow
 import app.aaru.shelf.TitleTaps
 import java.text.NumberFormat

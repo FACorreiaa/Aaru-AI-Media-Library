@@ -32,6 +32,10 @@ import app.aaru.api.generated.models.ImportJob
 import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
 import app.aaru.shelf.AiSharingAsk
+import app.aaru.shelf.CaptureCallbacks
+import app.aaru.shelf.CaptureComposer
+import app.aaru.shelf.CaptureProblem
+import app.aaru.shelf.CaptureState
 import app.aaru.shelf.SharingAsk
 import org.junit.Assert.assertEquals
 import org.junit.Rule

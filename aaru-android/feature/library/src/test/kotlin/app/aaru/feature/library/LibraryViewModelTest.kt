@@ -99,15 +99,18 @@ class LibraryViewModelTest {
     }
 
     @Test
-    fun `opened on a status it shows all of that, whatever was chosen before`() = runTest(main.dispatcher) {
-        val model = model(FakeLibrary(Shelf(everything)))
-        model.state.launchIn(backgroundScope)
-        model.choose(MediaKind.Book)
-        model.type("du")
-        model.open(LibraryStatus.finished)
-        assertEquals(LibraryFilter(status = LibraryStatus.finished), model.state.value.filter)
-        assertEquals(listOf("Dark", "In Rainbows"), model.state.value.content.names())
-    }
+    fun `opened on a status, of one kind or of all, it shows all of that, whatever was chosen before`() =
+        runTest(main.dispatcher) {
+            val model = model(FakeLibrary(Shelf(everything)))
+            model.state.launchIn(backgroundScope)
+            model.choose(MediaKind.Book)
+            model.type("du")
+            model.open(LibraryView(LibraryStatus.finished))
+            assertEquals(LibraryFilter(status = LibraryStatus.finished), model.state.value.filter)
+            assertEquals(listOf("Dark", "In Rainbows"), model.state.value.content.names())
+            model.open(LibraryView(LibraryStatus.finished, MediaKind.Music))
+            assertEquals("a kind's page asks for its own", listOf("In Rainbows"), model.state.value.content.names())
+        }
 
     @Test
     fun `one write at a time for a title, and it says what came of it`() = runTest(main.dispatcher) {

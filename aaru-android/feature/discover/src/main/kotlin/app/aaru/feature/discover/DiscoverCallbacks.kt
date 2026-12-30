@@ -8,7 +8,7 @@ internal enum class DiscoverSection { Today, OnAir, Seasons }
 
 /** [known] is what the user has of what the three show. */
 internal data class DiscoverState(
-    val today: TodayState,
+    val today: RowsState,
     val onAir: OnAirState,
     val seasons: SeasonsState,
     val known: Known = Known()

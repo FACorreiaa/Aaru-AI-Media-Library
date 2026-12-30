@@ -132,13 +132,13 @@ class DiscoverScreenTest {
 
     @Test
     fun `a failure is told from nothing there, and from rows of before`() {
-        open(state = state(today = TodayState(null, loading = false, CallResult.Offline)))
+        open(state = state(today = RowsState(null, loading = false, CallResult.Offline)))
         compose.onNodeWithText("Couldn't load Discover").assertIsDisplayed()
         compose.onNodeWithText("Try again").performClick()
         assertEquals(listOf("read the rows"), did)
-        shown = state(today = TodayState(emptyList(), loading = false))
+        shown = state(today = RowsState(emptyList(), loading = false))
         compose.onNodeWithText("Nothing to discover right now").assertIsDisplayed()
-        shown = state(today = TodayState(rows.take(1), loading = false, CallResult.Offline))
+        shown = state(today = RowsState(rows.take(1), loading = false, CallResult.Offline))
         compose.onNodeWithText("Offline. Showing the last load.").assertIsDisplayed()
         compose.onNodeWithText("Severance").assertIsDisplayed()
     }

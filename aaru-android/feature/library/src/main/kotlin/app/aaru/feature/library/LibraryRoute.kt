@@ -14,7 +14,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
 import app.aaru.shelf.AddToListSheet
@@ -24,14 +23,14 @@ import app.aaru.shelf.SaidToasts
 import java.util.UUID
 
 /**
- * The Library tab. It syncs each time it comes into view. [asked] is a status another screen wants it opened
- * on, every kind of it, and [onAsked] says that it has been.
+ * The Library tab. It syncs each time it comes into view. [asked] is what another screen wants it opened on, and
+ * [onAsked] says that it has been.
  */
 @Composable
 public fun LibraryRoute(
     places: LibraryPlaces,
     modifier: Modifier = Modifier,
-    asked: LibraryStatus? = null,
+    asked: LibraryView? = null,
     onAsked: () -> Unit = {}
 ) {
     val model = hiltViewModel<LibraryViewModel>()

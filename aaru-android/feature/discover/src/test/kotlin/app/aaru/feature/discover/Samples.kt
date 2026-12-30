@@ -121,7 +121,7 @@ internal fun page(
 internal fun seasons(listing: Listing) = SeasonsState(fall, today).let { it.with(it.place) { listing } }
 
 internal fun state(
-    today: TodayState = TodayState(rows.filter { it.kind != DiscoverRowKind.book }, loading = false),
+    today: RowsState = RowsState(rows.filter { it.kind != DiscoverRowKind.book }, loading = false),
     onAir: OnAirState = OnAirState(zone, channels),
     seasons: SeasonsState = seasons(Listing(listOf(page(frieren, chainsaw, more = true)))),
     known: Known = app.aaru.feature.discover.known
