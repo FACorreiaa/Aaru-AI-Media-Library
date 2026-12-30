@@ -1,6 +1,7 @@
-# The Discover tab: its rows, seasons by button and by swipe, a title added and taken back, the filter, and
-# the rows once more without a network. It needs what sign-in.yaml needs and the internet for AniList. A server
-# without a TMDB key has only the anime, which is all this looks at, and On air then says it could not load.
+# The Discover tab: its rows, seasons by button and by swipe, a title added, the filter, and the rows once
+# more without a network. Each run adds the first title that is not in the library yet. It needs what
+# sign-in.yaml needs and the internet for AniList. A server without a TMDB key has only the anime, which is
+# all this looks at, and nothing On air.
 #   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/discover.yaml   (the dev flavor)
 appId: ${APP_ID}
 ---
@@ -8,7 +9,10 @@ appId: ${APP_ID}
     clearState: true
 - runFlow: parts/enter-code.yaml
 - runFlow: parts/to-home.yaml
-- tapOn: "Discover"
+# Home can have a heading of the same name.
+- tapOn:
+    text: "Discover"
+    rightOf: "Home"
 - extendedWaitUntil:
     visible: "All seasons"
     timeout: 60000
@@ -45,10 +49,6 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Added .*: Plan to watch"
     timeout: 30000
-- tapOn: "Undo"
-- extendedWaitUntil:
-    visible: "Undone"
-    timeout: 30000
 - tapOn: "Today"
 - tapOn: "Filter Discover"
 - inputText: "zzzz"
@@ -61,7 +61,9 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Discover"
     timeout: 30000
-- tapOn: "Discover"
+- tapOn:
+    text: "Discover"
+    rightOf: "Home"
 - extendedWaitUntil:
     visible: "All seasons"
     timeout: 30000

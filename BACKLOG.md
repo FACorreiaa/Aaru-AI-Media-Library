@@ -1361,7 +1361,7 @@ account or a stranger that has not happened yet.
 | AND-020, AND-021, AND-022 | Built, unverified | `core/design`, `core/data/library`, `feature/search` | Checked on an emulator only, never on a phone. Left: "Ask Aaru" in search (M6) |
 | AND-023 | Partial | `feature/library` | Left: the baseline profile, and a scroll through 1,000+ items on a real phone |
 | AND-024, AND-025, AND-026, AND-027 | Built, unverified | `feature/title`, History in `feature/settings` | Checked on an emulator only, never on a phone. What later milestones add to the pages is in `PLAN.md` §8 |
-| AND-030 | Partial | `feature/home` | A phone has HOME-001's Home and a tablet the longer one. Never used on a phone. Until the Discover tab is built (AND-050), a phone shows Discover's rows only when there is nothing to go on with. Left: Now playing, the streak, the recap, the wide side column |
+| AND-030 | Partial | `feature/home` | A phone has HOME-001's Home and a tablet the longer one. Never used on a phone. Left: Now playing, the streak, the recap, the wide side column |
 | AND-031 | Built, unverified | `feature/calendar` | Checked on an emulator only, never on a phone |
 | AND-032 | Partial | `feature/lists` | Left: a list's Graph (AND-055), and list and title side by side on a wide window |
 | AND-033 | Built, unverified | `feature/imports` | Checked on an emulator only, never on a phone |
@@ -1369,7 +1369,7 @@ account or a stranger that has not happened yet.
 | AND-035 | Built, unverified | #417; `RequestRepository`, `RequestCard`, `RequestScreenTest`, `maestro/requests.yaml` | Checked on an emulator only, never on a phone. Left: the request a notification opens (AND-040), and the card in a chat reply (AND-062) |
 | AND-036 | Open | none | The closed beta. Needs AND-006 |
 | AND-093 | Partial | `SharingScreen`, `SharingViewModelTest`, `maestro/ai-sharing.yaml` | Only the AI data sharing switch is built (AND-016 has the export and the account). Left: every other settings page |
-| AND-050 | In progress | branch `feat/android-discover`; `feature/discover` | Today, On air and Seasons are written, not finished: `docs/HANDOFF.md` says what is left. It comes after #419 |
+| AND-050 | Built, unverified | #420, not merged; `feature/discover`, `maestro/discover.yaml` | Checked on an emulator with anime only, never on a phone: On air and the film and show rows were never seen with real data. Left: "Ask Aaru" (AND-062) |
 | The rest from AND-040 | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
 
 ### P0 progress log (from 2026-10-09; merged in #1, deployed 2026-10-15)

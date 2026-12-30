@@ -12,7 +12,9 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Where it stopped:** `feat/android-home-phone` (draft #419) gives a phone the iPhone's Home (HOME-001; the owner said yes on 2026-12-30), and has the AI sharing text name More → Your data, where Android has the switch. It is finished and waits for the owner's OK to merge. On an emulator `watching.yaml`, `capture.yaml`, `capture-pictures.yaml` and `requests.yaml` passed. `capture.yaml` found the keyboard covering the composer's Send, which is fixed.
 
-**In progress:** the Discover tab (AND-050) on `feat/android-discover`, which contains #419, so merge #419 first. Someone is on it: do not start it again. Built: `Discover` in `core/data/discover`, the rules in `core/rules/Discover.kt`, the three views in `feature/discover`, and `CatalogPoster` and `CardRow`, moved from Home to `core/shelf`. Left: two failing tests in `DiscoverScreenTest`, a look at the new pictures, a run on an emulator, and the checklist, `PLAN.md`, `DESIGN.md` and `VIEWS.md`.
+The Discover tab (AND-050) is on `feat/android-discover` (draft #420), which contains #419, so merge #419 first. It is finished and waits for the owner's OK too. `maestro/discover.yaml` passed on an emulator, with anime only, because the local server had no TMDB key: On air and the film and show rows have only been seen in tests. The parts are `Discover` in `core/data/discover`, the rules in `core/rules/Discover.kt`, the views in `feature/discover`, and `CatalogPoster` and `CardRow` in `core/shelf`, which Home uses too.
+
+**Found on the way, in the server, not fixed:** AniList's count of a season stops at 5,000, and the server passes it on, so a season can read "5,000 anime" on every client (`internal/catalog/anilist_extra.go`).
 
 Every other Android branch is merged, agents' requests (AND-035, #417) and the AI data sharing switch (AND-093, #418) with them. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3.
 
@@ -32,7 +34,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 - [ ] AND-013: an Apple Services ID.
 - [ ] Push in M4: a Firebase project.
 
-**The checklist today:** 207 rows. 113 are ticked because a test asserts them, 15 are built but unproven, and 79 are not built. The rows for Discover, Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
+**The checklist today:** 208 rows. 116 are ticked because a test asserts them, 15 are built but unproven, and 77 are not built. The rows for Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
 
 **Never done:** a real phone, signing in against production, and a side-by-side check with an iPhone.
 

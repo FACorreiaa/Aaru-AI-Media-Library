@@ -244,9 +244,10 @@ On a tablet's window (iPad and Mac on the Apple side):
 
 | ☐ | Behaviour | iPhone source | Id | Proof |
 |---|---|---|---|---|
-| ☐ | Today: film, show and anime rows with a filter; opens from the last load offline | `DiscoverScreen`, `DiscoverModel` | AND-050 | not built (the tab shows its name) |
-| ☐ | On air: tonight by channel for the device's country | `OnAirView` | AND-050 | not built |
-| ☐ | Seasons: any year since 1970, four seasons, by swipe | `SeasonBrowser` | AND-050 | not built |
+| ☑ | Today: film, show and anime rows with a filter; opens from the last load offline | `DiscoverScreen`, `DiscoverModel` | AND-050 | `DiscoverScreenTest`, `DiscoverViewModelTest`: `rows from before stay when a refresh fails, which says so`; `maestro/discover.yaml` |
+| ☑ | On air: the week by channel, each show's next episode where the user is, and where else it streams in the device's country; holding one offers where to watch | `OnAirView` | AND-050 | `DiscoverScreenTest`: `a channel says how many it has, when each airs where the user is, and where else it streams`, `holding a show offers where to watch it`; `DiscoverViewModelTest`: `the guide is read once with the country, and keeps what it has` |
+| ☑ | Seasons: from 1970 to next year, by button and by swipe, for four kinds, with "Show more" | `SeasonBrowser` | AND-050 | `DiscoverScreenTest`: `a season says its months and how many it has, and steps by button and by swipe`; `DiscoverViewModelTest`: `the steps end where the server's seasons do`; `DiscoverTest`; `maestro/discover.yaml` |
+| ☐ | The filter finding nothing offers "Ask Aaru" beside Search | `DiscoverScreen` | AND-062 | not built |
 | ☐ | Books, Manga and Music pages: the shelf of that kind, then its rows; Books also has the Goodreads import and the year's figures | `KindScreen`, `KindShelf`, `BooksImport` | AND-051 | not built |
 | ☐ | Concerts of the user's artists as a list or a map, near a typed city or the place of the moment, which is never kept; tickets open in the browser | `ConcertsView`, `ApproximateLocation` | AND-052 | not built |
 | ☐ | Listens: Recent by day, and Top 20 by artist, track or album over a chosen time | `Listening`, `MusicInsights` | AND-053 | not built |
@@ -325,6 +326,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 | The email code opens no link in the app | `PLAN.md` §8, AND-012 |
 | The first run has the still owl, not the 3D one | `PLAN.md` §8, AND-096 |
 | Search is a screen, not a sheet | `PLAN.md` §8, AND-022 |
+| A season's kinds are chips, and only its name slides in, not the grid | `PLAN.md` §8, AND-050 |
 | The library grid draws what shows instead of adding 20 titles at a time | `PLAN.md` §8, AND-023 |
 | An episode that has not aired cannot be marked in the calendar; the iPhone's rows allow it, its episode sheet does not | `PLAN.md` §8, AND-031 |
 | Removing a title and changing a list lead to History instead of offering Undo, because the API names no action for them | `PLAN.md` §8, AND-024 and AND-032 |
