@@ -97,7 +97,9 @@ class ListensScreenTest {
         compose.onNodeWithText("Your listens did not load").assertDoesNotExist()
     }
 
+    /** On a screen the log does not fit on: a list that fits is always at its start. */
     @Test
+    @Config(qualifiers = "w411dp-h400dp-420dpi")
     fun `what comes to stand above the first row is in view, and not hidden over it`() {
         open()
         shown = listened().run { copy(recent = recent.copy(problem = CallResult.Offline)) }

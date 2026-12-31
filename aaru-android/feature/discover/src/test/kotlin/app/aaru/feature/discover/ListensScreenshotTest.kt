@@ -5,10 +5,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import app.aaru.design.AaruTheme
 import app.aaru.rules.MediaKind
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -42,7 +43,8 @@ class ListensScreenshotTest {
         }
         compose.waitForIdle()
         opened = true
-        if (top) compose.onNodeWithText("Top").performClick()
+        // Not by touch, whose mark fades at its own pace and is at times still in the picture.
+        if (top) compose.onNodeWithText("Top").performSemanticsAction(SemanticsActions.OnClick)
         compose.onRoot().captureRoboImage("src/test/screenshots/listens-$name.png")
     }
 
