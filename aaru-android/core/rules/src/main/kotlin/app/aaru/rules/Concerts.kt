@@ -9,7 +9,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /** How far around the centre to look. Kilometres in every country, as the server asks for them. */
-public enum class ConcertRadius(public val km: Int) { Near(25), Middle(50), Far(100) }
+public enum class ConcertRadius(public val km: Int) { Near(km = 25), Middle(km = 50), Far(km = 100) }
 
 /**
  * A point to look around, only ever rounded to about a kilometre. "Use my location" keeps one in memory for

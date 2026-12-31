@@ -34,22 +34,22 @@ internal class ConcertRepository @Inject constructor(private val api: DefaultApi
     private var changes = 0
 
     override suspend fun look(): CallResult<Unit> {
-        val before = now()
+        val before = synchronized(held) { changes }
         return call({ api.getConcertPlace() }) { it.body() }.keep(before)
     }
 
     override suspend fun ofArtists(): CallResult<ArtistConcerts> = call({ api.getArtistConcerts() }) { it.body() }
 
     override suspend fun find(search: ConcertSearch, page: Int): CallResult<ConcertsFound> =
-        search.artist?.let { find(it, search, page) } ?: call(
-            { api.getConcertsNear(search.near(page)) },
-            refused = { noPlace(it.code) }
-        ) { answer -> answer.body()?.run { ConcertsFound.Page(items, hasMore, unavailable) } }
+        when (val artist = search.artist) {
+            null -> call({ api.getConcertsNear(search.near(page)) }, refused = { noPlace(it.code) }) { answer ->
+                answer.body()?.run { ConcertsFound.Page(items, hasMore, unavailable) }
+            }
 
-    private suspend fun find(artist: ConcertArtist, search: ConcertSearch, page: Int): CallResult<ConcertsFound> = call(
-        { api.searchConcerts(search.of(artist, page)) },
-        refused = { noPlace(it.code) }
-    ) { answer -> answer.body()?.run { ConcertsFound.Page(items, hasMore, unavailable) } }
+            else -> call({ api.searchConcerts(search.of(artist, page)) }, refused = { noPlace(it.code) }) { answer ->
+                answer.body()?.run { ConcertsFound.Page(items, hasMore, unavailable) }
+            }
+        }
 
     override suspend fun performers(name: String): CallResult<List<ConcertPerformer>> =
         call({ api.searchConcertPerformers(ConcertPerformerRequest(name)) }) { it.body()?.items }
@@ -76,8 +76,6 @@ internal class ConcertRepository @Inject constructor(private val api: DefaultApi
             held.value = null
         }
     }
-
-    private fun now(): Int = synchronized(held) { changes }
 
     private fun changed(): Int = synchronized(held) { ++changes }
 

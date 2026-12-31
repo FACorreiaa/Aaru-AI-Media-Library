@@ -1,13 +1,9 @@
 package app.aaru.feature.discover
 
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.aaru.api.generated.models.ArtistConcerts
 import app.aaru.api.generated.models.Concert
-import app.aaru.api.generated.models.ConcertPerformer
 import app.aaru.api.generated.models.ConcertPlace
 import app.aaru.api.generated.models.ConcertPlaceSetting
 import app.aaru.data.CallResult
@@ -15,10 +11,7 @@ import app.aaru.data.concerts.Concerts
 import app.aaru.data.concerts.ConcertsFound
 import app.aaru.data.concerts.Whereabout
 import app.aaru.data.concerts.Whereabouts
-import app.aaru.rules.ConcertArtist
-import app.aaru.rules.ConcertRadius
 import app.aaru.rules.ConcertSearch
-import app.aaru.rules.searchable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -56,9 +49,6 @@ internal data class ConcertsState(
 /** What the user's own artists have coming up: null until it came. */
 internal data class ArtistsState(val concerts: ArtistConcerts? = null, val failed: Boolean = false)
 
-/** The [performers] called [name], null while they are looked for. */
-internal data class Picks(val name: String, val performers: List<ConcertPerformer>? = null)
-
 internal sealed interface ConcertList {
     data object Loading : ConcertList
 
@@ -83,12 +73,14 @@ internal class ConcertsViewModel @Inject constructor(
     private val concerts: Concerts,
     private val whereabouts: Whereabouts
 ) : ViewModel() {
-    /** The artist's name. Only a submitted one is searched for: each search spends the provider's day. */
-    val words = TextFieldState()
-
     private val held = MutableStateFlow(ConcertsState())
-    val state: StateFlow<ConcertsState> = combine(held, concerts.setting) { held, setting -> held.with(setting) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, held.value.with(concerts.setting.value))
+
+    /** The field for one artist's name, and who it may be. */
+    val artist = ArtistSearch(concerts, viewModelScope) { artist -> ask { it.copy(artist = artist) } }
+
+    val state: StateFlow<ConcertsState> = combine(held, concerts.setting, artist.picks) { held, setting, picks ->
+        held.with(setting).copy(picks = picks)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, held.value.with(concerts.setting.value))
 
     private val went = Channel<ConcertProblem>(Channel.BUFFERED)
     val problems: Flow<ConcertProblem> = went.receiveAsFlow()
@@ -99,13 +91,6 @@ internal class ConcertsViewModel @Inject constructor(
     private var asked: Asked? = null
     private var listing: Job? = null
     private var touring: Job? = null
-    private var looking: Job? = null
-
-    init {
-        viewModelScope.launch {
-            snapshotFlow { words.text.isEmpty() }.collect { if (it) clear() }
-        }
-    }
 
     /** While the page is on screen. The city may have been changed somewhere else since. */
     suspend fun follow(): Unit = coroutineScope {
@@ -125,7 +110,7 @@ internal class ConcertsViewModel @Inject constructor(
             concerts.look()
             readArtists(again = true)
             list(again = true)
-            joinAll(*listOfNotNull(touring, listing).toTypedArray())
+            listOfNotNull(touring, listing).joinAll()
             held.update { it.copy(refreshing = false) }
         }
     }
@@ -151,22 +136,23 @@ internal class ConcertsViewModel @Inject constructor(
         val setting = concerts.setting.value?.takeIf { it.available } ?: return
         val search = held.value.search
         val now = Asked(search, setting.place.takeIf { search.point == null })
-        if (now == asked && !again) return
+        if (again || now != asked) read(now)
+    }
+
+    private fun read(now: Asked) {
         listing?.cancel()
         val stays = (held.value.list as? ConcertList.Listed)?.takeIf { now == asked }?.copy(loadingMore = false)
         asked = now
-        if (now.place == null && search.point == null && !search.isAnywhere) {
-            held.update { it.copy(list = ConcertList.NoPlace) }
-            return
-        }
-        held.update { it.copy(list = stays ?: ConcertList.Loading) }
+        val nowhere = now.place == null && now.search.point == null && !now.search.isAnywhere
+        held.update { it.copy(list = if (nowhere) ConcertList.NoPlace else stays ?: ConcertList.Loading) }
+        if (nowhere) return
         listing = viewModelScope.launch {
-            val came = when (val answer = concerts.find(search, page = 1)) {
+            val came = when (val answer = concerts.find(now.search, page = 1)) {
                 is CallResult.Done -> answer.value.list()
 
                 is CallResult.Failure -> {
-                    asked = null
-                    if (stays != null) went.trySend(ConcertProblem.NotLoaded)
+                    // One that never came is asked for again the next time the page is seen.
+                    if (stays == null) asked = null else went.trySend(ConcertProblem.NotLoaded)
                     stays ?: ConcertList.Failed
                 }
             }
@@ -191,12 +177,6 @@ internal class ConcertsViewModel @Inject constructor(
         }
     }
 
-    fun within(radius: ConcertRadius) = ask { it.copy(radius = radius) }
-
-    fun anywhere(anywhere: Boolean) = ask { it.copy(anywhere = anywhere) }
-
-    fun useSavedPlace() = ask { it.copy(point = null) }
-
     /** One rough look at where the user is, for this visit only. */
     fun useMyLocation() {
         if (held.value.locating) return
@@ -217,36 +197,8 @@ internal class ConcertsViewModel @Inject constructor(
         went.trySend(ConcertProblem.NotAllowed)
     }
 
-    /** Offers who the typed name may be. With nobody to offer, it lists every event with the name in it. */
-    fun search() {
-        val name = searchable(words.text.toString()) ?: return
-        looking?.cancel()
-        held.update { it.copy(picks = Picks(name)) }
-        looking = viewModelScope.launch {
-            val found = (concerts.performers(name) as? CallResult.Done)?.value.orEmpty()
-            if (found.isEmpty()) pickAll(name) else held.update { it.copy(picks = Picks(name, found)) }
-        }
-    }
-
-    fun pick(performer: ConcertPerformer) {
-        words.setTextAndPlaceCursorAtEnd(performer.name)
-        narrow(ConcertArtist(performer.name, performer.id))
-    }
-
-    fun pickAll(name: String) = narrow(ConcertArtist(name))
-
-    /** The name was cleared: back to everything around. */
-    private fun clear() {
-        looking?.cancel()
-        narrow(null)
-    }
-
-    private fun narrow(artist: ConcertArtist?) {
-        held.update { it.copy(picks = null) }
-        ask { it.copy(artist = artist) }
-    }
-
-    private fun ask(change: (ConcertSearch) -> ConcertSearch) {
+    /** Changes what is listed: another radius, place, or an artist's anywhere. */
+    fun ask(change: (ConcertSearch) -> ConcertSearch) {
         held.update { it.copy(search = change(it.search)) }
         list()
     }

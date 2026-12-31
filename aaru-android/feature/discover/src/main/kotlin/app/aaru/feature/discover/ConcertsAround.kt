@@ -3,13 +3,11 @@ package app.aaru.feature.discover
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.TextFieldState
@@ -30,16 +28,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
-import app.aaru.design.Face
 import app.aaru.design.FilterField
 import app.aaru.design.LoadFailed
-import app.aaru.design.Muted
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
 import app.aaru.rules.ConcertRadius
@@ -56,19 +51,19 @@ internal fun LazyListScope.around(state: ConcertsState, words: TextFieldState, t
             clear = stringResource(R.string.concerts_search_clear)
         ) {
             focus.clearFocus()
-            on.onSearch()
+            on.artist.onSearch()
         }
     }
     val picks = state.picks
     if (picks != null) {
-        whichOne(picks, on)
+        whichOne(picks, on.artist)
     } else {
         if (state.search.artist != null) item("where") { Where(state, on) }
         val list = state.list
         if (list != ConcertList.NoPlace && !state.search.isAnywhere) item("radius") { Radius(state, on) }
         when (list) {
             ConcertList.Loading -> item("loading") {
-                ConcertsLoading(4, stringResource(R.string.concerts_loading))
+                ConcertsLoading(rows = 4, stringResource(R.string.concerts_loading))
             }
 
             ConcertList.NoPlace -> item("no-place") { NoPlace(state.locating, on) }
@@ -77,7 +72,7 @@ internal fun LazyListScope.around(state: ConcertsState, words: TextFieldState, t
                 LoadFailed(
                     stringResource(R.string.concerts_failed_title),
                     stringResource(R.string.concerts_failed_body),
-                    on.onRetry
+                    on.listed.onRetry
                 )
             }
 
@@ -97,7 +92,7 @@ private fun AroundTitle(state: ConcertsState, on: ConcertCallbacks) = FlowRow(
     Row(
         Modifier
             .clip(MaterialTheme.shapes.small)
-            .clickable(onClickLabel = says, role = Role.Button, onClick = on.onCity)
+            .clickable(onClickLabel = says, role = Role.Button, onClick = on.near.onCity)
             .heightIn(min = 48.dp)
             .semantics(mergeDescendants = true) { heading() },
         horizontalArrangement = Arrangement.spacedBy(AaruSpace.xsmall),
@@ -113,9 +108,9 @@ private fun AroundTitle(state: ConcertsState, on: ConcertCallbacks) = FlowRow(
     }
     val saved = state.place
     if (state.search.point != null && saved != null) {
-        TextButton(on.onSavedPlace) { Text(stringResource(R.string.concerts_use_place, saved.name)) }
+        TextButton(on.near.onSavedPlace) { Text(stringResource(R.string.concerts_use_place, saved.name)) }
     } else if (state.list != ConcertList.NoPlace) {
-        TextButton(on.onMyLocation, enabled = !state.locating) { Text(locationWords(state.locating)) }
+        TextButton(on.near.onMyLocation, enabled = !state.locating) { Text(locationWords(state.locating)) }
     }
 }
 
@@ -146,7 +141,7 @@ private val ConcertsState.city: String? get() = place?.name.takeIf { search.poin
 private fun Where(state: ConcertsState, on: ConcertCallbacks) = ChoiceStrip(
     listOf(Choice(false, nearWords(state)), Choice(true, stringResource(R.string.concerts_anywhere))),
     state.search.anywhere,
-    on.onAnywhere,
+    on.near.onAnywhere,
     stringResource(R.string.concerts_where),
     inset = 0.dp
 )
@@ -155,7 +150,7 @@ private fun Where(state: ConcertsState, on: ConcertCallbacks) = ChoiceStrip(
 private fun Radius(state: ConcertsState, on: ConcertCallbacks) = ChoiceStrip(
     ConcertRadius.entries.map { Choice(it, radiusWords(it)) },
     state.search.radius,
-    on.onRadius,
+    on.near.onRadius,
     stringResource(R.string.concerts_radius_label),
     inset = 0.dp
 )
@@ -165,8 +160,8 @@ private fun NoPlace(locating: Boolean, on: ConcertCallbacks) = OwlMessage(
     stringResource(R.string.concerts_no_place_title),
     stringResource(R.string.concerts_no_place_body)
 ) {
-    Button(on.onCity) { Text(stringResource(R.string.concerts_choose)) }
-    OutlinedButton(on.onMyLocation, enabled = !locating) { Text(locationWords(locating)) }
+    Button(on.near.onCity) { Text(stringResource(R.string.concerts_choose)) }
+    OutlinedButton(on.near.onMyLocation, enabled = !locating) { Text(locationWords(locating)) }
 }
 
 private fun LazyListScope.listed(
@@ -180,17 +175,17 @@ private fun LazyListScope.listed(
             LoadFailed(
                 stringResource(R.string.concerts_silent_title),
                 stringResource(R.string.concerts_silent_body),
-                on.onRetry
+                on.listed.onRetry
             )
         }
         return
     }
     if (list.concerts.isEmpty()) item("nothing") { NothingOn(state, on) }
-    items(list.concerts, { it.id }) { ConcertRow(it, today, on.onTickets) }
+    items(list.concerts, { it.id }) { ConcertRow(it, today, on.listed.onTickets) }
     if (list.hasMore) {
         item("more") {
             Box(Modifier.fillMaxWidth(), Alignment.Center) {
-                OutlinedButton(on.onMore, enabled = !list.loadingMore) {
+                OutlinedButton(on.listed.onMore, enabled = !list.loadingMore) {
                     Text(stringResource(if (list.loadingMore) R.string.season_loading_more else R.string.season_more))
                 }
             }
@@ -224,50 +219,7 @@ private fun NothingOn(state: ConcertsState, on: ConcertCallbacks) {
             stringResource(R.string.concerts_none_of, artist, radius),
             stringResource(R.string.concerts_none_of_body)
         ) {
-            OutlinedButton({ on.onAnywhere(true) }) { Text(stringResource(R.string.concerts_try_anywhere)) }
+            OutlinedButton({ on.near.onAnywhere(true) }) { Text(stringResource(R.string.concerts_try_anywhere)) }
         }
     }
 }
-
-/** Who the typed name may be, then everything with the name in it: festivals, and bills that name no act. */
-private fun LazyListScope.whichOne(picks: Picks, on: ConcertCallbacks) {
-    val performers = picks.performers
-    if (performers == null) {
-        item("looking") { ConcertsLoading(3, stringResource(R.string.concerts_looking)) }
-        return
-    }
-    item("which") {
-        Column {
-            Muted(stringResource(R.string.concerts_which), Modifier.semantics { heading() })
-            performers.forEach { performer ->
-                PickRow({ on.onPick(performer) }) {
-                    Face(performer.name, performer.imageUrl, Modifier.size(FACE))
-                    Text(performer.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            PickRow({ on.onPickAll(picks.name) }) {
-                Box(Modifier.size(FACE), Alignment.Center) {
-                    Icon(
-                        painterResource(Design.drawable.ic_search),
-                        contentDescription = null,
-                        tint = AaruTheme.colors.muted
-                    )
-                }
-                Muted(stringResource(R.string.concerts_pick_all, picks.name))
-            }
-        }
-    }
-}
-
-@Composable
-private fun PickRow(onClick: () -> Unit, content: @Composable () -> Unit) = Row(
-    Modifier
-        .fillMaxWidth()
-        .clickable(role = Role.Button, onClick = onClick)
-        .heightIn(min = 56.dp)
-        .padding(vertical = AaruSpace.small),
-    horizontalArrangement = Arrangement.spacedBy(AaruSpace.medium),
-    verticalAlignment = Alignment.CenterVertically
-) { content() }
-
-private val FACE = 40.dp

@@ -46,17 +46,15 @@ class ConcertsScreenTest {
     private var shown by mutableStateOf(concerts())
     private val on = ConcertCallbacks(
         onArtists = { did += "artists" },
-        onCity = { did += "city" },
-        onMyLocation = { did += "locate" },
-        onSavedPlace = { did += "saved place" },
-        onRadius = { did += "within ${it.km}" },
-        onAnywhere = { did += "anywhere $it" },
-        onSearch = { did += "search" },
-        onPick = { did += "pick ${it.id}" },
-        onPickAll = { did += "all $it" },
-        onRetry = { did += "retry" },
-        onMore = { did += "more" },
-        onTickets = { did += "tickets $it" }
+        near = NearCallbacks(
+            onCity = { did += "city" },
+            onMyLocation = { did += "locate" },
+            onSavedPlace = { did += "saved place" },
+            onRadius = { did += "within ${it.km}" },
+            onAnywhere = { did += "anywhere $it" }
+        ),
+        artist = ArtistCallbacks({ did += "search" }, { did += "pick ${it.id}" }, { did += "all $it" }),
+        listed = ListedCallbacks({ did += "retry" }, { did += "more" }, { did += "tickets $it" })
     )
 
     private fun open(state: ConcertsState = concerts()) {

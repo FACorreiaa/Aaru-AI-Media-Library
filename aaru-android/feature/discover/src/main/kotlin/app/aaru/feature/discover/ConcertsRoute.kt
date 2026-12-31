@@ -7,12 +7,10 @@ import androidx.annotation.StringRes
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -49,36 +47,38 @@ internal fun musicViews(toasts: SnackbarHostState): MusicViews? {
     if (choosing) {
         PlaceSheet(places, onClose = { choosing = false }) {
             choosing = false
-            model.useSavedPlace()
+            model.ask { it.copy(point = null) }
         }
     }
     val on = remember(model, places, browser, mayLook, words) {
         ConcertCallbacks(
             onRefresh = model::refresh,
             onArtists = { model.readArtists() },
-            onCity = {
-                places.open()
-                choosing = true
-            },
-            onMyLocation = { mayLook.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
-            onSavedPlace = model::useSavedPlace,
-            onRadius = model::within,
-            onAnywhere = model::anywhere,
-            onSearch = model::search,
-            onPick = model::pick,
-            onPickAll = model::pickAll,
-            onRetry = { model.list(again = true) },
-            onMore = model::more,
-            onTickets = { page ->
-                runCatching { browser.openUri(page) }.onFailure {
-                    val said = words.getString(R.string.concerts_no_browser)
-                    scope.launch { toasts.show(Toast(said, ToastTone.Problem)) }
+            near = NearCallbacks(
+                onCity = {
+                    places.open()
+                    choosing = true
+                },
+                onMyLocation = { mayLook.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                onSavedPlace = { model.ask { it.copy(point = null) } },
+                onRadius = { radius -> model.ask { it.copy(radius = radius) } },
+                onAnywhere = { anywhere -> model.ask { it.copy(anywhere = anywhere) } }
+            ),
+            artist = ArtistCallbacks(model.artist::search, model.artist::pick, model.artist::pickAll),
+            listed = ListedCallbacks(
+                onRetry = { model.list(again = true) },
+                onMore = model::more,
+                onTickets = { page ->
+                    runCatching { browser.openUri(page) }.onFailure {
+                        val said = words.getString(R.string.concerts_no_browser)
+                        scope.launch { toasts.show(Toast(said, ToastTone.Problem)) }
+                    }
                 }
-            }
+            )
         )
     }
     if (!state.available) return null
-    return MusicViews(view, { view = it }) { ConcertsPane(state, model.words, LocalDate.now(), on) }
+    return MusicViews(view, { view = it }) { ConcertsPane(state, model.artist.words, LocalDate.now(), on) }
 }
 
 @get:StringRes

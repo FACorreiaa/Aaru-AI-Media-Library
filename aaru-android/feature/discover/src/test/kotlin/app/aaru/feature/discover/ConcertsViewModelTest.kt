@@ -37,12 +37,12 @@ class ConcertsViewModelTest {
     private val ConcertsViewModel.listed get() = state.value.list as? ConcertList.Listed
 
     private fun ConcertsViewModel.type(name: String) {
-        Snapshot.withMutableSnapshot { words.setTextAndPlaceCursorAtEnd(name) }
-        search()
+        Snapshot.withMutableSnapshot { artist.words.setTextAndPlaceCursorAtEnd(name) }
+        artist.search()
     }
 
     private fun ConcertsViewModel.empty() {
-        Snapshot.withMutableSnapshot { words.clearText() }
+        Snapshot.withMutableSnapshot { artist.words.clearText() }
         Snapshot.sendApplyNotifications()
     }
 
@@ -88,7 +88,7 @@ class ConcertsViewModelTest {
         assertEquals(here, model.state.value.search.point)
         assertEquals("page 1 50 km around me", concerts.asked.last())
         assertFalse(model.state.value.locating)
-        model.useSavedPlace()
+        model.ask { it.copy(point = null) }
         assertEquals("page 1 50 km around the city", concerts.asked.last())
         assertNull("nothing of it is kept", ConcertsViewModel(concerts, whereabouts).state.value.search.point)
     }
@@ -144,7 +144,7 @@ class ConcertsViewModelTest {
         model.more()
         concerts.gate = CompletableDeferred(Unit)
         concerts.sent = { _, _ -> ConcertsFound.Page(listOf(rosalia), hasMore = false, silent = false) }
-        model.within(ConcertRadius.Far)
+        model.ask { it.copy(radius = ConcertRadius.Far) }
         late.complete(Unit)
         assertEquals(listOf(rosalia), model.listed?.concerts)
         assertEquals("page 1 100 km around the city", concerts.asked.last())
@@ -174,8 +174,10 @@ class ConcertsViewModelTest {
         assertEquals(tours, model.state.value.artists.concerts)
         concerts.failure = CallResult.Offline
         model.problems.test {
-            model.refresh()
-            assertEquals(ConcertProblem.NotLoaded, awaitItem())
+            repeat(2) {
+                model.refresh()
+                assertEquals(ConcertProblem.NotLoaded, awaitItem())
+            }
         }
         assertEquals(listOf(radiohead, lorde), model.listed?.concerts)
         assertEquals(ArtistsState(tours), model.state.value.artists)
@@ -187,10 +189,10 @@ class ConcertsViewModelTest {
             val model = opened()
             model.type(" lorde ")
             assertEquals(Picks("lorde", performers), model.state.value.picks)
-            model.pick(performers.first())
-            assertEquals("Lorde", model.words.text.toString())
+            model.artist.pick(performers.first())
+            assertEquals("Lorde", model.artist.words.text.toString())
             assertNull(model.state.value.picks)
-            model.anywhere(true)
+            model.ask { it.copy(anywhere = true) }
             assertEquals(
                 listOf("performers lorde", "page 1 of Lorde K1 50 km around the city", "page 1 of Lorde K1 anywhere"),
                 concerts.asked.takeLast(3)
@@ -229,9 +231,9 @@ class ConcertsViewModelTest {
         concerts.setting.update { it?.copy(place = null) }
         val model = opened()
         model.type("Lorde")
-        model.pick(performers.first())
+        model.artist.pick(performers.first())
         assertEquals(ConcertList.NoPlace, model.state.value.list)
-        model.anywhere(true)
+        model.ask { it.copy(anywhere = true) }
         assertEquals(listOf(radiohead, lorde), model.listed?.concerts)
     }
 }
