@@ -36,7 +36,7 @@ WITH FRIENDS, IF YOU WANT
 - Share a roadmap: a public link to a list with steps, only when you make one
 
 ON EVERY SCREEN
-iPhone, iPad and Mac, and the web at aaruapp.com. Export everything you keep, or delete your account, from Settings at any time.
+iPhone, iPad and Mac, and the web at aaruapp.com. On your computer, an optional extension for Chrome and Firefox marks what you finish on Netflix. Export everything you keep, or delete your account, from Settings at any time.
 
 Connect Aaru to MCP-compatible AI assistants to ask questions about your own data. Optional; you control access and can revoke it anytime.
 

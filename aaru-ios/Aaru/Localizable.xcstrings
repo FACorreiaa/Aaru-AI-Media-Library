@@ -3508,9 +3508,6 @@
     "Not found in Aaru's catalog:" : {
 
     },
-    "Not in the Chrome Web Store or Firefox Add-ons yet." : {
-
-    },
     "Not in your library" : {
 
     },
@@ -3822,6 +3819,9 @@
 
     },
     "Open show" : {
+
+    },
+    "Open these on your computer. The extension doesn’t run on iPhone or iPad." : {
 
     },
     "Opening…" : {

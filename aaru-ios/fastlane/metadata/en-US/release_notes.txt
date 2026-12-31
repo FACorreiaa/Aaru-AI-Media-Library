@@ -1,14 +1,5 @@
-WHAT YOU ARE WATCHING, FIRST
-Home on iPhone now opens on two short lists, TV shows and Anime. New episodes come first, then what you watched last. Tap once to mark an episode, and undo it if you did not mean to. Shows you are up to date with sit at the end, with the day the next episode airs.
-
-WATCHED MEANS WATCHED
-A show you have finished no longer waits in Watching because another season might come. It moves back when a new episode has an air date.
-
-A BACKLOG FOR WHAT YOU IMPORTED
-Films and shows that came in from another app and that you have not touched here now wait in your backlog, as anime did, so Watching holds only what you are in the middle of.
-
-SHARE A ROADMAP
-A list with steps, such as the order to read a series in, can now have a public link. Anyone can open it on the web, and someone with Aaru can save it with its steps. The link shows the list and never your ratings or what you have watched. Stop sharing whenever you like.
+AARU IN YOUR BROWSER
+The Aaru extension is now in the Chrome Web Store and Firefox Add-ons. Install it on your computer, and an episode or film you finish on Netflix is marked as watched here. Find both links in Settings, under Connections, then Browser extension.
 
 AARU IN SHORT
 One private library for films, shows, anime, manga, books and albums. Keep what you plan to start, what you are in the middle of, and what you finished; tick episodes and chapters as you go, and see what airs this week. Bring your history from Trakt, Letterboxd, Goodreads, Kindle, MyAnimeList, AniList, IMDb, Netflix, TV Time and more. Ask Aaru in your own words, typed or spoken. Nothing you keep is shown to anyone unless you choose to share it.

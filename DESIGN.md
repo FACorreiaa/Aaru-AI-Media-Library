@@ -1005,8 +1005,9 @@ Connections picker, not a section of its own. Choosing it shows no token: one se
 does (finish an episode or a film on Netflix, Disney+ or Prime Video in your browser and it is
 marked watched; it can't read your library), three numbered steps (install for Chrome or Firefox;
 click Aaru in the toolbar, then Connect; approve on the page it opens) and the store buttons
-(Chrome Web Store and Firefox Add-ons, both since 2026-12-31). On iPhone and Mac the row "Browser extension" opens a sheet with the same
-sentence and steps; connecting happens in the desktop browser. Connected browsers list with the
+(Chrome Web Store and Firefox Add-ons, both since 2026-12-31). On iPhone and Mac the row "Browser
+extension" opens a sheet with the same sentence, steps and store links; connecting happens in the
+desktop browser, and an iPhone says to open the links there. Connected browsers list with the
 others ("Chrome on macOS · Marks what you watch · used 2 h ago"), with Revoke.
 
 Connecting is **one click, no secret shown**: the extension opens `/connect/extension`, styled
