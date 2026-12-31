@@ -61,7 +61,9 @@ internal class HomeFeed @Inject constructor(
     private var again = false
 
     private val disk = Mutex()
-    private val loading = scope.launch {
+
+    /** Over once memory has what the disk had. */
+    val loading: Job = scope.launch {
         val started = synchronized(lock) { session }
         val stored = disk.withLock { cache.load() }
         put(started) { stored.copy(loading = it.loading) }
@@ -144,6 +146,13 @@ internal class HomeFeed @Inject constructor(
         }
 
         suspend fun askTonight() = tonight(started)
+
+        /** Only what the widgets show, for when Home is not looked at. */
+        suspend fun askWidgets(): Unit = coroutineScope {
+            loading.join()
+            launch { core(started) }
+            launch { keep(started, HomeCache.streak, { api.getProgress() }, { it.streak }) { copy(streak = it) } }
+        }
 
         /** Home and Discover share one read of the rows. */
         suspend fun askDiscover(): CallResult<Unit> = synchronized(lock) {

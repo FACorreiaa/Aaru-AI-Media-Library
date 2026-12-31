@@ -4,9 +4,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
@@ -19,13 +22,22 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.aaru.design.ToastHost
 import app.aaru.feature.search.SearchRoute
+import app.aaru.rules.AppLink
 
 /** Everything a signed-in device shows: the tabs, and over them what takes the whole window. */
 @Composable
-fun AaruNavigation(modifier: Modifier = Modifier) {
+fun AaruNavigation(links: LinkInbox, modifier: Modifier = Modifier) {
     val stack = rememberNavBackStack(Tabs)
     val said = remember { SnackbarHostState() }
     val onRemoved = rememberSaysRemoved(said) { stack.open(History) }
+    val link by links.waiting.collectAsStateWithLifecycle()
+    LaunchedEffect(link) {
+        when (val to = link) {
+            null -> return@LaunchedEffect
+            is AppLink.Title -> stack.open(TitlePage(to.item.toString()))
+        }
+        links.done()
+    }
     Box(modifier) {
         NavDisplay(
             entries = rememberEntries(stack) {

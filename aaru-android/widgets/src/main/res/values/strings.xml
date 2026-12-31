@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_set_up">Open Aaru to set up</string>
+    <string name="widget_set_up_more">Your shows appear here after you sign in.</string>
+    <string name="widget_up_next">Up Next</string>
+    <string name="widget_up_next_about">The next episode of every show you are watching. Check one off without opening Aaru.</string>
+    <string name="widget_caught_up">You are all caught up.</string>
+    <string name="widget_finale">Finale</string>
+    <string name="widget_parts">%1$s · %2$s</string>
+    <string name="widget_mark_watched">Mark %1$s %2$s watched</string>
+    <string name="widget_not_saved">The episode was not saved. Try again in Aaru.</string>
+
+    <string name="widget_next">Next episode</string>
+    <string name="widget_next_about">Counts down to the next episode of a show you follow.</string>
+    <string name="widget_nothing_airing">Nothing airing soon</string>
+    <string name="widget_out_now">Out now</string>
+    <!-- The rest is the hours, minutes and seconds left: "In 2:14:09". -->
+    <string name="widget_in">In %s</string>
+    <string name="widget_today">Today</string>
+    <!-- A day and a time: "Thursday 21:00". -->
+    <string name="widget_day_time">%1$s %2$s</string>
+
+    <string name="widget_week">This week</string>
+    <string name="widget_week_about">What airs this week from the shows you follow.</string>
+    <!-- Narrower than "S1 · E5": seven days stand side by side. -->
+    <string name="widget_week_code">S%1$dE%2$d</string>
+    <string name="widget_week_episode">E%1$d</string>
+    <string name="widget_week_more">+%1$d</string>
+    <!-- Read aloud: the title, its episode and when, already watched. -->
+    <string name="widget_week_watched">%1$s, watched</string>
+
+    <string name="widget_listening">Listening</string>
+    <string name="widget_listening_about">The albums you are listening to.</string>
+    <string name="widget_listening_empty">Albums you mark Listening show here.</string>
+    <plurals name="widget_albums">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+
+    <string name="widget_streak">Streak</string>
+    <string name="widget_streak_about">Your streak and the last seven days.</string>
+    <string name="widget_day_streak">day streak</string>
+    <string name="widget_tick_today">Tick something today</string>
+    <plurals name="widget_streak_says">
+        <item quantity="one">Streak, %1$d day. Active on %2$d of the last 7 days.</item>
+        <item quantity="other">Streak, %1$d days. Active on %2$d of the last 7 days.</item>
+    </plurals>
+</resources>

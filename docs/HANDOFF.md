@@ -6,11 +6,15 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Android
 
-*Written 2026-12-30 on `docs/android-plan-correction`, from `main` = `49144af3`.*
+*Written 2026-12-31 on `feat/android-widgets`, from `main` = `d468f9c4`.*
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** every Android branch with code is merged, Books, Manga and Music (AND-051, #421) as the last. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9. `docs/android-plan-correction` brings `PLAN.md` level with the code: sports, the push keys, the links and both appendices. It changes documents only.
+**Where it stopped:** `main` has every Android branch up to the plan's correction (#422). `feat/android-widgets` adds the home screen widgets (AND-042, AND-043). M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
+
+The widgets: what they show is `Widgets` in `core/data/widgets`, drawn from what Home and the library keep; the rules are `core/rules/Widgets.kt`; the Glance code, the workers and `WidgetUpdates` are in `widgets`. A title tapped on a widget waits in `LinkInbox` (`app`) until the app is there to open it: push taps (AND-041) and web links (AND-070) belong there too. `PLAN.md` §4 has the Glance traps already hit.
+
+The checksums, licences and known vulnerabilities of Glance and WorkManager are recorded, and the script that does it also ran every unit test, detekt, Lint and the release build. The pictures of most modules are compared only by CI. Walked on an Android 10 emulator on 2026-12-31, all of it with the app closed where that matters: the five on the home screen, an episode marked and a title opened, a save on a network that hangs, a double tap, the countdown reaching "Out now", midnight, another time zone, dark, larger text, a change made in the app, a restart, signing out and in again. On Android 14: the five placed, the countdown, the check, a title and dark mode, also with the app closed.
 
 The kind pages: the rules are in `core/rules/KindPage.kt`, the page is `KindScreen` in `feature/discover`, beside Discover because both show the server's rows (`RowsReader`, `CatalogRow`). Discover's On air and its film and show rows have only been seen in tests: the local server had no TMDB key.
 
@@ -23,7 +27,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 **Next, not blocked:**
 
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
-- [ ] The widgets of M4 (AND-042, AND-043), which need no push.
+- [ ] Widgets on a real phone: midnight and the hourly read while it sleeps, its own launcher, TalkBack.
 - [ ] The rest of M5: concerts, listens, sports, the graph, the title tree and Worlds (AND-052 to AND-057).
 
 **Blocked on the owner** (`PLAN.md` §10):
@@ -33,7 +37,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 - [ ] AND-013: an Apple Services ID.
 - [ ] Push in M4: a Firebase project.
 
-**The checklist today:** 208 rows. 116 are ticked because a test asserts them, 15 are built but unproven, and 77 are not built. The rows for Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
+**The checklist today:** 208 rows. 120 are ticked because a named test or flow asserts them, 15 are built but unproven, and 73 are not built. The rows for Sports, Assistant, Social and Groups are coarse: read the Swift code before you build one of those.
 
 **Never done:** a real phone, signing in against production, and a side-by-side check with an iPhone.
 

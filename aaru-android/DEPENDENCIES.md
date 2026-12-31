@@ -3,7 +3,7 @@
 Written by `scripts/check-dependencies.py`; do not edit. Vulnerabilities are from osv.dev and
 licences from each package's POM.
 
-Checked 2026-12-26: 961 packages in the build, 210 of them in the app.
+Checked 2026-12-31: 1003 packages in the build, 224 of them in the app.
 
 ## Version catalog
 
@@ -22,6 +22,8 @@ Checked 2026-12-26: 961 packages in the build, 210 of them in the app.
 | `androidx.compose.ui:ui-tooling-preview` | 1.13.0 | Apache-2.0 | none |
 | `androidx.core:core-ktx` | 1.19.1 | Apache-2.0 | none |
 | `androidx.datastore:datastore-preferences` | 1.3.0 | Apache-2.0 | none |
+| `androidx.glance:glance-appwidget` | 1.2.0 | Apache-2.0 | none |
+| `androidx.glance:glance-appwidget-testing` | 1.2.0 | Apache-2.0 | none |
 | `androidx.hilt:hilt-lifecycle-viewmodel-compose` | 1.4.0 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-process` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-runtime-compose` | 2.11.1 | Apache-2.0 | none |
@@ -33,6 +35,8 @@ Checked 2026-12-26: 961 packages in the build, 210 of them in the app.
 | `androidx.room3:room3-runtime` | 3.0.3 | Apache-2.0 | none |
 | `androidx.test:runner` | 1.7.0 | Apache-2.0 | none |
 | `androidx.test.ext:junit` | 1.3.0 | Apache-2.0 | none |
+| `androidx.work:work-runtime` | 2.12.0 | Apache-2.0 | none |
+| `androidx.work:work-testing` | 2.12.0 | Apache-2.0 | none |
 | `app.cash.turbine:turbine` | 1.2.1 | Apache-2.0 | none |
 | `com.android.tools.build:gradle` | 9.5.2 | Apache-2.0 | none |
 | `com.diffplug.spotless:spotless-plugin-gradle` | 8.12.0 | Apache-2.0 | none |
@@ -118,7 +122,9 @@ Checked 2026-12-26: 961 packages in the build, 210 of them in the app.
 | `androidx.compose.ui:ui-util` | 1.13.0 | Apache-2.0 | none |
 | `androidx.compose.ui:ui-util-android` | 1.13.0 | Apache-2.0 | none |
 | `androidx.concurrent:concurrent-futures` | 1.1.0 | Apache-2.0 | none |
+| `androidx.concurrent:concurrent-futures-ktx` | 1.1.0 | Apache-2.0 | none |
 | `androidx.core:core` | 1.19.1 | Apache-2.0 | none |
+| `androidx.core:core-remoteviews` | 1.1.0 | Apache-2.0 | none |
 | `androidx.core:core-viewtree` | 1.0.0 | Apache-2.0 | none |
 | `androidx.customview:customview` | 1.0.0 | Apache-2.0 | none |
 | `androidx.customview:customview-poolingcontainer` | 1.0.0 | Apache-2.0 | none |
@@ -136,6 +142,9 @@ Checked 2026-12-26: 961 packages in the build, 210 of them in the app.
 | `androidx.emoji2:emoji2` | 1.7.0 | Apache-2.0 | none |
 | `androidx.exifinterface:exifinterface` | 1.4.2 | Apache-2.0 | none |
 | `androidx.fragment:fragment` | 1.5.1 | Apache-2.0 | none |
+| `androidx.glance:glance` | 1.2.0 | Apache-2.0 | none |
+| `androidx.glance:glance-appwidget-external-protobuf` | 1.2.0 | BSD | none |
+| `androidx.glance:glance-appwidget-proto` | 1.2.0 | Apache-2.0 | none |
 | `androidx.graphics:graphics-path` | 1.1.0 | Apache-2.0 | none |
 | `androidx.graphics:graphics-shapes` | 1.0.1 | Apache-2.0 | none |
 | `androidx.graphics:graphics-shapes-android` | 1.0.1 | Apache-2.0 | none |
@@ -152,6 +161,7 @@ Checked 2026-12-26: 961 packages in the build, 210 of them in the app.
 | `androidx.lifecycle:lifecycle-runtime-compose-android` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-runtime-ktx` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-runtime-ktx-android` | 2.11.1 | Apache-2.0 | none |
+| `androidx.lifecycle:lifecycle-service` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel-android` | 2.11.1 | Apache-2.0 | none |
 | `androidx.lifecycle:lifecycle-viewmodel-compose-android` | 2.11.1 | Apache-2.0 | none |
@@ -167,6 +177,10 @@ Checked 2026-12-26: 961 packages in the build, 210 of them in the app.
 | `androidx.navigationevent:navigationevent-compose` | 1.1.1 | Apache-2.0 | none |
 | `androidx.navigationevent:navigationevent-compose-android` | 1.1.1 | Apache-2.0 | none |
 | `androidx.profileinstaller:profileinstaller` | 1.4.1 | Apache-2.0 | none |
+| `androidx.room:room-common` | 2.7.0 | Apache-2.0 | none |
+| `androidx.room:room-common-jvm` | 2.7.0 | Apache-2.0 | none |
+| `androidx.room:room-runtime` | 2.7.0 | Apache-2.0 | none |
+| `androidx.room:room-runtime-android` | 2.7.0 | Apache-2.0 | none |
 | `androidx.room3:room3-common` | 3.0.3 | Apache-2.0 | none |
 | `androidx.room3:room3-common-jvm` | 3.0.3 | Apache-2.0 | none |
 | `androidx.room3:room3-runtime-android` | 3.0.3 | Apache-2.0 | none |
@@ -184,6 +198,7 @@ Checked 2026-12-26: 961 packages in the build, 210 of them in the app.
 | `androidx.startup:startup-runtime` | 1.2.0 | Apache-2.0 | none |
 | `androidx.tracing:tracing` | 2.0.1 | Apache-2.0 | none |
 | `androidx.tracing:tracing-android` | 2.0.1 | Apache-2.0 | none |
+| `androidx.tracing:tracing-ktx` | 2.0.1 | Apache-2.0 | none |
 | `androidx.vectordrawable:vectordrawable` | 1.1.0 | Apache-2.0 | none |
 | `androidx.vectordrawable:vectordrawable-animated` | 1.1.0 | Apache-2.0 | none |
 | `androidx.versionedparcelable:versionedparcelable` | 1.1.1 | Apache-2.0 | none |
@@ -191,6 +206,7 @@ Checked 2026-12-26: 961 packages in the build, 210 of them in the app.
 | `androidx.window:window` | 1.5.0 | Apache-2.0 | none |
 | `androidx.window:window-core` | 1.5.0 | Apache-2.0 | none |
 | `androidx.window:window-core-android` | 1.5.0 | Apache-2.0 | none |
+| `androidx.work:work-runtime-ktx` | 2.12.0 | Apache-2.0 | none |
 | `com.google.accompanist:accompanist-drawablepainter` | 0.37.3 | Apache-2.0 | none |
 | `com.google.code.findbugs:jsr305` | 3.0.2 | Apache-2.0 | none |
 | `com.google.dagger:dagger` | 2.60.1 | Apache-2.0 | none |

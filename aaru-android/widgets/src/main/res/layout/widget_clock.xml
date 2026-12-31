@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one thing on a widget that moves by itself: the launcher counts it down. -->
+<Chronometer xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_when"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:autoSizeMaxTextSize="18sp"
+    android:autoSizeMinTextSize="8sp"
+    android:autoSizeTextType="uniform"
+    android:countDown="true"
+    android:format="@string/widget_in"
+    android:gravity="start|center_vertical"
+    android:maxLines="1"
+    android:textFontWeight="500" />

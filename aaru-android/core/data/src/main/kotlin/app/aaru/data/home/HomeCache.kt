@@ -9,6 +9,7 @@ import app.aaru.api.AaruJson
 import app.aaru.api.generated.models.CalendarEntry
 import app.aaru.api.generated.models.DiscoverRow
 import app.aaru.api.generated.models.Stats
+import app.aaru.api.generated.models.StreakState
 import app.aaru.api.generated.models.Tonight
 import app.aaru.api.generated.models.UpNext
 import app.aaru.api.generated.models.WatchingItem
@@ -45,7 +46,15 @@ internal class HomeCache @Inject constructor(private val dao: HomeDao) {
         val stored = attempt { dao.parts() }.orEmpty().associate { it.name to it.json }
         suspend fun <T> read(part: Part<T>): T? =
             stored[part.name]?.let { attempt { AaruJson.decodeFromString(part.json, it) } }
-        return HomeParts(read(upNext), read(airing), read(week), read(discover), read(tonight), read(watching))
+        return HomeParts(
+            read(upNext),
+            read(airing),
+            read(week),
+            read(discover),
+            read(tonight),
+            read(watching),
+            read(streak)
+        )
     }
 
     /** An answer holding something this version does not know cannot be written, and an older one must not stay for it. */
@@ -65,5 +74,6 @@ internal class HomeCache @Inject constructor(private val dao: HomeDao) {
         val week = Part("week", Stats.serializer())
         val discover = Part("discover", ListSerializer(DiscoverRow.serializer()))
         val tonight = Part("tonight", Tonight.serializer())
+        val streak = Part("streak", StreakState.serializer())
     }
 }

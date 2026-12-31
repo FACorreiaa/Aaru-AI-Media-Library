@@ -1396,7 +1396,8 @@ a title's page, in the library or not, imports a history, and shows History.
   code around it; the two are what `aaru-api` is for Apple), `core/rules` (the `AaruCore` rules the
   clients use, in Kotlin, with the same test cases), `core/design` (tokens from
   `design/tokens.json`, the theme), `core/data` (the session, the library, Home's parts, the calendar's episodes, the lists, the imports, a title's page, catalog search, the action journal, and the repositories to come),
-  `core/shelf` (what the tabs share about a title), `core/testing`, and one module per feature area. Convention plugins in `build-logic`.
+  `core/shelf` (what the tabs share about a title), `core/testing`, `widgets` (the home screen widgets, drawn with Glance from what `core/data` keeps, with their workers), and one
+  module per feature area. Convention plugins in `build-logic`.
 - Session: the same opaque bearer token, stored encrypted with a Keystore key; a 401 signs out
   once, and everything that holds the user's data (`SessionScoped`) forgets it. No refresh.
 - Local cache: Room holds the last library sync and Home's last answers (later also cached pages), cleared on sign-out. The

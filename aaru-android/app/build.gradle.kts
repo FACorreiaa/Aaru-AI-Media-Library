@@ -69,6 +69,7 @@ dependencies {
     implementation(project(":feature:settings"))
     implementation(project(":feature:title"))
     implementation(project(":feature:welcome"))
+    implementation(project(":widgets"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
