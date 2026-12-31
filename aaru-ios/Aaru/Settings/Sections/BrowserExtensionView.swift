@@ -1,5 +1,27 @@
 import SwiftUI
 
+/// Where the extension is listed. The web keeps the same two addresses in
+/// `aaru-client/src/lib/agents/extension.ts`; each store sends the visitor on to their language.
+enum BrowserExtensionStore: CaseIterable {
+    case chrome, firefox
+
+    /// The store's own name, the same in every language.
+    var name: String {
+        switch self {
+        case .chrome: "Chrome Web Store"
+        case .firefox: "Firefox Add-ons"
+        }
+    }
+
+    var url: URL {
+        let address = switch self {
+        case .chrome: "https://chromewebstore.google.com/detail/oninoonapkafojhdhgcbhkimmocmmoig"
+        case .firefox: "https://addons.mozilla.org/firefox/addon/aaru/"
+        }
+        return URL(string: address) ?? .applicationDirectory
+    }
+}
+
 /// SCR-007: how to connect Aaru's browser extension. It connects from Chrome or Firefox on a
 /// computer, where it opens Aaru's connect page; nothing to set up on this device.
 struct BrowserExtensionView: View {
@@ -23,10 +45,16 @@ struct BrowserExtensionView: View {
                     Label("Approve on the page it opens.", systemImage: "3.circle")
                 }
                 Section {
-                    Text("Not in the Chrome Web Store or Firefox Add-ons yet.")
-                        .foregroundStyle(.secondary)
+                    ForEach(BrowserExtensionStore.allCases, id: \.self) { store in
+                        Link(store.name, destination: store.url)
+                    }
                 } footer: {
-                    Text("Connected browsers appear in Settings → Connections, where you can disconnect them.")
+                    VStack(alignment: .leading, spacing: 8) {
+                        #if os(iOS)
+                            Text("Open these on your computer. The extension doesn’t run on iPhone or iPad.")
+                        #endif
+                        Text("Connected browsers appear in Settings → Connections, where you can disconnect them.")
+                    }
                 }
             }
             .paperPage()
