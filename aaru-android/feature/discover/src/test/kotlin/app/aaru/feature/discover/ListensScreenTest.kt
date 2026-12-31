@@ -98,6 +98,16 @@ class ListensScreenTest {
     }
 
     @Test
+    fun `what comes to stand above the first row is in view, and not hidden over it`() {
+        open()
+        shown = listened().run { copy(recent = recent.copy(problem = CallResult.Offline)) }
+        compose.onNodeWithText("Offline. Showing the last load.").assertIsDisplayed()
+        shown = listened(listOf(listen("L9", "Idioteque", "2026-12-31T09:00:00Z", album = "Kid A", ref = null)) + log)
+        compose.onNodeWithText("Thu, Dec 31").assertIsDisplayed()
+        row("Idioteque").assertIsDisplayed()
+    }
+
+    @Test
     fun `the top list ranks artists, tracks or albums over a chosen time`() {
         open()
         compose.onNodeWithText("Top").performClick()

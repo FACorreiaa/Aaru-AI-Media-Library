@@ -21,6 +21,9 @@ appId: ${APP_ID}
 # An album the library has opens, and the way back leads to where the log was.
 - tapOn: "Nude.*"
 - extendedWaitUntil:
+    notVisible: "Recent"
+    timeout: 20000
+- extendedWaitUntil:
     visible: "In Rainbows"
     timeout: 20000
 - tapOn: "Back"
@@ -56,10 +59,20 @@ appId: ${APP_ID}
     text: "Albums"
     index: 1
 - extendedWaitUntil:
-    visible: "In Rainbows.*plays.*"
+    visible: "Pure Heroine"
     timeout: 20000
+- assertVisible: "In Rainbows"
+- assertVisible: "\\d+ plays"
 - takeScreenshot: listens-top
-- tapOn: "In Rainbows.*"
+# What was chosen is still there on the way back.
+- tapOn: "In Rainbows"
 - extendedWaitUntil:
-    visible: "Back"
+    notVisible: "All time"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "In Rainbows"
+    timeout: 20000
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Pure Heroine"
     timeout: 20000
