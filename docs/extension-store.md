@@ -121,9 +121,7 @@ Settings, Connections, the connect page and the landing page's apps section and 
 `EXTENSION_LISTINGS` in `aaru-client/src/lib/agents/extension.ts`. If a store pulls the extension,
 turn that listing's `live` off.
 
-Still to do, both with the next App Store release:
-
-1. App Store description (`aaru-ios/fastlane/metadata/en-US/description.txt`): one line under
-   tracking.
-2. `aaru-ios/Aaru/Settings/Sections/BrowserExtensionView.swift` still says "Not in the Chrome Web
-   Store or Firefox Add-ons yet."
+The Apple app links them from Settings, Connections, Browser extension (`BrowserExtensionStore` in
+`aaru-ios/Aaru/Settings/Sections/BrowserExtensionView.swift`), from the first version after 1.6. The
+App Store description names the extension from the same version. A change of address goes in both
+places.
