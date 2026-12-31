@@ -40,7 +40,12 @@ internal class DeviceWhereabouts @Inject constructor(@ApplicationContext private
     override suspend fun once(): Whereabout {
         val allowed = ContextCompat.checkSelfPermission(context, ACCESS_COARSE_LOCATION)
         if (allowed != PackageManager.PERMISSION_GRANTED) return Whereabout.NotAllowed
-        return withTimeoutOrNull(PATIENCE) { fix() }?.let(Whereabout::Around) ?: Whereabout.Unknown
+        return try {
+            withTimeoutOrNull(PATIENCE) { fix() }?.let(Whereabout::Around) ?: Whereabout.Unknown
+        } catch (_: SecurityException) {
+            // A yes for this time only can end between the question and the answer.
+            Whereabout.NotAllowed
+        }
     }
 
     /** Null where the device has no way to tell, which is some phones without Google's services. */

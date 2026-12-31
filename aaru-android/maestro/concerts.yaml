@@ -32,7 +32,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Aaru can't use your location.*"
     timeout: 10000
-# On a short screen the message covers the button until the page is scrolled.
+# On a phone 360 dp wide the message covers the button until the page is scrolled.
 - scrollUntilVisible:
     element: "Choose a city"
 - tapOn: "Choose a city"
