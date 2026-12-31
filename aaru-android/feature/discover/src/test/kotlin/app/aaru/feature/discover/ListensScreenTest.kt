@@ -72,14 +72,14 @@ class ListensScreenTest {
     @Test
     fun `older listens are asked for at the end, and one that did not come says so`() {
         open()
-        compose.onNodeWithText("Load more").performClick()
+        compose.onNodeWithText("Show more").performClick()
         assertEquals(listOf("more"), did)
         shown = shown.copy(recent = shown.recent.copy(loadingMore = true))
-        compose.onNodeWithText("Loading more…").assertIsNotEnabled()
+        compose.onNodeWithText("Loading…").assertIsNotEnabled()
         shown = shown.copy(recent = shown.recent.copy(loadingMore = false, noMore = true))
         compose.onNodeWithText("Older listens could not be loaded.").assertIsDisplayed()
         shown = shown.copy(recent = shown.recent.copy(next = null))
-        compose.onNodeWithText("Load more").assertDoesNotExist()
+        compose.onNodeWithText("Show more").assertDoesNotExist()
     }
 
     @Test

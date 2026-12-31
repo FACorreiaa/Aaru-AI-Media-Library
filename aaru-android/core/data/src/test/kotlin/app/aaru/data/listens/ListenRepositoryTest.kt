@@ -47,7 +47,7 @@ class ListenRepositoryTest {
 
     @Test
     fun `the top twenty are asked for by the user's own days, and a year by its number there`() {
-        repeat(4) { server.answer(200, """{"items":[{"artist":"Radiohead","count":3,"minutes":12}]}""") }
+        repeat(4) { server.answer(200, TOP) }
         fun query(by: String, span: Pair<String, String>) =
             "/v1/me/listens/top" to mapOf("by" to by, span, "tz" to "Asia/Tokyo", "limit" to "20")
 
@@ -63,6 +63,8 @@ class ListenRepositoryTest {
     }
 
     private companion object {
+        const val TOP = """{"by":"artist","span":"last7","year":2027,"timeZone":"Asia/Tokyo","listens":3,"minutes":12,
+            "items":[{"artist":"Radiohead","count":3,"minutes":12}]}"""
         const val LISTEN = """{"id":"L1","listenedAt":"2026-12-30T14:05:00Z","artist":"Radiohead","track":"Nude",
             "albumRef":{"type":"album","ids":{"musicbrainz":"mb1"}}}"""
     }

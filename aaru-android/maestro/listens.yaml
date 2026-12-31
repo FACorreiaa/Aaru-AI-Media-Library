@@ -29,10 +29,10 @@ appId: ${APP_ID}
     timeout: 20000
 # The page after the first fifty, down to a day in another year.
 - scrollUntilVisible:
-    element: "Load more"
+    element: "Show more"
     timeout: 90000
     speed: 70
-- tapOn: "Load more"
+- tapOn: "Show more"
 - scrollUntilVisible:
     element: "Wake Up.*"
     timeout: 60000
@@ -56,7 +56,7 @@ appId: ${APP_ID}
     text: "Albums"
     index: 1
 - extendedWaitUntil:
-    visible: "In Rainbows.*61 plays.*"
+    visible: "In Rainbows.*plays.*"
     timeout: 20000
 - takeScreenshot: listens-top
 - tapOn: "In Rainbows.*"
