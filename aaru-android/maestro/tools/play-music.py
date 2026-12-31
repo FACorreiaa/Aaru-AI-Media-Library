@@ -3,7 +3,7 @@
 
 Against a server on this machine that has the review account (REVIEW_EMAIL and REVIEW_CODE):
   python3 maestro/tools/play-music.py http://127.0.0.1:8080 reviewer@example.com 424242
-The server needs MusicBrainz for the album. The same play sent twice is kept once.
+The server needs MusicBrainz for the album. The three newest plays are minutes old, so each run adds them again.
 """
 
 import json
