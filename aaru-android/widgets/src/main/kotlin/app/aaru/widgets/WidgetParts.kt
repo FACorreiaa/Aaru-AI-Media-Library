@@ -3,15 +3,18 @@ package app.aaru.widgets
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
@@ -26,6 +29,7 @@ import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
@@ -33,22 +37,41 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import app.aaru.design.AaruAlpha
 import app.aaru.design.AaruColors
 import app.aaru.design.AaruDarkColors
 import app.aaru.design.AaruLightColors
 import app.aaru.design.AaruSpace
 import app.aaru.rules.AppLink
 
-/** Aaru's colours, light and dark both: the launcher takes the one the system has. */
+/**
+ * Aaru's colours, light and dark both: the launcher takes the one the system has. Before Android 12 it cannot,
+ * and a widget keeps the ones it was drawn with, so nothing on it may take its colour from a resource: that
+ * would change with the system, under words that do not.
+ */
 internal object Tint {
     val ink = both { ink }
     val muted = both { muted }
     val accent = both { accent }
     val onAccent = both { onAccent }
     val gold = both { gold }
+    val paper = both { paper }
+    val surface = both { surface }
+    val line = both { line.compositeOver(paper) }
+
+    /** A day of the week, and today. */
+    val day = both { surface.copy(alpha = AaruAlpha.half).compositeOver(paper) }
+    val today = both { accent.copy(alpha = AaruAlpha.tint).compositeOver(paper) }
+
+    /** A day without a tick. */
+    val idle = both { muted.copy(alpha = AaruAlpha.ghost).compositeOver(paper) }
 
     private fun both(colour: AaruColors.() -> Color) = ColorProvider(AaruLightColors.colour(), AaruDarkColors.colour())
 }
+
+/** Behind something, in a [colour] that is not see-through: a tint covers the white it is put on. */
+internal fun GlanceModifier.painted(@DrawableRes shape: Int, colour: ColorProvider): GlanceModifier =
+    background(ImageProvider(shape), ContentScale.FillBounds, ColorFilter.tint(colour))
 
 /** The sizes of a widget's words. */
 internal object Type {
@@ -82,7 +105,7 @@ internal fun Paper(content: @Composable () -> Unit) = Box(
     GlanceModifier
         .fillMaxSize()
         .appWidgetBackground()
-        .background(ImageProvider(R.drawable.widget_paper))
+        .painted(R.drawable.widget_paper, Tint.paper)
         .clickable(openAaru(LocalContext.current))
         .padding(AaruSpace.medium),
     content = content
@@ -108,11 +131,17 @@ internal val Context.textScale: Float get() = resources.configuration.fontScale
 @Composable
 internal fun Art(bitmap: Bitmap?, size: DpSize, corner: Dp) {
     val density = LocalContext.current.resources.displayMetrics.density
-    val image = remember(bitmap, size, corner) {
-        val cut = bitmap?.cut(size.width.pixels(density), size.height.pixels(density), corner.value * density)
-        if (cut == null) ImageProvider(R.drawable.widget_art) else ImageProvider(cut)
+    val place = GlanceModifier.size(size.width, size.height)
+    if (bitmap == null) {
+        Box(place.painted(R.drawable.widget_round_6, Tint.line).padding(1.dp)) {
+            Box(GlanceModifier.fillMaxSize().painted(R.drawable.widget_round_6, Tint.surface)) {}
+        }
+    } else {
+        val image = remember(bitmap, size, corner) {
+            ImageProvider(bitmap.cut(size.width.pixels(density), size.height.pixels(density), corner.value * density))
+        }
+        Image(image, contentDescription = null, modifier = place)
     }
-    Image(image, contentDescription = null, modifier = GlanceModifier.size(size.width, size.height))
 }
 
 /** Named by its class: the scheme is shared with the beta, and another app could claim it. */

@@ -3,6 +3,7 @@ package app.aaru.widgets
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.res.Configuration as Look
 import androidx.work.Configuration
 import androidx.work.NetworkType
 import androidx.work.WorkInfo
@@ -96,6 +97,19 @@ class WidgetUpdatesTest {
         widgets.snapshots.value = null
         updates.turn()
         assertEquals("signed out", null, waiting("widgets turn"))
+    }
+
+    @Test
+    fun `another theme or text size draws them again, turning the phone does not`() {
+        place()
+        val phone = context.resources.configuration
+        val drawn = updates.turns.value
+        updates.restyled(Look(phone).apply { orientation = Look.ORIENTATION_LANDSCAPE })
+        assertEquals(drawn, updates.turns.value)
+        updates.restyled(Look(phone).apply { uiMode = Look.UI_MODE_TYPE_NORMAL or Look.UI_MODE_NIGHT_YES })
+        assertEquals(drawn + 1, updates.turns.value)
+        updates.restyled(Look(phone).apply { fontScale = 2f })
+        assertTrue(updates.turns.value > drawn + 1)
     }
 
     @Test

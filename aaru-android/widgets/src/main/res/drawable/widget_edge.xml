@@ -1,11 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The side an episode is read from, marked when it is a season's first or last. -->
+<!-- The side an episode is read from, marked when it is a season's first or last. White: `painted` gives it its colour. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:width="2dp"
         android:gravity="start|fill_vertical">
         <shape>
-            <solid android:color="@color/aaru_accent" />
+            <solid android:color="@android:color/white" />
         </shape>
     </item>
 </layer-list>

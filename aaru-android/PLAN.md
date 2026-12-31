@@ -165,6 +165,8 @@ Gradle's checksums; they are used by tests only.
   as it did when a save waited for a network that hung. `MarkWatched` only starts a worker.
 - **`ColorProvider(R.color.…)` is Glance's own**, and Lint fails on it. Use the one that takes a light and a dark
   colour.
+- **Before Android 12 a widget's text keeps the colour it was drawn with, while a colour in a resource changes
+  with the theme.** Dark mode left dark words on dark paper. Shapes are white and `painted` when drawn.
 - **`AndroidRemoteViews` takes all the height there is** and pushes out what comes after it: give it a height.
 - **Regex `\w` differs by platform**: ASCII on the JVM, Unicode on Android. Spell the class out in
   shared code, as `SpokenText` does, or a test proves nothing about the phone.

@@ -5,11 +5,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import androidx.glance.GlanceModifier
-import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
-import androidx.glance.background
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
@@ -86,11 +84,11 @@ internal data class WeekFit(val perDay: Int, val roomy: Boolean, val tight: Bool
 @Composable
 private fun DayColumn(day: WeekDay, fit: WeekFit, zone: ZoneId) {
     val context = LocalContext.current
-    val paper = if (day.isToday) R.drawable.widget_day_today else R.drawable.widget_day
-    Column(GlanceModifier.fillMaxSize().background(ImageProvider(paper)).padding(2.dp)) {
+    val paper = if (day.isToday) Tint.today else Tint.day
+    Column(GlanceModifier.fillMaxSize().painted(R.drawable.widget_round_10, paper).padding(2.dp)) {
         val head = GlanceModifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 1.dp)
         val ink = if (day.isToday) Tint.onAccent else Tint.ink
-        Column(if (day.isToday) head.background(ImageProvider(R.drawable.widget_day_head)) else head) {
+        Column(if (day.isToday) head.painted(R.drawable.widget_round_6, Tint.accent) else head) {
             Words(context.dayWords(day.date, "d"), Type.title, ink, strong = true)
             Words(context.dayWords(day.date, if (fit.tight) "EEEEE" else "EEE"), Type.tiny, ink, strong = true)
         }
@@ -118,11 +116,11 @@ private fun Airing(airing: CalendarEntry, detail: String?, tight: Boolean) {
         .clickable(open(context, AppLink.Title(airing.libraryItemId)))
         .semantics { contentDescription = says }
     val edge = when (airing.kind) {
-        CalendarEntry.Kind.premiere -> R.drawable.widget_edge_premiere
-        CalendarEntry.Kind.finale -> R.drawable.widget_edge_finale
+        CalendarEntry.Kind.premiere -> Tint.accent
+        CalendarEntry.Kind.finale -> Tint.gold
         else -> null
     }
-    Column((if (edge == null) cell else cell.background(ImageProvider(edge))).padding(start = 3.dp)) {
+    Column((if (edge == null) cell else cell.painted(R.drawable.widget_edge, edge)).padding(start = 3.dp)) {
         Words(airing.title.title, Type.tiny, if (airing.watched) Tint.muted else Tint.accent, strong = true, lines = 2)
         val short = if (tight) context.getString(R.string.widget_week_episode, airing.number) else code
         Words(short, Type.tiny, if (airing.watched) Tint.muted else Tint.ink)

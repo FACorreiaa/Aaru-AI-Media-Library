@@ -3,6 +3,8 @@ package app.aaru.widgets
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import androidx.glance.appwidget.updateAll
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -44,6 +46,7 @@ public class WidgetUpdates @Inject internal constructor(
     @param:ApplicationScope private val scope: CoroutineScope
 ) {
     private val turned = MutableStateFlow(0)
+    private val look = Configuration(context.resources.configuration)
 
     /** Grows when the time has changed what a widget says. */
     internal val turns: StateFlow<Int> = turned.asStateFlow()
@@ -64,6 +67,14 @@ public class WidgetUpdates @Inject internal constructor(
         } else {
             listOf(HOURLY, SOON, TURN).forEach(work::cancelUniqueWork)
         }
+    }
+
+    /**
+     * The theme, the text size or the language is another one. Only a process that is running hears of it;
+     * otherwise the widgets stay as they are until the next read, within the hour.
+     */
+    public fun restyled(now: Configuration) {
+        if (look.updateFrom(now) and LOOKS != 0) scope.launch { turn() }
     }
 
     /** The time has changed what they say. */
@@ -97,6 +108,8 @@ public class WidgetUpdates @Inject internal constructor(
     }
 
     private companion object {
+        const val LOOKS = ActivityInfo.CONFIG_UI_MODE or ActivityInfo.CONFIG_FONT_SCALE or ActivityInfo.CONFIG_LOCALE
+
         const val HOURLY = "widgets hourly"
         const val SOON = "widgets soon"
         const val TURN = "widgets turn"

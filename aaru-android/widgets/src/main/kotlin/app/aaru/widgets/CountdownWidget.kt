@@ -1,8 +1,10 @@
 package app.aaru.widgets
 
+import android.os.Build
 import android.os.SystemClock
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
@@ -17,6 +19,8 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import app.aaru.data.widgets.WidgetSnapshot
+import app.aaru.design.AaruDarkColors
+import app.aaru.design.AaruLightColors
 import app.aaru.design.AaruSpace
 import app.aaru.rules.AppLink
 import app.aaru.rules.Countdown
@@ -92,5 +96,13 @@ private fun Day(words: String) {
 
 /** Left to themselves they take all the height there is. */
 @Composable
-private fun OneLine(views: RemoteViews) =
-    AndroidRemoteViews(views, GlanceModifier.fillMaxWidth().height(LocalContext.current.textScale * 24.dp))
+private fun OneLine(views: RemoteViews) {
+    val context = LocalContext.current
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val (light, dark) = AaruLightColors.accent.toArgb() to AaruDarkColors.accent.toArgb()
+        views.setColorInt(R.id.widget_when, "setTextColor", light, dark)
+    } else {
+        views.setTextColor(R.id.widget_when, Tint.accent.getColor(context).toArgb())
+    }
+    AndroidRemoteViews(views, GlanceModifier.fillMaxWidth().height(context.textScale * 24.dp))
+}

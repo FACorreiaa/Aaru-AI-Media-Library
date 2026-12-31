@@ -1,6 +1,7 @@
 package app.aaru
 
 import android.app.Application
+import android.content.res.Configuration
 import androidx.lifecycle.ProcessLifecycleOwner
 import app.aaru.data.session.OpenedReporter
 import app.aaru.widgets.WidgetUpdates
@@ -25,5 +26,10 @@ class AaruApplication : Application() {
         loadImagesWith { http.get() }
         opened.start(ProcessLifecycleOwner.get())
         widgets.start()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        widgets.restyled(newConfig)
     }
 }

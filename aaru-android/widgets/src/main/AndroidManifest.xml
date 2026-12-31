@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <application>
+    <application android:supportsRtl="true">
         <receiver
             android:name=".UpNextReceiver"
             android:exported="false"
@@ -57,13 +57,14 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_streak" />
         </receiver>
-        <!-- The day and the clock are the device's: another time zone is another "today". -->
+        <!-- The day, the clock and the words are the device's: another time zone is another "today". -->
         <receiver
             android:name=".ClockReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
             </intent-filter>
         </receiver>
     </application>

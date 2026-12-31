@@ -18,6 +18,7 @@ import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
 import androidx.glance.appwidget.GlanceRemoteViews
 import app.aaru.data.widgets.WidgetSnapshot
 import com.github.takahirom.roborazzi.captureRoboImage
+import java.io.File
 import java.time.ZonedDateTime
 import kotlin.math.roundToInt
 import kotlinx.coroutines.runBlocking
@@ -111,6 +112,14 @@ class WidgetScreenshotTest {
         val tomorrow = listOf(airing(1, "2026-10-22T00:00:00Z", known = false))
         assertTrue("Tomorrow" in place(CountdownWidget(), small, full.copy(airings = tomorrow)).words())
         assertEquals(5, place(UpNextWidget(), large, full).words().count { "left" in it })
+    }
+
+    /** Before Android 12 the launcher would change it with the theme, and leave the words as they were drawn. */
+    @Test
+    fun `nothing on a widget takes its colour from a resource`() {
+        val files = listOf("drawable", "layout").flatMap { File("src/main/res/$it").listFiles().orEmpty().toList() }
+        assertTrue(files.size > 5)
+        assertEquals(emptyList<String>(), files.filter { "@color/" in it.readText() }.map { it.name })
     }
 
     private fun exactly(pixels: Int) = View.MeasureSpec.makeMeasureSpec(pixels, View.MeasureSpec.EXACTLY)

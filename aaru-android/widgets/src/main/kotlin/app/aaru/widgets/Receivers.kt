@@ -32,11 +32,15 @@ internal class ListeningReceiver : AaruWidgetReceiver(ListeningWidget())
 
 internal class StreakReceiver : AaruWidgetReceiver(StreakWidget())
 
-/** The user, or a journey, has set the clock. */
+/** The user, or a journey, has set the clock, or the user another language. */
 internal class ClockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_TIME_CHANGED && intent.action != Intent.ACTION_TIMEZONE_CHANGED) return
+        if (intent.action !in heard) return
         val turn = OneTimeWorkRequestBuilder<TurnWorker>().build()
         WorkManager.getInstance(context).enqueueUniqueWork("widgets clock", ExistingWorkPolicy.REPLACE, turn)
+    }
+
+    private companion object {
+        val heard = setOf(Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_LOCALE_CHANGED)
     }
 }

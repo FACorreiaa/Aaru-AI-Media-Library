@@ -10,7 +10,6 @@ import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
-import androidx.glance.background
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
@@ -68,9 +67,9 @@ internal class StreakWidget : AaruWidget() {
 @Composable
 private fun Bars(week: List<Boolean>) = Row(GlanceModifier.fillMaxWidth()) {
     week.forEach { active ->
-        val bar = if (active) R.drawable.widget_bar else R.drawable.widget_bar_idle
+        val bar = if (active) Tint.accent else Tint.idle
         Box(GlanceModifier.defaultWeight().padding(end = 3.dp)) {
-            Box(GlanceModifier.fillMaxWidth().height(8.dp).background(ImageProvider(bar))) {}
+            Box(GlanceModifier.fillMaxWidth().height(8.dp).painted(R.drawable.widget_round_4, bar)) {}
         }
     }
 }
