@@ -176,7 +176,8 @@ internal class ConcertsViewModel @Inject constructor(
 
     fun more() {
         val listed = held.value.list as? ConcertList.Listed ?: return
-        if (listed.loadingMore || !listed.hasMore) return
+        // While the list is read again, what comes under it is not known yet.
+        if (listing?.isActive == true || !listed.hasMore) return
         held.update { it.copy(list = listed.copy(loadingMore = true)) }
         // Another search cancels it, so its page never lands under what was asked for since.
         listing = viewModelScope.launch {

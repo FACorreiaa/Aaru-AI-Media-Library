@@ -151,6 +151,18 @@ class ConcertsViewModelTest {
     }
 
     @Test
+    fun `more asked for while the list is read again does not land over the new one`() = runTest(main.dispatcher) {
+        val model = opened()
+        concerts.gate = CompletableDeferred()
+        model.refresh()
+        concerts.sent = { _, _ -> ConcertsFound.Page(listOf(rosalia), hasMore = false, silent = false) }
+        model.more()
+        concerts.gate.complete(Unit)
+        assertEquals(listOf(rosalia), model.listed?.concerts)
+        assertFalse(concerts.asked.any { it.startsWith("page 2") })
+    }
+
+    @Test
     fun `a list that did not load is tried again, and one that is there stays`() = runTest(main.dispatcher) {
         concerts.failure = CallResult.Offline
         val model = opened()

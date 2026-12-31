@@ -190,7 +190,7 @@ private fun LazyListScope.listed(
         }
         return
     }
-    if (list.concerts.isEmpty()) item("nothing") { Nothing(state, on) }
+    if (list.concerts.isEmpty()) item("nothing") { NothingOn(state, on) }
     items(list.concerts, { it.id }) { ConcertRow(it, today, on.onTickets) }
     if (list.hasMore) {
         item("more") {
@@ -205,7 +205,7 @@ private fun LazyListScope.listed(
 
 /** Nothing is listed, and what to try next. */
 @Composable
-private fun Nothing(state: ConcertsState, on: ConcertCallbacks) {
+private fun NothingOn(state: ConcertsState, on: ConcertCallbacks) {
     val radius = radiusWords(state.search.radius)
     val artist = state.search.artist?.name
     when {
