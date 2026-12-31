@@ -11,11 +11,15 @@ import java.io.Serializable
  * whole reply on an app already installed (the generator's own option does nothing for this
  * serializer). An enum in [fixed] stays closed. And it has a query's enum written as the server
  * names it: Retrofit sends `toString()`, which the generator gives only to a model's enums.
+ *
+ * An enum of numbers is written as numbers. It stays closed: the server only asks for one, and
+ * gives none.
  */
 class MendGeneratedApi : Transformer<String?, String>, Serializable {
     /** An annotation held back until the next line says whether it is an enum's. */
     private var annotation: String? = null
     private var openEnum: String? = null
+    private var openNumbers: String? = null
     private var inQueryEnum = false
 
     override fun transform(line: String): String? {
@@ -30,7 +34,9 @@ class MendGeneratedApi : Transformer<String?, String>, Serializable {
         }
         val name = textEnum.find(line)?.groupValues?.get(1)?.takeIf { it !in fixed }
         openEnum = name
-        val shown = if (name == null) held else "$held(with = $name.Serializer::class)"
+        openNumbers = numberEnum.find(line)?.groupValues?.get(1)
+        val written = name ?: openNumbers
+        val shown = if (written == null) held else "$held(with = $written.Serializer::class)"
         return "$shown\n${mend(line)}"
     }
 
@@ -48,6 +54,7 @@ class MendGeneratedApi : Transformer<String?, String>, Serializable {
             val indent = mended.takeWhile { it == ' ' }
             return "$mended;\n\n${indent}override fun toString(): kotlin.String = value"
         }
+        openNumbers?.takeIf { mended.endsWith(");") }?.let { return mended + numbers(it, mended) }
         val name = openEnum
         if (name == null || !mended.endsWith("\");")) return mended
         openEnum = null
@@ -63,9 +70,21 @@ class MendGeneratedApi : Transformer<String?, String>, Serializable {
         ).joinToString("\n")
     }
 
+    private fun numbers(name: String, last: String): String {
+        openNumbers = null
+        val indent = last.takeWhile { it == ' ' }
+        return listOf(
+            "",
+            "",
+            "${indent}internal object Serializer :",
+            "$indent    app.aaru.api.NumberEnumSerializer<$name>(\"$name\", entries, $name::value)"
+        ).joinToString("\n")
+    }
+
     private companion object {
-        private const val serialVersionUID = 3L
+        private const val serialVersionUID = 4L
         val textEnum = Regex("^\\s*public enum class (\\w+)\\(public val value: kotlin\\.String\\)")
+        val numberEnum = Regex("^\\s*public enum class (\\w+)\\(public val value: kotlin\\.Int\\)")
 
         /** Its five values never change (CLAUDE.md, Domain language). */
         val fixed = setOf("LibraryStatus")
