@@ -121,6 +121,7 @@ cd aaru-client && npm test
 cd aaru-client && npm run api:generate   # after any openapi.yaml change
 cd aaru-client && npm run tokens         # after any design/tokens.json change (web CSS + Apple colour sets)
 cd aaru-client && npm run build && npm run size   # JS/CSS budget per route (size-budget.json)
+cd aaru-client && npm run owl:stills -- <folder>   # after a change to the 3D owl's model, scene or pose; the folder holds the served .glb files
 
 # Browser extension
 cd aaru-extension && npm run check && npm run lint && npm run typecheck && npm test

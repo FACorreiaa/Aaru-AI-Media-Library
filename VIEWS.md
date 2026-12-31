@@ -76,7 +76,7 @@ Phases are the ones in `BACKLOG.md`: 0 Rails, 1 Basics, 2 Clients + widgets + im
 | Approvals | `PlanCard`, pinned at the top of Home ("Waiting for you") until The Field exists; a push opens one | `GET /v1/plans`, `GET /v1/plans/{id}`, `POST /v1/plans/{id}/approve`, `/deny` | 7 · OUT-004 (built 2026-10-20) |
 | Shortcuts / App Intents | `TitleCard`, `TonightStrip` as intent snippets | agent tool layer | 7 · M14 |
 | MCP | none — headless, no rendering | `POST /v1/mcp` | 7 · OUT-004 (built 2026-10-20) |
-| Extension connect (web only) | none — "Connect {browser} to Aaru?", what it may do, Approve (enabled once the extension answers) / Not now; Connected / Not connected / not installed | `POST /v1/agent/tokens` (`kind = browser`), `DELETE …/{id}` when the extension never took it | 3 · SCR-007 (2026-10-21) |
+| Extension connect (web only) | none — "Connect {browser} to Aaru?", what it may do, Approve (enabled once the extension answers) / Not now; Connected / Not connected / not installed, with the store buttons | `POST /v1/agent/tokens` (`kind = browser`), `DELETE …/{id}` when the extension never took it | 3 · SCR-007 (2026-10-21) |
 | OAuth consent (web only) | none — the app's name, the host it returns to, a name, Allow changes, Allow / Not now | `GET /v1/oauth/requests/{id}`, `POST …/approve`, `POST …/deny` | 7 · OUT-004 (built 2026-10-20) |
 
 No surface gets a private endpoint. If a view needs data no route returns, add the route,
@@ -263,7 +263,8 @@ the chrome is the host's, and an answer fills the card only with components from
 `Owl3D` on the web and `Owl3DView` on Apple (BRD-011) draw the 3D owl on the web's sign-in page and,
 on Apple, on the Welcome screen. On the web's landing page `Owl3D` also draws the
 owl on its books in the hero (`onBooks`). On the first run's opening screen both draw
-the curious owl (`state="curious"`, `pose: .curious`). They are app chrome, like the assistant card: not
+the curious owl (`state="curious"`, `pose: .curious`). On the web the still under it (`OwlStill`) is
+the model's own first frame, from `npm run owl:stills`. They are app chrome, like the assistant card: not
 in the catalog and never emitted by the agent. The App Store build has them too (owner, 2026-11-13).
 
 ## Agent emission rules

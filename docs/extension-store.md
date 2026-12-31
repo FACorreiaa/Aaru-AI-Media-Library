@@ -109,18 +109,21 @@ The manifest already declares it (`wxt.config.ts`, `data_collection_permissions`
 allows it). AMO shows this at install. Answer the listing's privacy question with the policy URL
 above.
 
-## Once a listing is live
+## Both listings are live
 
-Both listings were submitted on 2026-12-28 and their links are already in
-`aaru-client/src/lib/agents/extension.ts` (`EXTENSION_LISTINGS`): Chrome
-`https://chromewebstore.google.com/detail/oninoonapkafojhdhgcbhkimmocmmoig`, Firefox
-`https://addons.mozilla.org/firefox/addon/aaru/`. Each stays hidden until its `live` is on. On the
-day a store approves:
+Submitted on 2026-12-28, public by 2026-12-31 (Chrome read on its page; Firefox opened by the owner
+while signed out):
 
-1. `extension.ts`: set that listing's `live: true`. Settings, Connections, the landing page's apps
-   section and its FAQ then show it; nothing else in the web needs to change.
-2. `marketing/features.md`: the extension row names the store, and leaves "do not present as
-   installable".
-3. App Store description (`aaru-ios/fastlane/metadata/en-US/description.txt`): one line under
-   tracking. It ships with the next App Store release.
-4. BACKLOG SCR-007: status Done with the store URLs.
+- Chrome: `https://chromewebstore.google.com/detail/oninoonapkafojhdhgcbhkimmocmmoig`
+- Firefox: `https://addons.mozilla.org/firefox/addon/aaru/`
+
+Settings, Connections, the connect page and the landing page's apps section and FAQ link them from
+`EXTENSION_LISTINGS` in `aaru-client/src/lib/agents/extension.ts`. If a store pulls the extension,
+turn that listing's `live` off.
+
+Still to do, both with the next App Store release:
+
+1. App Store description (`aaru-ios/fastlane/metadata/en-US/description.txt`): one line under
+   tracking.
+2. `aaru-ios/Aaru/Settings/Sections/BrowserExtensionView.swift` still says "Not in the Chrome Web
+   Store or Firefox Add-ons yet."
