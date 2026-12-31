@@ -1004,15 +1004,16 @@ No modal, nag or badge.
 Connections picker, not a section of its own. Choosing it shows no token: one sentence on what it
 does (finish an episode or a film on Netflix, Disney+ or Prime Video in your browser and it is
 marked watched; it can't read your library), three numbered steps (install for Chrome or Firefox;
-click Aaru in the toolbar, then Connect; approve on the page it opens) and the store buttons once
-they are listed. On iPhone and Mac the row "Browser extension" opens a sheet with the same
+click Aaru in the toolbar, then Connect; approve on the page it opens) and the store buttons
+(Chrome Web Store and Firefox Add-ons, both since 2026-12-31). On iPhone and Mac the row "Browser extension" opens a sheet with the same
 sentence and steps; connecting happens in the desktop browser. Connected browsers list with the
 others ("Chrome on macOS · Marks what you watch · used 2 h ago"), with Revoke.
 
 Connecting is **one click, no secret shown**: the extension opens `/connect/extension`, styled
 like the consent page — "Connect Chrome on macOS to Aaru?", the same sentence, **Approve** /
 **Not now**. Approve stays disabled until the extension answers on the page, so a browser
-without it is told to install it instead of minting a token nobody holds; a token the extension
+without it is told to install it, with the same store buttons, instead of minting a token nobody
+holds; a token the extension
 does not take within five seconds is revoked. Then: "Connected. You can close this tab."
 
 The extension draws nothing inside the streaming sites. Its toolbar badge is the only signal:
@@ -1753,7 +1754,10 @@ sets, brand assets), main wins.
   drift of the head, an amber pulse, and a look toward the pointer or a touch. Its lights are the
   `gold` and `accent` tokens, and the soft amber glow sits behind it in place of the disc. The
   still (without the disc) shows first and stays under Reduce Motion, Save-Data and Low Power
-  Mode, and whenever the model cannot be drawn. The App Store build shows the still on the disc,
+  Mode, and whenever the model cannot be drawn. **On the web that still is the 3D owl too**
+  (owner, 2026-12-31): the model's own first frame, so the owl a visitor sees first is the one
+  that starts to move. Never put the poster's owl there: it is a different drawing, and it
+  changed in front of the visitor when the model arrived. The App Store build shows the still on the disc,
   as above, and so does every other screen. One more place on the web (owner, 2026-11-12): the landing page's hero, above the headline, where the same owl stands on its stack of
   books. It moves the same way and follows the same rules; where the model is not set, the hero
   has no owl. And one more on every client (owner, 2026-11-12): the first run's

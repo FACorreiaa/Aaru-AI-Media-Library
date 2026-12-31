@@ -17,6 +17,7 @@
     "api:generate": "npx --yes openapi-typescript@7.13.0 ../aaru-server/Sources/AppAPI/openapi.yaml -o src/lib/api/schema.d.ts && prettier --write src/lib/api/schema.d.ts",
     "cf:types": "wrangler types --strict-vars false",
     "size": "node scripts/size-budget.mjs",
+    "owl:stills": "node scripts/owl-stills.mjs",
     "tokens": "node ../scripts/generate-tokens.mjs",
     "tokens:check": "node ../scripts/generate-tokens.mjs --check"
   },

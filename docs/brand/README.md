@@ -15,6 +15,7 @@
 | `out/owl/web/og.jpg` | The poster cropped to 1200x630 | `aaru-client/public/og.jpg` |
 | `source/poses/{curious,sleeping,celebrating}.png` | `owl_poses.py`: generated from the owl master on night navy with FLUX.1 Kontext [dev] (prompts and seeds in the script), approved by the owner 2026-10-23; cut out by keying the edge-connected navy | `OwlCurious`, `OwlSleeping`, `OwlCelebrating` image sets and web `owl-{pose}*.webp` (360/720 wide) |
 | `source/owl-2048.png` | `owl_mascot.py`: the owl cropped from the poster, 4x by Real-ESRGAN (`upscale_master.py`) down to 2048 px, cut out with BiRefNet (rembg). Committed master, transparent | `Mascot` image set and web `mascot*.webp` (720/1440 wide); its head is `OwlMark` (iOS @2x/@3x, web `owl-mark.webp` 128 px), the agent's mark |
+| `aaru-client/src/assets/brand/owl-3d-{books,standing,curious}*.webp` | `npm run owl:stills` in `aaru-client` (BRD-011): the first frame the web's own 3D scene draws, transparent, 360/720 wide. Make them from the models the site serves (`OWL_3D_*_MODEL_URL`), since a local `out/owl-3d` can be an older cut, and again after any change to the model, camera, lights or pose | `OwlStill`: what the web shows until the 3D owl is drawn, and keeps when it cannot be |
 
 Run (Pillow, NumPy, SciPy; `brew install potrace librsvg`):
 

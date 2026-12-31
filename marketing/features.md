@@ -16,7 +16,7 @@ Use this document to pick features, write scripts and plan recordings. Positioni
 |---|---|
 | Web | Production at `aaruapp.com` (Cloudflare Worker). Beta web on the `env.staging` Worker, deployed on every merge to `main` |
 | iPhone, iPad, Mac | **App Store 1.0, released 2026-11-14** as "Aaru - Media Manager" (`https://apps.apple.com/app/aaru-media-manager/id6821299076`); TestFlight beta ("Aaru Beta") for later builds. iOS and macOS 1.0 (build 3) were submitted together; confirm the Mac listing before claiming it, Free, phased release. Check App Store Connect before saying "on the App Store" |
-| Browser extension | Built for Chrome and Firefox (`aaru-extension/`), **in no store, not submitted** (SCR-007). Checked live on Netflix and YouTube (owner, 2026-12-15) |
+| Browser extension | Built for Chrome and Firefox (`aaru-extension/`), **in the Chrome Web Store and Firefox Add-ons** since 2026-12-31 (SCR-007). Checked live on Netflix and YouTube (owner, 2026-12-15) |
 | Android | **None.** No Android client exists. The landing page's "Android to follow" and "Google Play" lines are a promise, not a feature |
 
 | Status | Meaning |
@@ -73,7 +73,8 @@ Chosen for user value, how well they film, and status. Order matters.
   permanent one.
 - **Android or Google Play.** No client exists.
 - **"On the Mac App Store"** until the Mac listing is confirmed (iPhone and iPad are live).
-- **The browser extension as something to install.** It is in no store.
+- **The browser extension on Disney+ or Prime Video.** Nobody has checked it there; say Netflix and
+  YouTube.
 - **End-to-end encrypted DMs.** P6, not built. Never imply Aaru has private messaging. Group
   messages are server-visible and every channel says so.
 - **Two-way sync** with Trakt, Letterboxd or any provider. Imports are one-way in. The only
@@ -324,10 +325,10 @@ one usually exists on the other. Where a row above says otherwise, name the plat
 
 ## 21. Browser extension and Now playing
 
-- **Status:** **not in any store and not submitted** (SCR-007, SCR-009, SCR-011; owner, 2026-12-20).
+- **Status:** in the Chrome Web Store and Firefox Add-ons since 2026-12-31 (SCR-007, SCR-009, SCR-011).
   Checked live by the owner on Netflix (an episode matched and ticked) and YouTube (Now playing),
   2026-12-15. Disney+ and Prime Video are built from fixtures only.
-- **Do not market** as installable until published. Once it is, the true line is: "Add the Aaru
+- **The true line:** "Add the Aaru
   extension to Chrome or Firefox and the episode you finish on Netflix is marked watched. A YouTube
   video shows as playing while it plays."
 

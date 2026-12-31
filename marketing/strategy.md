@@ -68,7 +68,7 @@ public unless you choose it, and you can export everything and leave whenever yo
 | Web | Live, `aaruapp.com` |
 | iPhone, iPad | App Store 1.0 (2026-11-14); TestFlight for beta builds |
 | Mac | 1.0 submitted with iOS; confirm the Mac listing before claiming it. A native Mac client is a pitch on its own (MARKETING.md §7) |
-| Browser extension | Built, in no store |
+| Browser extension | Chrome Web Store and Firefox Add-ons (2026-12-31) |
 | Android | None |
 
 ## 2. Target audience

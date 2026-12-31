@@ -57,7 +57,7 @@ const faqs: Array<[string, string]> = [
     'Can I bring my Kindle books?',
     'Yes, two ways. Link your Amazon account in Goodreads, export your Goodreads library, and import that file into Aaru. Or connect your Kindle by USB and import its My Clippings.txt: the books you highlighted come in, never the highlights.',
   ],
-  // SCR-007: only once a store lists the extension; the link is in Settings, Connections.
+  // SCR-007: only while a store lists the extension; the links are above, by the app stores'.
   ...(EXTENSION_STORES.length > 0
     ? ([
         [
@@ -244,12 +244,12 @@ function Landing() {
             library, and Android to follow.
           </p>
           <StoreButtons class="mt-9" align="center" />
-          {/* SCR-007: only the store listings that are live; nothing before the first approval. Styled
+          {/* SCR-007: only the store listings that are live. Styled
               like StoreButtons' links: the button component would weigh this page down. */}
           <Show when={EXTENSION_STORES.length > 0}>
             <p class="mx-auto mt-10 max-w-[46ch] text-base leading-relaxed text-muted">
               In your browser too: the Aaru extension marks what you finish on
-              Netflix and Disney+, and shows it as playing while you watch.
+              Netflix, and shows it as playing while you watch.
             </p>
             <div class="mt-4 flex flex-wrap justify-center gap-2">
               <For each={EXTENSION_STORES}>

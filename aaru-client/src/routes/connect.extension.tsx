@@ -1,5 +1,5 @@
 import { Link, createFileRoute, redirect } from '@tanstack/solid-router'
-import { Match, Switch, createSignal, onCleanup, onMount } from 'solid-js'
+import { For, Match, Switch, createSignal, onCleanup, onMount } from 'solid-js'
 import type { JSX } from 'solid-js'
 import { optionalString } from '../lib/search-params'
 import { Wordmark } from '../components/Brand'
@@ -7,6 +7,7 @@ import { Button, buttonVariants } from '~/components/ui'
 import { connectExtension, revokeConnection } from '../lib/agents/server'
 import {
   CONNECTED,
+  EXTENSION_STORES,
   PING,
   READY,
   READY_TIMEOUT_MS,
@@ -150,6 +151,20 @@ function ConnectExtension() {
             Install Aaru for Chrome or Firefox, then click it in the toolbar and
             press Connect. It opens this page again.
           </p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <For each={EXTENSION_STORES}>
+              {(store) => (
+                <a
+                  href={store.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={buttonVariants({ variant: 'outline' })}
+                >
+                  {store.label}
+                </a>
+              )}
+            </For>
+          </div>
         </Match>
         <Match when={true}>
           <h1 class="font-display text-3xl font-medium">

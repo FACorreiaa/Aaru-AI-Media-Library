@@ -12,6 +12,12 @@ import owlSleeping from '../assets/brand/owl-sleeping.webp'
 import owlSleeping2x from '../assets/brand/owl-sleeping@2x.webp'
 import owlCelebrating from '../assets/brand/owl-celebrating.webp'
 import owlCelebrating2x from '../assets/brand/owl-celebrating@2x.webp'
+import owl3dBooks from '../assets/brand/owl-3d-books.webp'
+import owl3dBooks2x from '../assets/brand/owl-3d-books@2x.webp'
+import owl3dStanding from '../assets/brand/owl-3d-standing.webp'
+import owl3dStanding2x from '../assets/brand/owl-3d-standing@2x.webp'
+import owl3dCurious from '../assets/brand/owl-3d-curious.webp'
+import owl3dCurious2x from '../assets/brand/owl-3d-curious@2x.webp'
 
 /** The owl's poses (BRD-004, `docs/brand/owl_poses.py`): standing is the poster's owl; curious
  * when nothing matches, sleeping when nothing airs, celebrating for a milestone. */
@@ -98,14 +104,25 @@ export function MascotMedallion(props: {
   )
 }
 
-/** The standing owl alone, without the disc: what `Owl3D` shows until its model is drawn, and
- * keeps when it cannot draw one (BRD-011). Everywhere else the owl is on the disc. */
+/** What the 3D owl's still shows: the owl on its books, or alone in one of its two states. */
+export type OwlStillPose = 'books' | 'standing' | 'curious'
+
+const STILLS: Record<OwlStillPose, { src: string; src2x: string }> = {
+  books: { src: owl3dBooks, src2x: owl3dBooks2x },
+  standing: { src: owl3dStanding, src2x: owl3dStanding2x },
+  curious: { src: owl3dCurious, src2x: owl3dCurious2x },
+}
+
+/** The 3D owl standing still: the first frame `lib/owl3d/scene.ts` draws, so nothing changes when
+ * the canvas takes over (BRD-011). `Owl3D` shows it until its model is drawn and keeps it when it
+ * cannot draw one. Remade by `npm run owl:stills` after any change to the model or the scene.
+ * Everywhere else the owl is the poster's, on the disc. */
 export function OwlStill(props: {
   class?: string
   decorative?: boolean
-  pose?: OwlPose
+  pose: OwlStillPose
 }) {
-  const art = () => POSES[props.pose ?? 'standing']
+  const art = () => STILLS[props.pose]
   return (
     <img
       src={art().src}
@@ -115,9 +132,9 @@ export function OwlStill(props: {
           ? ''
           : "Aaru's mascot, a small white robot owl with glowing amber eyes"
       }
-      width={art().width}
-      height={art().height}
-      class={`object-contain ${props.class ?? ''}`}
+      width="720"
+      height="877"
+      class={props.class}
     />
   )
 }

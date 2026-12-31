@@ -136,7 +136,8 @@ The store description's closing paragraph is the model end-card credit.
 - **Posters and covers** belong to their owners. Show them only inside real app footage, never
   as standalone key art, a thumbnail's main image or an ad's hero.
 - **Streaming services** (Netflix, Disney+, Prime Video): never show their player UI with the
-  extension, since the extension is in no store.
+  extension unless the owner has said yes to that shot. It is in both stores since 2026-12-31, but
+  their player is still theirs.
 
 ## Standard disclaimer
 
