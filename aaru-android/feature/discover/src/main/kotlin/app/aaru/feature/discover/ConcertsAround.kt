@@ -104,7 +104,7 @@ private fun AroundTitle(state: ConcertsState, on: ConcertCallbacks) = FlowRow(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold
         )
-        Icon(painterResource(Design.drawable.ic_down), contentDescription = null, tint = AaruTheme.colors.muted)
+        Icon(painterResource(Design.drawable.ic_expand), contentDescription = null, tint = AaruTheme.colors.muted)
     }
     val saved = state.place
     if (state.search.point != null && saved != null) {

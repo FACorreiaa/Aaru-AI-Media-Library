@@ -69,8 +69,8 @@ class ConcertRepositoryTest {
     fun `around the saved city no place is sent, and around the user only a rounded one`() {
         repeat(2) { server.answer(200, near) }
         val page = runBlocking { concerts.find(ConcertSearch(), page = 1) } as CallResult.Done
-        assertEquals(listOf("Radiohead"), (page.value as ConcertsFound.Page).concerts.map { it.name })
-        assertTrue((page.value as ConcertsFound.Page).hasMore)
+        val listed = page.value as ConcertsFound.Page
+        assertEquals(listOf("Radiohead") to true, listed.concerts.map { it.name } to listed.hasMore)
         runBlocking {
             concerts.find(ConcertSearch(ConcertRadius.Far, ConcertPoint.of(38.72345, -9.13987)), page = 2)
         }

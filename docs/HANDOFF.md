@@ -12,7 +12,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Where it stopped:** `main` has every Android branch up to the home screen widgets (#423). `feat/android-concerts` adds Music's concerts (AND-052). M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
 
-**Concerts, unfinished:** the code and its tests are written, but nothing has been compiled or run yet: no test, no detekt, no Lint, no pictures, and not opened on an emulator. The rules are `core/rules/Concerts.kt`, the reads and the one rough location are in `core/data/concerts`, and the pane and the city picker are in `feature/discover` (`ConcertsPane`, `PlaceSheet`). There is no map: an Android map needs a provider and a key from the owner, and `docs/privacy.md` must name it first. To see it without a Ticketmaster key, build the server with `go build -overlay`, `TicketmasterBaseURL` pointing at a stand-in.
+**Concerts, unfinished:** every unit test, ktlint and detekt pass, and the pictures are recorded. Not done yet: a walk on an emulator (`maestro/concerts.yaml` has never run), and `scripts/update-dependencies.sh` (`core/data` now uses `androidx.core`; its lockfiles are written, its checksums and licences not checked again). The rules are `core/rules/Concerts.kt`, the reads and the one rough location are in `core/data/concerts`, and the pane and the city picker are in `feature/discover` (`ConcertsPane`, `PlaceSheet`). There is no map: an Android map needs a provider and a key from the owner, and `docs/privacy.md` must name it first. To see it without a Ticketmaster key, build the server with `go build -overlay`, `TicketmasterBaseURL` pointing at a stand-in.
 
 The widgets: what they show is `Widgets` in `core/data/widgets`, drawn from what Home and the library keep; the rules are `core/rules/Widgets.kt`; the Glance code, the workers and `WidgetUpdates` are in `widgets`. A title tapped on a widget waits in `LinkInbox` (`app`) until the app is there to open it: push taps (AND-041) and web links (AND-070) belong there too. `PLAN.md` §4 has the Glance traps already hit.
 
@@ -30,7 +30,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
 - [ ] Widgets on a real phone: midnight and the hourly read while it sleeps, its own launcher, TalkBack.
-- [ ] Finish concerts (AND-052): build, test, walk on Android 10 and 14.
+- [ ] Finish concerts (AND-052): the dependency script, and a walk on Android 10 and 14.
 - [ ] The rest of M5: listens, sports, the graph, the title tree and Worlds (AND-053 to AND-057).
 
 **Blocked on the owner** (`PLAN.md` §10):

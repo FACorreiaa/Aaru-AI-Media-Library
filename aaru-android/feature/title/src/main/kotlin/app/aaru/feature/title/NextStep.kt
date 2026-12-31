@@ -70,7 +70,7 @@ private fun StatusMenu(status: LibraryStatus, kind: MediaKind, onStatus: (Librar
     Box {
         OutlinedButton({ open = true }, Modifier.semantics { contentDescription = spoken }) {
             Text(words)
-            Icon(painterResource(R.drawable.ic_expand), contentDescription = null)
+            Icon(painterResource(Design.drawable.ic_expand), contentDescription = null)
         }
         DropdownMenu(open, { open = false }) {
             statuses.forEach { option ->

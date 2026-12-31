@@ -5,6 +5,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import app.aaru.data.CallResult
 import app.aaru.testing.MainDispatcherRule
 import app.cash.turbine.test
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -14,6 +15,7 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PlacesViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()

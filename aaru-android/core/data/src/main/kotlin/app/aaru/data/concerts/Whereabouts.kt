@@ -1,9 +1,13 @@
 package app.aaru.data.concerts
 
+import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.content.Context
+import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.Build
 import android.os.CancellationSignal
+import androidx.annotation.RequiresPermission
+import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import app.aaru.rules.ConcertPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -30,16 +34,17 @@ public sealed interface Whereabout {
     public data object Unknown : Whereabout
 }
 
-internal class DeviceWhereabouts @Inject constructor(@ApplicationContext context: Context) : Whereabouts {
+internal class DeviceWhereabouts @Inject constructor(@ApplicationContext private val context: Context) : Whereabouts {
     private val locations = context.getSystemService(LocationManager::class.java)
 
-    override suspend fun once(): Whereabout = try {
-        withTimeoutOrNull(PATIENCE) { fix() }?.let(Whereabout::Around) ?: Whereabout.Unknown
-    } catch (_: SecurityException) {
-        Whereabout.NotAllowed
+    override suspend fun once(): Whereabout {
+        val allowed = ContextCompat.checkSelfPermission(context, ACCESS_COARSE_LOCATION)
+        if (allowed != PackageManager.PERMISSION_GRANTED) return Whereabout.NotAllowed
+        return withTimeoutOrNull(PATIENCE) { fix() }?.let(Whereabout::Around) ?: Whereabout.Unknown
     }
 
     /** Null where the device has no way to tell. */
+    @RequiresPermission(ACCESS_COARSE_LOCATION)
     private suspend fun fix(): ConcertPoint? = suspendCancellableCoroutine { waits ->
         val stop = CancellationSignal()
         waits.invokeOnCancellation { stop.cancel() }

@@ -84,14 +84,14 @@ class ConcertsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "en-rGB")
+    @Config(qualifiers = "en-rGB-w411dp-h1600dp-420dpi")
     fun `Britain drives in miles`() {
         open(concerts(ConcertList.Listed(listOf(radiohead))).copy(artists = ArtistsState()))
         compose.onNodeWithContentDescription("2.1 miles", substring = true).assertIsDisplayed()
     }
 
     @Test
-    @Config(qualifiers = "en-rIE")
+    @Config(qualifiers = "en-rIE-w411dp-h1600dp-420dpi")
     fun `elsewhere it is kilometres`() {
         open(concerts(ConcertList.Listed(listOf(radiohead))).copy(artists = ArtistsState()))
         compose.onNodeWithContentDescription("3.4 kilometres", substring = true).assertIsDisplayed()
@@ -105,7 +105,7 @@ class ConcertsScreenTest {
         compose.onNodeWithText("Checking 3 more artists. Back within the hour.").assertIsDisplayed()
         compose.onNodeWithContentDescription("Artist 6", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Show all 7").performClick()
-        compose.onNodeWithContentDescription("Artist 7", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Artist 7, Saturday", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Show fewer").assertIsDisplayed()
     }
 
