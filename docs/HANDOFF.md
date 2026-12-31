@@ -68,3 +68,17 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 - Reading a report and ending a link: `docs/audit/security.md`.
 - Only one Apple Release run can wait at a time, and each merge that starts Apple CI on `main` queues a TestFlight build. That build cancels a release that is still waiting, so start a release when nothing is running or queued. The note to App Review has a limit of 4,000 characters.
 - `scripts/lint.sh` stops at periphery with Swift 6.4, which writes its index somewhere else. CI does not run periphery.
+
+## The web's first owl, and the extension's store links
+
+*Written 2026-12-31 on `fix/owl-first-paint-extension-links`, from `main` = `9f348796`.*
+
+**Goal:** aaruapp.com shows the 3D owl from the first paint, and links the browser extension, which is public in both stores.
+
+**Where it stopped:** built, with a pull request open. Checked on a local production build with the model held back three seconds, on the landing page, sign-in and the first run, phone and desktop, light and dark, and with reduced motion and the model refused. The signed-in pages ran against a stub API.
+
+**Next, each with the owner's yes:**
+
+- [ ] Merge, which deploys beta.
+- [ ] Run Web Deploy with `deploy_production` ticked. Only that changes aaruapp.com.
+- [ ] With the next App Store release: the two leftovers in `docs/extension-store.md`.
