@@ -23,8 +23,9 @@ appId: ${APP_ID}
 # No for the place still leaves a city to choose.
 - scrollUntilVisible:
     element: "Where should Aaru look\\?"
-- tapOn:
-    text: "Use my location"
+- scrollUntilVisible:
+    element: "Use my location"
+- tapOn: "Use my location"
 - tapOn: "(?i)don.t allow|deny"
 - extendedWaitUntil:
     visible: "Aaru can't use your location.*"

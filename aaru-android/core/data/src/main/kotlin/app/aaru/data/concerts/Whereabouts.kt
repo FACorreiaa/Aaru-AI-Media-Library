@@ -43,25 +43,26 @@ internal class DeviceWhereabouts @Inject constructor(@ApplicationContext private
         return withTimeoutOrNull(PATIENCE) { fix() }?.let(Whereabout::Around) ?: Whereabout.Unknown
     }
 
-    /** Null where the device has no way to tell. */
+    /** Null where the device has no way to tell, which is some phones without Google's services. */
     @RequiresPermission(ACCESS_COARSE_LOCATION)
-    private suspend fun fix(): ConcertPoint? = suspendCancellableCoroutine { waits ->
-        val stop = CancellationSignal()
-        waits.invokeOnCancellation { stop.cancel() }
-        LocationManagerCompat.getCurrentLocation(locations, provider, stop, Executor(Runnable::run)) { found ->
-            if (waits.isActive) waits.resume(found?.let { ConcertPoint.of(it.latitude, it.longitude) })
+    private suspend fun fix(): ConcertPoint? {
+        // Asking a provider that is not there throws.
+        val provider = providers().firstOrNull { LocationManagerCompat.hasProvider(locations, it) } ?: return null
+        return suspendCancellableCoroutine { waits ->
+            val stop = CancellationSignal()
+            waits.invokeOnCancellation { stop.cancel() }
+            LocationManagerCompat.getCurrentLocation(locations, provider, stop, Executor(Runnable::run)) { found ->
+                if (waits.isActive) waits.resume(found?.let { ConcertPoint.of(it.latitude, it.longitude) })
+            }
         }
     }
 
     /** GPS is not for an app that may only know roughly where the user is, and before Android 12 it refuses one. */
-    private val provider: String
-        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            LocationManagerCompat.hasProvider(locations, LocationManager.FUSED_PROVIDER)
-        ) {
-            LocationManager.FUSED_PROVIDER
-        } else {
-            LocationManager.NETWORK_PROVIDER
-        }
+    private fun providers(): List<String> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        listOf(LocationManager.FUSED_PROVIDER, LocationManager.NETWORK_PROVIDER)
+    } else {
+        listOf(LocationManager.NETWORK_PROVIDER)
+    }
 
     private companion object {
         val PATIENCE = 20.seconds

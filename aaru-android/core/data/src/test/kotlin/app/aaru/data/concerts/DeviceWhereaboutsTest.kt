@@ -62,6 +62,15 @@ class DeviceWhereaboutsTest {
     }
 
     @Test
+    @Config(sdk = [29])
+    fun `a phone with GPS alone cannot tell, and is not asked`() = runTest {
+        locations.removeProvider(LocationManager.NETWORK_PROVIDER)
+        locations.setProviderEnabled(LocationManager.GPS_PROVIDER, true)
+        assertEquals(Whereabout.Unknown, whereabouts.once())
+        assertEquals(0L, currentTime)
+    }
+
+    @Test
     @Config(sdk = [34])
     fun `without the user's yes it never asks the phone`() = runTest {
         shadowOf(app).denyPermissions(ACCESS_COARSE_LOCATION)
