@@ -32,20 +32,26 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Aaru can't use your location.*"
     timeout: 10000
+# On a short screen the message covers the button until the page is scrolled.
+- scrollUntilVisible:
+    element: "Choose a city"
 - tapOn: "Choose a city"
 # What it said is dealt with, and no longer covers the page.
 - assertNotVisible: "Aaru can't use your location.*"
 - tapOn: "City"
 - inputText: "Lisbo"
+# By its district: the keyboard may finish the word in the field, which then reads like a row.
 - extendedWaitUntil:
-    visible: "Lisbon|Lisboa"
+    visible: "Lisb.*, Portugal"
     timeout: 15000
-- tapOn:
-    text: "Lisbon|Lisboa"
-    index: 0
+- tapOn: "Lisb.*, Portugal"
+# The page stays where it was scrolled to, so its title may be just above.
 - extendedWaitUntil:
-    visible: "Near (Lisbon|Lisboa)"
+    visible: "50 km"
     timeout: 15000
+- scrollUntilVisible:
+    element: "Near (Lisbon|Lisboa)"
+    direction: UP
 - extendedWaitUntil:
     visible: "Radiohead,.*MEO Arena.*"
     timeout: 15000
