@@ -24,6 +24,7 @@ import app.aaru.design.Toast
 import app.aaru.design.ToastTone
 import app.aaru.design.show
 import java.time.LocalDate
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /** Music's albums and its concerts, or null where the server has no concerts. */
@@ -44,7 +45,8 @@ internal fun musicViews(toasts: SnackbarHostState): MusicViews? {
     }
     LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.follow() } }
     LaunchedEffect(model, toasts, words) {
-        model.problems.collect { toasts.show(Toast(words.getString(it.words), ToastTone.Problem)) }
+        // A problem stays on screen until it is closed, so the next one takes its place.
+        model.problems.collectLatest { toasts.show(Toast(words.getString(it.words), ToastTone.Problem)) }
     }
     if (choosing) {
         PlaceSheet(places, onClose = { choosing = false }) {
@@ -58,10 +60,15 @@ internal fun musicViews(toasts: SnackbarHostState): MusicViews? {
             onArtists = { model.readArtists() },
             near = NearCallbacks(
                 onCity = {
+                    // "Choose a city" is what a problem with the user's own place asks for.
+                    toasts.currentSnackbarData?.dismiss()
                     places.open()
                     choosing = true
                 },
-                onMyLocation = { mayLook.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                onMyLocation = {
+                    toasts.currentSnackbarData?.dismiss()
+                    mayLook.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                },
                 onSavedPlace = { model.ask { it.copy(point = null) } },
                 onRadius = { radius -> model.ask { it.copy(radius = radius) } },
                 onAnywhere = { anywhere -> model.ask { it.copy(anywhere = anywhere) } }

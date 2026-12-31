@@ -1,6 +1,7 @@
 # Music's concerts: a city is chosen, an artist is looked for, the phone's rough place is refused and then
 # allowed, and the city is removed. It needs the server of sign-in.yaml with concerts on (TICKETMASTER_API_KEY),
-# and a stand-in for Ticketmaster that lists Lorde in Lisboa: PLAN.md §9.
+# a stand-in for Ticketmaster that lists Lorde in Lisboa (PLAN.md §9), and a place on the emulator:
+#   adb emu geo fix -9.14 38.72
 appId: ${APP_ID}
 ---
 - launchApp:
@@ -29,6 +30,8 @@ appId: ${APP_ID}
     visible: "Aaru can't use your location.*"
     timeout: 10000
 - tapOn: "Choose a city"
+# What it said is dealt with, and no longer covers the page.
+- assertNotVisible: "Aaru can't use your location.*"
 - tapOn: "City"
 - inputText: "Lisbo"
 - extendedWaitUntil:
@@ -51,7 +54,10 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Which one\\?"
     timeout: 15000
-- tapOn: "Lorde"
+# The field holds the same word, and Maestro does not tell capitals apart.
+- tapOn:
+    text: "Lorde"
+    below: "Which one\\?"
 - extendedWaitUntil:
     visible: "Lorde near (Lisbon|Lisboa)"
     timeout: 15000
@@ -59,6 +65,17 @@ appId: ${APP_ID}
 - assertVisible: "Lorde anywhere"
 - assertNotVisible: "50 km"
 - tapOn: "Clear the search"
+- extendedWaitUntil:
+    visible: "Near (Lisbon|Lisboa)"
+    timeout: 15000
+
+# Yes for the place looks around the user for now, and leads back to the city.
+- tapOn: "Use my location"
+- tapOn: "(?i)while using the app|allow only while.*|allow"
+- extendedWaitUntil:
+    visible: "Near you"
+    timeout: 30000
+- tapOn: "Use (Lisbon|Lisboa)"
 - extendedWaitUntil:
     visible: "Near (Lisbon|Lisboa)"
     timeout: 15000
