@@ -17,19 +17,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** One of a [ChoiceStrip]'s choices, with a count when it has one. */
 public data class Choice<T>(val value: T, val label: String, val count: Int? = null)
 
-/** One choice of several, in a strip that scrolls sideways and brings the chosen one into view. */
+/**
+ * One choice of several, in a strip that scrolls sideways and brings the chosen one into view. [inset] is what
+ * it keeps free before the first, for a page without a margin of its own.
+ */
 @Composable
 public fun <T> ChoiceStrip(
     choices: List<Choice<T>>,
     selected: T,
     onSelect: (T) -> Unit,
     label: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    inset: Dp = AaruSpace.large
 ) {
     val chosen = choices.indexOfFirst { it.value == selected }.coerceAtLeast(0)
     val scroll = rememberLazyListState(chosen)
@@ -45,7 +50,7 @@ public fun <T> ChoiceStrip(
             .selectableGroup()
             .semantics { contentDescription = label },
         state = scroll,
-        contentPadding = PaddingValues(horizontal = AaruSpace.large),
+        contentPadding = PaddingValues(horizontal = inset),
         horizontalArrangement = Arrangement.spacedBy(AaruSpace.small)
     ) {
         items(choices) { choice -> ChoiceChip(choice, choice.value == selected) { onSelect(choice.value) } }

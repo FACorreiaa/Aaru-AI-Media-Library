@@ -69,11 +69,14 @@ public data class ConcertSearchRequest (
      *
      * Values: _25,_50,_100
      */
-    @Serializable
+    @Serializable(with = RadiusKm.Serializer::class)
     public enum class RadiusKm(public val value: kotlin.Int) {
         @SerialName(value = "25") _25(25),
         @SerialName(value = "50") _50(50),
         @SerialName(value = "100") _100(100);
+
+        internal object Serializer :
+            app.aaru.api.NumberEnumSerializer<RadiusKm>("RadiusKm", entries, RadiusKm::value)
     }
 
 }

@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.aaru.rules.MediaKind
 import coil3.compose.AsyncImage
@@ -77,6 +81,21 @@ public fun Logo(url: String, modifier: Modifier = Modifier) {
             .background(AaruTheme.colors.line),
         contentScale = ContentScale.Crop
     )
+}
+
+/** Somebody's picture, over the first letter of their [name] for while there is none. The name stands beside it. */
+@Composable
+public fun Face(name: String, url: String?, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .clip(CircleShape)
+            .background(AaruTheme.colors.surface)
+            .clearAndSetSemantics { },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(name.take(1), color = AaruTheme.colors.ink, fontWeight = FontWeight.SemiBold)
+        url?.let { AsyncImage(it, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+    }
 }
 
 /** A code another device's camera reads. Its white is the picture's own, also in the dark, or no camera would. */

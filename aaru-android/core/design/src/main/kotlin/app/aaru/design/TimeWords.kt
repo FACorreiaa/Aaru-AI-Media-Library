@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.aaru.rules.AiringTime
+import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -46,6 +47,14 @@ public fun clockWords(at: OffsetDateTime, zone: ZoneId): String = DateTimeFormat
     .ofLocalizedTime(FormatStyle.SHORT)
     .withLocale(LocalLocale.current.platformLocale)
     .format(at.atZoneSameInstant(zone))
+
+/** "9:00 PM", for a time that is the same wherever it is read. */
+@Composable
+@ReadOnlyComposable
+public fun clockWords(time: LocalTime): String = DateTimeFormatter
+    .ofLocalizedTime(FormatStyle.SHORT)
+    .withLocale(LocalLocale.current.platformLocale)
+    .format(time)
 
 /** [day] as the reader's language orders its parts. [parts] is a skeleton: "EEEdMMM" is "Thu, Dec 24". */
 @Composable

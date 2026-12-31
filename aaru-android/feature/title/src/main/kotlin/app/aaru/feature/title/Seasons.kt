@@ -126,7 +126,7 @@ private fun SeasonHeader(
         }
         IconButton(onOpen) {
             Icon(
-                painterResource(R.drawable.ic_expand),
+                painterResource(Design.drawable.ic_expand),
                 stringResource(if (open) R.string.season_hide else R.string.season_show, name),
                 Modifier.rotate(if (open) 180f else 0f)
             )

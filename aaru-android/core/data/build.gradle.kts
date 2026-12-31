@@ -15,6 +15,7 @@ android {
 dependencies {
     api(project(":core:api"))
     api(project(":core:rules"))
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.room.runtime)

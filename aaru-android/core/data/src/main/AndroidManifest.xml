@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- "Use my location" for concerts, only ever roughly, and only while the app is open. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Not asked for: Play would hide the app from a tablet that has none. -->
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+
+</manifest>

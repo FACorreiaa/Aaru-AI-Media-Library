@@ -1,0 +1,220 @@
+package app.aaru.feature.discover
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.aaru.api.generated.models.ArtistConcerts
+import app.aaru.api.generated.models.Concert
+import app.aaru.api.generated.models.ConcertPlace
+import app.aaru.api.generated.models.ConcertPlaceSetting
+import app.aaru.data.CallResult
+import app.aaru.data.concerts.Concerts
+import app.aaru.data.concerts.ConcertsFound
+import app.aaru.data.concerts.Whereabout
+import app.aaru.data.concerts.Whereabouts
+import app.aaru.rules.ConcertSearch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+
+/**
+ * Music's concerts.
+ *
+ * @property available whether this server has them. Until it says so there is no such view.
+ * @property place the saved city.
+ * @property picks who a typed name may be, in place of the list until one is picked.
+ */
+internal data class ConcertsState(
+    val available: Boolean = false,
+    val place: ConcertPlace? = null,
+    val search: ConcertSearch = ConcertSearch(),
+    val artists: ArtistsState = ArtistsState(),
+    val picks: Picks? = null,
+    val list: ConcertList = ConcertList.Loading,
+    val locating: Boolean = false,
+    val refreshing: Boolean = false
+)
+
+/** What the user's own artists have coming up: null until it came. */
+internal data class ArtistsState(val concerts: ArtistConcerts? = null, val failed: Boolean = false)
+
+internal sealed interface ConcertList {
+    data object Loading : ConcertList
+
+    data object NoPlace : ConcertList
+
+    data object Failed : ConcertList
+
+    /** @property silent the provider did not answer. */
+    data class Listed(
+        val concerts: List<Concert>,
+        val hasMore: Boolean = false,
+        val silent: Boolean = false,
+        val pages: Int = 1,
+        val loadingMore: Boolean = false
+    ) : ConcertList
+}
+
+internal enum class ConcertProblem { NotAllowed, NotFound, NotLoaded, NoMore }
+
+@HiltViewModel
+internal class ConcertsViewModel @Inject constructor(
+    private val concerts: Concerts,
+    private val whereabouts: Whereabouts
+) : ViewModel() {
+    private val held = MutableStateFlow(ConcertsState())
+
+    /** The field for one artist's name, and who it may be. */
+    val artist = ArtistSearch(concerts, viewModelScope) { artist -> ask { it.copy(artist = artist) } }
+
+    val state: StateFlow<ConcertsState> = combine(held, concerts.setting, artist.picks) { held, setting, picks ->
+        held.with(setting).copy(picks = picks)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, held.value.with(concerts.setting.value))
+
+    private val went = Channel<ConcertProblem>(Channel.BUFFERED)
+    val problems: Flow<ConcertProblem> = went.receiveAsFlow()
+
+    /** What the list was asked for with. Another place, radius or artist asks again. */
+    private data class Asked(val search: ConcertSearch, val place: ConcertPlace?)
+
+    private var asked: Asked? = null
+    private var listing: Job? = null
+    private var touring: Job? = null
+
+    /** While the page is on screen. The city may have been changed somewhere else since. */
+    suspend fun follow(): Unit = coroutineScope {
+        launch { concerts.look() }
+        concerts.setting.collect {
+            if (it?.available == true) {
+                readArtists()
+                list()
+            }
+        }
+    }
+
+    fun refresh() {
+        if (held.value.refreshing) return
+        held.update { it.copy(refreshing = true) }
+        viewModelScope.launch {
+            concerts.look()
+            readArtists(again = true)
+            list(again = true)
+            listOfNotNull(touring, listing).joinAll()
+            held.update { it.copy(refreshing = false) }
+        }
+    }
+
+    fun readArtists(again: Boolean = false) {
+        if (touring?.isActive == true || (!again && held.value.artists.concerts != null)) return
+        held.update { it.copy(artists = it.artists.copy(failed = false)) }
+        touring = viewModelScope.launch {
+            val answer = concerts.ofArtists()
+            held.update {
+                it.copy(
+                    artists = when (answer) {
+                        is CallResult.Done -> ArtistsState(answer.value)
+                        is CallResult.Failure -> it.artists.copy(failed = it.artists.concerts == null)
+                    }
+                )
+            }
+        }
+    }
+
+    /** Lists what is asked for now, unless it is there already. */
+    fun list(again: Boolean = false) {
+        val setting = concerts.setting.value?.takeIf { it.available } ?: return
+        val search = held.value.search
+        val now = Asked(search, setting.place.takeIf { search.point == null })
+        if (again || now != asked) read(now)
+    }
+
+    private fun read(now: Asked) {
+        listing?.cancel()
+        val stays = (held.value.list as? ConcertList.Listed)?.takeIf { now == asked }?.copy(loadingMore = false)
+        asked = now
+        val nowhere = now.place == null && now.search.point == null && !now.search.isAnywhere
+        held.update { it.copy(list = if (nowhere) ConcertList.NoPlace else stays ?: ConcertList.Loading) }
+        if (nowhere) return
+        listing = viewModelScope.launch {
+            val came = when (val answer = concerts.find(now.search, page = 1)) {
+                is CallResult.Done -> answer.value.list()
+
+                is CallResult.Failure -> {
+                    // One that never came is asked for again the next time the page is seen.
+                    if (stays == null) asked = null else went.trySend(ConcertProblem.NotLoaded)
+                    stays ?: ConcertList.Failed
+                }
+            }
+            held.update { it.copy(list = came) }
+        }
+    }
+
+    fun more() {
+        val listed = held.value.list as? ConcertList.Listed ?: return
+        // While the list is read again, what comes under it is not known yet.
+        if (listing?.isActive == true || !listed.hasMore) return
+        held.update { it.copy(list = listed.copy(loadingMore = true)) }
+        // Another search cancels it, so its page never lands under what was asked for since.
+        listing = viewModelScope.launch {
+            val next = (concerts.find(held.value.search, listed.pages + 1) as? CallResult.Done)?.value
+            if (next is ConcertsFound.Page && !next.silent) {
+                held.update { it.copy(list = listed + next) }
+            } else {
+                held.update { it.copy(list = listed) }
+                went.trySend(ConcertProblem.NoMore)
+            }
+        }
+    }
+
+    /** One rough look at where the user is, for this visit only. */
+    fun useMyLocation() {
+        if (held.value.locating) return
+        held.update { it.copy(locating = true) }
+        viewModelScope.launch {
+            val found = whereabouts.once()
+            held.update { it.copy(locating = false) }
+            when (found) {
+                is Whereabout.Around -> ask { it.copy(point = found.point) }
+                Whereabout.NotAllowed -> notAllowed()
+                Whereabout.Unknown -> went.trySend(ConcertProblem.NotFound)
+            }
+        }
+    }
+
+    /** The user said no to the system's question. */
+    fun notAllowed() {
+        went.trySend(ConcertProblem.NotAllowed)
+    }
+
+    /** Changes what is listed: another radius, place, or an artist's anywhere. */
+    fun ask(change: (ConcertSearch) -> ConcertSearch) {
+        held.update { it.copy(search = change(it.search)) }
+        list()
+    }
+}
+
+private fun ConcertsState.with(setting: ConcertPlaceSetting?) =
+    copy(available = setting?.available == true, place = setting?.place)
+
+private fun ConcertsFound.list(): ConcertList = when (this) {
+    ConcertsFound.NoPlace -> ConcertList.NoPlace
+    is ConcertsFound.Page -> ConcertList.Listed(concerts.distinctBy { it.id }, hasMore, silent)
+}
+
+private operator fun ConcertList.Listed.plus(next: ConcertsFound.Page) = copy(
+    concerts = (concerts + next.concerts).distinctBy { it.id },
+    hasMore = next.hasMore,
+    pages = pages + 1,
+    loadingMore = false
+)

@@ -1,0 +1,101 @@
+# Music's concerts: a city is chosen, an artist is looked for, the phone's rough place is refused and then
+# allowed, and the city is removed. It needs the server of sign-in.yaml with concerts on (TICKETMASTER_API_KEY),
+# a stand-in for Ticketmaster that lists Lorde in Lisboa (PLAN.md §9), and a place on the emulator:
+#   adb emu geo fix -9.14 38.72
+# It is written for a screen the size of a phone's (about 360x730 dp: adb shell wm size, wm density), and
+# for Android 12 or later, or an image with Google's services: without them Android 10 has no rough location.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+- runFlow: parts/enter-code.yaml
+- runFlow: parts/to-home.yaml
+- tapOn: "More"
+- tapOn: "Music"
+- extendedWaitUntil:
+    visible: "Concerts"
+    timeout: 20000
+- tapOn: "Concerts"
+- extendedWaitUntil:
+    visible: "Your artists on tour"
+    timeout: 20000
+
+# No for the place still leaves a city to choose.
+- scrollUntilVisible:
+    element: "Where should Aaru look\\?"
+- scrollUntilVisible:
+    element: "Use my location"
+- tapOn: "Use my location"
+- tapOn: "(?i)don.t allow|deny"
+- extendedWaitUntil:
+    visible: "Aaru can't use your location.*"
+    timeout: 10000
+# On a phone 360 dp wide the message covers the button until the page is scrolled.
+- scrollUntilVisible:
+    element: "Choose a city"
+- tapOn: "Choose a city"
+# What it said is dealt with, and no longer covers the page.
+- assertNotVisible: "Aaru can't use your location.*"
+- tapOn: "City"
+- inputText: "Lisbo"
+# By its district: the keyboard may finish the word in the field, which then reads like a row.
+- extendedWaitUntil:
+    visible: "Lisb.*, Portugal"
+    timeout: 15000
+- tapOn: "Lisb.*, Portugal"
+# The page stays where it was scrolled to, so its title may be just above.
+- extendedWaitUntil:
+    visible: "50 km"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Near (Lisbon|Lisboa)"
+    direction: UP
+- extendedWaitUntil:
+    visible: "Radiohead,.*MEO Arena.*"
+    timeout: 15000
+
+# One artist, near and anywhere, and back.
+- tapOn: "Search an artist"
+- inputText: "lorde"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Which one\\?"
+    timeout: 15000
+# The field holds the same word, and Maestro does not tell capitals apart.
+- tapOn:
+    text: "Lorde"
+    below: "Which one\\?"
+- extendedWaitUntil:
+    visible: "Lorde near (Lisbon|Lisboa)"
+    timeout: 15000
+- tapOn: "Anywhere"
+- assertVisible: "Lorde anywhere"
+- assertNotVisible: "50 km"
+- tapOn: "Clear the search"
+- extendedWaitUntil:
+    visible: "Near (Lisbon|Lisboa)"
+    timeout: 15000
+
+# Yes for the place looks around the user for now, and leads back to the city.
+- tapOn: "Use my location"
+- tapOn: "(?i)while using the app|allow only while.*|allow"
+- extendedWaitUntil:
+    visible: "Near you"
+    timeout: 30000
+- tapOn: "Use (Lisbon|Lisboa)"
+- extendedWaitUntil:
+    visible: "Near (Lisbon|Lisboa)"
+    timeout: 15000
+
+# The city is removed where it was chosen.
+- tapOn: "Near (Lisbon|Lisboa)"
+- tapOn: "Remove (Lisbon|Lisboa)"
+- extendedWaitUntil:
+    notVisible: "Remove (Lisbon|Lisboa)"
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: "Where should Aaru look\\?"
+    timeout: 15000

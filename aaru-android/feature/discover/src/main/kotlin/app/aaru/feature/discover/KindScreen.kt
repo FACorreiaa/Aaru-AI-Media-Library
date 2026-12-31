@@ -49,13 +49,26 @@ import app.aaru.shelf.PosterCard
 import app.aaru.shelf.ShelfTitle
 import app.aaru.shelf.TitleTaps
 
-/** A kind's own page. [composer] is the import box's, which only the page of books has. */
+/** Music has a second view beside its albums. [concerts] is what it shows. */
+internal class MusicViews(
+    val selected: MusicView,
+    val onSelect: (MusicView) -> Unit = {},
+    val concerts: @Composable () -> Unit
+)
+
+internal enum class MusicView { Albums, Concerts }
+
+/**
+ * A kind's own page. [composer] is the import box's, which only the page of books has. [music] is null for the
+ * other kinds, and where the server has no concerts.
+ */
 @Composable
 internal fun KindScreen(
     state: KindState,
     toasts: SnackbarHostState,
     on: KindCallbacks,
     modifier: Modifier = Modifier,
+    music: MusicViews? = null,
     composer: @Composable () -> Unit = {}
 ) = Scaffold(
     modifier.imePadding(),
@@ -63,32 +76,48 @@ internal fun KindScreen(
     snackbarHost = { ToastHost(toasts) },
     contentWindowInsets = WindowInsets()
 ) { inside ->
-    Box(Modifier.padding(inside)) {
-        Refreshes(state.rows.loading, on.onRefresh) {
-            BoxWithConstraints(Modifier.fillMaxSize()) {
-                val sizes = CardSizes.of(maxWidth)
-                LazyColumn(
-                    Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(top = AaruSpace.medium, bottom = AaruSpace.section),
-                    verticalArrangement = Arrangement.spacedBy(AaruSpace.xxlarge)
-                ) {
-                    state.books?.let { booksTop(it, on, composer) }
-                    items(state.shelves, key = { it.status }) { ShelfRow(state.kind, it, sizes, on.to) }
-                    if (state.holdsNothing) {
-                        item("nothing") {
-                            Muted(
-                                nothingWords(state),
-                                Modifier.padding(horizontal = AaruSpace.large),
-                                lines = Int.MAX_VALUE
-                            )
-                        }
+    Column(Modifier.padding(inside)) {
+        music?.let {
+            Segments(
+                listOf(
+                    MusicView.Albums to stringResource(R.string.music_albums),
+                    MusicView.Concerts to stringResource(R.string.music_concerts)
+                ),
+                it.selected,
+                it.onSelect,
+                stringResource(R.string.music_view)
+            )
+        }
+        if (music?.selected == MusicView.Concerts) music.concerts() else Titles(state, on, composer)
+    }
+}
+
+/** The user's shelf of the kind, then the server's rows. */
+@Composable
+private fun Titles(state: KindState, on: KindCallbacks, composer: @Composable () -> Unit) =
+    Refreshes(state.rows.loading, on.onRefresh) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val sizes = CardSizes.of(maxWidth)
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(top = AaruSpace.medium, bottom = AaruSpace.section),
+                verticalArrangement = Arrangement.spacedBy(AaruSpace.xxlarge)
+            ) {
+                state.books?.let { booksTop(it, on, composer) }
+                items(state.shelves, key = { it.status }) { ShelfRow(state.kind, it, sizes, on.to) }
+                if (state.holdsNothing) {
+                    item("nothing") {
+                        Muted(
+                            nothingWords(state),
+                            Modifier.padding(horizontal = AaruSpace.large),
+                            lines = Int.MAX_VALUE
+                        )
                     }
-                    outThere(state, sizes, on)
                 }
+                outThere(state, sizes, on)
             }
         }
     }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

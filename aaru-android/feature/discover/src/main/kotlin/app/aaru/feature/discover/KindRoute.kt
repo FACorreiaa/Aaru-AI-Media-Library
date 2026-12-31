@@ -38,6 +38,7 @@ public fun KindRoute(kind: MediaKind, places: KindPlaces, modifier: Modifier = M
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.follow() }
     }
     SaidToasts(model.said, toasts, model::undo)
+    val music = if (kind == MediaKind.Music) musicViews(toasts) else null
     KindScreen(
         state = state,
         toasts = toasts,
@@ -50,6 +51,7 @@ public fun KindRoute(kind: MediaKind, places: KindPlaces, modifier: Modifier = M
             )
         },
         modifier = modifier,
+        music = music,
         composer = { Capturing(capture, booksOnly = true) }
     )
     if (adding) {

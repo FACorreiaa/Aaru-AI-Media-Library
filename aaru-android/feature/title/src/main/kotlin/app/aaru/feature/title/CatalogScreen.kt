@@ -184,7 +184,7 @@ private fun AddRow(page: CatalogPage, onAdd: (LibraryStatus) -> Unit, onList: ()
         Box {
             OutlinedButton({ chooses = true }, enabled = !page.adding) {
                 Text(stringResource(R.string.catalog_add_other))
-                Icon(painterResource(R.drawable.ic_expand), contentDescription = null)
+                Icon(painterResource(Design.drawable.ic_expand), contentDescription = null)
             }
             DropdownMenu(chooses, { chooses = false }) {
                 (addableStatuses - LibraryStatus.wishlist).forEach { status ->
