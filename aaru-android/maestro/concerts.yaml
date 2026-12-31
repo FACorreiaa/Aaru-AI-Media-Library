@@ -2,6 +2,8 @@
 # allowed, and the city is removed. It needs the server of sign-in.yaml with concerts on (TICKETMASTER_API_KEY),
 # a stand-in for Ticketmaster that lists Lorde in Lisboa (PLAN.md §9), and a place on the emulator:
 #   adb emu geo fix -9.14 38.72
+# It is written for a screen the size of a phone's (about 360x730 dp: adb shell wm size, wm density), and
+# for Android 12 or later, or an image with Google's services: without them Android 10 has no rough location.
 appId: ${APP_ID}
 ---
 - launchApp:
