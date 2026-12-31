@@ -36,9 +36,9 @@ internal class WeekWidget : AaruWidget() {
         val size = LocalSize.current
         val fit = WeekFit(
             perDay = WeekFit.perDay(size.height, context.textScale),
+            letters = WeekFit.letters(size.width, context.textScale),
             roomy = size.width >= ROOMY,
-            tight =
-                context.textScale > 1.3f
+            tight = context.textScale > 1.3f
         )
         Column(GlanceModifier.fillMaxSize()) {
             Words(context.getString(R.string.widget_week), color = Tint.accent, strong = true)
@@ -62,12 +62,14 @@ internal class WeekWidget : AaruWidget() {
 /**
  * How many episodes a day shows before "+2".
  *
+ * @property letters how long an episode's code may be; a longer one leaves its season out.
  * @property roomy whether each says where and when.
- * @property tight whether the text is so large that a day has no room for the season.
+ * @property tight whether the text is so large that a day has one letter for its name.
  */
-internal data class WeekFit(val perDay: Int, val roomy: Boolean, val tight: Boolean) {
+internal data class WeekFit(val perDay: Int, val letters: Int, val roomy: Boolean, val tight: Boolean) {
     companion object {
         private const val MOST = 3
+        private const val DAYS = 7
         private val around = 2 * AaruSpace.medium
 
         /** The heading, the day's number and name, and "+2" under its episodes. */
@@ -75,6 +77,14 @@ internal data class WeekFit(val perDay: Int, val roomy: Boolean, val tight: Bool
 
         /** Two lines of the title, the code, and the gap to the next. */
         private val episode = 50.dp
+
+        /** Of a day's width: the gap to the next one, and what is around its words. */
+        private val beside = 10.dp
+
+        /** One of the code's, at the size the week has them. */
+        private val letter = 5.8.dp
+
+        fun letters(width: Dp, textScale: Float): Int = (((width - around) / DAYS - beside) / (textScale * letter)).toInt()
 
         fun perDay(height: Dp, textScale: Float): Int =
             ((height - around - textScale * fixed) / (textScale * episode)).toInt().coerceIn(1, MOST)
@@ -94,7 +104,7 @@ private fun DayColumn(day: WeekDay, fit: WeekFit, zone: ZoneId) {
         }
         day.airings.take(fit.perDay).forEach { airing ->
             Spacer(GlanceModifier.height(3.dp))
-            Airing(airing, if (fit.roomy) context.whereAndWhen(airing, zone) else null, fit.tight)
+            Airing(airing, if (fit.roomy) context.whereAndWhen(airing, zone) else null, fit.letters)
         }
         val more = day.airings.size - fit.perDay
         if (more > 0) {
@@ -106,7 +116,7 @@ private fun DayColumn(day: WeekDay, fit: WeekFit, zone: ZoneId) {
 
 /** What was watched stays, quieter. */
 @Composable
-private fun Airing(airing: CalendarEntry, detail: String?, tight: Boolean) {
+private fun Airing(airing: CalendarEntry, detail: String?, letters: Int) {
     val context = LocalContext.current
     val code = context.getString(R.string.widget_week_code, airing.season, airing.number)
     val says = context.parts(context.parts(airing.title.title, code), detail)
@@ -122,7 +132,7 @@ private fun Airing(airing: CalendarEntry, detail: String?, tight: Boolean) {
     }
     Column((if (edge == null) cell else cell.painted(R.drawable.widget_edge, edge)).padding(start = 3.dp)) {
         Words(airing.title.title, Type.tiny, if (airing.watched) Tint.muted else Tint.accent, strong = true, lines = 2)
-        val short = if (tight) context.getString(R.string.widget_week_episode, airing.number) else code
+        val short = if (code.length > letters) context.getString(R.string.widget_week_episode, airing.number) else code
         Words(short, Type.tiny, if (airing.watched) Tint.muted else Tint.ink)
         if (detail != null) Words(detail, Type.tiny, Tint.muted)
     }

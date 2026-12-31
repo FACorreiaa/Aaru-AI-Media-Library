@@ -28,6 +28,14 @@ class FitTest {
     }
 
     @Test
+    fun `a narrow day leaves the season out, never the end of the number`() {
+        assertEquals("S2E8, not S1E28", 4, WeekFit.letters(276.dp, 1f))
+        assertEquals("S1E28", 5, WeekFit.letters(330.dp, 1f))
+        assertEquals("E6", 2, WeekFit.letters(330.dp, 2f))
+        assertTrue(WeekFit.letters(800.dp, 1f) > 8)
+    }
+
+    @Test
     fun `the countdown gives up its heading, then the title's second line`() {
         assertEquals(CountdownFit(2, heading = true), CountdownFit.of(150.dp, 1f))
         assertEquals(CountdownFit(2, heading = false), CountdownFit.of(120.dp, 1f))

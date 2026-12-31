@@ -1371,7 +1371,7 @@ account or a stranger that has not happened yet.
 | AND-093 | Partial | `SharingScreen`, `SharingViewModelTest`, `maestro/ai-sharing.yaml` | Only the AI data sharing switch is built (AND-016 has the export and the account). Left: every other settings page |
 | AND-050 | Built, unverified | #420; `feature/discover`, `maestro/discover.yaml` | Checked on an emulator with anime only, never on a phone: On air and the film and show rows were never seen with real data. Left: "Ask Aaru" (AND-062) |
 | AND-051 | Built, unverified | #421; `KindScreen`, `KindViewModel`, `maestro/kinds.yaml` | Checked on an emulator with real rows from Open Library, AniList and ListenBrainz, never on a phone. Left: the year's card opens nothing until Insights (AND-091); Music has its albums only (AND-052, AND-053) |
-| AND-042, AND-043 | Built, unverified | `aaru-android/widgets`, `core/data/widgets`, `WidgetUpdatesTest`, `WidgetRepositoryTest`, `WidgetScreenshotTest` | Checked on an Android 10 emulator, never on a phone: Up Next with its check, and a title opened from it, with the app closed. Left: a phone that sleeps through midnight and the hourly read, and a pass with TalkBack |
+| AND-042, AND-043 | Built, unverified | `aaru-android/widgets`, `core/data/widgets`, `WidgetUpdatesTest`, `WidgetRepositoryTest`, `WidgetScreenshotTest` | All five checked on an Android 10 emulator, never on a phone. Left: a phone that sleeps through midnight and the hourly read, its own launcher, and a pass with TalkBack |
 | The rest from AND-040 | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
 
 ### P0 progress log (from 2026-10-09; merged in #1, deployed 2026-10-15)
