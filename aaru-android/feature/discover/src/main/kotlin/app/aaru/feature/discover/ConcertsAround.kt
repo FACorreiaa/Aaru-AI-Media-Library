@@ -46,12 +46,7 @@ import app.aaru.rules.ConcertRadius
 import java.time.LocalDate
 
 /** Concerts around the saved city or the user, or one artist's (MUS-010). */
-internal fun LazyListScope.around(
-    state: ConcertsState,
-    words: TextFieldState,
-    today: LocalDate,
-    on: ConcertCallbacks
-) {
+internal fun LazyListScope.around(state: ConcertsState, words: TextFieldState, today: LocalDate, on: ConcertCallbacks) {
     item("around") { AroundTitle(state, on) }
     item("search") {
         val focus = LocalFocusManager.current

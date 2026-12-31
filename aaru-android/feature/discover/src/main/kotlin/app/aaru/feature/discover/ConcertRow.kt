@@ -42,7 +42,12 @@ import java.time.LocalDate
 
 /** One concert, its date first, as on a ticket's stub. Dates and times are the venue's. */
 @Composable
-internal fun ConcertRow(concert: Concert, today: LocalDate, onTickets: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun ConcertRow(
+    concert: Concert,
+    today: LocalDate,
+    onTickets: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val spoken = spokenWords(concert, today)
     val facts = @Composable { inside: Modifier ->
         Row(
