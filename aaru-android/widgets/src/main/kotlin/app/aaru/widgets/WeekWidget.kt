@@ -84,7 +84,8 @@ internal data class WeekFit(val perDay: Int, val letters: Int, val roomy: Boolea
         /** One of the code's, at the size the week has them. */
         private val letter = 5.8.dp
 
-        fun letters(width: Dp, textScale: Float): Int = (((width - around) / DAYS - beside) / (textScale * letter)).toInt()
+        fun letters(width: Dp, textScale: Float): Int =
+            (((width - around) / DAYS - beside) / (textScale * letter)).toInt()
 
         fun perDay(height: Dp, textScale: Float): Int =
             ((height - around - textScale * fixed) / (textScale * episode)).toInt().coerceIn(1, MOST)
