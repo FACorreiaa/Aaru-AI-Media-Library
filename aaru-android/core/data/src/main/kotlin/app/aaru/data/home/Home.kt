@@ -4,6 +4,7 @@ import app.aaru.api.generated.models.CalendarEntry
 import app.aaru.api.generated.models.ContinueEntry
 import app.aaru.api.generated.models.DiscoverRow
 import app.aaru.api.generated.models.Stats
+import app.aaru.api.generated.models.StreakState
 import app.aaru.api.generated.models.Tonight
 import app.aaru.api.generated.models.TonightFeedback.Verdict
 import app.aaru.api.generated.models.UpNext
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
  * @property upNext the user's own rows, and [airing] what their shows air. Home has nothing without them.
  * @property week the last seven days.
  * @property watching what is left and what airs next of the titles in progress.
+ * @property streak read for the widget alone: nothing on Home shows it yet.
  * @property hidden what the user set aside from Tonight since it was read.
  * @property problem why [upNext] or [airing] did not come the last time.
  */
@@ -30,6 +32,7 @@ public data class HomeParts(
     val discover: List<DiscoverRow>? = null,
     val tonight: Tonight? = null,
     val watching: List<WatchingItem>? = null,
+    val streak: StreakState? = null,
     val hidden: Set<UUID> = emptySet(),
     val loading: Boolean = false,
     val problem: CallResult.Failure? = null

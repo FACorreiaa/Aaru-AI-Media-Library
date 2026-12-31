@@ -30,6 +30,8 @@ import app.aaru.data.settings.DisplaySettings
 import app.aaru.data.settings.StoredDisplaySettings
 import app.aaru.data.title.TitlePages
 import app.aaru.data.title.TitleRepository
+import app.aaru.data.widgets.WidgetRepository
+import app.aaru.data.widgets.Widgets
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -68,6 +70,9 @@ internal abstract class LibraryBindings {
 
     @Binds
     abstract fun lists(lists: ListRepository): Lists
+
+    @Binds
+    abstract fun widgets(widgets: WidgetRepository): Widgets
 }
 
 /** What a session holds, and drops when it ends. */

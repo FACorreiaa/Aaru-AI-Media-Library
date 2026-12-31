@@ -6,11 +6,15 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Android
 
-*Written 2026-12-30 on `docs/android-plan-correction`, from `main` = `49144af3`.*
+*Written 2026-12-31 on `feat/android-widgets`, from `main` = `d468f9c4`.*
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** every Android branch with code is merged, Books, Manga and Music (AND-051, #421) as the last. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9. `docs/android-plan-correction` brings `PLAN.md` level with the code: sports, the push keys, the links and both appendices. It changes documents only.
+**Where it stopped:** `main` has every Android branch up to the plan's correction (#422). `feat/android-widgets` adds the home screen widgets (AND-042, AND-043). M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
+
+The widgets: what they show is `Widgets` in `core/data/widgets`, drawn from what Home and the library keep; the rules are `core/rules/Widgets.kt`; the Glance code, the workers and `WidgetUpdates` are in `widgets`. A title tapped on a widget waits in `LinkInbox` (`app`) until the app is there to open it: push taps (AND-041) and web links (AND-070) belong there too. `PLAN.md` §4 has the four Glance traps already hit. 
+
+**Unfinished on this branch:** the last change moves a tap on the check into a worker (`MarkWatched.kt`, with `MarkWatchedTest`), because on a network that hung Android killed the app after ten seconds. It has not been compiled or tested yet. `scripts/update-dependencies.sh` has not run, so `gradle/verification-metadata.xml` and `DEPENDENCIES.md` lack Glance and WorkManager and **CI fails until it has**. The whole CI set has not run together. Seen on an Android 10 emulator, before that last change: Up Next marks an episode and opens a title with the app closed, the countdown reaches "Out now" by itself with the app closed, and the week and the streak. Not seen there yet: Listening, dark, large text, signing out, a change of day.
 
 The kind pages: the rules are in `core/rules/KindPage.kt`, the page is `KindScreen` in `feature/discover`, beside Discover because both show the server's rows (`RowsReader`, `CatalogRow`). Discover's On air and its film and show rows have only been seen in tests: the local server had no TMDB key.
 
@@ -23,7 +27,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 **Next, not blocked:**
 
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
-- [ ] The widgets of M4 (AND-042, AND-043), which need no push.
+- [ ] Widgets on a real phone: midnight and the hourly read while it sleeps, its own launcher, TalkBack.
 - [ ] The rest of M5: concerts, listens, sports, the graph, the title tree and Worlds (AND-052 to AND-057).
 
 **Blocked on the owner** (`PLAN.md` §10):
@@ -33,7 +37,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 - [ ] AND-013: an Apple Services ID.
 - [ ] Push in M4: a Firebase project.
 
-**The checklist today:** 208 rows. 116 are ticked because a test asserts them, 15 are built but unproven, and 77 are not built. The rows for Sports, Assistant, Social, Groups and widgets are coarse: read the Swift code before you build one of those.
+**The checklist today:** 208 rows. 119 are ticked because a test asserts them, 15 are built but unproven, and 74 are not built. The rows for Sports, Assistant, Social and Groups are coarse: read the Swift code before you build one of those.
 
 **Never done:** a real phone, signing in against production, and a side-by-side check with an iPhone.
 

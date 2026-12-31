@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A day and a time, smaller rather than cut short: Glance has no text that sizes itself. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_when"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:autoSizeMaxTextSize="18sp"
+    android:autoSizeMinTextSize="8sp"
+    android:autoSizeTextType="uniform"
+    android:gravity="start|center_vertical"
+    android:maxLines="2"
+    android:textColor="@color/aaru_accent"
+    android:textFontWeight="500" />

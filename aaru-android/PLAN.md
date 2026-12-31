@@ -158,6 +158,14 @@ Gradle's checksums; they are used by tests only.
 - **`core/rules` returns facts, not sentences.** The Swift rules build English text (`reviewEffect`,
   `upvotersLine`, `scoreWords`); the Kotlin ones return the parts, and the app words them from its
   string resources, so it can be translated. It works on the generated types, so nothing is mapped.
+- **Glance draws ten children of a row or column and drops the rest without a word.** Seven days with six
+  spacers between them became five days. Put a gap inside its child. Glance's own test library does not drop
+  them, so test what the launcher gets: `WidgetScreenshotTest` applies the `RemoteViews`.
+- **A tap on a widget runs in a broadcast, which has ten seconds.** After that Android kills the app ("bg anr"),
+  as it did when a save waited for a network that hung. `MarkWatched` only starts a worker.
+- **`ColorProvider(R.color.…)` is Glance's own**, and Lint fails on it. Use the one that takes a light and a dark
+  colour.
+- **`AndroidRemoteViews` takes all the height there is** and pushes out what comes after it: give it a height.
 - **Regex `\w` differs by platform**: ASCII on the JVM, Unicode on Android. Spell the class out in
   shared code, as `SpokenText` does, or a test proves nothing about the phone.
 - **Screenshots** are drawn on the JVM by Robolectric at API 36, the newest it has an image for.
@@ -254,7 +262,7 @@ aaru-android/
   core/shelf/         what Home and Library share about a title (done)
   core/testing/       a stand-in server, a main-dispatcher rule (done)
   feature/<area>/     one module per area, listed with its milestone below
-  widgets/            Glance widgets and their snapshot
+  widgets/            the Glance widgets and what redraws them (done); their data is in `core/data/widgets`
   wear/  tv/          M10, M11
 ```
 
@@ -389,8 +397,8 @@ Server: S4.
 | --- | --- | --- | --- |
 | AND-040 | FCM registration, token refresh, unregister on sign-out, Android 13 notification permission asked in first run's alerts step and in Settings | M | The server holds one row per signed-in device and none after sign-out |
 | AND-041 | Notification channels and handling for airing, group mention, group invite, plan, capture and sports alerts (kick-off, scores, full time, each fight's result); taps route through the same deep-link handler | M | Each payload key opens the right screen from a cold start |
-| AND-042 | Widget snapshot written by the app and refreshed hourly by WorkManager | S | Widgets never call the network from the widget process except "mark watched" |
-| AND-043 | Glance widgets: Up Next (small, medium, large, with mark watched), Next Episode countdown, This Week, Listening, Streak | L | Each matches its iOS content; colours from tokens; a signed-out widget says so |
+| AND-042 | Widget snapshot written by the app and refreshed hourly by WorkManager | S | Widgets never call the network from the widget process except "mark watched". Built: Android runs widgets in the app's process, so the snapshot is not a file but what Home and the library keep already, with the streak added (`Widgets` in `core/data`). `WidgetUpdates` draws them again when it changes and when the time makes them read differently, and reads every hour, all of it only while a widget is placed. Signing out empties them. Left: the hourly read and the midnight redraw were never watched on a phone that sleeps |
+| AND-043 | Glance widgets: Up Next (small, medium, large, with mark watched), Next Episode countdown, This Week, Listening, Streak | L | Each matches its iOS content; colours from tokens; a signed-out widget says so. Built. A tap opens the title through `aaru://title/{id}`, which waits in `LinkInbox` through sign-in and the first run; AND-041 and AND-070 add their links there. Left: a real phone and its launcher, and a pass with TalkBack |
 
 ### M5 Discover, kinds, sports, graphs
 

@@ -1037,6 +1037,15 @@ ships.
 
 Widgets read a snapshot the app writes. They never become a second client with its own logic.
 
+**Android (AND-042, AND-043, 2026-12-31)** has Up Next, Next episode, This week, Listening and Streak in
+`aaru-android/widgets`, with Glance. A widget there can be any size, so each shows as much as its height and
+the reader's text size have room for: Up Next one, two, three or five shows, never half a row. A widget runs in
+the app's own process and draws from what Home and the library already keep, so there is no second store. The
+launcher counts an episode's last day down by itself; everything else is drawn again when it would read
+differently (midnight, an episode airing, an hour later). In the week, what was watched is grey instead of
+faded, and an episode reads "S2E8", because a day there is about 40 dp wide. There is no lock screen widget:
+an Android phone has none.
+
 ## 17. Social surfaces (Phases 4–6)
 
 Private by default stays. Everything below is opt-in, friends-only by default, and does not

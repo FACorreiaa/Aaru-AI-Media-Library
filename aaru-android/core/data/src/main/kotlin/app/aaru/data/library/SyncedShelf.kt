@@ -52,7 +52,9 @@ internal class SyncedShelf @Inject constructor(
 
     /** One disk write at a time. Each writes what memory holds by then, so the last change wins. */
     private val disk = Mutex()
-    private val loading = scope.launch { load() }
+
+    /** Over once memory has what the disk had. */
+    val loading: Job = scope.launch { load() }
 
     private suspend fun load() {
         val started = synchronized(lock) { session }

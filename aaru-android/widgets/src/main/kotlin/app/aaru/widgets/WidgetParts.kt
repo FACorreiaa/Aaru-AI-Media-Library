@@ -1,0 +1,131 @@
+package app.aaru.widgets
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
+import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
+import androidx.glance.LocalSize
+import androidx.glance.action.Action
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.appWidgetBackground
+import androidx.glance.background
+import androidx.glance.color.ColorProvider
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.Column
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.padding
+import androidx.glance.layout.size
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+import app.aaru.design.AaruColors
+import app.aaru.design.AaruDarkColors
+import app.aaru.design.AaruLightColors
+import app.aaru.design.AaruSpace
+import app.aaru.rules.AppLink
+
+/** Aaru's colours, light and dark both: the launcher takes the one the system has. */
+internal object Tint {
+    val ink = both { ink }
+    val muted = both { muted }
+    val accent = both { accent }
+    val onAccent = both { onAccent }
+    val gold = both { gold }
+
+    private fun both(colour: AaruColors.() -> Color) = ColorProvider(AaruLightColors.colour(), AaruDarkColors.colour())
+}
+
+/** The sizes of a widget's words. */
+internal object Type {
+    val heading = 17.sp
+    val title = 14.sp
+    val body = 12.sp
+    val small = 11.sp
+
+    /** Only where seven days stand side by side. */
+    val tiny = 10.sp
+}
+
+@Composable
+internal fun Words(
+    text: String,
+    size: TextUnit = Type.body,
+    color: ColorProvider = Tint.ink,
+    strong: Boolean = false,
+    lines: Int = 1,
+    modifier: GlanceModifier = GlanceModifier
+) = Text(
+    text,
+    modifier,
+    TextStyle(color, size, if (strong) FontWeight.Medium else FontWeight.Normal),
+    maxLines = lines
+)
+
+/** The brand paper behind every widget. What leads nowhere else opens the app. */
+@Composable
+internal fun Paper(content: @Composable () -> Unit) = Box(
+    GlanceModifier
+        .fillMaxSize()
+        .appWidgetBackground()
+        .background(ImageProvider(R.drawable.widget_paper))
+        .clickable(openAaru(LocalContext.current))
+        .padding(AaruSpace.medium),
+    content = content
+)
+
+/** Nobody is signed in, or the app was never opened. */
+@Composable
+internal fun SetUp() = Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+    val context = LocalContext.current
+    Words(context.getString(R.string.widget_set_up), Type.title, strong = true, lines = 2)
+    if (LocalSize.current.width >= WIDE) {
+        Words(context.getString(R.string.widget_set_up_more), color = Tint.muted, lines = 2)
+    }
+}
+
+/** From here a widget has room for more than one thing side by side. */
+internal val WIDE = 200.dp
+
+/** Room the text takes: launchers draw it at the size the user chose. */
+internal val Context.textScale: Float get() = resources.configuration.fontScale
+
+/** Cut to [size], or a flat place for it where there is none. */
+@Composable
+internal fun Art(bitmap: Bitmap?, size: DpSize, corner: Dp) {
+    val density = LocalContext.current.resources.displayMetrics.density
+    val image = remember(bitmap, size, corner) {
+        val cut = bitmap?.cut(size.width.pixels(density), size.height.pixels(density), corner.value * density)
+        if (cut == null) ImageProvider(R.drawable.widget_art) else ImageProvider(cut)
+    }
+    Image(image, contentDescription = null, modifier = GlanceModifier.size(size.width, size.height))
+}
+
+/** Named by its class: the scheme is shared with the beta, and another app could claim it. */
+internal fun open(context: Context, link: AppLink): Action {
+    val app = context.packageManager.getLaunchIntentForPackage(context.packageName)
+    return actionStartActivity(
+        Intent(Intent.ACTION_VIEW, link.uri.toUri())
+            .setComponent(app?.component)
+            .addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            )
+    )
+}
+
+private fun openAaru(context: Context): Action =
+    actionStartActivity(checkNotNull(context.packageManager.getLaunchIntentForPackage(context.packageName)))
