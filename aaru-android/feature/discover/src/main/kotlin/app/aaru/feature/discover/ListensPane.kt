@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.aaru.design.AaruSpace
 import app.aaru.design.SectionTitle
+import app.aaru.design.StaysAtStart
 import app.aaru.rules.LibraryIndex
 import app.aaru.rules.ListenRank
 import app.aaru.rules.ListenSpan
@@ -46,6 +47,7 @@ internal class ChooseCallbacks(val onRank: (ListenRank) -> Unit = {}, val onSpan
 internal fun ListensPane(state: ListensState, library: LibraryIndex, now: ZonedDateTime, on: ListensCallbacks) {
     var showsTop by rememberSaveable { mutableStateOf(false) }
     val scrolls = listOf(rememberLazyListState(), rememberLazyListState())
+    StaysAtStart(scrolls[0], state.recent.run { listOf(problem, listens?.firstOrNull()?.id) })
     val recent: LazyListScope.() -> Unit = { recentListens(state.recent, library, now, on) }
     val top: LazyListScope.() -> Unit = { topListens(state.top, library, on) }
     Refreshes(state.loading, on.onRefresh) {
