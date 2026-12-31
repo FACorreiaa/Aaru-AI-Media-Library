@@ -1,0 +1,75 @@
+# Music's concerts: a city is chosen, an artist is looked for, the phone's rough place is refused and then
+# allowed, and the city is removed. It needs the server of sign-in.yaml with concerts on (TICKETMASTER_API_KEY),
+# and a stand-in for Ticketmaster that lists Lorde in Lisboa: PLAN.md §9.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+- runFlow: parts/enter-code.yaml
+- runFlow: parts/to-home.yaml
+- tapOn: "More"
+- tapOn: "Music"
+- extendedWaitUntil:
+    visible: "Concerts"
+    timeout: 20000
+- tapOn: "Concerts"
+- extendedWaitUntil:
+    visible: "Your artists on tour"
+    timeout: 20000
+
+# No for the place still leaves a city to choose.
+- scrollUntilVisible:
+    element: "Where should Aaru look\\?"
+- tapOn:
+    text: "Use my location"
+- tapOn: "(?i)don.t allow|deny"
+- extendedWaitUntil:
+    visible: "Aaru can't use your location.*"
+    timeout: 10000
+- tapOn: "Choose a city"
+- tapOn: "City"
+- inputText: "Lisbo"
+- extendedWaitUntil:
+    visible: "Lisbon|Lisboa"
+    timeout: 15000
+- tapOn:
+    text: "Lisbon|Lisboa"
+    index: 0
+- extendedWaitUntil:
+    visible: "Near (Lisbon|Lisboa)"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "Radiohead,.*MEO Arena.*"
+    timeout: 15000
+
+# One artist, near and anywhere, and back.
+- tapOn: "Search an artist"
+- inputText: "lorde"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Which one\\?"
+    timeout: 15000
+- tapOn: "Lorde"
+- extendedWaitUntil:
+    visible: "Lorde near (Lisbon|Lisboa)"
+    timeout: 15000
+- tapOn: "Anywhere"
+- assertVisible: "Lorde anywhere"
+- assertNotVisible: "50 km"
+- tapOn: "Clear the search"
+- extendedWaitUntil:
+    visible: "Near (Lisbon|Lisboa)"
+    timeout: 15000
+
+# The city is removed where it was chosen.
+- tapOn: "Near (Lisbon|Lisboa)"
+- tapOn: "Remove (Lisbon|Lisboa)"
+- extendedWaitUntil:
+    notVisible: "Remove (Lisbon|Lisboa)"
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: "Where should Aaru look\\?"
+    timeout: 15000

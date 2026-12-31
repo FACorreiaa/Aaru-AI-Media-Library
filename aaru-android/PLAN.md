@@ -519,6 +519,9 @@ Aaru plays nothing, so TV is for looking and ticking. Server: S7.
     `POSTGRES_DATABASE`, `POSTGRES_USER` and `POSTGRES_PASSWORD`, as in its `docker-compose.yml`.
   - When something else has port 8080, set `HTTP_PORT`, and send the emulator there: `adb root`, then
     `adb shell iptables -t nat -A OUTPUT -d 10.0.2.2 -p tcp --dport 8080 -j DNAT --to-destination 10.0.2.2:8090`.
+  - Concerts without a Ticketmaster key: set `TICKETMASTER_API_KEY` to any text and build with `go build -overlay`,
+    replacing `internal/concerts/ticketmaster.go` by a copy whose `TicketmasterBaseURL` is a stand-in on this machine
+    that answers `/events.json` and `/attractions.json`. The shapes are in `ticketmaster_test.go`.
   - The emulator may hold a build signed with another key. Started with `-read-only -no-snapshot`, it can be
     uninstalled for that run alone.
 - Parity: one account on an iPhone and an Android device side by side; for each surface in the
