@@ -1,5 +1,5 @@
-import java.io.Serializable
 import org.gradle.api.Transformer
+import java.io.Serializable
 
 /**
  * Mends slips of the Kotlin OpenAPI generator, line by line and the same way on every run: an
@@ -15,9 +15,7 @@ import org.gradle.api.Transformer
  * An enum of numbers is written as numbers. It stays closed: the server only asks for one, and
  * gives none.
  */
-class MendGeneratedApi :
-    Transformer<String?, String>,
-    Serializable {
+class MendGeneratedApi : Transformer<String?, String>, Serializable {
     /** An annotation held back until the next line says whether it is an enum's. */
     private var annotation: String? = null
     private var openEnum: String? = null
@@ -97,7 +95,7 @@ class MendGeneratedApi :
             "😮" to "wow",
             "😭" to "cry",
             "🔥" to "fire",
-            "👏" to "clap"
+            "👏" to "clap",
         )
     }
 }
