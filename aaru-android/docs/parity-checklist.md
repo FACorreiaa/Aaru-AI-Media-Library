@@ -234,7 +234,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 |---|---|---|---|---|
 | ☐ | The device is registered for alerts when signed in and forgotten on sign-out | `PushRegistrar` | AND-040 | not built |
 | ☐ | Tapping an alert opens its title, request, import, channel, invite or match, also when the app was closed | `PushRegistrar`, `PushInbox` | AND-041 | not built |
-| ☑ | Up Next widget: one, three or five shows, each marked from the widget | `UpNextWidget`, `MarkEpisodeWatchedIntent` | AND-043 | `FitTest`; `WidgetsShowTest`: `Up Next, small, is one show with its check`, `Up Next, large, has five shows with the episode's name and the time left`; `MarkWatchedTest`; `WidgetRepositoryTest`: `a check moves the show on at once, saves the episode, and then reads what is really next`, `a check that is not saved puts the show back and says so` |
+| ☑ | Up Next widget: one, three or five shows, each marked from the widget | `UpNextWidget`, `MarkEpisodeWatchedIntent` | AND-043 | `FitTest`; `WidgetsShowTest`: `Up Next, small, is one show with its check`, `Up Next, large, has five shows with the episode's name and the time left`; `MarkWatchedTest`; `MarkWorkerTest`; `WidgetRepositoryTest`: `a check moves the show on at once, saves the episode, and then reads what is really next`, `a check that is not saved puts the show back and says so` |
 | ☑ | Countdown, This Week, Listening and Streak widgets | `CountdownWidget`, `WeekWidget`, `ListeningWidget`, `StreakWidget` | AND-043 | `WidgetsTest` in `core/rules`; `WidgetsShowTest`; `WidgetScreenshotTest`: `nothing is dropped on the way to the launcher` |
 | ☑ | Widgets refresh every hour and are emptied on sign-out | `WidgetSync`, `WidgetRefresh` | AND-042 | `WidgetUpdatesTest`: `a widget on the home screen reads every hour, when there is a network`; `WidgetRepositoryTest`: `signing out empties the widgets at once`; `WidgetsShowTest`: `nobody signed in is asked to open the app, by every widget` |
 | ☐ | "Watching now…" and what a player is playing stay on the lock screen, up to three, with "Mark watched" | `NowPlayingLiveActivity`, `NowWatchingStart` | AND-086 | not built |
@@ -335,7 +335,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 | The JSON export is saved as the server wrote it, so what this version does not know is kept; the iPhone writes it again, indented | `Exports.kt`, AND-016 |
 | No second try of a dropped GET in our code: OkHttp does it. System backups are off | `PLAN.md` §2 |
 | Colours come from Aaru's tokens, not from the wallpaper | `PLAN.md` §5 |
-| Widgets take any size, so what fits decides how much they show; none is on the lock screen. In the week an episode reads "S2E8", and what was watched is grey, not faded | `DESIGN.md` §16, AND-043 |
+| Widgets take any size, so what fits decides how much they show; none is on the lock screen. In the week an episode reads "S2E8", or "E28" on a narrow phone, and what was watched is grey, not faded | `DESIGN.md` §16, AND-043 |
 | Now playing is an ongoing notification, where the iPhone has a Live Activity | `PLAN.md` §7 S5 and §8, AND-086 |
 | A change needs the network, on both: nothing is queued offline | `PLAN.md` §5 |
 | No screen for pinned shelves, on any client | `PLAN.md` §8, AND-032 |

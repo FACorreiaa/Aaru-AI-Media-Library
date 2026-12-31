@@ -11,12 +11,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.view.children
 import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
 import androidx.glance.appwidget.GlanceRemoteViews
 import app.aaru.data.widgets.WidgetSnapshot
+import app.aaru.design.AaruLightColors
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.io.File
 import java.time.ZonedDateTime
@@ -43,7 +45,13 @@ class WidgetScreenshotTest {
     private val large = DpSize(330.dp, 340.dp)
 
     /** Laid out as a launcher does. */
-    private fun place(widget: AaruWidget, size: DpSize, snapshot: WidgetSnapshot?, at: ZonedDateTime = now): View {
+    private fun place(
+        widget: AaruWidget,
+        size: DpSize,
+        snapshot: WidgetSnapshot?,
+        at: ZonedDateTime = now,
+        art: Artwork = some
+    ): View {
         val views = runBlocking {
             GlanceRemoteViews().compose(context, size) { widget.Drawn(snapshot, at, art) }.remoteViews
         }
@@ -55,26 +63,43 @@ class WidgetScreenshotTest {
         return parent
     }
 
-    private fun draw(widget: AaruWidget, size: DpSize, snapshot: WidgetSnapshot?): Bitmap =
-        place(widget, size, snapshot).let { view ->
+    private fun draw(widget: AaruWidget, size: DpSize, snapshot: WidgetSnapshot?, art: Artwork = some): Bitmap =
+        place(widget, size, snapshot, art = art).let { view ->
             Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
         }
 
     /** A picture for the first show and the first album; the rest have none. */
-    private val art = Artwork(
+    private val some = Artwork(
         (UpNextWidget().pictures(full) + ListeningWidget().pictures(full))
             .filter { it.url.endsWith("/1.jpg") || it.url.endsWith("/20.jpg") }
-            .associateWith { sky(it.largest) }
+            .associateWith { sky(it.largest, Color.BLUE, Color.RED) }
     )
+
+    /** For the launcher's picker, where people see it: a picture for each, in Aaru's own colours. */
+    private val brand = with(AaruLightColors) {
+        val skies = listOf(night to accent, accent to medallion, night to gold, muted to medallion)
+        Artwork(
+            (UpNextWidget().pictures(full) + ListeningWidget().pictures(full))
+                .distinct()
+                .withIndex()
+                .associate { (at, picture) ->
+                    val (from, to) = skies[at % skies.size]
+                    picture to sky(picture.largest, from.toArgb(), to.toArgb())
+                }
+        )
+    }
+
+    /** The show, the episode and the service that belong together. */
+    private val soon = tonight.copy(title = severance.title.copy(network = "Apple TV"))
 
     /** An episode on Saturday, days away. */
     private val later = full.copy(airings = listOf(airing(6, "2026-10-24T19:00:00Z")))
 
-    private fun sky(size: DpSize): Bitmap {
+    private fun sky(size: DpSize, from: Int, to: Int): Bitmap {
         val (width, height) = size.width.pixels(2f) to size.height.pixels(2f)
         val paint = Paint().apply {
             shader =
-                LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), Color.BLUE, Color.RED, Shader.TileMode.CLAMP)
+                LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), from, to, Shader.TileMode.CLAMP)
         }
         return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { Canvas(it).drawPaint(paint) }
     }
@@ -89,10 +114,10 @@ class WidgetScreenshotTest {
     @Test
     @Config(qualifiers = "en-rUS-w411dp-h891dp-notnight-xhdpi")
     fun previews() = listOf(
-        "up_next" to draw(UpNextWidget(), medium, full),
-        "countdown" to draw(CountdownWidget(), small, full),
+        "up_next" to draw(UpNextWidget(), medium, full, brand),
+        "countdown" to draw(CountdownWidget(), small, full.copy(airings = listOf(soon))),
         "week" to draw(WeekWidget(), large, full),
-        "listening" to draw(ListeningWidget(), medium, full),
+        "listening" to draw(ListeningWidget(), medium, full, brand),
         "streak" to draw(StreakWidget(), small, full)
     ).forEach { (name, bitmap) ->
         bitmap.captureRoboImage("src/main/res/drawable-nodpi/widget_preview_$name.png")
