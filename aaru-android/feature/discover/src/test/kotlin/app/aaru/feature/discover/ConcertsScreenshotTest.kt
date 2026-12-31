@@ -4,6 +4,9 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import app.aaru.design.AaruTheme
@@ -25,8 +28,12 @@ class ConcertsScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
+    /** The page comes after an empty first frame. With nothing on it that moves, it was at times a blank picture. */
     private fun capture(name: String, content: @Composable () -> Unit) {
-        compose.setContent { AaruTheme { Surface { content() } } }
+        var opened by mutableStateOf(false)
+        compose.setContent { AaruTheme { Surface { if (opened) content() } } }
+        compose.waitForIdle()
+        opened = true
         compose.onRoot().captureRoboImage("src/test/screenshots/concerts-$name.png")
     }
 
