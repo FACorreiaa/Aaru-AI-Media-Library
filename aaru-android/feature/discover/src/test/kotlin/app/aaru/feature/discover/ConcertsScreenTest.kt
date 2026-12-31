@@ -202,24 +202,6 @@ class ConcertsScreenTest {
     }
 
     @Test
-    fun `music switches between its albums and its concerts, and has no switch without them`() {
-        var views by mutableStateOf<MusicViews?>(null)
-        views = MusicViews(MusicView.Albums, { did += "$it" }) { ConcertsPane(shown, TextFieldState(), today, on) }
-        compose.setContent {
-            AaruTheme { KindScreen(page(MediaKind.Music), SnackbarHostState(), KindCallbacks(), music = views) }
-        }
-        compose.onNodeWithText("In Rainbows").assertIsDisplayed()
-        compose.onNodeWithText("Concerts").performClick()
-        views = views?.run { MusicViews(MusicView.Concerts, onSelect, concerts) }
-        compose.onNodeWithText("Your artists on tour").assertIsDisplayed()
-        compose.onNodeWithText("In Rainbows").assertDoesNotExist()
-        views = null
-        compose.onNodeWithText("Albums").assertDoesNotExist()
-        compose.onNodeWithText("In Rainbows").assertIsDisplayed()
-        assertEquals(listOf("Concerts"), did)
-    }
-
-    @Test
     fun `the picker shows the city Aaru keeps, removes it, and offers those that match`() {
         val words = TextFieldState()
         var state by mutableStateOf(PlacesState(saved = lisboa))

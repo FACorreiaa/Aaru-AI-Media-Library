@@ -81,10 +81,40 @@
     <string name="kind_import">Import books</string>
     <string name="kind_goodreads">Have a Goodreads export? Import it</string>
     <string name="kind_read_this_year">Read this year</string>
+    <!-- Music's listens (MUS-008) -->
+    <string name="listens_view">Which listens to show</string>
+    <string name="listens_recent">Recent</string>
+    <string name="listens_top">Top</string>
+    <string name="listens_loading">Loading your listens</string>
+    <string name="listens_failed_title">Your listens did not load</string>
+    <string name="listens_failed_body">Check your connection and try again.</string>
+    <string name="listens_none">No listens yet</string>
+    <string name="listens_none_body">Connect a music scrobbler in Aaru on the web, under Settings, and what you play shows up here.</string>
+    <string name="listens_no_more">Older listens could not be loaded.</string>
+    <string name="listens_today">Today</string>
+    <string name="listens_yesterday">Yesterday</string>
+    <string name="listens_rank">What to rank</string>
+    <string name="listens_artists">Artists</string>
+    <string name="listens_tracks">Tracks</string>
+    <string name="listens_span">Over which time</string>
+    <string name="listens_week">7 days</string>
+    <string name="listens_month">30 days</string>
+    <string name="listens_year">This year</string>
+    <string name="listens_all">All time</string>
+    <string name="listens_top_loading">Loading what you played most</string>
+    <string name="listens_top_failed_title">The top list did not load</string>
+    <string name="listens_top_none">Nothing played then.</string>
+    <plurals name="listens_plays">
+        <item quantity="one">%1$s play</item>
+        <item quantity="other">%1$s plays</item>
+    </plurals>
+    <string name="listens_open">Open the album</string>
+
     <!-- Music's concerts (MUS-003, MUS-010) -->
     <string name="music_view">What to show</string>
     <string name="music_albums">Albums</string>
     <string name="music_concerts">Concerts</string>
+    <string name="music_listens">Listens</string>
     <string name="concerts_artists">Your artists on tour</string>
     <string name="concerts_artists_loading">Loading your artists\' concerts</string>
     <string name="concerts_artists_failed">Your artists\' concerts could not be loaded.</string>

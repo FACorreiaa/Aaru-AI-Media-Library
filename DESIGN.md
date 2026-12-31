@@ -762,7 +762,8 @@ matching “<name>”". Picking a performer fills the field with their name and 
 dates; the last row lists everything matching the name. With no performer to offer, the list goes
 straight to everything matching (2026-10-25).
 
-**Concerts on Android (2026-12-31).** An Albums | Concerts switch under the bar, as Discover's views.
+**Concerts on Android (2026-12-31).** An Albums | Concerts | Listens switch under the bar, as Discover's
+views; Concerts is left out where the server has none.
 The search is a field in the "Near" section, as on the web, and the section's title opens the city
 picker in a bottom sheet, which also removes the saved city. List only: there is no map yet. A row's
 distance is in miles where roads are measured in them; the radius is always in km.
@@ -791,6 +792,11 @@ on the Music page (§13d). Listens is Recent and Top: rows of a 40pt cover (a �
 track, "artist · album" and the time, under Today / Yesterday / date headings, fifty at a time;
 Top is twenty rows for 7 days, 30 days, this year or all time. Wide screens show both side by
 side; a phone switches Recent | Top. An album row is a link only where it leads somewhere.
+
+**Listens on Android (AND-053, 2026-12-31)** is Music's third view, with both lists side by side from 720 dp. What to rank
+and the time are chips. With large text the time and the count go under a row's words. The empty log says a
+scrobbler is connected on the web, as Android has no Connections yet (AND-093). Pulling reads both lists again,
+and so does turning to the view; the way back from an album does not.
 
 ## 13c. Sports (SPT-003…004, owner 2026-10-24)
 

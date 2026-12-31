@@ -27,9 +27,9 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-/** Music's albums and its concerts, or null where the server has no concerts. */
+/** Music's concerts, or null where the server has none. */
 @Composable
-internal fun musicViews(toasts: SnackbarHostState): MusicViews? {
+internal fun concertsView(toasts: SnackbarHostState): (@Composable () -> Unit)? {
     val model = hiltViewModel<ConcertsViewModel>()
     val places = hiltViewModel<PlacesViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
@@ -37,7 +37,6 @@ internal fun musicViews(toasts: SnackbarHostState): MusicViews? {
     val words = LocalResources.current
     val browser = LocalUriHandler.current
     val scope = rememberCoroutineScope()
-    var view by rememberSaveable { mutableStateOf(MusicView.Albums) }
     var choosing by rememberSaveable { mutableStateOf(false) }
     // It answers at once when the user has allowed it before, and when they said no for good.
     val mayLook = rememberLauncherForActivityResult(RequestPermission()) { yes ->
@@ -87,7 +86,7 @@ internal fun musicViews(toasts: SnackbarHostState): MusicViews? {
         )
     }
     if (!state.available) return null
-    return MusicViews(view, { view = it }) { ConcertsPane(state, model.artist.words, LocalDate.now(), on) }
+    return { ConcertsPane(state, model.artist.words, LocalDate.now(), on) }
 }
 
 @get:StringRes

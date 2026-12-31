@@ -49,18 +49,9 @@ import app.aaru.shelf.PosterCard
 import app.aaru.shelf.ShelfTitle
 import app.aaru.shelf.TitleTaps
 
-/** Music has a second view beside its albums. [concerts] is what it shows. */
-internal class MusicViews(
-    val selected: MusicView,
-    val onSelect: (MusicView) -> Unit = {},
-    val concerts: @Composable () -> Unit
-)
-
-internal enum class MusicView { Albums, Concerts }
-
 /**
  * A kind's own page. [composer] is the import box's, which only the page of books has. [music] is null for the
- * other kinds, and where the server has no concerts.
+ * other kinds.
  */
 @Composable
 internal fun KindScreen(
@@ -77,18 +68,12 @@ internal fun KindScreen(
     contentWindowInsets = WindowInsets()
 ) { inside ->
     Column(Modifier.padding(inside)) {
-        music?.let {
-            Segments(
-                listOf(
-                    MusicView.Albums to stringResource(R.string.music_albums),
-                    MusicView.Concerts to stringResource(R.string.music_concerts)
-                ),
-                it.selected,
-                it.onSelect,
-                stringResource(R.string.music_view)
-            )
+        music?.let { MusicSwitch(it) }
+        when (music?.selected) {
+            MusicView.Concerts -> music.concerts?.invoke()
+            MusicView.Listens -> music.listens()
+            else -> Titles(state, on, composer)
         }
-        if (music?.selected == MusicView.Concerts) music.concerts() else Titles(state, on, composer)
     }
 }
 

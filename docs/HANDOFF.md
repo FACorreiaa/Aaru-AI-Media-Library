@@ -6,11 +6,13 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Android
 
-*Written 2026-12-31 on `feat/android-concerts`, from `main` = `9f348796`.*
+*Written 2026-12-31 on `feat/android-listens`, from `main` = `834e3d2e`.*
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** `main` has every Android branch up to the home screen widgets (#423). `feat/android-concerts` adds Music's concerts (AND-052). M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
+**Where it stopped:** `main` has every Android branch up to Music's concerts (#424). `feat/android-listens` adds Music's listens (AND-053). M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
+
+**Listens:** Recent and Top are Music's third view, `ListensPane` in `feature/discover`, over `core/data/listens` and `core/rules/Listens.kt`. An album is found in the library by its MusicBrainz id. Nothing is kept on the phone. `maestro/listens.yaml` needs plays on the server, put there by `maestro/tools/play-music.py`.
 
 **Concerts:** the list, one artist's dates and the city picker are built and tested; the map is not started. `maestro/concerts.yaml` passes on an Android 14 emulator against a stand-in for Ticketmaster; Tickets and dark at 200% text were checked by hand there. On Android 10 without Google's services it passes until the location is allowed, which that image cannot give: Aaru says so and a city still works. Not checked: TalkBack, a real phone, and the real Ticketmaster. On an ordinary phone 360 dp wide, the message about the location covers "Choose a city" and "Use my location" until the page is scrolled or the message closed: the owner decides whether that stays. The rules are `core/rules/Concerts.kt`, the reads and the one rough location are in `core/data/concerts`, and the pane and the city picker are in `feature/discover` (`ConcertsPane`, `PlaceSheet`). There is no map: an Android map needs a provider and a key from the owner, and `docs/privacy.md` must name it first. To see it without a Ticketmaster key, build the server with `go build -overlay`, `TicketmasterBaseURL` pointing at a stand-in.
 
@@ -30,7 +32,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
 - [ ] Widgets on a real phone: midnight and the hourly read while it sleeps, its own launcher, TalkBack.
-- [ ] The rest of M5: listens, sports, the graph, the title tree and Worlds (AND-053 to AND-057).
+- [ ] The rest of M5: sports, the graph, the title tree and Worlds (AND-054 to AND-057).
 
 **Blocked on the owner** (`PLAN.md` §10):
 
@@ -38,9 +40,9 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 - [ ] AND-011: a Google sign-in client for the Android app.
 - [ ] AND-013: an Apple Services ID.
 - [ ] Push in M4: a Firebase project.
-- [ ] The concerts map in AND-052: which map provider, and its key.
+- [ ] The concerts map in AND-052: a Google Maps key for the Android app. The owner chose Google Maps on 2026-12-31. `docs/privacy.md` names it before the map is built.
 
-**The checklist today:** 211 rows. 122 are ticked because a named test or flow asserts them, 15 are built but unproven, and 74 are not built or only partly. The rows for Sports, Assistant, Social and Groups are coarse: read the Swift code before you build one of those.
+**The checklist today:** 212 rows. 123 are ticked because a named test or flow asserts them, 15 are built but unproven, and 74 are not built or only partly. The rows for Sports, Assistant, Social and Groups are coarse: read the Swift code before you build one of those.
 
 **Never done:** a real phone, signing in against production, and a side-by-side check with an iPhone.
 

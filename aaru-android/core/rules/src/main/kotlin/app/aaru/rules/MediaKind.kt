@@ -4,6 +4,7 @@ import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.ExternalIds
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
+import app.aaru.api.generated.models.MediaRef
 import app.aaru.api.generated.models.MediaType
 import app.aaru.api.generated.models.TitleSummary
 import java.util.UUID
@@ -73,5 +74,10 @@ public class LibraryIndex(entries: Collection<LibraryEntry>) {
         for (entry in entries) entry.title.ids.keys.forEach { put(entry.title.type to it, entry.id) }
     }
 
-    public fun find(hit: CatalogHit): UUID? = hit.ids.keys.firstNotNullOfOrNull { items[hit.type to it] }
+    public fun find(hit: CatalogHit): UUID? = find(hit.type, hit.ids)
+
+    /** The same, for a title something else points at, as a listen does at its album. */
+    public fun find(ref: MediaRef): UUID? = ref.ids?.let { find(ref.type, it) }
+
+    private fun find(type: MediaType, ids: ExternalIds): UUID? = ids.keys.firstNotNullOfOrNull { items[type to it] }
 }

@@ -45,6 +45,7 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | `maestro/ai-sharing.yaml`: AI data sharing turned on and off in Your data, kept after the app was closed | Done, by hand on an emulator (2026-12-30) |
 | `maestro/watching.yaml`: a tick on Home and its Undo, a show marked watched, and the Watching page as rows, with titles put there by `maestro/tools/start-watching.py` | Done, by hand on an emulator (2026-12-30) |
 | `maestro/discover.yaml`: Discover's rows, seasons by button and by swipe, a title added, the filter, and the rows once more without a network | Done, by hand on emulators with Android 10 and 16 (2026-12-30), with anime only: the local server had no TMDB key |
+| `maestro/listens.yaml`: the listening log, an older page, an album opened from a row and the top list, with plays from `maestro/tools/play-music.py` | Not run yet |
 | `maestro/requests.yaml`: an agent's requests are approved, taken back, refused and too late, made by `maestro/tools/ask-as-agent.py` | Done, by hand on an emulator (2026-12-30) |
 | Locked versions, checksums of every download, licences and known vulnerabilities recorded | Done |
 | R8 release build | Done, 1.8 MB unsigned |
@@ -413,9 +414,9 @@ Endpoints: `discover/*`, `concerts/*`, `sports/*` (8), `me/sport-follows`,
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
 | AND-050 | Discover: Today rows, On air guide (country from the device language, per request), Seasons browser | L | Rows are the same for every user; nothing is called a recommendation. Built. Different from the iPhone: the kinds of a season are chips and only the season's name slides, not the grid; the filter does not page. Home starts reading Discover's rows but does not wait for them. Left: "Ask Aaru" when the filter finds nothing (AND-062), and the credits leading to About (AND-093) |
-| AND-051 | Books, Manga and Music pages: the kind's shelf plus its rows | M | `kindPageOnly` rows never show on Home. Built: one page per kind from More, with the shelf, the kind's rows, and for books this year's figures, the captures that wait and the import box. Different from the iPhone: the page says where to import only while the import box is on it. Left: the year's card leading to Insights (AND-091), and Music's Concerts (AND-052) and Listens (AND-053), with the switch between them |
-| AND-052 | Concerts: list and map, "Concerts near" city, a one-shot coarse location rounded to two decimals and never stored; tickets link out | M | Denying location still allows a typed city. Built, seen on an emulator but not on a phone: the user's artists on tour, what is on near the saved city or the place of the moment, one artist's dates near or anywhere, and the city picker, which also removes the city. Different from the iPhone: no List and Map switch, and the search is a field in the page. Left: the map (§10), Share on a concert (AND-072), and the city in Settings (AND-093) |
-| AND-053 | Listens: Recent and Top, music insights | S | |
+| AND-051 | Books, Manga and Music pages: the kind's shelf plus its rows | M | `kindPageOnly` rows never show on Home. Built: one page per kind from More, with the shelf, the kind's rows, and for books this year's figures, the captures that wait and the import box. Different from the iPhone: the page says where to import only while the import box is on it. Left: the year's card leading to Insights (AND-091) |
+| AND-052 | Concerts: list and map, "Concerts near" city, a one-shot coarse location rounded to two decimals and never stored; tickets link out | M | Denying location still allows a typed city. Built, seen on an emulator but not on a phone: the user's artists on tour, what is on near the saved city or the place of the moment, one artist's dates near or anywhere, and the city picker, which also removes the city. Different from the iPhone: no List and Map switch, and the search is a field in the page. Left: the map on Google Maps (§10), Share on a concert (AND-072), and the city in Settings (AND-093) |
+| AND-053 | Listens: Recent and Top | S | Built: Music's third view, there also where the server has no concerts. Different from the iPhone: the empty log says to connect a scrobbler on the web, with no button until Android has Connections (AND-093). Listening on Insights is part of AND-091. Left: a way to Listens from the Library's More menu, which comes with the other three it leads to |
 | AND-054 | Sports, from More, and only while `getSportSettings` says the server has it. Favorites and All under one day bar (any day within a year, by strip, calendar or swipe); Tables, the standings of followed leagues and of followed teams' leagues (SPT-006); a match's sheet with its score, where to watch in the chosen country, its league's table or a card's results fight by fight (SPT-009), and Share; a page for a league, team or player with Follow, what is live, next and past (SPT-013); a star on one match, 50 at most, which puts it in Favorites on its day (SPT-014); search to follow; the offer to turn alerts on, once (needs AND-040). What is shown is read again every 90 s while something in it is live | L | A sport follow or a star is never shown to friends. Sports are drawn with Aaru's own symbols: the server sends no badge or photo (SPT-016). A league without a table says so. The match on the lock screen is AND-086 |
 | AND-055 | Relation graph, RelatedRow, "Start here" | M | Layout logic ported with the iOS tests (`AaruTests` TitleTree, TitleWatch) |
 | AND-056 | Title tree "From here" with person chips (one person's row at a time on a phone) | M | |
@@ -478,7 +479,7 @@ files, about 4,700 lines), `Plus` (3), `Review` (2). Server: S6.
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
 | AND-090 | Level, streak, badges (hidden ones stay hidden), friends leaderboard with opt-in, unlock toast; Streak rules from `core/rules` | L | |
-| AND-091 | Insights with Vico charts | M | |
+| AND-091 | Insights with Vico charts, and listening under the library's numbers | M | |
 | AND-092 | Recap: the story deck for a month or year, share card as an image | L | Nothing loops after it lands |
 | AND-093 | Settings, eight pages: Account, Friends & privacy, Notifications, Import, Connections (Trakt, Stremio, MyAnimeList, CAT), Your data (export, chats, History), About, Delete account; plus AI data sharing, music scrobblers, agent tokens and connections, sports | L | Every row iOS has exists and does the same thing. Built: AI data sharing, with its switch, under Your data |
 | AND-094 | Aaru Plus with Play Billing (S6): paywall, purchase, restore, entitlement from `/v1/me/entitlement` | L | A licence-tester purchase grants Plus on Android, iOS and web |
@@ -540,7 +541,7 @@ Aaru plays nothing, so TV is for looking and ticking. Server: S7.
 | S4 | A Firebase project for FCM and its service-account key (sealed for `horus`) |
 | S6 | Play Console API access (service account) and a Pub/Sub topic for notifications; product ids and prices |
 | AND-006 | A Sentry project (or the existing one) for the Android DSN |
-| AND-052 | Which map provider the concerts map uses, and its key; `docs/privacy.md` names it first |
+| AND-052 | A Google Maps key for the Android package. Google Maps is the provider (owner, 2026-12-31); `docs/privacy.md` names it before the map is built |
 
 ## Appendix A: every /v1 operation
 

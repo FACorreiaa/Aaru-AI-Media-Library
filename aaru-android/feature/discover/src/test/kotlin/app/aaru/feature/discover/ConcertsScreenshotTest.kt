@@ -38,9 +38,12 @@ class ConcertsScreenshotTest {
     }
 
     private fun capture(name: String, state: ConcertsState, words: String = "") = capture(name) {
-        val music = MusicViews(MusicView.Concerts) {
-            ConcertsPane(state, TextFieldState(words), LocalDate.of(2026, 10, 1), ConcertCallbacks())
-        }
+        val music = MusicViews(
+            MusicView.Concerts,
+            onSelect = {},
+            concerts = { ConcertsPane(state, TextFieldState(words), LocalDate.of(2026, 10, 1), ConcertCallbacks()) },
+            listens = {}
+        )
         KindScreen(page(MediaKind.Music), SnackbarHostState(), KindCallbacks(), music = music)
     }
 
