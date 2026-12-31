@@ -762,6 +762,11 @@ matching “<name>”". Picking a performer fills the field with their name and 
 dates; the last row lists everything matching the name. With no performer to offer, the list goes
 straight to everything matching (2026-10-25).
 
+**Concerts on Android (2026-12-31).** An Albums | Concerts switch under the bar, as Discover's views.
+The search is a field in the "Near" section, as on the web, and the section's title opens the city
+picker in a bottom sheet, which also removes the saved city. List only: there is no map yet. A row's
+distance is in miles where roads are measured in them; the radius is always in km.
+
 ## 13b. Insights (pulled forward 2026-10-20)
 
 The Recap's numbers, browsable instead of played. `StatsPanel`: a 7 days / 30 days / month /

@@ -141,6 +141,7 @@ Gradle's checksums; they are used by tests only.
   enum `unknown` and a lenient reader (`LenientEnumSerializer`); sending `unknown` fails. Only
   `LibraryStatus` stays closed. A `when` over a kind must say what it does with `unknown`:
   leave the item out, or show it plainly. `AaruJson` already skips unknown fields.
+- **Enums of numbers** (`RadiusKm`) come out of the generator as `@SerialName("50")`, which sends the text `"50"`, and the server refuses it. `MendGeneratedApi` gives them `NumberEnumSerializer`, which writes the number.
 - **UUID and date fields** are `java.util.UUID` and `java.time.OffsetDateTime` with
   `@Contextual`; `AaruJson` registers both serializers. Always use `AaruJson`, never a bare `Json`.
 - **Nulls are left out of request bodies.** `AaruJson` has `explicitNulls = false`, so a null field is not sent. That is right for the library: `PATCH /v1/library/items/{id}` and `/runs/{runId}` read a missing field as "leave it" and clear only what the body's `clear` list names. Check any other PATCH or PUT before using it.
@@ -413,7 +414,7 @@ Endpoints: `discover/*`, `concerts/*`, `sports/*` (8), `me/sport-follows`,
 | --- | --- | --- | --- |
 | AND-050 | Discover: Today rows, On air guide (country from the device language, per request), Seasons browser | L | Rows are the same for every user; nothing is called a recommendation. Built. Different from the iPhone: the kinds of a season are chips and only the season's name slides, not the grid; the filter does not page. Home starts reading Discover's rows but does not wait for them. Left: "Ask Aaru" when the filter finds nothing (AND-062), and the credits leading to About (AND-093) |
 | AND-051 | Books, Manga and Music pages: the kind's shelf plus its rows | M | `kindPageOnly` rows never show on Home. Built: one page per kind from More, with the shelf, the kind's rows, and for books this year's figures, the captures that wait and the import box. Different from the iPhone: the page says where to import only while the import box is on it. Left: the year's card leading to Insights (AND-091), and Music's Concerts (AND-052) and Listens (AND-053), with the switch between them |
-| AND-052 | Concerts: list and map, "Concerts near" city, a one-shot coarse location rounded to two decimals and never stored; tickets link out | M | Denying location still allows a typed city |
+| AND-052 | Concerts: list and map, "Concerts near" city, a one-shot coarse location rounded to two decimals and never stored; tickets link out | M | Denying location still allows a typed city. Written, not tested yet: the user's artists on tour, what is on near the saved city or the place of the moment, one artist's dates near or anywhere, and the city picker, which also removes the city. Different from the iPhone: no List and Map switch, and the search is a field in the page. Left: the map (§10), Share on a concert (AND-072), and the city in Settings (AND-093) |
 | AND-053 | Listens: Recent and Top, music insights | S | |
 | AND-054 | Sports, from More, and only while `getSportSettings` says the server has it. Favorites and All under one day bar (any day within a year, by strip, calendar or swipe); Tables, the standings of followed leagues and of followed teams' leagues (SPT-006); a match's sheet with its score, where to watch in the chosen country, its league's table or a card's results fight by fight (SPT-009), and Share; a page for a league, team or player with Follow, what is live, next and past (SPT-013); a star on one match, 50 at most, which puts it in Favorites on its day (SPT-014); search to follow; the offer to turn alerts on, once (needs AND-040). What is shown is read again every 90 s while something in it is live | L | A sport follow or a star is never shown to friends. Sports are drawn with Aaru's own symbols: the server sends no badge or photo (SPT-016). A league without a table says so. The match on the lock screen is AND-086 |
 | AND-055 | Relation graph, RelatedRow, "Start here" | M | Layout logic ported with the iOS tests (`AaruTests` TitleTree, TitleWatch) |
@@ -536,6 +537,7 @@ Aaru plays nothing, so TV is for looking and ticking. Server: S7.
 | S4 | A Firebase project for FCM and its service-account key (sealed for `horus`) |
 | S6 | Play Console API access (service account) and a Pub/Sub topic for notifications; product ids and prices |
 | AND-006 | A Sentry project (or the existing one) for the Android DSN |
+| AND-052 | Which map provider the concerts map uses, and its key; `docs/privacy.md` names it first |
 
 ## Appendix A: every /v1 operation
 
