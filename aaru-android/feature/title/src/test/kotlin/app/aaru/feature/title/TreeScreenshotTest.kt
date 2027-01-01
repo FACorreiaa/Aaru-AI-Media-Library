@@ -55,4 +55,10 @@ class TreeScreenshotTest {
     @Test
     @Config(qualifiers = PHONE)
     fun `the sheet a finish opens`() = capture("sheet-light") { TreeSheetContent("Dune: Part One", duneTree, {}) }
+
+    private companion object {
+        const val PHONE = "w411dp-h891dp-notnight-420dpi"
+        const val PHONE_DARK = "w411dp-h891dp-night-420dpi"
+        const val SMALL_DARK = "w360dp-h640dp-night-320dpi"
+    }
 }
