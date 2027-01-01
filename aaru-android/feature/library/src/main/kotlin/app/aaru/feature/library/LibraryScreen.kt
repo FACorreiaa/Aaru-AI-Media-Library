@@ -91,7 +91,7 @@ internal fun LibraryScreen(
                     ) {
                         TextButton(on.to.onSearch) { Text(stringResource(R.string.library_empty_search)) }
                         TextButton(on.to.onImport) { Text(stringResource(R.string.library_empty_import)) }
-                        TextButton(on.to.onLists) { Text(stringResource(R.string.library_lists)) }
+                        TextButton(on.to.views.onLists) { Text(stringResource(R.string.library_lists)) }
                     }
                 }
 
@@ -132,9 +132,9 @@ private fun LibraryControls(state: LibraryState, on: LibraryCallbacks) = BarRow 
         { view ->
             when (view) {
                 Shown.Titles -> Unit
-                Shown.Lists -> on.to.onLists()
-                Shown.Worlds -> on.to.onWorlds()
-                Shown.History -> on.to.onHistory()
+                Shown.Lists -> on.to.views.onLists()
+                Shown.Worlds -> on.to.views.onWorlds()
+                Shown.History -> on.to.views.onHistory()
             }
         }
     )

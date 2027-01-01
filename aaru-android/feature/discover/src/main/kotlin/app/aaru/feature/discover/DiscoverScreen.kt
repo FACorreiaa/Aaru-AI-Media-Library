@@ -44,7 +44,7 @@ internal fun DiscoverScreen(
                 on.onSection,
                 stringResource(R.string.discover_view)
             )
-            BarRow { KindMenu(MediaChoice.of(state.kind), on.onKind, hasSports = state.hasSports) }
+            BarRow { KindMenu(MediaChoice.of(state.kind), on.today.onKind, hasSports = state.hasSports) }
             when (section) {
                 DiscoverSection.Today -> Today(state.today.of(state.kind), state.known, words, on)
                 DiscoverSection.OnAir -> OnAir(state.onAir, state.known, on)

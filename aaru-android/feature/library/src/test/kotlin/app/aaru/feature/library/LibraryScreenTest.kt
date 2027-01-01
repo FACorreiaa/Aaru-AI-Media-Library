@@ -121,7 +121,7 @@ class LibraryScreenTest {
     fun `the lists are one tap away, and so is putting a title on one`() {
         val did = mutableListOf<String>()
         val titles = TitleCallbacks(onList = { did += it.title.title })
-        library(LibraryCallbacks(LibraryPlaces(onLists = { did += "lists" }), titles = titles))
+        library(LibraryCallbacks(LibraryPlaces(views = OtherViews(onLists = { did += "lists" })), titles = titles))
         tap("Titles")
         tap("Lists")
         compose.onAllNodesWithText("Severance").onFirst().performTouchInput { longClick() }
@@ -132,12 +132,12 @@ class LibraryScreenTest {
     @Test
     fun `the View menu leads to the lists, the Worlds and the history`() {
         val did = mutableListOf<String>()
-        val places = LibraryPlaces(
+        val views = OtherViews(
             onLists = { did += "lists" },
             onWorlds = { did += "worlds" },
             onHistory = { did += "history" }
         )
-        library(LibraryCallbacks(places))
+        library(LibraryCallbacks(LibraryPlaces(views = views)))
         listOf("Lists", "Worlds", "History").forEach { view ->
             tap("Titles")
             tap(view)

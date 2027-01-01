@@ -18,8 +18,15 @@ internal data class DiscoverState(
     val hasSports: Boolean = false
 )
 
-/** [onSeasons] opens the seasons of anime. */
-internal class TodayCallbacks(val onRefresh: () -> Unit = {}, val onSeasons: () -> Unit = {})
+/**
+ * [onKind] narrows the rows, or opens the page that books, manga, music and sports have. [onSeasons] opens the
+ * seasons of anime.
+ */
+internal class TodayCallbacks(
+    val onRefresh: () -> Unit = {},
+    val onKind: (MediaChoice) -> Unit = {},
+    val onSeasons: () -> Unit = {}
+)
 
 /** [onWatch] opens the page of every way to watch a show. */
 internal class OnAirCallbacks(val onRefresh: () -> Unit = {}, val onWatch: (String) -> Unit = {})
@@ -32,11 +39,9 @@ internal class SeasonCallbacks(
     val onRefresh: () -> Unit = {}
 )
 
-/** [onKind] narrows Today, or opens the page that books, manga, music and sports have. */
 internal class DiscoverCallbacks(
     val onSection: (DiscoverSection) -> Unit = {},
     val onSearch: () -> Unit = {},
-    val onKind: (MediaChoice) -> Unit = {},
     val cards: CatalogTaps = CatalogTaps(),
     val today: TodayCallbacks = TodayCallbacks(),
     val onAir: OnAirCallbacks = OnAirCallbacks(),

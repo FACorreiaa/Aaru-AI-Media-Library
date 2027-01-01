@@ -53,14 +53,13 @@ class DiscoverScreenTest {
     private val on = DiscoverCallbacks(
         onSection = { section = it },
         onSearch = { did += "search" },
-        onKind = { did += "kind $it" },
         cards = CatalogTaps(
             { did += "open $it" },
             { did += "show ${it.title}" },
             { card, status -> did += "add ${card.hit.title} $status" },
             { did += "list ${it.title}" }
         ),
-        today = TodayCallbacks({ did += "read the rows" }) { did += "seasons" },
+        today = TodayCallbacks({ did += "read the rows" }, { did += "kind $it" }) { did += "seasons" },
         onAir = OnAirCallbacks({ did += "read the guide" }) { did += "watch $it" },
         seasons = SeasonCallbacks(
             { did += "$it" },

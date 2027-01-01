@@ -49,6 +49,7 @@ import app.aaru.feature.library.LibraryPlaces
 import app.aaru.feature.library.LibraryRoute
 import app.aaru.feature.library.LibraryView
 import app.aaru.feature.library.NowGroupRoute
+import app.aaru.feature.library.OtherViews
 import app.aaru.feature.lists.ListPlaces
 import app.aaru.feature.lists.ListRoute
 import app.aaru.feature.lists.ListsRoute
@@ -141,11 +142,13 @@ private fun screens(
             AppTab.Library -> LibraryRoute(
                 LibraryPlaces(
                     onSearch = { between.onSearch(Search()) },
-                    onLists = { stack.open(ListsPage) },
-                    onWorlds = { stack.open(WorldsHome) },
+                    views = OtherViews(
+                        onLists = { stack.open(ListsPage) },
+                        onWorlds = { stack.open(WorldsHome) },
+                        onHistory = { stack.open(History) }
+                    ),
                     onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) },
                     onOpen = { stack.open(TitlePage(it.toString())) },
-                    onHistory = { stack.open(History) },
                     onImport = { stack.open(ImportsPage) }
                 ),
                 asked = between.asked(),

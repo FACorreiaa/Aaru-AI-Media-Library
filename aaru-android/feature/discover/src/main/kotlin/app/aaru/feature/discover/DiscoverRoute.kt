@@ -63,24 +63,27 @@ public fun DiscoverRoute(places: DiscoverPlaces, modifier: Modifier = Modifier) 
             DiscoverCallbacks(
                 onSection = show,
                 onSearch = places.onSearch,
-                onKind = { choice ->
-                    val one = choice.kind
-                    when {
-                        choice == MediaChoice.Sports -> places.onSports()
-
-                        one != null && one in pagedKinds -> places.onKind(one)
-
-                        else -> {
-                            kind = one
-                            section = DiscoverSection.Today
-                        }
-                    }
-                },
                 cards = CatalogTaps(places.onOpen, places.onHit, model::add) { listing.open(Listable(it)) },
-                today = TodayCallbacks(model::refresh) {
-                    seasons.choose(SeasonKind.Anime)
-                    show(DiscoverSection.Seasons)
-                },
+                today = TodayCallbacks(
+                    onRefresh = model::refresh,
+                    onKind = { choice ->
+                        val one = choice.kind
+                        when {
+                            choice == MediaChoice.Sports -> places.onSports()
+
+                            one != null && one in pagedKinds -> places.onKind(one)
+
+                            else -> {
+                                kind = one
+                                section = DiscoverSection.Today
+                            }
+                        }
+                    },
+                    onSeasons = {
+                        seasons.choose(SeasonKind.Anime)
+                        show(DiscoverSection.Seasons)
+                    }
+                ),
                 onAir = OnAirCallbacks({ onAir.refresh(region) }) { page -> runCatching { browser.openUri(page) } },
                 seasons = SeasonCallbacks(seasons::choose, seasons::step, seasons::more, seasons::refresh)
             )
