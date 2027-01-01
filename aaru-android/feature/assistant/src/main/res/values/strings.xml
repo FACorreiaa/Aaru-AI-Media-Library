@@ -31,7 +31,10 @@
     <string name="assistant_file_unnamed">File</string>
     <string name="assistant_file_reading">Reading…</string>
     <string name="assistant_file_remove">Remove %1$s</string>
-    <string name="assistant_files_full">Send up to %1$d files at a time.</string>
+    <plurals name="assistant_files_full">
+        <item quantity="one">Send up to %1$d file at a time.</item>
+        <item quantity="other">Send up to %1$d files at a time.</item>
+    </plurals>
     <string name="assistant_picture_too_long">That picture is too long. Paste the text instead.</string>
     <string name="assistant_picture_unreadable">Aaru could not open that picture.</string>
     <string name="assistant_file_unreadable">%1$s could not be read, or is larger than 24 MB.</string>
