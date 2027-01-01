@@ -28,7 +28,6 @@ import app.aaru.design.AaruTheme
 import app.aaru.rules.MediaKind
 import app.aaru.rules.related
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -112,15 +111,21 @@ class GraphScreenTest {
     }
 
     @Test
-    fun `two fingers make it larger`() {
+    fun `two fingers make it smaller, and larger again`() {
         open(drawn)
+        // Smaller first: what a card has past the edge of the screen does not count as its width.
         fun width() = tile("Dune: Prophecy").fetchSemanticsNode().boundsInRoot.width
-        val before = width()
-        compose.onNodeWithText("Dune: Prophecy").performTouchInput {
-            pinch(Offset(20f, 50f), Offset(0f, 50f), Offset(60f, 50f), Offset(80f, 50f))
+        fun pinch(from: Float, to: Float) {
+            tile("Dune: Prophecy").performTouchInput {
+                pinch(Offset(0f, 50f), Offset(0f, 50f), Offset(from, 50f), Offset(to, 50f))
+            }
+            compose.waitForIdle()
         }
-        compose.waitForIdle()
-        assertTrue("$before then ${width()}", width() > before * 1.5f)
+        val whole = width()
+        pinch(from = 100f, to = 50f)
+        assertEquals(whole / 2, width(), whole / 20)
+        pinch(from = 50f, to = 100f)
+        assertEquals(whole, width(), whole / 20)
     }
 
     @Test
