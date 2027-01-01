@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -205,7 +204,7 @@ private fun SearchField(kind: MediaKind?, text: TextFieldState, focus: FocusRequ
             lineLimits = TextFieldLineLimits.SingleLine,
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
             onKeyboardAction = { keyboard?.hide() },
-            shape = CircleShape
+            shape = MaterialTheme.shapes.medium
         )
     }
 }
