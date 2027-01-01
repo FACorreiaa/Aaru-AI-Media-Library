@@ -44,4 +44,13 @@ class DisplaySettingsTest {
         store.edit { it[stringPreferencesKey("calendar.view")] = "Year" }
         assertEquals(CalendarLook(CalendarView.Week, filter, byChannel = true), settings.calendar.first())
     }
+
+    @Test
+    fun `answers are read aloud until muted, and the phone remembers`() = runTest {
+        val file = File(folder.root, "display.preferences_pb")
+        val settings = StoredDisplaySettings(PreferenceDataStoreFactory.create(scope = backgroundScope) { file })
+        assertEquals(false, settings.isMuted.first())
+        settings.setMuted(true)
+        assertEquals(true, settings.isMuted.first())
+    }
 }

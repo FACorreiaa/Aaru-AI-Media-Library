@@ -40,16 +40,22 @@ internal fun AssistantCard(
     state: CardState,
     on: CardCallbacks,
     modifier: Modifier = Modifier,
-    toasts: SnackbarHostState = remember { SnackbarHostState() }
+    toasts: SnackbarHostState = remember { SnackbarHostState() },
+    level: () -> Float = { 0f },
+    opensTalking: Boolean = false
 ) = Box(modifier.fillMaxWidth().imePadding()) {
     Column {
-        Header(state.chat.turns.isNotEmpty(), on)
+        Header(state, on)
         if (state.asksSharing) {
             AiSharingAsk(state.asking, on.sharing.onAllow, on.sharing.onNotNow, Modifier.weight(1f, fill = false))
         } else {
             Turns(state, on.parts, Modifier.weight(1f, fill = false))
             HorizontalDivider(color = AaruTheme.colors.line)
-            if (state.needsSharing) SharingOff(on.sharing.onReview) else Composer(state.chat.isAnswering, on.onSend)
+            if (state.needsSharing) {
+                SharingOff(on.sharing.onReview)
+            } else {
+                Composer(state.chat.isAnswering, state.voice, on, level, opensTalking)
+            }
         }
     }
     // In the card: the app's own toasts are under the sheet.
@@ -57,7 +63,7 @@ internal fun AssistantCard(
 }
 
 @Composable
-private fun Header(hasTurns: Boolean, on: CardCallbacks) = Row(
+private fun Header(state: CardState, on: CardCallbacks) = Row(
     Modifier
         .fillMaxWidth()
         .padding(start = AaruSpace.large, end = AaruSpace.xsmall),
@@ -77,14 +83,24 @@ private fun Header(hasTurns: Boolean, on: CardCallbacks) = Row(
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold
     )
-    if (hasTurns) {
+    if (state.chat.turns.isNotEmpty()) {
         IconButton(on.onNewChat) {
             Icon(painterResource(Design.drawable.ic_new_chat), stringResource(R.string.assistant_new_chat))
         }
     }
+    if (state.voice.isOn) Mute(state.voice.isMuted, on.voice.onMuted)
     IconButton(on.onClose) {
         Icon(painterResource(Design.drawable.ic_close), stringResource(R.string.assistant_close))
     }
+}
+
+/** Replies to spoken questions are read aloud, or not. */
+@Composable
+private fun Mute(isMuted: Boolean, onMuted: (Boolean) -> Unit) = IconButton({ onMuted(!isMuted) }) {
+    Icon(
+        painterResource(if (isMuted) Design.drawable.ic_sound_off else Design.drawable.ic_sound_on),
+        stringResource(if (isMuted) R.string.assistant_unmute else R.string.assistant_mute)
+    )
 }
 
 @Composable

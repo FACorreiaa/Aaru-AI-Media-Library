@@ -43,6 +43,10 @@ public object AaruClient {
     public fun uploads(baseUrl: HttpUrl, http: OkHttpClient): ImportUploads =
         retrofit(baseUrl, http, AaruJson).create(ImportUploads::class.java)
 
+    /** The route of the same server that takes a spoken question. */
+    public fun voice(baseUrl: HttpUrl, http: OkHttpClient): VoiceUploads =
+        retrofit(baseUrl, http, AaruJson).create(VoiceUploads::class.java)
+
     /** The account's export, as the server wrote it. */
     public fun exports(baseUrl: HttpUrl, http: OkHttpClient): AccountExports =
         retrofit(baseUrl, http, AaruJson).create(AccountExports::class.java)

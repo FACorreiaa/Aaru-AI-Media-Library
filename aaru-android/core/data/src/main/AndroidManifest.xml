@@ -8,4 +8,17 @@
         android:name="android.hardware.location"
         android:required="false" />
 
+    <!-- A spoken question to Aaru. Asked for at the first tap on the microphone, never before. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
+    <!-- Reading a reply aloud: since Android 11 an app does not see the speech service without this. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
 </manifest>
