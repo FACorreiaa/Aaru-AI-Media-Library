@@ -10,9 +10,8 @@ public object VoiceLevel {
     /** [SilenceDetector] counts in the average, as the iPhone measures it, and a peak is about this much over it. */
     private const val PEAK_OVER_AVERAGE = 11f
 
-    /** What [SilenceDetector] takes for no sound at all. Only a true zero is that, not a very quiet room. */
+    /** No sound at all, as the iPhone says it. */
     private const val NOTHING = -160f
-    private const val QUIETEST = -89f
 
     /** What the meter shows as nothing. */
     private const val METER_FLOOR = -50f
@@ -21,7 +20,7 @@ public object VoiceLevel {
     public fun power(amplitude: Int): Float = if (amplitude <= 0) {
         NOTHING
     } else {
-        (DB_PER_TENFOLD * log10(amplitude / LOUDEST) - PEAK_OVER_AVERAGE).coerceAtLeast(QUIETEST)
+        DB_PER_TENFOLD * log10(amplitude / LOUDEST) - PEAK_OVER_AVERAGE
     }
 
     /** From 0 to 1, for the meter. */

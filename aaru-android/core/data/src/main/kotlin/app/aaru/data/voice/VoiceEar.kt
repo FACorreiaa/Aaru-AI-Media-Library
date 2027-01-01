@@ -51,7 +51,7 @@ internal class VoiceEar @Inject constructor(private val recorder: VoiceRecorder,
                 ended = SilenceDetector.Stop.NoSpeech
             } else {
                 loudness.value = VoiceLevel.meter(reading.power)
-                ended = detector.feed(reading.power, reading.seconds)
+                if (reading.seconds >= SETTLING) ended = detector.feed(reading.power, reading.seconds)
                 delay(STEP)
             }
         }
@@ -60,5 +60,8 @@ internal class VoiceEar @Inject constructor(private val recorder: VoiceRecorder,
 
     private companion object {
         val STEP = 100.milliseconds
+
+        /** In seconds. A microphone may be nearly silent as it opens, and next to that any room sounds like a voice. */
+        const val SETTLING = 0.3
     }
 }

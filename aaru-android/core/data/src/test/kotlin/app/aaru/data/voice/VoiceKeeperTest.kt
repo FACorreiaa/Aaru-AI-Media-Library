@@ -110,6 +110,23 @@ class VoiceKeeperTest {
     }
 
     @Test
+    fun `a microphone that is nearly silent as it opens does not make the room a voice`(): Unit = runBlocking {
+        recorder.readings = listOf(VoiceReading(-85f, 0.0), VoiceReading(-85f, 0.2), VoiceReading(-55f, 1.0)) +
+            VoiceReading(-55f, 9.0)
+        voice.listen()
+        assertEquals(VoiceState(problem = VoiceProblem.NotHeard), problem())
+        assertEquals(0, server.server.requestCount)
+    }
+
+    @Test
+    fun `someone who talks on is sent after a minute`(): Unit = runBlocking {
+        recorder.readings = FakeRecorder.speech + VoiceReading(-20f, 60.0)
+        words("what is on?")
+        voice.listen()
+        assertEquals("what is on?", soon { assistant.asked.receive() }.first)
+    }
+
+    @Test
     fun `without the microphone it says so`(): Unit = runBlocking {
         recorder.isAllowed = false
         voice.listen()

@@ -12,9 +12,10 @@ class VoiceLevelTest {
     }
 
     @Test
-    fun `only a true zero is no sound at all, however quiet the room`() {
+    fun `next to nothing counts as no sound, so it is never taken for the room`() {
         assertEquals(-160f, VoiceLevel.power(0))
-        assertEquals(-89f, VoiceLevel.power(1))
+        assertTrue(VoiceLevel.power(3) <= -90f)
+        assertTrue(VoiceLevel.power(150) > -90f)
     }
 
     @Test
