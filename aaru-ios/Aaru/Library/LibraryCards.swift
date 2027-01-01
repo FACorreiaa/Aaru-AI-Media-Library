@@ -15,15 +15,15 @@ struct LibraryFilterBar: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: AaruSpace.small) {
+            BarControls {
                 LibraryViewMenu(layout: $layout)
                 KindMenu(
                     selection: Binding { MediaChoice(filter.kind) } set: { filter.kind = $0.kind },
                     // Follows, stars and the match diary join here as Sports with FLD-012.
                     choices: MediaChoice.allCases.filter { $0 != .sports }
                 )
-                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)
             StatusTabs(filter: $filter, counts: counts)
             if let syncProblem {

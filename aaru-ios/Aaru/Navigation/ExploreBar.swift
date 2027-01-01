@@ -22,7 +22,7 @@ struct ExploreBar<Accessory: View>: View {
     }
 
     private var second: some View {
-        HStack(spacing: AaruSpace.small) {
+        BarControls {
             if section != .groups {
                 KindMenu(selection: choice, choices: choices)
             }

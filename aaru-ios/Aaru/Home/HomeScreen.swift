@@ -158,7 +158,7 @@ struct HomeScreen: View {
     private var content: some View {
         if model.loadFailed, isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty {
             LoadFailedView(
-                title: String(localized: "Couldn't load Home"),
+                title: String(localized: "Couldn't load Tonight"),
                 message: String(localized: "Aaru could not reach the server. Check your connection and try again.")
             ) { await reload() }
         } else if isEmpty, model.discover.isEmpty, model.nowPlaying.isEmpty, model.hasLoaded {

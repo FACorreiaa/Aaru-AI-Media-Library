@@ -289,7 +289,7 @@ extension HomeScreen {
                 VStack(alignment: .leading, spacing: AaruSpace.xsmall) {
                     Divider().padding(.bottom, AaruSpace.medium)
                     HStack(alignment: .firstTextBaseline) {
-                        Text("Discover").eyebrow()
+                        Text("Explore").eyebrow()
                             .accessibilityAddTraits(.isHeader)
                         Spacer()
                         HomeRowLink(label: String(localized: "More in Explore")) { onSelectTab(.discover) }

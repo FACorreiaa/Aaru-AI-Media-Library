@@ -216,7 +216,7 @@ extension ImportsModel {
 extension ImportJob {
     /// What the working screen says about leaving: where the plan waits and what it will touch.
     var leaveNote: String {
-        let place = isCapture ? String(localized: "on Home") : String(localized: "under Settings → Import")
+        let place = isCapture ? String(localized: "on Tonight") : String(localized: "under Settings → Import")
         let log = isListens ? String(localized: "Music log") : String(localized: "library")
         return String(localized: """
         You can leave: the plan waits \(place), and nothing reaches your \(log) until you \

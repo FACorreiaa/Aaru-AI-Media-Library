@@ -448,7 +448,7 @@ function ImportPage() {
       <div class="w-full min-w-0 px-4 pt-6 pb-16 md:px-8 lg:pt-8 2xl:px-12">
         <BackLink
           to={home()}
-          label={fromBooks() ? 'Books' : capture() ? 'Home' : 'Import'}
+          label={fromBooks() ? 'Books' : capture() ? 'Tonight' : 'Import'}
           class="-ml-1"
         />
         <h1 class="mt-4 font-display text-3xl font-medium tracking-tight">
@@ -463,7 +463,7 @@ function ImportPage() {
           <p class="mt-6 max-w-prose text-sm text-muted">
             You can leave this page: the plan waits{' '}
             {capture()
-              ? 'on Home under Waiting for you'
+              ? 'on Tonight under Waiting for you'
               : 'under Settings → Import'}
             , and nothing reaches your {listens() ? 'Music log' : 'library'}{' '}
             until you approve it.

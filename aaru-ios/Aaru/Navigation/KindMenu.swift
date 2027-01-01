@@ -82,6 +82,20 @@ struct BarMenuLabel: View {
     }
 }
 
+/// The controls of such a row: side by side, or under each other at the accessibility text sizes,
+/// where two menus are wider than an iPhone.
+struct BarControls<Content: View>: View {
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AaruSpace.small))
+            : AnyLayout(HStackLayout(spacing: AaruSpace.small))
+        layout { content }
+    }
+}
+
 /// An icon button in the same row: "New list", "New group", "Filters".
 struct BarIcon: View {
     let symbol: String

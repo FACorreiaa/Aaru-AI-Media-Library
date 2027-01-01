@@ -187,23 +187,32 @@ struct UnreadBadge: View {
 /// A channel on a list: its kind's mark and name, bold when unread.
 struct ChannelRow: View {
     let channel: GroupChannel
-    /// Increased on the blue of the open channel's row, where muted text cannot be read.
-    @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
         HStack(spacing: 8) {
             ChannelKindMark(channel: channel)
-            Text(channel.name)
-                .fontWeight(channel.unread > 0 ? .semibold : .regular)
-                .foregroundStyle(nameColor)
-                .lineLimit(1)
+            ChannelName(channel: channel)
             Spacer(minLength: 8)
             UnreadBadge(unread: 0, mentions: channel.mentions)
         }
         .accessibilityLabel(channel.kind == .text ? "#\(channel.name)" : "\(channel.kind.label): \(channel.name)")
     }
+}
 
-    private var nameColor: Color {
+/// A view of its own because the list tells only what is inside the row that its background is blue.
+private struct ChannelName: View {
+    let channel: GroupChannel
+    /// Increased on the open channel's row, where muted text cannot be read.
+    @Environment(\.backgroundProminence) private var prominence
+
+    var body: some View {
+        Text(channel.name)
+            .fontWeight(channel.unread > 0 ? .semibold : .regular)
+            .foregroundStyle(color)
+            .lineLimit(1)
+    }
+
+    private var color: Color {
         if prominence == .increased {
             return Color(.onAccent)
         }

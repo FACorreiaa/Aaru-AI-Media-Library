@@ -1534,7 +1534,7 @@
     "Bronze" : {
 
     },
-    "Browse Discover" : {
+    "Browse Explore" : {
 
     },
     "Browser extension" : {
@@ -1838,10 +1838,10 @@
     "Could not sign in" : {
 
     },
-    "Couldn't load Discover" : {
+    "Couldn't load Explore" : {
 
     },
-    "Couldn't load Home" : {
+    "Couldn't load Tonight" : {
 
     },
     "Couldn't load Insights" : {
@@ -2036,10 +2036,10 @@
     "Discover" : {
 
     },
-    "Discover could not be refreshed. Showing the last lists." : {
+    "Explore could not be refreshed. Showing the last lists." : {
 
     },
-    "Discover is not available right now." : {
+    "Explore is not available right now." : {
 
     },
     "Discuss %@" : {
@@ -2522,7 +2522,7 @@
     "Home" : {
 
     },
-    "Home could not be refreshed." : {
+    "Tonight could not be refreshed." : {
 
     },
     "Hours" : {
@@ -3192,7 +3192,7 @@
     "More from what you picked" : {
 
     },
-    "More on Discover" : {
+    "More on Explore" : {
 
     },
     "Most episodes in %@." : {
@@ -3619,7 +3619,7 @@
     "Nothing on %@" : {
 
     },
-    "Nothing on Discover matches “%@”" : {
+    "Nothing on Explore matches “%@”" : {
 
     },
     "Nothing on air right now" : {
@@ -3697,10 +3697,10 @@
     "Off by default. When on, members of this group see how far you are in the titles its channels are about. Spoilers are hidden from you either way." : {
 
     },
-    "Offline. Showing Discover from the last load." : {
+    "Offline. Showing Explore from the last load." : {
 
     },
-    "Offline. Showing Home from the last load." : {
+    "Offline. Showing Tonight from the last load." : {
 
     },
     "Offline. Showing the calendar from the last load." : {
@@ -5409,7 +5409,7 @@
     "The next episode of every show you are watching. Check one off without opening Aaru." : {
 
     },
-    "The only place Aaru stores where you are, to find concerts. “Use my location” in Discover is used once and never saved." : {
+    "The only place Aaru stores where you are, to find concerts. “Use my location” in Explore is used once and never saved." : {
 
     },
     "The owl, capture and @aaru in groups are answered by an AI model from Anthropic. If you allow it, Aaru sends Anthropic:" : {
@@ -6532,7 +6532,7 @@
     "of %lld" : {
 
     },
-    "on Home" : {
+    "on Tonight" : {
 
     },
     "other version" : {
