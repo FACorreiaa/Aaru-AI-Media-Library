@@ -99,7 +99,7 @@ private fun FileChip(file: ChatFile, canRemove: Boolean, onRemove: () -> Unit) =
             file.read?.summary ?: stringResource(R.string.assistant_file_reading),
             color = AaruTheme.colors.muted,
             style = MaterialTheme.typography.bodySmall,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
     }
