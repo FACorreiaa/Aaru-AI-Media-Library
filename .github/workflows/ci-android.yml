@@ -43,7 +43,7 @@ jobs:
       - name: Formatting (ktlint through Spotless)
         run: ./gradlew spotlessCheck --continue
       - name: Static analysis (detekt, with the Compose rules)
-        run: ./gradlew detekt
+        run: ./gradlew detekt --continue
       - name: The /v1 client matches openapi.yaml
         run: |
           ./gradlew :core:api-generated:generateApi --rerun
