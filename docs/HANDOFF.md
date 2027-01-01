@@ -6,15 +6,15 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## The Tonight refocus
 
-*Written 2027-01-01 on `docs/tonight-refocus`, from `main` = `4d4358f3`.*
+*Updated 2027-01-01 on `feat/tokens-v2`, with `main` = `aca492a9` merged in. The shells are on `feat/four-tab-shell`, draft #440, whose copy of this section is newer.*
 
 **Goal:** four tabs (Tonight, Library, Calendar, Explore), a Spoiler-Shield, one evening slate, a match diary, and Groups in the same style. Nothing live is removed. The design is `docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`; the items are `FLD-001` to `FLD-022` in `BACKLOG.md`.
 
-**Where it stopped:** the documents only. No code yet.
+**Where it stopped:** the tokens, in review.
 
 **Next:**
 
-- [ ] FLD-001, the tokens, on `feat/tokens-v2` (stacked on `docs/tonight-refocus`), draft #438. Web and Apple are done and checked. Android's code is changed, but its stored pictures are not recorded again: that waits for #431, #434, #435 and #436, which change the same pictures, so the picture check fails until then, and CI skips Android Lint and the build behind it. Its small private tags (`AiringBadgeChip`, `CatalogCard`, `Poster`, `ListSteps`, `HitRow`, `Facts`) become one shared tag in the same step.
+- [ ] FLD-001, the tokens, on `feat/tokens-v2`, draft #438, with `main` merged in after the Android stack (#431, #434, #435, #436). Web, Apple and Android are done. Android's stored pictures are being recorded again: GitHub's run fails on them and keeps what it drew in its `screenshot-differences` artifact; those are looked at and committed, because a busy Mac kills the build and draws four sheets wrong.
 - [ ] FLD-002 and FLD-003, the Apple and web shells.
 - [ ] FLD-004, the Android shell, only after #431, #434, #435 and #436 are merged: they edit the same files.
 

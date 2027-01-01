@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import app.aaru.api.generated.models.AgentPlan
 import app.aaru.data.assistant.Asked
 import app.aaru.design.AaruSpace
+import app.aaru.design.CompactButton
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
 import app.aaru.design.card
@@ -44,7 +44,7 @@ internal fun TurnParts(asked: Asked, state: CardState, on: PartCallbacks) {
     if (roadmap != null) {
         RoadmapCard(roadmap, review)
     } else if (review != null) {
-        Button(review) { Text(stringResource(R.string.assistant_review_import)) }
+        CompactButton(review) { Text(stringResource(R.string.assistant_review_import)) }
     }
     parts.actionId?.let { Change(parts.actionSummary, it, state, on.onUndo) }
 }
