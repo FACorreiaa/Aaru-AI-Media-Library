@@ -27,12 +27,7 @@ import androidx.compose.ui.unit.dp
 import app.aaru.rules.MediaKind
 
 /** One line of a [BarMenu]. [count] is how many are there, where that is known. */
-public data class BarChoice<T>(
-    val value: T,
-    val name: String,
-    @param:DrawableRes val icon: Int,
-    val count: Int? = null
-)
+public data class BarChoice<T>(val value: T, val name: String, @param:DrawableRes val icon: Int, val count: Int? = null)
 
 /** A menu in a tab's [BarRow] that reads what is chosen. [label] says what the choice is of. */
 @Composable
