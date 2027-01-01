@@ -321,7 +321,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 | ☐ | Notifications: a switch per kind; asks the system first and says when it was refused | `NotificationsPage` | AND-040, AND-093 | not built |
 | ☐ | Connections: agents, the Stremio addon, MyAnimeList, music scrobblers, the browser extension; a secret is shown once | `ConnectionsPage`, `ConnectionSetupView`, `MALSection`, `MusicSection` | AND-093 | not built |
 | ☑ | Your data has the AI sharing switch, with what is sent and to whom; it shows an answer given on another device, and one that was not saved goes back and says why | `DataPage`, `AISharingPage` | AND-093 | `SharingViewModelTest`, `SharingScreenTest`; `StandingRepositoryTest`: `another look brings an answer given elsewhere, and a failed one keeps the last`, `a look from before a no does not bring the yes back`, `an answer counts also when its screen was left before the server had it`; `maestro/ai-sharing.yaml` |
-| ☐ | Your data: export as JSON or CSV, delete all chats; About with credits | `DataPage`, `AboutView` | AND-093 | the export is built (AND-016), the rest is not |
+| ☐ | Your data: export as JSON or CSV, delete all chats; About with credits | `DataPage`, `AboutView` | AND-093 | the export (AND-016) and deleting all chats (AND-065) are built, About is not |
 | ☐ | Aaru Plus: buy, restore and manage; no section when there is nothing to sell | `PlusPaywall`, `PlusModel` | AND-094 | not built |
 
 ## Differences on purpose, and out of scope
