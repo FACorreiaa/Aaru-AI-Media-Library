@@ -27,6 +27,7 @@ import app.aaru.api.generated.models.TitleTree
 import app.aaru.api.generated.models.TreeBranch
 import app.aaru.api.generated.models.TreeBranchKind
 import app.aaru.api.generated.models.TreeNode
+import app.aaru.design.AaruAlpha
 import app.aaru.design.AaruMotion
 import app.aaru.design.AaruTheme
 import app.aaru.design.Muted
@@ -60,7 +61,11 @@ internal fun TreeCanvas(
                         val path = Path().apply {
                             line.points.forEachIndexed { at, (x, y) -> if (at == 0) moveTo(x, y) else lineTo(x, y) }
                         }
-                        drawPath(path, if (line.lit) colors.accent else colors.lineStrong, style = stroke)
+                        drawPath(
+                            path,
+                            if (line.lit) colors.accent else colors.muted.copy(alpha = AaruAlpha.half),
+                            style = stroke
+                        )
                     }
                 }
         )
@@ -170,7 +175,7 @@ internal fun personWords(kind: TreeBranchKind): Int = when (kind) {
 }
 
 private val GAP = 24.dp
-private val TRUNK = 36.dp
+private val TRUNK = 44.dp
 private val ROW_GAP = 12.dp
 private val LABEL_GAP = 4.dp
 private val RISE = 6.dp

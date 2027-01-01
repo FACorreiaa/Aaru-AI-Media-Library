@@ -90,6 +90,22 @@ internal val duneTree = TitleTree(
     partial = false
 )
 
+/** An album, which leads only to what its artist made. */
+internal val albumTree = TitleTree(
+    root = leaf("In Rainbows", 2007, TreePick.root, MediaType.album).copy(status = LibraryStatus.finished),
+    branches = listOf(
+        TreeBranch(
+            TreeBranchKind.artist,
+            listOf(
+                leaf("The King of Limbs", 2011, TreePick.next, MediaType.album).copy(status = LibraryStatus.wishlist),
+                leaf("OK Computer", 1997, TreePick.bestKnown, MediaType.album)
+            ),
+            label = "Radiohead"
+        )
+    ),
+    partial = false
+)
+
 /** The server. Each question waits for its turn in [gates], if it has one. */
 internal class FakeRelations : Relations {
     val asked = mutableListOf<String>()

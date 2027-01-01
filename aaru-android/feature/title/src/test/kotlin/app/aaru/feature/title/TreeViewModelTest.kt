@@ -63,6 +63,30 @@ class TreeViewModelTest {
     }
 
     @Test
+    fun `a finish still opens when the page is read again before its tree came`() = runTest(main.dispatcher) {
+        val gate = CompletableDeferred<Unit>().also { relations.gates["tree 5"] = it }
+        model.finished { true }
+        runCurrent()
+        model.refresh()
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(now.opened)
+    }
+
+    @Test
+    fun `a sheet whose tree is gone is closed, and stays so when the tree is back`() = runTest(main.dispatcher) {
+        model.finished { true }
+        advanceUntilIdle()
+        relations.tree = CallResult.Done(duneTree.copy(branches = emptyList()))
+        model.refresh()
+        advanceUntilIdle()
+        relations.tree = CallResult.Done(duneTree)
+        model.refresh()
+        advanceUntilIdle()
+        assertEquals(TreeState(duneTree), now)
+    }
+
+    @Test
     fun `a title that leads nowhere has no tree to open`() = runTest(main.dispatcher) {
         relations.tree = CallResult.Done(duneTree.copy(branches = emptyList()))
         model.finished { true }

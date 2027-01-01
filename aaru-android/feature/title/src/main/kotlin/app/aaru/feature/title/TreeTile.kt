@@ -120,7 +120,7 @@ private fun spoken(node: TreeNode): String = listOfNotNull(
 @Composable
 internal fun treeTileWidth(): Dp = TILE * LocalDensity.current.fontScale.coerceIn(1f, LARGE_TEXT)
 
-private val TILE = 76.dp
+private val TILE = 72.dp
 private const val POSTER = 2f / 3f
 private const val LARGE_TEXT = 1.5f
 private const val LARGE_LINES = 4

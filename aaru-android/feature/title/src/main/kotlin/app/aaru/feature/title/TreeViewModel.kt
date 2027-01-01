@@ -35,24 +35,19 @@ internal class TreeViewModel @AssistedInject constructor(
     private val held = MutableStateFlow(TreeState())
     private var reading: Job? = null
 
+    /** A finish whose tree has not opened yet. */
+    private var finish: (() -> Boolean)? = null
+
     val state: StateFlow<TreeState> = held.asStateFlow()
 
     /** Also after a title it leads to was changed on its own page: the marks here are the server's. */
-    fun refresh() = read { false }
-
-    /**
-     * A tap finished the title: its tree, which lights it now, opens once if it leads anywhere. [still]: it was not
-     * undone in the meantime.
-     */
-    fun finished(still: () -> Boolean) = read(still)
-
-    fun close(): Unit = held.update { it.copy(opened = false) }
-
-    private fun read(opens: () -> Boolean) {
+    fun refresh() {
         reading?.cancel()
         reading = viewModelScope.launch {
             val partial = take()
-            if (held.value.tree != null && opens()) held.update { it.copy(opened = true) }
+            val opens = finish?.invoke() == true
+            finish = null
+            held.update { it.copy(opened = it.tree != null && (it.opened || opens)) }
             if (partial) {
                 delay(PARTIAL_MILLIS)
                 take()
@@ -60,10 +55,22 @@ internal class TreeViewModel @AssistedInject constructor(
         }
     }
 
+    /**
+     * A tap finished the title: its tree, which lights it now, opens once if it leads anywhere. [still]: it was not
+     * undone in the meantime. Another read begun before the answer came opens it instead.
+     */
+    fun finished(still: () -> Boolean) {
+        finish = still
+        refresh()
+    }
+
+    fun close(): Unit = held.update { it.copy(opened = false) }
+
     /** Whether the answer said there is more to come. */
     private suspend fun take(): Boolean {
         val answer = (relations.tree(title) as? CallResult.Done)?.value ?: return false
-        held.update { it.copy(tree = answer.takeIf { tree -> tree.branches.isNotEmpty() }) }
+        val tree = answer.takeIf { it.branches.isNotEmpty() }
+        held.update { TreeState(tree, it.opened && tree != null) }
         return answer.partial
     }
 

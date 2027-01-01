@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import app.aaru.api.generated.models.TitleTree
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -28,7 +29,8 @@ class TreeScreenshotTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/tree-$name.png")
     }
 
-    private fun panel(name: String) = capture(name) { TreePanel(duneTree, {}, Modifier.padding(AaruSpace.large)) }
+    private fun panel(name: String, tree: TitleTree = duneTree) =
+        capture(name) { TreePanel(tree, {}, Modifier.padding(AaruSpace.large)) }
 
     @Test
     @Config(qualifiers = PHONE)
@@ -45,6 +47,10 @@ class TreeScreenshotTest {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-notnight-mdpi")
     fun `everybody's titles on a tablet`() = panel("tablet")
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `where an album leads, with square covers`() = panel("album-light", albumTree)
 
     @Test
     @Config(qualifiers = PHONE)
