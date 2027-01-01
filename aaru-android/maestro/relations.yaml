@@ -1,0 +1,41 @@
+# A title's relations: what comes after a manga not in the library, its graph, the graph of another title in it,
+# the chain reviewed and approved as an import, and the graph of the list that makes. Search leads to all of it, over
+# the tabs. It needs what sign-in.yaml needs, and the internet for AniList. Each run adds the same two titles again.
+#   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/relations.yaml   (the dev flavor)
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: parts/enter-code.yaml
+- runFlow: parts/to-home.yaml
+- tapOn: "Search"
+- tapOn: "Manga"
+- tapOn: "Manga, manhwa or light novel"
+- inputText: "Tokyo Ghoul"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Tokyo Ghoul(,.*)?"
+    timeout: 30000
+- tapOn:
+    text: "Tokyo Ghoul(,.*)?"
+    index: 1
+- scrollUntilVisible:
+    element: "After"
+    timeout: 40000
+- takeScreenshot: relations-related
+- tapOn: "Graph"
+- extendedWaitUntil:
+    visible: "Add the chain"
+    timeout: 40000
+- assertVisible: "Relations from AniList, TMDB and Wikidata\\."
+- takeScreenshot: relations-graph
+- tapOn: "Centre the graph on Tokyo Ghoul:re"
+- extendedWaitUntil:
+    visible: "Centre the graph on Tokyo Ghoul"
+    timeout: 40000
+- takeScreenshot: relations-centred
+- tapOn: "Add the chain"
+- extendedWaitUntil:
+    visible: "The plan"
+    timeout: 60000
+- takeScreenshot: relations-plan
