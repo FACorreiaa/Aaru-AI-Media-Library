@@ -62,6 +62,7 @@ class ImportUploadsTest {
             Request(server.url.resolve("v1/titles/t1/tree?cast=true")!!) to 45_000,
             Request(server.url.resolve("v1/discover/season?kind=anime")!!) to 45_000,
             Request(server.url.resolve("v1/chats/c1/turns")!!) to 45_000,
+            Request(server.url.resolve("v1/chats/transcribe")!!) to 45_000,
             Request(server.url.resolve("v1/chats")!!) to usual,
             Request(server.url.resolve("v1/me/onboarding")!!) to usual,
             Request(server.url.resolve("v1/me")!!) to usual,
