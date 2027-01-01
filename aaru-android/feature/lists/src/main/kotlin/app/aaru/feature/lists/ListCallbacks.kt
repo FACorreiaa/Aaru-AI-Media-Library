@@ -19,6 +19,7 @@ internal class ListCallbacks(
     val onBack: () -> Unit = {},
     val onRefresh: () -> Unit = {},
     val onAddTitles: () -> Unit = {},
+    val onGraph: () -> Unit = {},
     val members: MemberCallbacks = MemberCallbacks()
 )
 

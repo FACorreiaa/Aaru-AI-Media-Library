@@ -59,7 +59,7 @@ class TitleScreenTest {
     private var content by mutableStateOf<TitleContent>(TitleContent.Loading)
     private val told = mutableListOf<Any?>()
     private val on = TitleCallbacks(
-        onOpenPage = { told += it },
+        ways = WaysOn(onOpenPage = { told += it }),
         item = ItemCallbacks(
             onStatus = { told += it },
             onRate = { told += it },

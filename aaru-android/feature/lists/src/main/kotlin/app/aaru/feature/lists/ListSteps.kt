@@ -1,8 +1,6 @@
 package app.aaru.feature.lists
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,22 +9,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.aaru.design.AaruAlpha
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Muted
 import app.aaru.design.SectionTitle
+import app.aaru.design.Tag
 import app.aaru.rules.RoadmapEntry
 import app.aaru.rules.RoadmapSection
 
@@ -92,24 +85,6 @@ private fun EntryNotes(entry: RoadmapEntry, startsHere: Boolean) {
         if (startsHere) Tag(stringResource(R.string.list_start_here), strong = true)
         if (entry.optional) Tag(stringResource(R.string.list_optional))
         if (entry.startsPair) Tag(stringResource(R.string.list_side_by_side))
-    }
-}
-
-@Composable
-private fun Tag(text: String, strong: Boolean = false) {
-    val colors = AaruTheme.colors
-    Box(
-        Modifier
-            .clip(CircleShape)
-            .background(if (strong) colors.ink else colors.ink.copy(alpha = AaruAlpha.tint))
-            .padding(horizontal = AaruSpace.small, vertical = 2.dp)
-    ) {
-        Text(
-            text,
-            color = if (strong) colors.paper else colors.ink,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold
-        )
     }
 }
 

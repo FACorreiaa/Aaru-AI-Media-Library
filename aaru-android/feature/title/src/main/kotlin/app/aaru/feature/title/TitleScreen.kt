@@ -219,7 +219,8 @@ private fun LazyGridScope.catalog(room: TitleContent.Room, view: SeasonsView, on
     if (room.kind == MediaKind.Music) {
         part("tracks") { TracklistPanel(room.title?.tracks, loading = room.title == null && room.failed == null) }
     }
-    room.places?.takeIf { it.hasAny }?.let { part("places") { PlacesPanel(it, on.onOpenPage) } }
+    room.places?.takeIf { it.hasAny }?.let { part("places") { PlacesPanel(it, on.ways.onOpenPage) } }
+    room.related?.let { part("related") { RelatedPanel(it, on.ways.related) } }
     if (!room.isShow) return
     val seasons = room.seasons
     when {

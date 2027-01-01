@@ -43,8 +43,7 @@ fun AaruNavigation(links: LinkInbox, modifier: Modifier = Modifier) {
             entries = rememberEntries(stack) {
                 entryProvider {
                     entry<Tabs> { AaruShell(onSearch = { stack.open(it) }) }
-                    search(stack)
-                    pages(stack, onRemoved, Modifier.safeDrawingPadding())
+                    fromSearch(stack, onRemoved, Modifier.safeDrawingPadding())
                 }
             },
             onBack = { stack.close() }
@@ -56,6 +55,21 @@ fun AaruNavigation(links: LinkInbox, modifier: Modifier = Modifier) {
                 .safeDrawingPadding()
         )
     }
+}
+
+/**
+ * Search, and every page a title found in it leads to: its graph, the import a chain is reviewed in, and the list
+ * that makes. A page opened here and not listed here would close the app.
+ */
+internal fun EntryProviderScope<NavKey>.fromSearch(
+    stack: NavBackStack<NavKey>,
+    onRemoved: (String) -> Unit,
+    inside: Modifier = Modifier
+) {
+    search(stack)
+    pages(stack, onRemoved, inside)
+    imports(stack, { stack.open(it) }, modifier = inside)
+    lists(stack, { stack.open(it) }, inside)
 }
 
 internal fun EntryProviderScope<NavKey>.search(stack: NavBackStack<NavKey>) = entry<Search> { search ->

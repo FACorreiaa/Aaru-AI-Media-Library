@@ -36,7 +36,7 @@ private fun HistoryNavigation(place: HistoryPlace, modifier: Modifier = Modifier
             entryProvider {
                 imports(stack, { stack.open(it) }, place)
                 search(stack)
-                lists(stack) { stack.open(it) }
+                lists(stack, { stack.open(it) })
                 pages(stack, onRemoved = {}, Modifier.safeDrawingPadding())
             }
         },

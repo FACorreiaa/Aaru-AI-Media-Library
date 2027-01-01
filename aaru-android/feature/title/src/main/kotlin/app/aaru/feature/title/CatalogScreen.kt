@@ -95,6 +95,7 @@ internal fun CatalogScreen(
                 Header(page)
                 AddRow(page, on.onAdd, on.onList)
                 Rest(page, on.onRetry)
+                page.related?.let { RelatedPanel(it, on.related) }
             }
         }
     }

@@ -7,5 +7,6 @@ internal class CatalogCallbacks(
     val onBack: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onAdd: (LibraryStatus) -> Unit = {},
-    val onList: () -> Unit = {}
+    val onList: () -> Unit = {},
+    val related: RelatedCallbacks = RelatedCallbacks()
 )

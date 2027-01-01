@@ -225,12 +225,17 @@ private fun EntryProviderScope<NavKey>.kindPages(stack: NavBackStack<NavKey>, be
         KindRoute(kind, places)
     }
 
-internal fun EntryProviderScope<NavKey>.lists(stack: NavBackStack<NavKey>, onSearch: (Search) -> Unit) {
+internal fun EntryProviderScope<NavKey>.lists(
+    stack: NavBackStack<NavKey>,
+    onSearch: (Search) -> Unit,
+    modifier: Modifier = Modifier
+) {
     entry<ListsPage> {
         ListsRoute(
             onBack = { stack.close() },
             onOpen = { stack.openList(it) },
-            onHistory = { stack.open(History) }
+            onHistory = { stack.open(History) },
+            modifier = modifier
         )
     }
     entry<ListPage> { page ->
@@ -241,10 +246,11 @@ internal fun EntryProviderScope<NavKey>.lists(stack: NavBackStack<NavKey>, onSea
                 onOpen = { stack.open(TitlePage(it.toString())) },
                 onHit = { stack.open(CatalogTitle(it)) },
                 onAddTitles = { onSearch(Search(list = page.id)) },
+                onGraph = { stack.open(ListGraph(page.id)) },
                 onHistory = { stack.open(History) }
             )
         }
-        ListRoute(id, places)
+        ListRoute(id, places, modifier)
     }
 }
 

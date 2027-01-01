@@ -133,6 +133,12 @@ private fun ListBar(list: OpenList?, view: ListView, words: TextFieldState, on: 
                 view.editing = !edits
             }) { Text(stringResource(if (edits) R.string.list_done else R.string.list_edit)) }
         }
+        // Also of a list without steps, which is drawn in its order (GRAPH-004).
+        if (list != null && list.members.isNotEmpty()) {
+            IconButton(on.onGraph) {
+                Icon(painterResource(Design.drawable.ic_graph), stringResource(R.string.list_graph))
+            }
+        }
         IconButton(on.onAddTitles, enabled = list != null) {
             Icon(painterResource(Design.drawable.ic_add), stringResource(R.string.list_add_titles))
         }

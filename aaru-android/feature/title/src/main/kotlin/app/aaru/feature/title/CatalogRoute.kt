@@ -24,20 +24,17 @@ import kotlinx.coroutines.flow.collectLatest
 
 /** The page of a search result. Once it is in the library, its own page is what this shows. */
 @Composable
-public fun CatalogRoute(
-    hit: CatalogHit,
-    onBack: () -> Unit,
-    onRemoved: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
+public fun CatalogRoute(hit: CatalogHit, places: TitlePlaces, modifier: Modifier = Modifier) {
     val model = hiltViewModel<CatalogViewModel, CatalogViewModel.Factory> { it.create(hit) }
     val page by model.page.collectAsStateWithLifecycle()
     val item = page.item
     if (item != null) {
-        TitleRoute(item, onBack, onRemoved, modifier)
+        TitleRoute(item, places, modifier)
         return
     }
     val listing = hiltViewModel<AddToListViewModel>()
+    val title = page.title?.id
+    val (related, onRelated) = rememberRelated(title, places)
     val toasts = remember { SnackbarHostState() }
     val words = LocalResources.current
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.load() }
@@ -51,10 +48,10 @@ public fun CatalogRoute(
         }
     }
     CatalogScreen(
-        page = page,
+        page = page.copy(related = related),
         toasts = toasts,
-        on = remember(model, listing, onBack) {
-            CatalogCallbacks(onBack, model::load, model::add) { listing.open(Listable(hit)) }
+        on = remember(model, listing, places, title) {
+            CatalogCallbacks(places.onBack, model::load, model::add, { listing.open(Listable(hit)) }, onRelated)
         },
         modifier = modifier
     )
