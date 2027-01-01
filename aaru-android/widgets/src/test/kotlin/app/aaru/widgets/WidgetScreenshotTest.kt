@@ -26,7 +26,9 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ErrorCollector
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -38,6 +40,10 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WidgetScreenshotTest {
+    /** One that changed does not hide the next. */
+    @get:Rule
+    val every = ErrorCollector()
+
     private val context: Context = RuntimeEnvironment.getApplication().withLauncher()
 
     private val small = DpSize(150.dp, 150.dp)
@@ -120,7 +126,7 @@ class WidgetScreenshotTest {
         "listening" to draw(ListeningWidget(), medium, full, brand),
         "streak" to draw(StreakWidget(), small, full)
     ).forEach { (name, bitmap) ->
-        bitmap.captureRoboImage("src/main/res/drawable-nodpi/widget_preview_$name.png")
+        every.checkSucceeds { bitmap.captureRoboImage("src/main/res/drawable-nodpi/widget_preview_$name.png") }
     }
 
     @Test
