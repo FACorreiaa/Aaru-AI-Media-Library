@@ -49,7 +49,7 @@ internal fun DrawScope.drawLine(line: GraphLine, color: Color) {
 internal fun DrawScope.drawLabel(words: TextLayoutResult, line: GraphLine, paper: Color) {
     val corner = Offset(line.label.x - words.size.width / 2f, line.label.y - words.size.height / 2f)
     drawRect(paper, corner, Size(words.size.width.toFloat(), words.size.height.toFloat()))
-    drawText(words, corner)
+    drawText(words, topLeft = corner)
 }
 
 private val DASH = 4.dp
