@@ -10,12 +10,12 @@ import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class OverTheTabsTest {
+class FromSearchTest {
     /** A page that is opened on a stack without an entry for it closes the app. */
     @Test
     fun `a title found in Search leads to its graph, its chain's import, and the list that makes`() {
         val stack = NavBackStack<NavKey>(Tabs)
-        val screens = entryProvider<NavKey> { overTheTabs(stack, onRemoved = {}) }
+        val screens = entryProvider<NavKey> { fromSearch(stack, onRemoved = {}) }
         val id = UUID(0, 1).toString()
         val places = listOf(
             Search(),
