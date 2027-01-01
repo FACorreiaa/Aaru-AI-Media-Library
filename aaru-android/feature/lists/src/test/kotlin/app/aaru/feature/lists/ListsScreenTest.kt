@@ -71,7 +71,14 @@ class ListsScreenTest {
 
     private fun list(words: String = "") = show {
         val state = ListState(now, openList(detail, Shelf(), words), words, loading = false)
-        ListScreen(state, TextFieldState(words), SnackbarHostState(), ListCallbacks(members = members))
+        ListScreen(
+            state,
+            TextFieldState(words),
+            SnackbarHostState(),
+            ListCallbacks(onGraph = {
+                did += "graph"
+            }, members = members)
+        )
     }
 
     private fun hold(text: String) = compose.onNodeWithText(text).performTouchInput { longClick() }
@@ -187,6 +194,15 @@ class ListsScreenTest {
         tap("Order")
         compose.onNodeWithText("1. The Fantastic Four").assertDoesNotExist()
         compose.onNodeWithText("Edit").assertExists()
+    }
+
+    @Test
+    fun `every list with titles has a graph, also one without steps`() {
+        list()
+        compose.onNodeWithContentDescription("Graph").performClick()
+        assertEquals(listOf("graph"), did)
+        detail = friday.copy(items = emptyList())
+        compose.onNodeWithContentDescription("Graph").assertDoesNotExist()
     }
 
     @Test

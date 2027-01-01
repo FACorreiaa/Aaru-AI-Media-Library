@@ -312,6 +312,10 @@ chips with the service's logo, grouped Stream, Rent, Buy. "All options" opens TM
 plays nothing and has no link per service. The JustWatch credit sits under the chips. Nothing to
 show is no section at all.
 
+**Related titles on Android (AND-055, 2027-01-01)** sit in the same places. The graph is a page of its own, not a sheet,
+so a title opened from it comes back to it: it scrolls both ways and two fingers zoom it. Add the chain opens the
+import to review. A list's Graph is in its bar. Android has no "Ask Aaru for more" until it has the assistant (AND-062).
+
 **Worlds (GRAPH-007, 2026-11-17; web, iPhone, iPad, Mac).** A title that is part of a
 larger story says so in one panel above Related, the one lit edge in that part of the page: the
 World's name, "5 of 11", its kinds, a thin bar. It opens the map. The map is a row per kind, the

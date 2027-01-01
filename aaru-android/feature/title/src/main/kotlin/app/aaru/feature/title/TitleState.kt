@@ -42,6 +42,7 @@ internal sealed interface TitleContent {
      * @property ticksKnown the item came with its ticks, which the library's shelf leaves out.
      * @property behind why the item may be out of date.
      * @property showsFirst during a rewatch, the first watch's ticks are on screen.
+     * @property related the titles one relation away, null while there is nothing to say of them.
      */
     data class Room(
         val entry: LibraryEntry,
@@ -53,7 +54,8 @@ internal sealed interface TitleContent {
         val behind: CallResult.Failure? = null,
         val sending: List<TitleWrite> = emptyList(),
         val showsFirst: Boolean = false,
-        val places: TitleWatch? = null
+        val places: TitleWatch? = null,
+        val related: Related? = null
     ) : TitleContent {
         private val instant: Instant get() = now.toInstant()
         val isShow: Boolean get() = entry.title.type == MediaType.show

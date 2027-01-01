@@ -6,11 +6,13 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Android
 
-*Written 2027-01-01 on `feat/android-sports`, from `main` = `a9ef1e80`.*
+*Written 2027-01-01 on `feat/android-relations`, from `main` = `0f095d0d`.*
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** `main` has every Android branch up to Music's listens (#429). `feat/android-sports` adds Sports (AND-054): see below for what is checked. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
+**Where it stopped:** `main` has every Android branch up to Sports (#430). `feat/android-relations` adds the relation graph (AND-055): see below for what is checked. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
+
+**Relations:** the grouping is `core/rules/Relations.kt` and where cards and lines go is `GraphPlan.kt`; the reads are `core/data/relations`; `RelatedPanel` (both title pages) and `GraphRoute` (a title's graph or a list's) are in `feature/title`, over one `GraphReader`. Relations are asked for by the title's id, not the library item's. A page opened over Search needs an entry in `overTheTabs` (`AaruNavigation.kt`), or opening it closes the app. **Unfinished:** the code and its tests are written, but at this push nothing has been compiled or run but ktlint and detekt, and the new pictures are not recorded. Not checked: an emulator, TalkBack, a real phone, real providers.
 
 **Sports:** `feature/sports` over `core/data/sports` and `core/rules/Sport*.kt`, from More while the server has it. A match, a team and the search are pages over each other, not sheets. Follows and stars are one holder for the app (`SportMarkKeeper`), so every page shows what another changed. Left, because what they need is not built: Share (AND-072), the offer of alerts (AND-041) and the country in Settings (AND-093); it is changed and removed from a match's page until then. `maestro/sports.yaml` passes on emulators with Android 10 and 14 against a stand-in for TheSportsDB; the Android 14 run was on the build before the last fix (after the first follow, the page starts from its top). Dark and 200% text were checked by hand on Android 14. Not checked: TalkBack, a real phone, and real data, so a provider's odd names or empty answers were only seen in tests. A list row's key must say what kind of row it is: a league once stood twice in Favorites, as a heading and as a league to follow, and that closed the app.
 
@@ -34,7 +36,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
 - [ ] Widgets on a real phone: midnight and the hourly read while it sleeps, its own launcher, TalkBack.
-- [ ] The rest of M5: the graph, the title tree and Worlds (AND-055 to AND-057).
+- [ ] The rest of M5: the title tree and Worlds (AND-056, AND-057).
 
 **Blocked on the owner** (`PLAN.md` §10):
 

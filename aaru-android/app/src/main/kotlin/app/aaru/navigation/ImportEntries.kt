@@ -1,6 +1,7 @@
 package app.aaru.navigation
 
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -17,7 +18,8 @@ import java.util.UUID
 internal fun EntryProviderScope<NavKey>.imports(
     stack: NavBackStack<NavKey>,
     onSearch: (Search) -> Unit,
-    within: HistoryPlace? = null
+    within: HistoryPlace? = null,
+    modifier: Modifier = Modifier
 ) {
     val end = within?.skip ?: {}
     entry<ImportsPage> {
@@ -30,11 +32,13 @@ internal fun EntryProviderScope<NavKey>.imports(
                 end = end
             )
         }
-        ImportsRoute(places)
+        ImportsRoute(places, modifier)
     }
     // Once its import began, a page that only starts one has nothing more to say.
-    entry<CatPage> { page -> CatRoute({ stack.close() }, { stack.replace(page, ImportPage(it.toString())) }) }
-    entry<StremioPage> { page -> StremioRoute({ stack.close() }, { stack.replace(page, ImportPage(it.toString())) }) }
+    entry<CatPage> { page -> CatRoute({ stack.close() }, { stack.replace(page, ImportPage(it.toString())) }, modifier) }
+    entry<StremioPage> { page ->
+        StremioRoute({ stack.close() }, { stack.replace(page, ImportPage(it.toString())) }, modifier)
+    }
     entry<ImportPage> { page ->
         val places = remember(stack, page, onSearch, within) {
             ImportPlaces(
@@ -48,7 +52,7 @@ internal fun EntryProviderScope<NavKey>.imports(
                 end = end
             )
         }
-        ImportRoute(remember(page) { UUID.fromString(page.id) }, places)
+        ImportRoute(remember(page) { UUID.fromString(page.id) }, places, modifier)
     }
 }
 

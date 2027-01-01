@@ -116,3 +116,11 @@ internal data object DeleteAccountPage : NavKey
 /** A library item's own page, over whichever tab it was opened from. [id] is a UUID. */
 @Serializable
 internal data class TitlePage(val id: String) : NavKey
+
+/** The relation graph of a title, by the title's own id, a UUID. */
+@Serializable
+internal data class TitleGraph(val id: String) : NavKey
+
+/** A list drawn in its order. [id] is a UUID. */
+@Serializable
+internal data class ListGraph(val id: String) : NavKey

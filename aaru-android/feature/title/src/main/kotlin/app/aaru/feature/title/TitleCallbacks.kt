@@ -10,11 +10,14 @@ import java.math.BigDecimal
 internal class TitleCallbacks(
     val onBack: () -> Unit = {},
     val onRetry: () -> Unit = {},
-    val onOpenPage: (String) -> Unit = {},
+    val ways: WaysOn = WaysOn(),
     val item: ItemCallbacks = ItemCallbacks(),
     val episodes: EpisodeCallbacks = EpisodeCallbacks(),
     val again: AgainCallbacks = AgainCallbacks()
 )
+
+/** What leads to another page: [onOpenPage] in the browser, and [related] in the app. */
+internal class WaysOn(val onOpenPage: (String) -> Unit = {}, val related: RelatedCallbacks = RelatedCallbacks())
 
 internal class ItemCallbacks(
     val onStatus: (LibraryStatus) -> Unit = {},

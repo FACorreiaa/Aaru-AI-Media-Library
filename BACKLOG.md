@@ -1363,7 +1363,7 @@ account or a stranger that has not happened yet.
 | AND-024, AND-025, AND-026, AND-027 | Built, unverified | `feature/title`, History in `feature/settings` | Checked on an emulator only, never on a phone. What later milestones add to the pages is in `PLAN.md` §8 |
 | AND-030 | Partial | `feature/home` | A phone has HOME-001's Home and a tablet the longer one. Never used on a phone. Left: Now playing, the streak, the recap, the wide side column |
 | AND-031 | Built, unverified | `feature/calendar` | Checked on an emulator only, never on a phone |
-| AND-032 | Partial | `feature/lists` | Left: a list's Graph (AND-055), and list and title side by side on a wide window |
+| AND-032 | Partial | `feature/lists` | Left: list and title side by side on a wide window |
 | AND-033 | Built, unverified | `feature/imports` | Checked on an emulator only, never on a phone |
 | AND-034 | Built, unverified | #416; `Captures`, `CaptureComposer`, `maestro/capture.yaml`, `capture-pictures.yaml` | Checked on an emulator with a stand-in for the model. Left: a rotated camera photo and the real model's reading; the "ready" alert (AND-040) |
 | AND-035 | Built, unverified | #417; `RequestRepository`, `RequestCard`, `RequestScreenTest`, `maestro/requests.yaml` | Checked on an emulator only, never on a phone. Left: the request a notification opens (AND-040), and the card in a chat reply (AND-062) |
@@ -1374,6 +1374,7 @@ account or a stranger that has not happened yet.
 | AND-052 | Partial | `ConcertsPane`, `ConcertsViewModel`, `core/data/concerts` | Unit tests pass, and the flow on an Android 14 emulator; not on a real phone yet. Left: the map (Google Maps, owner 2026-12-31; needs a key), Share on a concert (AND-072), and the city in Settings (AND-093); it is removed in the city picker until then |
 | AND-053 | Built, unverified | `ListensPane`, `ListensViewModel`, `core/data/listens`, `maestro/listens.yaml` | Unit tests, and the flow on emulators with Android 10 and 14; not on a real phone. Left: the way there from the Library's More menu, which comes with Insights and Recaps |
 | AND-054 | Built, unverified | `feature/sports`, `core/data/sports`, `maestro/sports.yaml` | Unit tests, and the flow on emulators with Android 10 and 14; not on a real phone. Left: Share (AND-072), the offer of alerts (AND-041), and the country in Settings (AND-093) |
+| AND-055 | In progress | `core/rules/Relations.kt`, `GraphPlan.kt`, `core/data/relations`, `RelatedPanel` and `GraphRoute` in `feature/title` | Tests are written and not run yet. Left: "Ask Aaru for more" (AND-062) |
 | AND-042, AND-043 | Built, unverified | `aaru-android/widgets`, `core/data/widgets`, `WidgetUpdatesTest`, `MarkWorkerTest`, `WidgetRepositoryTest`, `WidgetScreenshotTest` | All five checked on Android 10 and 14 emulators, never on a phone. Left: a phone that sleeps through midnight and the hourly read, its own launcher, and a pass with TalkBack |
 | The rest from AND-040 | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
 
