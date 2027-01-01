@@ -9,6 +9,7 @@ import app.aaru.testing.MainDispatcherRule
 import java.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -67,8 +68,11 @@ class PageViewModelsTest {
         assertEquals(2, sports.asked.count { it == "event 902" })
         assertEquals(Unit, model.saved.nowOrNull(this))
         here.answer = CallResult.Offline
+        here.gate = CompletableDeferred()
         model.watchIn(null)
+        runCurrent()
         assertEquals("the saved one is being removed", "", model.state.value.saving)
+        here.gate?.complete(Unit)
         runCurrent()
         assertNull(model.state.value.saving)
         assertEquals(CallResult.Offline, model.state.value.notSaved)

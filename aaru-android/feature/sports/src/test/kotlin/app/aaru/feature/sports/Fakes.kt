@@ -17,6 +17,7 @@ import app.aaru.data.sports.Sports
 import app.aaru.data.sports.SportsHere
 import app.aaru.rules.SportRef
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -68,12 +69,16 @@ internal class FakeMarks : SportMarks {
 }
 
 internal class FakeHere : SportsHere {
+    /** Holds a write until it is completed. */
+    var gate: CompletableDeferred<Unit>? = null
     var answer: CallResult<Unit> = CallResult.Done(Unit)
     override val setting = MutableStateFlow<SportSettings?>(SportSettings(available = true))
 
     override suspend fun look() = answer
 
-    override suspend fun watchIn(country: String?) = answer.also {
-        if (it is CallResult.Done) setting.value = SportSettings(available = true, watchCountryCode = country)
+    override suspend fun watchIn(country: String?): CallResult<Unit> {
+        gate?.await()
+        if (answer is CallResult.Done) setting.value = SportSettings(available = true, watchCountryCode = country)
+        return answer
     }
 }

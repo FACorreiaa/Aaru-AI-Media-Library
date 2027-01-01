@@ -225,7 +225,7 @@ internal fun sportsState(
     day: LocalDate = saturday
 ) = SportsState(
     now = kickedOff,
-    place = SportsPlace(view, day),
+    place = SportsPlace(view, day, jumps = if (day == saturday) 0 else 1),
     days = mapOf(DayAsked(day, view == SportsView.All) to came(shown)),
     follows = came(follows),
     tables = came(tables),

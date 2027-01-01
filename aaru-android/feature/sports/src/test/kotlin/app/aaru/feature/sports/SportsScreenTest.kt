@@ -38,6 +38,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+/** What the clock puts before it is a narrow space that does not break. */
+private const val PM = "\u202fPM"
+
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h1400dp-420dpi")
 class SportsScreenTest {
@@ -89,7 +92,7 @@ class SportsScreenTest {
         open(sportsState(view = SportsView.All))
         said("Arsenal 2, Chelsea 1, Live, 67′, a favorite").assertIsDisplayed().performClick()
         said("Everton 0, Leeds United 3, Today, Final").assertIsDisplayed()
-        said("Brighton and Hove Albion against Wolverhampton Wanderers, Today, 8:00 PM, starred").assertIsDisplayed()
+        said("Brighton and Hove Albion against Wolverhampton Wanderers, Today, 8:00$PM, starred").assertIsDisplayed()
         said("Fulham against TBD, Today, Postponed").assertIsDisplayed()
         said("UFC Fight Night 263: Lopes vs Oliveira, Today, Final, Meta Apex, a favorite").assertIsDisplayed()
         assertEquals(listOf("event 902"), did)
@@ -100,7 +103,7 @@ class SportsScreenTest {
         open(sportsState(schedule(premier)))
         scrollTo(hasContentDescription("More for Arsenal"))
         compose.onNodeWithText("LIVE").assertExists()
-        compose.onNodeWithText("Last result").assertExists()
+        compose.onAllNodesWithText("Last result").onFirst().assertExists()
         said("Arsenal 1, Tottenham Hotspur 1, Sat, Dec 12, Final").assertExists()
         // What is next waits while something is live.
         compose.onNodeWithText("Next").assertDoesNotExist()
@@ -131,7 +134,7 @@ class SportsScreenTest {
     @Test
     fun `with nothing followed there are leagues to begin with, and a starred match still shows`() {
         open(sportsState(schedule(premier.copy(events = listOf(evening))), nobody))
-        said("Brighton and Hove Albion against Wolverhampton Wanderers, Today, 8:00 PM, starred").assertIsDisplayed()
+        said("Brighton and Hove Albion against Wolverhampton Wanderers, Today, 8:00$PM, starred").assertIsDisplayed()
         compose.onNodeWithText("Follow a league or a team").assertIsDisplayed()
         scrollTo(hasContentDescription("Follow UFC"))
         said("Follow UFC").performClick()
@@ -179,7 +182,7 @@ class SportsScreenTest {
             "1, Arsenal, 36 points, 16 played, goal difference +21, you follow this team, Promotion - Champions League"
         ).assertIsDisplayed()
         said("2, Manchester City, 34 points, 16 played, goal difference +22").assertIsDisplayed()
-        compose.onNodeWithText("2026-2027").assertDoesNotExist()
+        compose.onNode(hasText("English Premier League") and hasText("2026-2027")).assertIsDisplayed()
         compose.onNodeWithText("Eastern Conference").assertIsDisplayed()
         compose.onNodeWithText("Western Conference").assertIsDisplayed()
         compose.onNodeWithText("No table for this league.").assertIsDisplayed()
@@ -200,7 +203,7 @@ class SportsScreenTest {
     fun `a match has its facts, its teams' pages, its star and its league's table`() {
         event(EventState(kickedOff, came(derbyDetail), came(table), showsTable = true))
         said("Arsenal 2, Chelsea 1, Live, 67′, a favorite").assertIsDisplayed()
-        listOf("Today, 3:00 PM", "Emirates Stadium", "Round 17").forEach {
+        listOf("Today, 3:00$PM", "Emirates Stadium", "Round 17").forEach {
             compose.onNodeWithText(it).assertIsDisplayed()
         }
         compose.onNodeWithText("Chelsea").performClick()
@@ -277,7 +280,7 @@ class SportsScreenTest {
         show { EntityScreen("Arsenal", EntityState(kickedOff, came(page)), toasts, EntityCallbacks(to, taps)) }
         compose.onNodeWithText("Team · Soccer · England").assertIsDisplayed()
         listOf("Live", "Next", "Results").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
-        said("Liverpool against Arsenal, Sun, Dec 27, 5:30 PM, a favorite").performClick()
+        said("Liverpool against Arsenal, Sun, Dec 27, 5:30$PM, a favorite").performClick()
         said("Follow Arsenal").assertIsSelected().performClick()
         assertEquals(listOf("event 905", "follow 133604 false"), did)
         page = page.copy(live = emptyList(), next = emptyList(), previous = emptyList())
