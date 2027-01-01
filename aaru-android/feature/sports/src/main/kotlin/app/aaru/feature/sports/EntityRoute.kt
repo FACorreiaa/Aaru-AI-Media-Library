@@ -2,9 +2,7 @@ package app.aaru.feature.sports
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.SnackbarHostState
@@ -41,7 +39,7 @@ internal fun EntityScreen(
     modifier: Modifier = Modifier
 ) = SportsPage(state.page.value?.entity?.name ?: name, toasts, on.to.onBack, modifier) {
     Answered(state.page, stringResource(R.string.sports_entity_not_loaded, name), on.onRefresh) { page ->
-        LazyColumn(Modifier.fillMaxSize()) {
+        FromTheTop(state.page.problem) {
             behind(state.page.problem)
             item("name") {
                 Column(Modifier.padding(AaruSpace.large), Arrangement.spacedBy(AaruSpace.medium)) {

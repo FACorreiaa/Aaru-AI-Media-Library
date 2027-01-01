@@ -178,7 +178,7 @@ private fun SideLine(side: SportSide?, showsScore: Boolean, won: Boolean) = Row(
         Modifier.weight(1f),
         style = MaterialTheme.typography.bodyLarge,
         fontWeight = if (won) FontWeight.SemiBold else FontWeight.Normal,
-        maxLines = 1,
+        maxLines = nameLines(1),
         overflow = TextOverflow.Ellipsis
     )
     side?.score?.takeIf { showsScore }?.let {
@@ -190,6 +190,10 @@ private fun SideLine(side: SportSide?, showsScore: Boolean, won: Boolean) = Row(
         )
     }
 }
+
+/** A name in large text is never cut: the row grows with it. */
+@Composable
+private fun nameLines(usually: Int) = if (LocalDensity.current.fontScale > LARGE_TEXT) Int.MAX_VALUE else usually
 
 /** A UFC or WWE card: its sport's symbol, its name and where. */
 @Composable
@@ -204,7 +208,7 @@ private fun CardLine(event: SportEvent, modifier: Modifier) = Row(
             event.name,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
+            maxLines = nameLines(2),
             overflow = TextOverflow.Ellipsis
         )
         event.venue?.let { Muted(it, small = true, lines = 1) }

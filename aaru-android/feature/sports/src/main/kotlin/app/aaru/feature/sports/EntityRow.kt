@@ -38,7 +38,7 @@ internal fun LazyListScope.picks(picks: List<SportEntity>, on: EntityTaps) {
 }
 
 internal fun LazyListScope.entities(found: List<SportEntity>, on: EntityTaps) =
-    items(found, key = { "${it.kind}-${it.id}" }, contentType = { "entity" }) { EntityRow(it, on) }
+    items(found, key = { "entity-${it.kind}-${it.id}" }, contentType = { "entity" }) { EntityRow(it, on) }
 
 /** One league, team or player: its page, and whether it is followed. */
 @Composable

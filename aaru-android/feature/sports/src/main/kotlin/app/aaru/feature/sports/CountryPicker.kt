@@ -61,16 +61,8 @@ internal fun CountryPicker(state: CountryState, onChoose: (String?) -> Unit) {
             clear = stringResource(R.string.sports_country_clear)
         )
         state.problem?.let {
-            val says = (it as? CallResult.Refused)?.message
-                ?: stringResource(
-                    if (it ==
-                        CallResult.Offline
-                    ) {
-                        Design.string.offline
-                    } else {
-                        R.string.sports_country_not_saved
-                    }
-                )
+            val why = if (it == CallResult.Offline) Design.string.offline else R.string.sports_country_not_saved
+            val says = (it as? CallResult.Refused)?.message ?: stringResource(why)
             Text(says, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = AaruTheme.colors.danger)
         }
         LazyColumn {

@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import app.aaru.api.generated.models.SportEntityList
+import app.aaru.api.generated.models.SportScheduleGroup
 import app.aaru.data.CallResult
 import app.aaru.data.sports.MarksMade
 import app.aaru.design.AaruTheme
@@ -176,6 +177,29 @@ class SportsScreenTest {
     }
 
     @Test
+    fun `a starred match of a league to begin with shows beside that league`() {
+        val league = ufc.copy(id = checkNotNull(premier.leagueId), name = premier.league, sport = "Soccer")
+        open(sportsState(schedule(premier), nobody).copy(picks = listOf(league)))
+        said("Arsenal 2, Chelsea 1, Live, 67′, a favorite").assertIsDisplayed()
+        scrollTo(hasContentDescription("Follow English Premier League"))
+        said("Follow English Premier League").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a league that arrives above the others is in sight`() {
+        val both = sportsState(view = SportsView.All)
+        fun withGroups(change: (List<SportScheduleGroup>) -> List<SportScheduleGroup>) = both.copy(
+            days = both.days.mapValues { (_, day) ->
+                day.copy(value = day.value?.let { it.copy(groups = change(it.groups)) })
+            }
+        )
+        open(withGroups { it.drop(1) })
+        said("Arsenal 2, Chelsea 1, Live, 67′, a favorite").assertDoesNotExist()
+        shown = both
+        said("Arsenal 2, Chelsea 1, Live, 67′, a favorite").assertIsDisplayed()
+    }
+
+    @Test
     fun `tables stand by conference, say a note once, and mark the followed team`() {
         open(sportsState(view = SportsView.Tables))
         said(
@@ -185,6 +209,8 @@ class SportsScreenTest {
         compose.onNode(hasText("English Premier League") and hasText("2026-2027")).assertIsDisplayed()
         compose.onNodeWithText("Eastern Conference").assertIsDisplayed()
         compose.onNodeWithText("Western Conference").assertIsDisplayed()
+        // Without points, what was won and lost says how a team is doing.
+        said("1, Detroit Pistons, 21 won, 5 lost, 26 played").assertIsDisplayed()
         compose.onNodeWithText("No table for this league.").assertIsDisplayed()
         // Neither the day nor its strip is the tables'.
         said("Choose a day").assertDoesNotExist()

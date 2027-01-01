@@ -12,7 +12,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Where it stopped:** `main` has every Android branch up to Music's listens (#429). `feat/android-sports` adds Sports (AND-054): see below for what is checked. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
 
-**Sports:** `feature/sports` over `core/data/sports` and `core/rules/Sport*.kt`, from More while the server has it. A match, a team and the search are pages over each other, not sheets. Follows and stars are one holder for the app (`SportMarkKeeper`), so every page shows what another changed. Left, because what they need is not built: Share (AND-072), the offer of alerts (AND-041) and the country in Settings (AND-093); it is changed and removed from a match's page until then. `maestro/sports.yaml` has not run yet.
+**Sports:** `feature/sports` over `core/data/sports` and `core/rules/Sport*.kt`, from More while the server has it. A match, a team and the search are pages over each other, not sheets. Follows and stars are one holder for the app (`SportMarkKeeper`), so every page shows what another changed. Left, because what they need is not built: Share (AND-072), the offer of alerts (AND-041) and the country in Settings (AND-093); it is changed and removed from a match's page until then. `maestro/sports.yaml` passes on an Android 14 emulator against a stand-in for TheSportsDB. Not checked: TalkBack, a real phone, and real data, so a provider's odd names or empty answers were only seen in tests. A list row's key must say what kind of row it is: a league once stood twice in Favorites, as a heading and as a league to follow, and that closed the app.
 
 **Listens:** Recent and Top are Music's third view, `ListensPane` in `feature/discover`, over `core/data/listens` and `core/rules/Listens.kt`. An album is found in the library by its MusicBrainz id. Nothing is kept on the phone. `maestro/listens.yaml` passes on emulators with Android 10 and 14; it needs plays on the server, put there by `maestro/tools/play-music.py`. The Android 14 run was on the build before the last fix (a note above the log's first row was out of sight); the Android 10 run was on the final one, where pulling down with and without a network was also checked by hand. Dark and 200% text were checked by hand on Android 14. Not checked: TalkBack, a real phone, and plays from a real scrobbler.
 
@@ -44,7 +44,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 - [ ] Push in M4: a Firebase project.
 - [ ] The concerts map in AND-052: a Google Maps key for the Android app. The owner chose Google Maps on 2026-12-31. `docs/privacy.md` names it before the map is built.
 
-**The checklist today:** 212 rows. 123 are ticked because a named test or flow asserts them, 15 are built but unproven, and 74 are not built or only partly. The rows for Sports, Assistant, Social and Groups are coarse: read the Swift code before you build one of those.
+**The checklist today:** 213 rows. 126 are ticked because a named test or flow asserts them, 15 are built but unproven, and 72 are not built or only partly. The rows for Assistant, Social and Groups are coarse: read the Swift code before you build one of those.
 
 **Never done:** a real phone, signing in against production, and a side-by-side check with an iPhone.
 

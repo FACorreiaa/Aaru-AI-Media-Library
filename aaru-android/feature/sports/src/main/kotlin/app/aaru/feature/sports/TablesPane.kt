@@ -3,10 +3,8 @@ package app.aaru.feature.sports
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,7 +30,7 @@ internal fun TablesPane(state: SportsState, on: SportsCallbacks) = Answered(
     on.onRefresh,
     isSilent = { it.unavailable && it.items.isEmpty() }
 ) { tables ->
-    LazyColumn(Modifier.fillMaxSize()) {
+    FromTheTop(listOf(state.tables.problem, tables.items.firstOrNull()?.leagueId)) {
         behind(state.tables.problem)
         items(tables.items, key = { it.leagueId }) {
             TableCard(it, Modifier.padding(horizontal = AaruSpace.large, vertical = AaruSpace.medium))

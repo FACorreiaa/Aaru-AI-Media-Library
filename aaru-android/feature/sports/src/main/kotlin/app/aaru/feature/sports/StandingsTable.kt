@@ -38,12 +38,15 @@ import app.aaru.design.numeral
 import app.aaru.rules.lastFive
 import app.aaru.rules.noteAt
 
-/** A column of numbers. [isShort] ones are shown also where there is little room. */
-private enum class Figure(@StringRes val head: Int, val isShort: Boolean) {
+/**
+ * A column of numbers. [isShort] ones are shown also where there is little room, and [isRecord] ones then too in a
+ * league without points, where nothing else says how a team is doing.
+ */
+private enum class Figure(@StringRes val head: Int, val isShort: Boolean, val isRecord: Boolean = false) {
     Played(R.string.sports_played, isShort = true),
-    Won(R.string.sports_won, isShort = false),
-    Drawn(R.string.sports_drawn, isShort = false),
-    Lost(R.string.sports_lost, isShort = false),
+    Won(R.string.sports_won, isShort = false, isRecord = true),
+    Drawn(R.string.sports_drawn, isShort = false, isRecord = true),
+    Lost(R.string.sports_lost, isShort = false, isRecord = true),
     Difference(R.string.sports_difference, isShort = true),
     Points(R.string.sports_points, isShort = true),
     Form(R.string.sports_form, isShort = false)
@@ -83,10 +86,13 @@ private fun columns(rows: List<SportStandingRow>, room: Dp): Columns {
         .map { figure -> figure to widest(rows.map { words(it, figure) } + stringResource(figure.head)) }
     fun left(shown: List<Pair<Figure, Dp>>) =
         shown.fold(room - AaruSpace.medium * 2 - rank - GAP) { left, (_, width) -> left - width - GAP }
-    val short = figures.filter { it.first.isShort }
+    val hasPoints = figures.any { it.first == Figure.Points }
+    val short = figures.filter { (figure) -> figure.isShort || (figure.isRecord && !hasPoints) }
+    // A name is as much wider as the text is larger.
+    val larger = density.fontScale.coerceAtLeast(1f)
     return when {
-        left(figures) >= ROOMY_NAME -> Columns(rank, figures, beside = true)
-        left(short) >= SHORT_NAME -> Columns(rank, short, beside = true)
+        left(figures) >= ROOMY_NAME * larger -> Columns(rank, figures, beside = true)
+        left(short) >= SHORT_NAME * larger -> Columns(rank, short, beside = true)
         else -> Columns(rank, short, beside = false)
     }
 }
@@ -135,7 +141,7 @@ private fun StandingRow(row: SportStandingRow, note: String?, columns: Columns) 
                 row.team.name,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (row.isFavorite) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = if (columns.beside) 1 else 2,
+                maxLines = if (columns.beside) 1 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis
             )
             if (!columns.beside) {
@@ -151,7 +157,7 @@ private fun StandingRow(row: SportStandingRow, note: String?, columns: Columns) 
                     }
                 }
             }
-            note?.let { Muted(it, small = true) }
+            note?.let { Muted(it, small = true, lines = Int.MAX_VALUE) }
         }
         if (columns.beside) {
             columns.figures.forEach { (figure, width) ->
@@ -203,6 +209,8 @@ private fun spokenWords(row: SportStandingRow): String = listOfNotNull(
     numeral(row.rank),
     row.team.name,
     row.points?.let { pluralStringResource(R.plurals.sports_points_spoken, it, numeral(it)) },
+    row.won?.takeIf { row.points == null }?.let { stringResource(R.string.sports_won_spoken, numeral(it)) },
+    row.lost?.takeIf { row.points == null }?.let { stringResource(R.string.sports_lost_spoken, numeral(it)) },
     row.played?.let { stringResource(R.string.sports_played_spoken, numeral(it)) },
     row.goalDifference?.let { stringResource(R.string.sports_difference_spoken, words(row, Figure.Difference)) },
     if (row.isFavorite) stringResource(R.string.sports_you_follow) else null

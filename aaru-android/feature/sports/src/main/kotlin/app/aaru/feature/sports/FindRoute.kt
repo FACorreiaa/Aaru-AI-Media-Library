@@ -27,6 +27,7 @@ import app.aaru.design.FilterField
 import app.aaru.design.LoadFailed
 import app.aaru.design.Muted
 import app.aaru.design.OwlMessage
+import app.aaru.rules.ref
 import app.aaru.shelf.failureWords
 
 /** Finds the leagues, teams and players to follow. */
@@ -109,7 +110,7 @@ private fun ColumnScope.Found(found: Answer<SportEntityList>, rows: EntityTaps, 
             stringResource(R.string.sports_find_nothing_body)
         )
 
-        else -> LazyColumn(Modifier.weight(1f)) {
+        else -> FromTheTop(list.items.first().ref, Modifier.weight(1f)) {
             entities(list.items, rows)
             credit()
         }

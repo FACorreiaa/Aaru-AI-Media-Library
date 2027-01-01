@@ -3,10 +3,8 @@ package app.aaru.feature.sports
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +36,7 @@ internal fun AllPane(day: LocalDate, state: SportsState, on: SportsCallbacks) {
         on.onRefresh,
         isSilent = { it.unavailable && it.groups.isEmpty() }
     ) { shown ->
-        LazyColumn(Modifier.fillMaxSize()) {
+        FromTheTop(listOf(answer.problem, shown.groups.firstOrNull()?.key)) {
             behind(answer.problem)
             groups(shown, state, on)
             if (shown.pending) {
@@ -76,7 +74,7 @@ internal fun FavoritesPane(day: LocalDate, state: SportsState, on: SportsCallbac
     )
     Answered(both, stringResource(R.string.sports_not_loaded), on.onRefresh) { schedule ->
         val followed = state.followed
-        LazyColumn(Modifier.fillMaxSize()) {
+        FromTheTop(listOf(both.problem, schedule.groups.firstOrNull()?.key)) {
             behind(both.problem)
             groups(schedule, state, on)
             when {
@@ -138,12 +136,21 @@ private fun LazyListScope.start(state: SportsState, on: SportsCallbacks) {
 internal fun Find(onFind: () -> Unit, modifier: Modifier = Modifier) =
     OutlineButton(stringResource(R.string.sports_find), onFind, modifier)
 
+private val SportScheduleGroup.key get() = leagueId ?: league
+
 private fun LazyListScope.groups(shown: SportSchedule, state: SportsState, on: SportsCallbacks) =
     shown.groups.forEach { group ->
-        val key = group.leagueId ?: group.league
-        stickyHeader("league-$key", contentType = "league") { LeagueHeader(group) }
-        items(group.events, key = { "$key-${it.id}" }, contentType = { "event" }) { event ->
-            EventRow(event, RowLook(state.now), state.marks.stars(event), { on.to.onEvent(event.id) })
+        val key = group.key
+        stickyHeader("day-$key", contentType = "league") { LeagueHeader(group) }
+        items(group.events, key = { "day-$key-${it.id}" }, contentType = { "event" }) { event ->
+            EventRow(
+                event,
+                RowLook(state.now),
+                state.marks.stars(event),
+                { on.to.onEvent(event.id) },
+                // With the row's own, its words start where the league's do.
+                Modifier.padding(horizontal = AaruSpace.xsmall)
+            )
         }
     }
 

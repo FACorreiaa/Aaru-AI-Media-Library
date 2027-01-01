@@ -69,7 +69,11 @@ appId: ${APP_ID}
 - tapOn: "Choose a country"
 - tapOn: "Country"
 - inputText: "portu"
-- tapOn: "Portugal"
+# The keyboard may finish the word in the field, or offer it: both then read like the row.
+- hideKeyboard
+- tapOn:
+    text: "Portugal"
+    below: "Clear the country"
 - extendedWaitUntil:
     visible: "In Portugal"
     timeout: 20000

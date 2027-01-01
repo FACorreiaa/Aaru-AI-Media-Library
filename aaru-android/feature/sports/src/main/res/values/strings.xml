@@ -86,6 +86,8 @@
         <item quantity="one">%1$s point</item>
         <item quantity="other">%1$s points</item>
     </plurals>
+    <string name="sports_won_spoken">%1$s won</string>
+    <string name="sports_lost_spoken">%1$s lost</string>
     <string name="sports_played_spoken">%1$s played</string>
     <string name="sports_record_spoken">%1$s won, %2$s drawn, %3$s lost</string>
     <string name="sports_difference_spoken">goal difference %1$s</string>

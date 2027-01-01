@@ -869,7 +869,8 @@ colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-
 **Sports on Android (AND-054, 2027-01-01)** is a page over More, and so is everything it leads to: a match, a team and
 the search open over each other, and Back goes one step. A match's page has its league's table folded, and the country
 picker is a sheet where the saved country can also be removed. A table shows won, drawn, lost and form where the names
-still have room, and with large text its numbers stand under the name. A row's status stands over the sides then.
+still have room, and with large text its numbers stand under the name. A row's status stands over the sides then. On a phone a table
+has played, difference and points; in a league without points it has won and lost instead.
 
 ## 13d. Books, Manga, Music (NAV-001…002, owner 2026-10-25)
 
