@@ -126,9 +126,7 @@ private struct SharedProgressRow: View {
                             Text(member.user.label).font(.caption.weight(.medium)).lineLimit(1)
                             Text(member.summary(for: kind)).font(.caption).foregroundStyle(Color(.muted))
                         }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color(.paper), in: .capsule)
+                        .pill(Color(.paper), size: .tag)
                         .accessibilityElement(children: .combine)
                     }
                 }

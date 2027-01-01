@@ -117,9 +117,7 @@ struct RoadmapCardView: View {
     private func tag(_ text: String) -> some View {
         Text(text)
             .font(.caption2.weight(.semibold))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(Color(.ink).opacity(AaruAlpha.tint), in: Capsule())
+            .pill(Color(.ink).opacity(AaruAlpha.tint), size: .tag)
             .foregroundStyle(Color(.ink))
     }
 

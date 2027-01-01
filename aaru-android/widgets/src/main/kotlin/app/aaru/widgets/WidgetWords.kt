@@ -6,7 +6,6 @@ import app.aaru.api.generated.models.CalendarEntry
 import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.design.R as DesignR
 import app.aaru.rules.AirDay
-import java.text.NumberFormat
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter

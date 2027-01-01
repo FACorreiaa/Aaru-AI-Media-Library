@@ -289,10 +289,7 @@ struct ProfileNetworkChips: View {
                             .monospacedDigit()
                             .foregroundStyle(Color(.muted))
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Color(.surface), in: .capsule)
-                    .overlay { Capsule().strokeBorder(Color(.line), lineWidth: 1) }
+                    .pill(Color(.surface), edge: Color(.line))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(network.name)
                     .accessibilityValue(profileHours(minutes: network.minutes, long: true))

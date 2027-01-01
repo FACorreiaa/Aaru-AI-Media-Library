@@ -38,7 +38,10 @@ struct TapHitRow: View {
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, AaruSpace.large)
                         .padding(.vertical, 6)
-                        .overlay(Capsule().strokeBorder(Color(.lineStrong)))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: AaruRadius.field, style: .continuous)
+                                .strokeBorder(Color(.lineStrong))
+                        }
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
