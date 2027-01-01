@@ -47,8 +47,12 @@ internal class SportRepository @Inject constructor(
     override suspend fun picks(): CallResult<List<SportEntity>> =
         call({ api.getSportSuggestions() }) { it.body()?.items }
 
-    override suspend fun find(name: String, kind: SportEntityKind?): CallResult<SportEntityList> =
-        marks.settling({ call({ api.searchSports(name, kind) }) { it.body() } }) { settledFollows(it.items) }
+    override suspend fun find(name: String, kind: SportEntityKind?): CallResult<SportEntityList> = marks.settling({
+        // The provider may name one twice, and a list shows each once.
+        call({
+            api.searchSports(name, kind)
+        }) { it.body()?.run { copy(items = items.distinctBy { one -> one.ref }) } }
+    }) { settledFollows(it.items) }
 
     override suspend fun event(id: String): CallResult<SportEventDetail> =
         marks.settling({ call({ api.getSportEvent(id) }) { it.body() } }) { settled(listOf(it.event)) }

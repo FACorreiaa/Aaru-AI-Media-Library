@@ -83,8 +83,8 @@ class SportRepositoryTest {
     }
 
     @Test
-    fun `a name is looked for among all three kinds or one of them`() {
-        repeat(2) { server.answer(200, """{"items":[$ARSENAL],"unavailable":false}""") }
+    fun `a name is looked for among all three kinds or one of them, and each found stands once`() {
+        repeat(2) { server.answer(200, """{"items":[$ARSENAL,$ARSENAL],"unavailable":false}""") }
         val found = runBlocking { sports.find("arsenal", kind = null) } as CallResult.Done
         assertEquals(listOf("Arsenal"), found.value.items.map { it.name })
         runBlocking { sports.find("arsenal", SportEntityKind.team) }

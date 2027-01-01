@@ -325,6 +325,19 @@ class SportsScreenTest {
     }
 
     @Test
+    fun `a league and a player have their pages too`() {
+        var page by mutableStateOf(arsenalPage.copy(entity = ufc.copy(following = false)))
+        show { EntityScreen(page.entity.name, EntityState(kickedOff, came(page)), toasts, EntityCallbacks(to, taps)) }
+        compose.onNodeWithText("League · Fighting").assertIsDisplayed()
+        said("Follow UFC").performClick()
+        page = page.copy(entity = saka, live = emptyList(), next = emptyList(), previous = emptyList())
+        compose.onNodeWithText("Player · Soccer · Arsenal").assertIsDisplayed()
+        said("Follow Bukayo Saka").performClick()
+        compose.onNodeWithText("No fixtures listed.").assertIsDisplayed()
+        assertEquals(listOf("follow 4443 true", "follow 34172575 true"), did)
+    }
+
+    @Test
     fun `finding starts with leagues to follow, and says when nothing has the name or nobody answers`() {
         var state by mutableStateOf(FindState(picks = listOf(lakers)))
         show { FindScreen(state, TextFieldState(), toasts, FindCallbacks(to, taps, onAgain = { did += "again" })) }
