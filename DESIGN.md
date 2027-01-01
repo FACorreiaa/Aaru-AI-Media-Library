@@ -5,6 +5,12 @@ Aaru is agentic-first. That does not mean a chat bubble stack over a movie app.
 **The home is a workspace the agent can change**, not a poster grid with a chat drawer.
 Chat is how you speak. The views below are what you look at.
 
+> **Changing (owner, 2027-01-01).** The Tonight refocus (`FLD-001…022`, design in
+> `docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`) replaces the navigation (§18), Home and Tonight
+> (§1, §5, §13), Library's tabs (§6), the calendar (§7), Discover (§13a), parts of Sports (§13c) and Groups
+> (§17), and the palette's values and radii ("Brand").
+> What is below is what is built today. Each item rewrites its part here when it lands.
+
 ## Design rule
 
 The agent only emits **native Aaru components** — title card, season map, import ledger,

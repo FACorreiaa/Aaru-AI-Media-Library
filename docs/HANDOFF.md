@@ -4,6 +4,22 @@
 
 What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md` for Android. This file says only where a piece of work stopped and what the next session needs to know.
 
+## The Tonight refocus
+
+*Written 2027-01-01 on `docs/tonight-refocus`, from `main` = `4d4358f3`.*
+
+**Goal:** four tabs (Tonight, Library, Calendar, Explore), a Spoiler-Shield, one evening slate, a match diary, and Groups in the same style. Nothing live is removed. The design is `docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`; the items are `FLD-001` to `FLD-022` in `BACKLOG.md`.
+
+**Where it stopped:** the documents only. No code yet.
+
+**Next:**
+
+- [ ] FLD-001, the tokens, on a branch of its own.
+- [ ] FLD-002 and FLD-003, the Apple and web shells.
+- [ ] FLD-004, the Android shell, only after #431, #434, #435 and #436 are merged: they edit the same files.
+
+**Blocked on the owner:** the end of the brief (it stops in the paywall part), and six of its eight mockup sheets: Design System, iOS onboarding, two for Android, two for the web. Each is asked for when its phase starts.
+
 ## Android
 
 *Written 2027-01-01 on `feat/android-sports`, from `main` = `a9ef1e80`.*
