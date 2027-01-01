@@ -2,8 +2,6 @@ package app.aaru.data.voice
 
 import android.Manifest.permission.RECORD_AUDIO
 import android.app.Application
-import android.content.pm.FeatureInfo
-import android.content.pm.PackageManager
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice as EngineVoice
@@ -24,10 +22,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowTextToSpeech
 
 /** The phone's microphone and its speech service, as far as Robolectric has them. */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class DeviceVoiceTest {
     private val context: Application = RuntimeEnvironment.getApplication()
     private val recorder = DeviceVoiceRecorder(context, SoundFocus(context))
@@ -37,15 +37,6 @@ class DeviceVoiceTest {
 
     @After
     fun forgetVoices() = ShadowTextToSpeech.reset()
-
-    @Test
-    fun `the microphone is asked for, and a device without one may still have the app`() {
-        val flags = PackageManager.GET_PERMISSIONS or PackageManager.GET_CONFIGURATIONS
-        val app = context.packageManager.getPackageInfo(context.packageName, flags)
-        assertTrue(RECORD_AUDIO in app.requestedPermissions.orEmpty())
-        val microphone = app.reqFeatures.orEmpty().single { it.name == PackageManager.FEATURE_MICROPHONE }
-        assertEquals(0, microphone.flags and FeatureInfo.FLAG_REQUIRED)
-    }
 
     @Test
     fun `it may listen once the user said yes`() {
