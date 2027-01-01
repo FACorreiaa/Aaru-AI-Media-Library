@@ -64,29 +64,16 @@ internal fun TreeTile(node: TreeNode, onOpen: (TreeNode) -> Unit, modifier: Modi
         // A square cover stands at the foot of it, so every line meets its tile.
         Box(Modifier.aspectRatio(POSTER), contentAlignment = Alignment.BottomCenter) {
             val dimmed = !node.isRoot && node.status == null
-            val ring = if (lit) {
-                Modifier.border(
-                    2.dp,
-                    colors.accent,
-                    shape
-                )
-            } else {
-                Modifier.border(1.dp, colors.line, shape)
+            val ring = Modifier.border(if (lit) 2.dp else 1.dp, if (lit) colors.accent else colors.line, shape)
+            // Around the cover only, so the star is on a square one too.
+            Box {
+                Poster(node.posterUrl, kind, ring.alpha(if (dimmed) AaruAlpha.half else 1f), shape)
+                if (node.pick == TreePick.bestKnown) Star(Modifier.align(Alignment.TopStart))
             }
-            Poster(node.posterUrl, kind, ring.alpha(if (dimmed) AaruAlpha.half else 1f), shape)
-            if (node.pick == TreePick.bestKnown) Star(Modifier.align(Alignment.TopStart))
         }
         Column(Modifier.clearAndSetSemantics { }.padding(top = AaruSpace.xsmall)) {
-            CardName(
-                node.ref.title.orEmpty(),
-                lines = if (LocalDensity.current.fontScale >
-                    LARGE_TEXT
-                ) {
-                    LARGE_LINES
-                } else {
-                    2
-                }
-            )
+            val isLarge = LocalDensity.current.fontScale > LARGE_TEXT
+            CardName(node.ref.title.orEmpty(), lines = if (isLarge) LARGE_LINES else 2)
             val line = if (node.isRoot) node.status?.let { stringResource(it.label(kind)) } else node.year
             line?.let { Muted(it, small = true) }
         }
