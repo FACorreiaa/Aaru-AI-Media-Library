@@ -207,4 +207,34 @@
     <string name="told_stopped_read">Stopped rereading %1$s</string>
     <string name="told_removed_watch">Removed a rewatch of %1$s</string>
     <string name="told_removed_read">Removed a reread of %1$s</string>
+
+    <!-- Worlds (GRAPH-007): one story universe across every kind. -->
+    <string name="world">World</string>
+    <string name="world_count">%1$d of %2$d</string>
+    <string name="world_strip">World: %1$s, %2$s finished</string>
+    <string name="world_open">Open the map</string>
+    <string name="world_next">Next</string>
+    <string name="world_ahead">Ahead</string>
+    <string name="world_side_story">side story</string>
+    <string name="world_start_here">start here</string>
+    <string name="world_next_here">next in this row</string>
+    <string name="world_mapping">Mapping this world…</string>
+    <string name="world_building">This world is still being mapped</string>
+    <string name="world_building_body">A large story takes a few minutes. Look again in a while.</string>
+    <string name="world_failed">This world didn\'t load</string>
+    <string name="world_none">No world here</string>
+    <string name="world_none_body">This title is not part of a larger story the catalog knows.</string>
+    <string name="world_truncated">This universe is larger than one map holds. It is shown from its first title.</string>
+    <string name="world_partial">Some titles are still being found.</string>
+    <string name="world_share">Share my path</string>
+    <string name="world_not_shared">Aaru couldn\'t make the picture. Try again.</string>
+    <string name="world_card_over">MY PATH THROUGH</string>
+    <string name="world_add">Add the rest (%1$s)</string>
+    <string name="world_add_body">You review the list before anything is added.</string>
+    <string name="world_not_planned">Aaru couldn\'t plan the rest of this world. Try again.</string>
+    <string name="worlds">Worlds</string>
+    <string name="worlds_next">Next: %1$s</string>
+    <string name="worlds_failed">Your worlds didn\'t load</string>
+    <string name="worlds_none">No worlds yet</string>
+    <string name="worlds_none_body">A world appears when a title in your library is part of a larger story: a sequel, an adaptation, a spin-off.</string>
 </resources>

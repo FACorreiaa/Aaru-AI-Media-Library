@@ -18,8 +18,10 @@ import app.aaru.feature.settings.HistoryRoute
 import app.aaru.feature.title.CatalogRoute
 import app.aaru.feature.title.GraphOf
 import app.aaru.feature.title.GraphRoute
+import app.aaru.feature.title.StoryPlaces
 import app.aaru.feature.title.TitlePlaces
 import app.aaru.feature.title.TitleRoute
+import app.aaru.feature.title.WorldRoute
 import java.util.UUID
 import kotlinx.coroutines.launch
 
@@ -41,13 +43,17 @@ internal fun EntryProviderScope<NavKey>.pages(
         },
         onOpen = { stack.open(TitlePage(it.toString())) },
         onHit = { stack.open(CatalogTitle(it)) },
-        onGraph = { stack.open(TitleGraph(it.toString())) },
+        story = StoryPlaces(
+            onGraph = { stack.open(TitleGraph(it.toString())) },
+            onWorld = { stack.open(WorldPage(it.toString())) }
+        ),
         onImport = { stack.openImport(it) }
     )
     entry<TitlePage> { (id) -> TitleRoute(UUID.fromString(id), places, modifier) }
     entry<CatalogTitle> { page -> CatalogRoute(remember(page) { page.read() }, places, modifier) }
     entry<TitleGraph> { (id) -> GraphRoute(GraphOf.Title(UUID.fromString(id)), places, modifier) }
     entry<ListGraph> { (id) -> GraphRoute(GraphOf.List(UUID.fromString(id)), places, modifier) }
+    entry<WorldPage> { (id) -> WorldRoute(UUID.fromString(id), places, modifier) }
     entry<History> { HistoryRoute(close, modifier) }
 }
 

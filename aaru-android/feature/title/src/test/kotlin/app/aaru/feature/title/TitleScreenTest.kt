@@ -59,7 +59,7 @@ class TitleScreenTest {
     private var content by mutableStateOf<TitleContent>(TitleContent.Loading)
     private val told = mutableListOf<Any?>()
     private val on = TitleCallbacks(
-        ways = WaysOn(onOpenPage = { told += it }),
+        ways = WaysOn(onOpenPage = { told += it }, onWorld = { told += "world" }),
         item = ItemCallbacks(
             onStatus = { told += it },
             onRate = { told += it },
@@ -298,5 +298,18 @@ class TitleScreenTest {
         assertEquals("Dec 26, 2026", day(midnight, zone, Locale.US, timeKnown = false, withTime = true))
         assertTrue(day(midnight, zone, Locale.US, withTime = true).startsWith("Dec 25, 2026, 7:00"))
         assertEquals("4:02", clock(242_000))
+    }
+
+    @Test
+    fun `a title that is part of a World shows its strip, which opens the map, and another shows none`() {
+        val alone = room(severance, severanceTitle)
+        show(alone.copy(world = duneWorld))
+        val strip = hasContentDescription("World: Dune, 2 of 5 finished")
+        scrollTo(strip)
+        compose.onNode(strip).performClick()
+        assertEquals(listOf<Any?>("world"), told)
+        content = alone
+        compose.waitForIdle()
+        compose.onNode(strip).assertDoesNotExist()
     }
 }

@@ -13,7 +13,7 @@ import org.junit.Test
 class FromSearchTest {
     /** A page that is opened on a stack without an entry for it closes the app. */
     @Test
-    fun `a title found in Search leads to its graph, its chain's import, and the list that makes`() {
+    fun `a title found in Search leads to its graph, its World, its chain's import, and the list that makes`() {
         val stack = NavBackStack<NavKey>(Tabs)
         val screens = entryProvider<NavKey> { fromSearch(stack, onRemoved = {}) }
         val id = UUID(0, 1).toString()
@@ -22,6 +22,7 @@ class FromSearchTest {
             TitlePage(id),
             CatalogTitle(CatalogHit(MediaType.movie, "Dune", false, ExternalIds(tmdb = "438631"))),
             TitleGraph(id),
+            WorldPage(id),
             ListGraph(id),
             ImportPage(id),
             ListPage(id),

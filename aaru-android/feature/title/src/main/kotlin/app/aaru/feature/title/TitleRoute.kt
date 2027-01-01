@@ -28,6 +28,7 @@ public fun TitleRoute(id: UUID, places: TitlePlaces, modifier: Modifier = Modifi
     val room = content as? TitleContent.Room
     val (related, onRelated) = rememberRelated(room?.entry?.title?.id, places)
     val tree = rememberTree(room?.entry?.title?.id)
+    val world = rememberWorld(room?.entry?.title?.id)
     val leads = tree?.state?.collectAsStateWithLifecycle()?.value ?: TreeState()
     val toasts = remember { SnackbarHostState() }
     val browser = LocalUriHandler.current
@@ -37,14 +38,16 @@ public fun TitleRoute(id: UUID, places: TitlePlaces, modifier: Modifier = Modifi
         tree?.finished { (model.content.value as? TitleContent.Room)?.entry?.status == LibraryStatus.finished }
     }
     TitleScreen(
-        content = room?.copy(related = related, tree = leads.tree) ?: content,
+        content = room?.copy(related = related, tree = leads.tree, world = world) ?: content,
         toasts = toasts,
         on = remember(model, listing, browser, places, region, room?.entry?.title?.id) {
             TitleCallbacks(
                 onBack = places.onBack,
                 onRetry = { model.refresh(region) },
                 // A phone with no browser has nowhere to open it.
-                ways = WaysOn({ url -> runCatching { browser.openUri(url) } }, onRelated, places::open),
+                ways = WaysOn({ url -> runCatching { browser.openUri(url) } }, onRelated, places::open) {
+                    room?.entry?.title?.id?.let(places.story.onWorld)
+                },
                 item = ItemCallbacks(
                     onStatus = model::choose,
                     onRate = model::rate,

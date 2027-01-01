@@ -89,32 +89,38 @@ internal fun MoreScreen(places: MorePlaces, modifier: Modifier = Modifier, hasSp
                         Design.drawable.ic_sport,
                         stringResource(R.string.more_sports),
                         stringResource(R.string.more_sports_body),
-                        places.onSports
+                        { places.onPage(MorePage.Sports) }
                     )
                 }
+                Destination(
+                    Design.drawable.ic_graph,
+                    stringResource(R.string.more_worlds),
+                    stringResource(R.string.more_worlds_body),
+                    { places.onPage(MorePage.Worlds) }
+                )
                 Destination(
                     R.drawable.ic_imported,
                     stringResource(R.string.more_import),
                     stringResource(R.string.more_import_body),
-                    places.onImport
+                    { places.onPage(MorePage.Import) }
                 )
                 Destination(
                     R.drawable.ic_history,
                     stringResource(Design.string.history),
                     stringResource(R.string.more_history_body),
-                    places.onHistory
+                    { places.onPage(MorePage.History) }
                 )
                 Destination(
                     R.drawable.ic_export,
                     stringResource(R.string.your_data),
                     stringResource(R.string.more_data_body),
-                    places.onData
+                    { places.onPage(MorePage.Data) }
                 )
                 Destination(
                     R.drawable.ic_account,
                     stringResource(R.string.account),
                     stringResource(R.string.more_account_body),
-                    places.onAccount
+                    { places.onPage(MorePage.Account) }
                 )
             }
         }
