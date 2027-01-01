@@ -4,18 +4,21 @@ import app.aaru.api.ChatProblem
 import app.aaru.api.ChatReply
 import app.aaru.api.ChatThread
 import app.aaru.api.generated.DefaultApi
+import app.aaru.api.generated.models.AgentPlan
 import app.aaru.api.generated.models.ChatHint
 import app.aaru.data.CallResult
 import app.aaru.data.call
 import app.aaru.data.di.ApplicationScope
 import app.aaru.data.firstrun.AiSharing
 import app.aaru.data.library.Library
+import app.aaru.data.requests.Requests
 import app.aaru.data.session.SessionScoped
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +31,7 @@ internal class AssistantKeeper @Inject constructor(
     private val thread: ChatThread,
     private val library: Library,
     private val sharing: AiSharing,
+    private val requests: Requests,
     @param:ApplicationScope private val scope: CoroutineScope
 ) : Assistant,
     SessionScoped {
@@ -49,7 +53,7 @@ internal class AssistantKeeper @Inject constructor(
     }
 
     override fun open() {
-        if (!thread.reopen() && !held.value.isAnswering) held.update { it.copy(turns = emptyList()) }
+        if (!thread.reopen() && !held.value.isAnswering) held.update { AssistantState(it.isOn) }
     }
 
     override fun ask(question: String, hint: ChatHint?): Boolean = synchronized(lock) {
@@ -97,8 +101,29 @@ internal class AssistantKeeper @Inject constructor(
     override fun startOver() {
         close()
         thread.reset()
-        held.update { it.copy(turns = emptyList()) }
+        held.update { AssistantState(it.isOn) }
     }
+
+    /** Its own job, as is an undo: what came of it must show also when the card is gone meanwhile. */
+    override suspend fun answer(plan: UUID, approved: Boolean): CallResult<AgentPlan> = scope.async {
+        requests.answer(plan, approved).also { ended ->
+            if (ended is CallResult.Done) {
+                held.update { state ->
+                    val turns = state.turns.map { if (it.plan?.id == plan) it.copy(decided = ended.value) else it }
+                    state.copy(turns = turns)
+                }
+            }
+        }
+    }.await()
+
+    override suspend fun undo(action: UUID): CallResult<Unit> = scope.async {
+        library.undo(action).also { undone ->
+            if (undone is CallResult.Done) {
+                requests.undone(action)
+                held.update { if (it.turns.isEmpty()) it else it.copy(undone = it.undone + action) }
+            }
+        }
+    }.await()
 
     override fun reset() {
         synchronized(lock) {

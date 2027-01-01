@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onRoot
 import app.aaru.api.ChatProblem
 import app.aaru.api.ChatReply
 import app.aaru.api.ChatReply.State
+import app.aaru.api.generated.models.ChatComponentsFrame
 import app.aaru.data.assistant.AssistantState
 import app.aaru.design.AaruTheme
 import app.aaru.design.AskAaruButton
@@ -85,11 +86,40 @@ class AssistantScreenshotTest {
 
     @Test
     @Config(qualifiers = PHONE)
+    fun `AI sharing asked in the card`() =
+        card("sharing-ask-light", CardState(AssistantState(isOn = true), needsSharing = true))
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `what comes with a searched answer`() = card("searched-light", cardWith(searched, "Two have a date."))
+
+    @Test
+    @Config(qualifiers = TABLET_DARK)
+    fun `a roadmap on a tablet, dark`() = card("roadmap-tablet-dark", cardWith(roadmap, "This is the order."))
+
+    @Test
+    @Config(qualifiers = TALL, fontScale = 2f)
+    fun `a roadmap on a small phone with text at 200 percent`() =
+        card("roadmap-small-large-text", cardWith(roadmap, "This is the order."))
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `a change and its Undo`() = card(
+        "change-light",
+        cardWith(ChatComponentsFrame(actionId = action, actionSummary = "Added Dune to Plan to watch"), "Done.")
+    )
+
+    @Test
+    @Config(qualifiers = PHONE)
     fun `the owl in a top bar`() = capture("owl-light") {
         CompositionLocalProvider(LocalAskAaru provides {}) { Row { AskAaruButton("home") } }
     }
 
+    private val roadmap = ChatComponentsFrame(roadmap = secretWars, importId = action)
+
     private companion object {
+        const val TABLET_DARK = "w840dp-h1100dp-night-320dpi"
+        const val TALL = "w360dp-h1600dp-notnight-320dpi"
         const val PHONE = "w411dp-h891dp-notnight-420dpi"
         const val PHONE_DARK = "w411dp-h891dp-night-420dpi"
         const val SMALL_DARK = "w360dp-h640dp-night-320dpi"

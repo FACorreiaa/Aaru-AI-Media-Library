@@ -42,9 +42,7 @@ class AssistantCardTest {
         onSend = { did.add("send $it") },
         onNewChat = { did += "new" },
         onClose = { did += "close" },
-        onAllow = { did += "allow" },
-        onNotNow = { did += "not now" },
-        onReview = { did += "review" }
+        sharing = SharingCallbacks({ did += "allow" }, { did += "not now" }, { did += "review" })
     )
 
     private fun show(modifier: Modifier = Modifier) =

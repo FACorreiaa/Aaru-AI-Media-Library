@@ -7,6 +7,8 @@ import app.aaru.api.ChatReply.State
 import app.aaru.api.ChatThread
 import app.aaru.api.ChatTurns
 import app.aaru.api.generated.models.AISharing
+import app.aaru.api.generated.models.AgentPlan
+import app.aaru.api.generated.models.AgentPlan.Status
 import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryStatus
@@ -19,6 +21,7 @@ import app.aaru.data.library.MarkedWatched
 import app.aaru.data.library.NowWrite
 import app.aaru.data.library.Saved
 import app.aaru.data.library.Shelf
+import app.aaru.data.requests.Requests
 import app.aaru.rules.NowItem
 import app.aaru.testing.ApiServerRule
 import java.time.Instant
@@ -31,6 +34,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import mockwebserver3.MockResponse
@@ -48,11 +52,12 @@ class AssistantKeeperTest {
     private var time = Instant.ofEpochSecond(1_000_000)
     private val library = SyncedLibrary()
     private val sharing = SaidSharing()
+    private val requests = AnsweredRequests()
     private val assistant by lazy {
         val http = AaruClient.http(server.url, { "t1" }, { })
         val api = AaruClient.api(server.url, http)
         val thread = ChatThread(api, ChatTurns(server.url, http)) { time }
-        AssistantKeeper(api, thread, library, sharing, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        AssistantKeeper(api, thread, library, sharing, requests, CoroutineScope(SupervisorJob() + Dispatchers.Default))
     }
 
     private fun answer(text: String, end: String = DONE, slow: Boolean = false) = server.server.enqueue(
@@ -164,6 +169,52 @@ class AssistantKeeperTest {
         assertTrue("the first answer brings nothing in", library.syncs.tryReceive().isFailure)
     }
 
+    @Test
+    fun `a plan shows as it was answered, also while the words after it still come`(): Unit = runBlocking {
+        chat()
+        val plan =
+            """{"id":"${UUID(0, 5)}","status":"pending","agentName":"Aaru","summary":"Add 2","changes":[],""" +
+                """"counts":{"adds":2,"updates":0,"removes":0,"episodes":0},""" +
+                """"createdAt":"2027-01-01T10:00:00Z","expiresAt":"2027-01-02T10:00:00Z"}"""
+        val frames = "event: components\ndata: {\"plan\":$plan}\n\n"
+        server.server.enqueue(
+            MockResponse.Builder()
+                .addHeader("Content-Type", "text/event-stream")
+                .body(frames + "event: delta\ndata: {\"text\":\"Shall I?\"}\n\n".repeat(8))
+                .throttleBody(frames.length + SOME, 1, TimeUnit.SECONDS)
+                .build()
+        )
+        assistant.ask("add both")
+        val waiting = withTimeout(WAIT) { assistant.state.first { it.turns.single().plan != null } }.turns.single()
+        assertEquals(Status.pending, waiting.plan?.status)
+        requests.plan = checkNotNull(waiting.plan)
+        assistant.answer(UUID(0, 5), approved = true)
+        assertEquals(listOf("${UUID(0, 5)} true"), requests.asked)
+        assertEquals(Status.applied, until(State.CutOff).single().plan?.status)
+        assertEquals(
+            "the server's own words are kept",
+            Status.pending,
+            assistant.state.value.turns.single().reply.parts.plan?.status
+        )
+    }
+
+    @Test
+    fun `what was taken back is known for as long as the chat is`(): Unit = runBlocking {
+        chat()
+        answer("Added", "event: components\ndata: {\"actionId\":\"${UUID(0, 6)}\"}\n\n$DONE")
+        assistant.ask("add Dune")
+        until(State.Answered)
+        library.undoing = CallResult.Offline
+        assistant.undo(UUID(0, 6))
+        assertEquals(emptySet<UUID>(), assistant.state.value.undone)
+        library.undoing = CallResult.Done(Unit)
+        assistant.undo(UUID(0, 6))
+        assertEquals(setOf(UUID(0, 6)), assistant.state.value.undone)
+        assertEquals("Home forgets its request too", listOf("undone ${UUID(0, 6)}"), requests.asked)
+        assistant.startOver()
+        assertEquals(emptySet<UUID>(), assistant.state.value.undone)
+    }
+
     private fun List<Asked>.said() = map { it.question to it.reply }
 
     private companion object {
@@ -185,6 +236,21 @@ private class SaidSharing : AiSharing {
     }
 }
 
+private class AnsweredRequests : Requests {
+    val asked = mutableListOf<String>()
+    lateinit var plan: AgentPlan
+    override val all = flowOf(emptyList<AgentPlan>())
+    override suspend fun refresh() = Unit
+    override suspend fun answer(id: UUID, approved: Boolean): CallResult<AgentPlan> {
+        asked += "$id $approved"
+        return CallResult.Done(plan.copy(status = Status.applied))
+    }
+
+    override fun undone(action: UUID) {
+        asked += "undone $action"
+    }
+}
+
 private class SyncedLibrary : Library {
     val syncs = Channel<Unit>(Channel.UNLIMITED)
     override val shelf = MutableStateFlow(Shelf())
@@ -193,6 +259,7 @@ private class SyncedLibrary : Library {
     override suspend fun write(item: NowItem, step: NowWrite): CallResult<Saved> = error("not asked")
     override suspend fun markWatched(entry: LibraryEntry): CallResult<MarkedWatched> = error("not asked")
     override suspend fun remove(id: UUID): CallResult<Unit> = error("not asked")
-    override suspend fun undo(action: UUID): CallResult<Unit> = error("not asked")
+    var undoing: CallResult<Unit> = CallResult.Done(Unit)
+    override suspend fun undo(action: UUID): CallResult<Unit> = undoing
     override suspend fun watching(): CallResult<List<WatchingItem>> = error("not asked")
 }

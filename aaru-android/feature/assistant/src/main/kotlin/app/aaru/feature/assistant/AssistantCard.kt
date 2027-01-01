@@ -1,6 +1,7 @@
 package app.aaru.feature.assistant
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,8 +14,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -24,26 +27,34 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.aaru.data.assistant.Asked
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Owl
 import app.aaru.design.R as Design
+import app.aaru.design.ToastHost
 import app.aaru.shelf.AiSharingAsk
 
 /** One chat with Aaru: who it is, the turns, and the field. It grows with the answer, and then the turns scroll. */
 @Composable
-internal fun AssistantCard(state: CardState, on: CardCallbacks, modifier: Modifier = Modifier) =
-    Column(modifier.fillMaxWidth().imePadding()) {
+internal fun AssistantCard(
+    state: CardState,
+    on: CardCallbacks,
+    modifier: Modifier = Modifier,
+    toasts: SnackbarHostState = remember { SnackbarHostState() }
+) = Box(modifier.fillMaxWidth().imePadding()) {
+    Column {
         Header(state.chat.turns.isNotEmpty(), on)
         if (state.asksSharing) {
-            AiSharingAsk(state.asking, on.onAllow, on.onNotNow, Modifier.weight(1f, fill = false))
+            AiSharingAsk(state.asking, on.sharing.onAllow, on.sharing.onNotNow, Modifier.weight(1f, fill = false))
         } else {
-            Turns(state.chat.turns, Modifier.weight(1f, fill = false))
+            Turns(state, on.parts, Modifier.weight(1f, fill = false))
             HorizontalDivider(color = AaruTheme.colors.line)
-            if (state.needsSharing) SharingOff(on.onReview) else Composer(state.chat.isAnswering, on.onSend)
+            if (state.needsSharing) SharingOff(on.sharing.onReview) else Composer(state.chat.isAnswering, on.onSend)
         }
     }
+    // In the card: the app's own toasts are under the sheet.
+    ToastHost(toasts, Modifier.align(Alignment.TopCenter))
+}
 
 @Composable
 private fun Header(hasTurns: Boolean, on: CardCallbacks) = Row(
@@ -77,16 +88,16 @@ private fun Header(hasTurns: Boolean, on: CardCallbacks) = Row(
 }
 
 @Composable
-private fun Turns(turns: List<Asked>, modifier: Modifier = Modifier) = Column(
+private fun Turns(state: CardState, on: PartCallbacks, modifier: Modifier = Modifier) = Column(
     modifier
         .fillMaxWidth()
-        .verticalScroll(rememberPinnedScroll(turns.size))
+        .verticalScroll(rememberPinnedScroll(state.chat.turns.size))
         .padding(horizontal = AaruSpace.large)
         .padding(top = AaruSpace.xsmall, bottom = AaruSpace.medium),
     verticalArrangement = Arrangement.spacedBy(AaruSpace.xlarge)
 ) {
-    if (turns.isEmpty()) Text(stringResource(R.string.assistant_empty), color = AaruTheme.colors.muted)
-    turns.forEach { Turn(it) }
+    if (state.chat.turns.isEmpty()) Text(stringResource(R.string.assistant_empty), color = AaruTheme.colors.muted)
+    state.chat.turns.forEach { Turn(it, state, on) }
 }
 
 @Composable

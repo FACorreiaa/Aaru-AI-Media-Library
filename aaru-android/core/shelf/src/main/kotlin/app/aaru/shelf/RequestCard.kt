@@ -1,4 +1,4 @@
-package app.aaru.feature.home
+package app.aaru.shelf
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,9 +21,14 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.Muted
 import app.aaru.design.card
 
-/** One agent's request: who asks, what would change, and the two answers, or what came of it. */
+/** One agent's request, or a plan of Aaru's own: who asks, what would change, and the two answers, or what came of it. */
 @Composable
-internal fun RequestCard(plan: AgentPlan, answering: Boolean, onAnswer: (Boolean) -> Unit, onHistory: () -> Unit) =
+public fun RequestCard(
+    plan: AgentPlan,
+    answering: Boolean,
+    onAnswer: (Boolean) -> Unit,
+    onHistory: () -> Unit
+): Unit =
     Column(
         Modifier
             .fillMaxWidth()

@@ -1379,6 +1379,7 @@ account or a stranger that has not happened yet.
 | AND-057 | In progress | `core/rules/Worlds.kt`, `WorldPlan.kt`, `core/data/worlds`, `WorldStrip`, `WorldRoute` and `WorldsRoute` in `feature/title` | Unit tests, the dev build and Lint pass on GitHub, and so do the pictures; no emulator has been walked |
 | AND-060 | Built, unverified | #436; `ChatThread`, `ChatTurns`, `ChatTries` and `ChatReply` in `core/api` | GitHub's check passes, with the iPhone app's tests ported. Never run against the real server |
 | AND-061 | In progress | `Assistant` in `core/data`, `feature/assistant`, `AskAaruButton` in `core/design` | GitHub's check passes at `bb292c49` (unit tests, Lint, builds). Its pictures are not recorded and GitHub does not compare them yet; never opened on a device |
+| AND-062 | In progress | `TurnParts`, `RoadmapCard` and `Sources` in `feature/assistant`, `RequestCard` in `core/shelf` | Written with its tests; ktlint and detekt pass, and at this push it had not been compiled or run. Pictures not recorded |
 | AND-042, AND-043 | Built, unverified | `aaru-android/widgets`, `core/data/widgets`, `WidgetUpdatesTest`, `MarkWorkerTest`, `WidgetRepositoryTest`, `WidgetScreenshotTest` | All five checked on Android 10 and 14 emulators, never on a phone. Left: a phone that sleeps through midnight and the hourly read, its own launcher, and a pass with TalkBack |
 | The rest from AND-040 | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
 

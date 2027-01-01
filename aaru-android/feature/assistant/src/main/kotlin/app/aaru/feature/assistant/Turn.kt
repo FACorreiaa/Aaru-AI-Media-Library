@@ -35,7 +35,7 @@ import app.aaru.rules.Marked
 
 /** What was asked, then the answer as far as it has come. */
 @Composable
-internal fun Turn(asked: Asked) = Column(
+internal fun Turn(asked: Asked, state: CardState, on: PartCallbacks) = Column(
     Modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(AaruSpace.small)
 ) {
@@ -57,6 +57,7 @@ internal fun Turn(asked: Asked) = Column(
         SelectionContainer { Text(words, style = MaterialTheme.typography.bodyLarge) }
     }
     reply.doing()?.let { Note(it) }
+    TurnParts(asked, state, on)
     // "Aaru is resting" is not a fault.
     val isFault = reply.state != ChatReply.State.Stopped
     reply.problem?.let { Note(words(it), isFault) }

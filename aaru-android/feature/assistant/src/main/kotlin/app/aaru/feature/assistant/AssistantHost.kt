@@ -20,15 +20,18 @@ import java.util.UUID
 
 /** Gives every screen in [content] its owl while the server has the assistant on, and opens the card over them. */
 @Composable
-public fun AssistantHost(content: @Composable () -> Unit) {
-    val model = hiltViewModel<AssistantViewModel>()
+public fun AssistantHost(
+    places: AssistantPlaces,
+    model: AssistantViewModel = hiltViewModel(),
+    content: @Composable () -> Unit
+) {
     val state by model.state.collectAsStateWithLifecycle()
     var from by rememberSaveable(stateSaver = place) { mutableStateOf(null) }
     val lifecycle = LocalLifecycleOwner.current
     LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.look() } }
     val ask = remember { { asked: AskedFrom -> from = asked } }
     CompositionLocalProvider(LocalAskAaru provides ask.takeIf { state.chat.isOn }, content = content)
-    from?.let { AssistantSheet(model, it, onClosed = { from = null }) }
+    from?.let { AssistantSheet(model, it, places, onClosed = { from = null }) }
 }
 
 private val place = listSaver<AskedFrom?, String>(
