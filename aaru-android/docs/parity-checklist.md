@@ -37,7 +37,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 |---|---|---|---|---|
 | ☑ | Five tabs on a phone: Home, Discover, Library, Calendar, More | `MainTabs` | AND-004 | `maestro/sign-in.yaml` |
 | ☐ | Each tab keeps its own screens; tapping the open tab goes back to its first | `MainTabs`, `AppRouter` | AND-004 | built, unproven |
-| ☐ | More lists Groups, Books, Manga, Music, and Sports while the server has it | `MoreScreen` | AND-051, AND-054, AND-081 | Books, Manga and Music are there (`maestro/kinds.yaml`); Groups and Sports are not built |
+| ☐ | More lists Groups, Books, Manga, Music, and Sports while the server has it | `MoreScreen` | AND-051, AND-054, AND-081 | Books, Manga and Music are there (`maestro/kinds.yaml`); Sports is there while the server has it (`MoreViewModelTest`); Groups is not built |
 | ☐ | A wide window has a sidebar that also holds Lists, Friends, Groups, Insights and Settings | `MainTabs` | AND-004 | not built (a rail with the five tabs) |
 | ☐ | The account button opens Settings from every tab | `NavigationHelpers` | AND-093 | not built |
 | ☐ | `aaru://` links open a title in a sheet, a Settings page, Groups or one channel | `AppRouter`, `GroupLink` | AND-070 | not built (only Trakt's return) |
@@ -260,9 +260,10 @@ On a tablet's window (iPad and Mac on the Apple side):
 
 | ☐ | Behaviour | iPhone source | Id | Proof |
 |---|---|---|---|---|
-| ☐ | Favorites, All and Tables, for any day up to a year either way; scores refresh while something shown is live | `SportsScreen`, `SportTablesView`, `SportsModel` | AND-054 | not built |
-| ☐ | Search follows a league, team or player, and each has its own sheet; a star on a match, 50 at most, puts it in Favorites on its day | `SportsSearchView`, `SportEntityView`, `SportPins` | AND-054 | not built |
-| ☐ | A match's sheet has where to watch in the chosen country, its table or its results, and Share | `SportEventDetailView`, `SportCardResults` | AND-054 | not built |
+| ☑ | Favorites, All and Tables, for any day up to a year either way; scores refresh while something shown is live | `SportsScreen`, `SportTablesView`, `SportsModel` | AND-054 | `maestro/sports.yaml`; `SportsScreenTest`: `the day is chosen from the strip, the calendar or by a swipe, and today is one tap away`, `tables stand by conference, say a note once, and mark the followed team`; `SportEventsTest`: `days reach a year either way from today`; `SportsViewModelTest`: `a live match is read again every minute and a half, also after one that did not come` |
+| ☑ | Search follows a league, team or player, and each has its own sheet; a star on a match, 50 at most, puts it in Favorites on its day | `SportsSearchView`, `SportEntityView`, `SportPins` | AND-054 | A page instead of a sheet. `maestro/sports.yaml`; `SportRepositoryTest`: `a name is looked for among all three kinds or one of them, and each found stands once`, `a star past the fiftieth is refused, and the match stays without one`; `SportsScreenTest`: `a team has its live match, its fixtures and its results, and is followed there`, `a league and a player have their pages too`, `with nothing followed there are leagues to begin with, and a starred match still shows`; `SportsViewModelTest`: `a follow or a star made anywhere reads the day again` |
+| ☑ | A match's sheet has where to watch in the chosen country, and its table or its results | `SportEventDetailView`, `SportCardResults` | AND-054 | A page instead of a sheet. `maestro/sports.yaml`; `SportsScreenTest`: `a match has its facts, its teams' pages, its star and its league's table`, `channels of the user's country come first and the others unfold by country`, `a card has its results fight by fight, or says when they come` |
+| ☐ | A match is shared from its sheet | `SportEventDetailView` | AND-072 | not built |
 | ☐ | Alerts for followed matches are offered once | `SportsAlertOffer` | AND-041, AND-054 | not built |
 
 ## Assistant

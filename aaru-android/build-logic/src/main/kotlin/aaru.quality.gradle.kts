@@ -1,6 +1,7 @@
 // Format (ktlint through Spotless), static analysis (detekt) and locked dependency versions, the
 // same for every module. Generated sources are checked for staleness, never for style.
 import io.gitlab.arturbosch.detekt.Detekt
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
     id("com.diffplug.spotless")
@@ -42,4 +43,9 @@ dependencies {
 tasks.withType<Detekt>().configureEach {
     jvmTarget = "17"
     exclude("**/generated/**", "**/*.gen.kt")
+}
+
+// A failure says why in the log too. What it leaves out is in the test results CI keeps.
+tasks.withType<Test>().configureEach {
+    testLogging.exceptionFormat = TestExceptionFormat.FULL
 }

@@ -6,6 +6,9 @@ import androidx.lifecycle.LifecycleRegistry
 import app.aaru.api.AaruClient
 import app.aaru.api.generated.DefaultApi
 import app.aaru.api.generated.models.Session
+import app.aaru.api.generated.models.SportSettings
+import app.aaru.data.CallResult
+import app.aaru.data.sports.SportsHere
 import app.aaru.testing.ApiServerRule
 import app.aaru.testing.MainDispatcherRule
 import java.time.OffsetDateTime
@@ -13,6 +16,7 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -37,13 +41,24 @@ class OpenedReporterTest {
         override suspend fun clear() = Unit
     }
 
+    /** Counts how often it is asked whether the server has Sports. */
+    private class Here : SportsHere {
+        var looks = 0
+        override val setting = MutableStateFlow<SportSettings?>(null)
+
+        override suspend fun look() = CallResult.Done(Unit).also { looks++ }
+
+        override suspend fun watchIn(country: String?) = CallResult.Done(Unit)
+    }
+
+    private val sports = Here()
     private lateinit var api: DefaultApi
     private val session = SessionManager(NoStore, { api }, { emptySet() }, CoroutineScope(Dispatchers.Unconfined))
     private val app = App()
 
     private fun start() {
         api = AaruClient.api(server.url, AaruClient.http(server.url, session::token, session::rejected))
-        OpenedReporter(session, api).start(app)
+        OpenedReporter(session, api, sports).start(app)
     }
 
     private fun signIn() =
@@ -65,9 +80,11 @@ class OpenedReporterTest {
         app.lifecycle.currentState = Lifecycle.State.RESUMED
         app.lifecycle.currentState = Lifecycle.State.STARTED
         nothingReported()
+        assertEquals(1, sports.looks)
         app.lifecycle.currentState = Lifecycle.State.CREATED
         app.lifecycle.currentState = Lifecycle.State.STARTED
         assertEquals("/v1/connections/mal/pull?client=android", reported())
+        assertEquals("the server may have Sports since", 2, sports.looks)
     }
 
     @Test
@@ -76,6 +93,7 @@ class OpenedReporterTest {
         start()
         app.lifecycle.currentState = Lifecycle.State.STARTED
         nothingReported()
+        assertEquals(0, sports.looks)
         signIn()
         assertEquals("/v1/connections/mal/pull?client=android", reported())
     }

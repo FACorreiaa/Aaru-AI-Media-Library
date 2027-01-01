@@ -67,6 +67,7 @@ dependencies {
     implementation(project(":feature:lists"))
     implementation(project(":feature:search"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:sports"))
     implementation(project(":feature:title"))
     implementation(project(":feature:welcome"))
     implementation(project(":widgets"))

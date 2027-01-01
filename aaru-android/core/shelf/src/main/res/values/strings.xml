@@ -123,4 +123,6 @@
     <string name="release_out">Out now</string>
     <string name="release_today">Today</string>
     <string name="where_to_watch">Where to watch</string>
+    <string name="behind_offline">Offline. Showing the last load.</string>
+    <string name="behind_not_updated">Not updated. Showing the last load.</string>
 </resources>

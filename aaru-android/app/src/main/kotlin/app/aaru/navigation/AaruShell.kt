@@ -52,12 +52,8 @@ import app.aaru.feature.library.NowGroupRoute
 import app.aaru.feature.lists.ListPlaces
 import app.aaru.feature.lists.ListRoute
 import app.aaru.feature.lists.ListsRoute
-import app.aaru.feature.settings.AccountRoute
-import app.aaru.feature.settings.DeleteAccountRoute
 import app.aaru.feature.settings.MorePlaces
-import app.aaru.feature.settings.MoreScreen
-import app.aaru.feature.settings.SharingRoute
-import app.aaru.feature.settings.YourDataRoute
+import app.aaru.feature.settings.MoreRoute
 import java.util.UUID
 import kotlin.math.roundToInt
 
@@ -156,9 +152,10 @@ private fun screens(
                 onAsked = between.onAsked
             )
 
-            AppTab.More -> MoreScreen(
+            AppTab.More -> MoreRoute(
                 MorePlaces(
                     onKind = { stack.open(KindPage(it)) },
+                    onSports = { stack.open(SportsHome) },
                     onImport = { stack.open(ImportsPage) },
                     onHistory = { stack.open(History) },
                     onData = { stack.open(YourDataPage) },
@@ -192,12 +189,10 @@ private fun screens(
         )
     }
     kindPages(stack, between)
+    sports(stack)
     lists(stack, between.onSearch)
     imports(stack, between.onSearch)
-    entry<AccountPage> { AccountRoute({ stack.close() }, onDelete = { stack.open(DeleteAccountPage) }) }
-    entry<DeleteAccountPage> { DeleteAccountRoute({ stack.close() }, onExport = { stack.open(YourDataPage) }) }
-    entry<YourDataPage> { YourDataRoute({ stack.close() }, onSharing = { stack.open(SharingPage) }) }
-    entry<SharingPage> { SharingRoute({ stack.close() }) }
+    account(stack)
     pages(stack, between.onRemoved)
 }
 
