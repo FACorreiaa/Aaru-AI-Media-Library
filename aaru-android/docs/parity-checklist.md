@@ -111,7 +111,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 | ☑ | The menu puts the title on a list, and removes it after asking | `TitleDetailView` | AND-024, AND-032 | `TitleScreenTest`: `a title goes on a list, and removing it asks first` |
 | ☑ | Where to watch opens the browser and credits JustWatch; a way to watch with nothing in it is left out | `TitleWatch` | AND-024 | `TitleScreenTest`: `where to watch opens the browser, and an album lists its discs` |
 | ☑ | An album lists its discs, with the count and the length | `AlbumTracklist` | AND-024 | `TitlePageTest`: `an album's discs and length`; `TitleScreenTest`: `where to watch opens the browser, and an album lists its discs` |
-| ☐ | Related titles with their status and "Start here"; "Add the chain"; the Graph | `TitleRelated`, `RelationGraphCanvas` | AND-055 | not built |
+| ☑ | Related titles with their status and "Start here"; "Add the chain"; the Graph | `TitleRelated`, `RelationGraphCanvas` | AND-055 | `GraphScreenTest`: `a page groups its related titles, with where the user is with each and where to start`, `a title opens, and the graph can be centred on any other`, `the story's order is offered only where there is one, and the chain waits while it is planned`; `GraphViewModelTest`: `the chain is planned once, in the order on screen` |
 | ☐ | "From here": more by the same people, one person at a time on a phone | `TitleTree` | AND-056 | not built |
 | ☐ | Friends' posts about the title with "Write about this"; the menu has Discuss in a group, Recommend to friends and Share | `TitleFromFriends`, `TitleDetailView` | AND-072, AND-073, AND-075, AND-084 | not built |
 
@@ -196,7 +196,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 | ☐ | Steps show their notes, Optional, what to read side by side and what was not found | `RoadmapSteps` | AND-032 | built, unproven (only the rule: `ListsTest`) |
 | ☑ | "Start here" is the first title not finished or dropped, never an optional one | `RoadmapSteps` | AND-032 | `ListsViewModelTest`: `a roadmap starts at the first title not finished or dropped`; `ListsTest`: `start here is the first title not finished or dropped, and never an optional one` |
 | ☑ | The list picker marks lists that have the title, and makes a new one on the spot | `ListPickerSheet` | AND-032 | `AddToListViewModelTest`: `a list that has it says so, and is not asked again`, `a new list keeps its name until it is saved, and then has the title` |
-| ☐ | A list has a Graph | `ListDetailView` | AND-055 | not built |
+| ☑ | A list has a Graph | `ListDetailView` | AND-055 | `ListsScreenTest`: `every list with titles has a graph, also one without steps`; `GraphViewModelTest`: `a list is drawn in its own order, and has no chain to add` |
 | ☐ | A list with steps can be shared, the link updated, and sharing stopped | `ShareListSheet` | AND-072b | not built |
 | ☐ | On a wide window the lists and one list are side by side | `ListsScreen` | AND-032 | not built |
 
