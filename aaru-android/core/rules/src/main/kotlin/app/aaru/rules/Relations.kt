@@ -38,7 +38,7 @@ public val RelationNode.hit: CatalogHit
         year = ref.year,
         posterUrl = posterUrl,
         releaseDate = releaseDate,
-        libraryItemId = libraryItemId
+        libraryItemId = libraryItemId?.toString()
     )
 
 /** The title the graph was asked for. */

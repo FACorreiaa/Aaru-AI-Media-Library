@@ -41,6 +41,7 @@ class GraphScreenTest {
     val compose = createComposeRule()
 
     private val did = mutableListOf<String>()
+    private val list = Asked(GraphOf.List(duneTitle))
     private var shown by mutableStateOf(drawn)
     private var planning by mutableStateOf(false)
     private val on = GraphCallbacks(
@@ -98,6 +99,15 @@ class GraphScreenTest {
     }
 
     @Test
+    fun `another graph is placed anew, also one with more rows`() {
+        open(drawn.copy(asked = list, graph = duneGraph.copy(nodes = duneGraph.nodes.take(1), edges = emptyList())))
+        val rows = List(9) { node("Row $it", 0, lane = it).copy(centre = it == 8) }
+        shown = drawn.copy(graph = duneGraph.copy(nodes = rows, edges = emptyList()))
+        compose.onNodeWithText("Row 8").assertIsDisplayed()
+        compose.onNodeWithText("Row 0").assertIsNotDisplayed()
+    }
+
+    @Test
     fun `two fingers make it larger`() {
         open(drawn)
         fun width() = compose.onNodeWithText("Dune: Part One", useUnmergedTree = true)
@@ -112,16 +122,13 @@ class GraphScreenTest {
 
     @Test
     fun `a list has its order and nothing to add, and one that is alone still shows`() {
-        val list = drawn.copy(
-            asked = Asked(GraphOf.List(duneTitle)),
-            graph = duneGraph.copy(storyOrderAvailable = false)
-        )
-        open(list)
+        val state = drawn.copy(asked = list, graph = duneGraph.copy(storyOrderAvailable = false))
+        open(state)
         compose.onNodeWithText("In order").assertIsDisplayed()
         listOf("Add the chain", "Centre", "Relations from AniList, TMDB and Wikidata.")
             .forEach { compose.onNodeWithText(it).assertDoesNotExist() }
         val alone = duneGraph.copy(nodes = duneGraph.nodes.take(1), edges = emptyList())
-        shown = list.copy(graph = alone)
+        shown = state.copy(graph = alone)
         compose.onNodeWithText("Dune: Part One").assertIsDisplayed()
         shown = drawn.copy(graph = alone)
         compose.onNodeWithText("Nothing related yet").assertIsDisplayed()

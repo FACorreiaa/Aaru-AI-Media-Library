@@ -125,7 +125,7 @@ class RelationsTest {
         with(ova.hit) {
             assertEquals(listOf("x", "x", "p", "2013-12-09"), listOf(title, ids.tmdb, posterUrl, releaseDate))
             assertEquals(MediaKind.Anime, kind)
-            assertEquals(item, libraryItemId)
+            assertEquals("$item", libraryItemId)
         }
         val bare = RelationNode("y", MediaRef(MediaType.book), 0, 0, mainChain = false, centre = false)
         assertEquals("" to ExternalIds(), bare.hit.run { title to ids })

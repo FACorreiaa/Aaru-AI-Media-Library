@@ -67,7 +67,8 @@ internal fun GraphCanvas(
     val across = rememberScrollState()
     val down = rememberScrollState()
     var zoom by rememberSaveable { mutableFloatStateOf(1f) }
-    val plan = remember(graph.order) { mutableStateOf<GraphPlan?>(null) }
+    // Each graph has its own: the places of the one before mean nothing in this one.
+    val plan = remember(graph) { mutableStateOf<GraphPlan?>(null) }
     OpensOnCentre(graph, plan, zoom, across, down)
     Box(
         modifier
