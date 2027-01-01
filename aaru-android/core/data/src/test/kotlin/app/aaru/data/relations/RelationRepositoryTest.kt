@@ -6,6 +6,7 @@ import app.aaru.api.generated.models.MediaRef
 import app.aaru.api.generated.models.MediaType
 import app.aaru.api.generated.models.Relation
 import app.aaru.api.generated.models.RelationOrder
+import app.aaru.api.generated.models.TreeBranchKind
 import app.aaru.data.CallResult
 import app.aaru.testing.ApiServerRule
 import java.util.UUID
@@ -39,6 +40,14 @@ class RelationRepositoryTest {
         runBlocking { relations.title(ID, RelationOrder.story) }
         assertEquals("GET /v1/titles/$ID/relations", asked())
         assertEquals("GET /v1/titles/$ID/relations?order=story", asked())
+    }
+
+    @Test
+    fun `a title's tree comes with the cast, without what has no page here`() {
+        server.answer(200, TREE)
+        val tree = done(runBlocking { relations.tree(ID) })
+        assertEquals(listOf(TreeBranchKind.leadActor), tree.branches.map { it.kind })
+        assertEquals("GET /v1/titles/$ID/tree?cast=true", asked())
     }
 
     @Test
@@ -78,6 +87,10 @@ class RelationRepositoryTest {
             {"key":"b","ref":{"type":"movie"},"rank":1,"lane":0,"mainChain":true,"centre":false},
             {"key":"c","ref":{"type":"podcast"},"rank":1,"lane":1,"mainChain":false,"centre":false}],
             "edges":[{"from":"a","to":"b","relation":"sequel"},{"from":"b","to":"c","relation":"adaptation"}]}"""
+        const val TREE = """{"partial":false,"root":{"key":"r","ref":{"type":"movie"},"pick":"root"},"branches":[
+            {"kind":"lead_actor","label":"Amy Adams","nodes":[{"key":"a","ref":{"type":"movie"},"pick":"next"}]},
+            {"kind":"series","nodes":[{"key":"b","ref":{"type":"podcast"},"pick":"series"}]},
+            {"kind":"composer","nodes":[{"key":"c","ref":{"type":"movie"},"pick":"next"}]}]}"""
         val JOB = """{"id":"$ID","source":"capture","state":"queued","rowsTotal":0,"rowsMatched":0,
             "stats":{"created":0,"updated":0,"skipped":0,"unmatched":0},
             "createdAt":"2027-01-01T12:00:00Z","updatedAt":"2027-01-01T12:00:00Z"}"""

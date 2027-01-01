@@ -4,6 +4,7 @@ import app.aaru.api.generated.DefaultApi
 import app.aaru.api.generated.models.MediaRef
 import app.aaru.api.generated.models.RelationGraph
 import app.aaru.api.generated.models.RelationOrder
+import app.aaru.api.generated.models.TitleTree
 import app.aaru.data.CallResult
 import app.aaru.data.call
 import app.aaru.rules.known
@@ -13,6 +14,9 @@ import javax.inject.Inject
 internal class RelationRepository @Inject constructor(private val api: DefaultApi) : Relations {
     override suspend fun title(id: UUID, order: RelationOrder): CallResult<RelationGraph> =
         call({ api.getTitleRelations(id, order.asked) }) { it.body()?.known() }
+
+    override suspend fun tree(id: UUID): CallResult<TitleTree> =
+        call({ api.getTitleTree(id, cast = true) }) { it.body()?.known() }
 
     override suspend fun list(id: UUID): CallResult<RelationGraph> = call({
         api.getListGraph(id)

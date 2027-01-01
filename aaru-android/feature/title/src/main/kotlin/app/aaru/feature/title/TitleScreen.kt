@@ -221,6 +221,7 @@ private fun LazyGridScope.catalog(room: TitleContent.Room, view: SeasonsView, on
     }
     room.places?.takeIf { it.hasAny }?.let { part("places") { PlacesPanel(it, on.ways.onOpenPage) } }
     room.related?.let { part("related") { RelatedPanel(it, on.ways.related) } }
+    room.tree?.let { part("tree") { TreePanel(it, on.ways.onTree) } }
     if (!room.isShow) return
     val seasons = room.seasons
     when {
