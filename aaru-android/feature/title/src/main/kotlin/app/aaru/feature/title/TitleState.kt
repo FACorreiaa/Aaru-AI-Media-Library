@@ -10,6 +10,7 @@ import app.aaru.api.generated.models.Season
 import app.aaru.api.generated.models.TitleDetail
 import app.aaru.api.generated.models.TitleTree
 import app.aaru.api.generated.models.TitleWatch
+import app.aaru.api.generated.models.World
 import app.aaru.data.CallResult
 import app.aaru.data.title.TitleWrite
 import app.aaru.rules.CaughtUp
@@ -45,6 +46,7 @@ internal sealed interface TitleContent {
      * @property showsFirst during a rewatch, the first watch's ticks are on screen.
      * @property related the titles one relation away, null while there is nothing to say of them.
      * @property tree where it leads, null when nowhere or not known.
+     * @property world the larger story it is part of, null when there is none or not yet.
      */
     data class Room(
         val entry: LibraryEntry,
@@ -58,7 +60,8 @@ internal sealed interface TitleContent {
         val showsFirst: Boolean = false,
         val places: TitleWatch? = null,
         val related: Related? = null,
-        val tree: TitleTree? = null
+        val tree: TitleTree? = null,
+        val world: World? = null
     ) : TitleContent {
         private val instant: Instant get() = now.toInstant()
         val isShow: Boolean get() = entry.title.type == MediaType.show

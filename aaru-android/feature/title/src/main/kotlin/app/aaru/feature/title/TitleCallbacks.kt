@@ -17,11 +17,12 @@ internal class TitleCallbacks(
     val again: AgainCallbacks = AgainCallbacks()
 )
 
-/** What leads to another page: [onOpenPage] in the browser, [related] and [onTree] in the app. */
+/** What leads to another page: [onOpenPage] in the browser, [related], [onTree] and [onWorld] in the app. */
 internal class WaysOn(
     val onOpenPage: (String) -> Unit = {},
     val related: RelatedCallbacks = RelatedCallbacks(),
-    val onTree: (TreeNode) -> Unit = {}
+    val onTree: (TreeNode) -> Unit = {},
+    val onWorld: () -> Unit = {}
 )
 
 internal class ItemCallbacks(

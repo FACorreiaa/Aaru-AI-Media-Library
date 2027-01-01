@@ -67,7 +67,7 @@ internal fun rememberRelated(title: UUID?, places: TitlePlaces): Pair<Related?, 
     val model = hiltViewModel<RelatedViewModel, RelatedViewModel.Factory>(key = "related $title") { it.create(title) }
     val state by model.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.refresh() }
-    return state.related() to RelatedCallbacks(places::open, { places.onGraph(title) }, model::refresh)
+    return state.related() to RelatedCallbacks(places::open, { places.story.onGraph(title) }, model::refresh)
 }
 
 /** Its page in the library, or the catalog's. */

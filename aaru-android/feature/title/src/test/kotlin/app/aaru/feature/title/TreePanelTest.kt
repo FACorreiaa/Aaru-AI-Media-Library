@@ -94,7 +94,7 @@ class TreePanelTest {
     fun `a title of the library opens its page there, and another the catalog's`() {
         val items = mutableListOf<UUID>()
         val hits = mutableListOf<CatalogHit>()
-        val places = TitlePlaces({}, onRemoved = {}, onOpen = { items += it }, onHit = { hits += it }, {}, {})
+        val places = TitlePlaces({}, {}, onOpen = { items += it }, onHit = { hits += it }, StoryPlaces({}, {}), {})
         duneTree.branches.first().nodes.forEach(places::open)
         assertEquals(listOf(dunePartTwoItem), items)
         assertEquals(listOf("Arrival", "Blade Runner 2049"), hits.map { it.title })

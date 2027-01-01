@@ -332,6 +332,10 @@ image of dots, not posters: the user's own count, safe to post. "Add the rest" o
 review, where everything is unticked or approved before a thing is added. A universe past the
 map's size says it is shown from its first title.
 
+**Worlds on Android (AND-057, 2027-01-01)** opens from the More tab. The map is a page, not a sheet, so a title opened
+from it comes back to it. The page scrolls down as one, and only the map scrolls sideways, so the map keeps its room at
+large text. Each lane is as high as its highest tile.
+
 **From here (GRAPH-005, 2026-11-11, web, iPhone, iPad, Mac).** Under Related, a small tree in the
 manner of a game's skill tree: this title on the left, ringed in the accent, a trunk down from it,
 and a labelled row branching off for the person who made it (the director, the creator, the

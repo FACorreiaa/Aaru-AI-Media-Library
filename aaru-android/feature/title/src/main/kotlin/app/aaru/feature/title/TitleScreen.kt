@@ -220,6 +220,7 @@ private fun LazyGridScope.catalog(room: TitleContent.Room, view: SeasonsView, on
         part("tracks") { TracklistPanel(room.title?.tracks, loading = room.title == null && room.failed == null) }
     }
     room.places?.takeIf { it.hasAny }?.let { part("places") { PlacesPanel(it, on.ways.onOpenPage) } }
+    room.world?.let { part("world") { WorldStrip(it, on.ways.onWorld) } }
     room.related?.let { part("related") { RelatedPanel(it, on.ways.related) } }
     room.tree?.let { part("tree") { TreePanel(it, on.ways.onTree) } }
     if (!room.isShow) return

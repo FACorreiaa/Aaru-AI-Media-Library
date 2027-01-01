@@ -62,7 +62,7 @@ public fun GraphRoute(of: GraphOf, places: TitlePlaces, modifier: Modifier = Mod
 }
 
 /** The server's own words when it gave any. */
-private fun problem(words: Resources, why: CallResult.Failure, otherwise: String) = Toast(
+internal fun problem(words: Resources, why: CallResult.Failure, otherwise: String) = Toast(
     when (why) {
         CallResult.Offline -> words.getString(Design.string.offline)
         is CallResult.Refused -> why.message ?: otherwise
