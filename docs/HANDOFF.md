@@ -15,7 +15,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 **Next:**
 
 - [ ] FLD-001, the tokens, draft #438. Web and Apple are done and checked. Android's code is changed, but its stored pictures are not recorded again: that waits for #431, #434, #435 and #436, which change the same pictures, so the picture check fails until then. CI stops there and skips Android Lint and the build; both passed on a laptop on 2027-01-01. Its small private tags (`AiringBadgeChip`, `CatalogCard`, `Poster`, `ListSteps`, `HitRow`, `Facts`) become one shared tag in the same step.
-- [ ] FLD-002 and FLD-003, the Apple and web shells: built. What was checked, and what was not, is in the pull request.
+- [ ] FLD-002 and FLD-003, the Apple and web shells: built, draft #440. What was checked, and what was not, is in the pull request.
 - [ ] FLD-004, the Android shell, only after #431, #434, #435 and #436 are merged: they edit the same files.
 - [ ] Then FLD-005, the Spoiler-Shield on the server.
 

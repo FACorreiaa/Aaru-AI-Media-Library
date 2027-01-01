@@ -1398,8 +1398,8 @@ account or a stranger that has not happened yet.
 | AND-042, AND-043 | Built, unverified | `aaru-android/widgets`, `core/data/widgets`, `WidgetUpdatesTest`, `MarkWorkerTest`, `WidgetRepositoryTest`, `WidgetScreenshotTest` | All five checked on Android 10 and 14 emulators, never on a phone. Left: a phone that sleeps through midnight and the hourly read, its own launcher, and a pass with TalkBack |
 | The rest from AND-040 | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
 | FLD-001 | In progress | #438 | Web and Apple done; Android pictures wait for its open stack |
-| FLD-002 | Built, unverified | `feat/four-tab-shell`: `AppTab`, `AppRouter.select`, `ExploreBar`, `LibraryViewMenu`, `AccountMenu`; `DestinationTests` | on a device: a group push, VoiceOver, the Mac by hand |
-| FLD-003 | Built, unverified | `feat/four-tab-shell`: `lib/shell/nav.ts`, `AppShell`, `SectionBar`, `BarMenu`, `/app/history`; `nav.test.ts` | beta web on a phone and a tablet |
+| FLD-002 | Built, unverified | #440: `AppTab`, `AppRouter.select`, `ExploreBar`, `LibraryViewMenu`, `AccountMenu`; `DestinationTests` | on a device: a group push, VoiceOver, the Mac by hand |
+| FLD-003 | Built, unverified | #440: `lib/shell/nav.ts`, `AppShell`, `SectionBar`, `BarMenu`, `/app/history`; `nav.test.ts` | beta web on a phone and a tablet |
 | FLD-004 | Open | none | |
 | FLD-005 | Open | none | |
 | FLD-006 | Open | none | |
