@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -117,9 +118,14 @@ private fun fileName(name: String?): String = when {
 
 @Composable
 internal fun ChatFileProblem.words(): String = when (this) {
-    ChatFileProblem.TooMany -> stringResource(R.string.assistant_files_full, ChatFilesState.MOST)
+    ChatFileProblem.TooMany ->
+        pluralStringResource(R.plurals.assistant_files_full, ChatFilesState.MOST, ChatFilesState.MOST)
+
     ChatFileProblem.PictureTooLong -> stringResource(R.string.assistant_picture_too_long)
+
     ChatFileProblem.PictureUnreadable -> stringResource(R.string.assistant_picture_unreadable)
+
     is ChatFileProblem.NotRead -> stringResource(R.string.assistant_file_unreadable, fileName(name.orEmpty()))
+
     is ChatFileProblem.Refused -> stringResource(R.string.assistant_file_refused, fileName(name), words(why))
 }
