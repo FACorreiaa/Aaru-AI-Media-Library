@@ -48,7 +48,7 @@ internal class EntityViewModel @AssistedInject constructor(
     private val asks = MutableStateFlow(0)
 
     /** While it is on screen: it is read, and again while something is live or still being fetched. */
-    suspend fun follow() = asks.collectLatest {
+    suspend fun follow(): Unit = asks.collectLatest {
         keepReading {
             held.update { it.copy(page = it.page.copy(loading = true)) }
             val answer = sports.page(whom)
