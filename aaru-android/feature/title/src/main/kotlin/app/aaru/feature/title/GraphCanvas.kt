@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -127,17 +128,17 @@ private fun GraphCard(
             node,
             startsHere,
             { onOpen(node) },
-            if (node.centre) {
-                Modifier
-                    .border(2.dp, colors.accent, MaterialTheme.shapes.medium)
-                    .semantics { stateDescription = here }
-            } else {
-                Modifier
-            }
+            if (node.centre) Modifier.semantics { stateDescription = here } else Modifier,
+            if (node.centre) Modifier.border(3.dp, colors.accent, MaterialTheme.shapes.medium) else Modifier
         )
         if (onCentre != null && !node.centre) {
             val says = stringResource(R.string.graph_centre_on, node.ref.title.orEmpty())
-            TextButton({ onCentre(node) }, Modifier.semantics { contentDescription = says }) {
+            TextButton(
+                { onCentre(node) },
+                Modifier.semantics { contentDescription = says },
+                // Its words begin where the card's do.
+                contentPadding = PaddingValues(end = AaruSpace.large)
+            ) {
                 Text(stringResource(R.string.graph_centre))
             }
         }
@@ -159,7 +160,7 @@ private fun Cards(
         content = { graph.nodes.forEach { node -> Box { card(node) } } },
         modifier = modifier.drawBehind {
             plan.value?.lines?.forEach { line ->
-                drawLine(line, if (line.relation.isStep) colors.accent else colors.lineStrong)
+                drawLine(line, if (line.relation.isStep) colors.accent else colors.muted)
                 words[line.relation]?.let { drawLabel(it, line, colors.paper) }
             }
         }

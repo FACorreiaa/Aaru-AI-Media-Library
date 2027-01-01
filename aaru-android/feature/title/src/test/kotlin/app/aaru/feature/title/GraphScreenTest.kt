@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
@@ -60,6 +61,9 @@ class GraphScreenTest {
 
     private fun card(title: String) = compose.onNode(hasText(title) and hasText("Film", substring = true))
 
+    /** A title's card. The bar has the centre's name too. */
+    private fun tile(title: String) = compose.onNode(hasText(title) and hasClickAction())
+
     @Test
     fun `a title opens, and the graph can be centred on any other`() {
         open(drawn)
@@ -89,13 +93,13 @@ class GraphScreenTest {
         val far = List(12) { node("Part $it", it) }
         val long = duneGraph.copy(nodes = far.map { it.copy(centre = it.key == "Part 9") }, edges = emptyList())
         open(drawn.copy(graph = long))
-        compose.onNodeWithText("Part 9").assertIsDisplayed()
-        compose.onNodeWithText("Part 0").assertIsNotDisplayed()
-        compose.onNodeWithText("Part 0").performScrollTo()
+        tile("Part 9").assertIsDisplayed()
+        tile("Part 0").assertIsNotDisplayed()
+        tile("Part 0").performScrollTo()
         shown = drawn.copy(graph = long.copy(startHere = "Part 1"))
-        compose.onNodeWithText("Part 0").assertIsDisplayed()
+        tile("Part 0").assertIsDisplayed()
         shown = drawn.copy(graph = long.copy(nodes = far.map { it.copy(centre = it.key == "Part 11") }))
-        compose.onNodeWithText("Part 11").assertIsDisplayed()
+        tile("Part 11").assertIsDisplayed()
     }
 
     @Test
@@ -103,15 +107,14 @@ class GraphScreenTest {
         open(drawn.copy(asked = list, graph = duneGraph.copy(nodes = duneGraph.nodes.take(1), edges = emptyList())))
         val rows = List(9) { node("Row $it", 0, lane = it).copy(centre = it == 8) }
         shown = drawn.copy(graph = duneGraph.copy(nodes = rows, edges = emptyList()))
-        compose.onNodeWithText("Row 8").assertIsDisplayed()
-        compose.onNodeWithText("Row 0").assertIsNotDisplayed()
+        tile("Row 8").assertIsDisplayed()
+        tile("Row 0").assertIsNotDisplayed()
     }
 
     @Test
     fun `two fingers make it larger`() {
         open(drawn)
-        fun width() = compose.onNodeWithText("Dune: Part One", useUnmergedTree = true)
-            .fetchSemanticsNode().boundsInRoot.width
+        fun width() = tile("Dune: Prophecy").fetchSemanticsNode().boundsInRoot.width
         val before = width()
         compose.onNodeWithText("Dune: Prophecy").performTouchInput {
             pinch(Offset(20f, 50f), Offset(0f, 50f), Offset(60f, 50f), Offset(80f, 50f))

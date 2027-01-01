@@ -28,9 +28,15 @@ import app.aaru.rules.year
 import app.aaru.shelf.CardName
 import app.aaru.shelf.R as Shelf
 
-/** A related title: its poster, its name, what tells it from others of that name, and where the user is with it. */
+/** A related title: its poster, its name, what tells it from others of that name, and where the user is with it. [poster] marks that. */
 @Composable
-internal fun RelatedCard(node: RelationNode, startsHere: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun RelatedCard(
+    node: RelationNode,
+    startsHere: Boolean,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+    poster: Modifier = Modifier
+) {
     val kind = node.kind ?: return
     Column(
         modifier
@@ -40,7 +46,7 @@ internal fun RelatedCard(node: RelationNode, startsHere: Boolean, onOpen: () -> 
         verticalArrangement = Arrangement.spacedBy(AaruSpace.xsmall)
     ) {
         Box {
-            Poster(node.posterUrl, kind, Modifier.fillMaxWidth())
+            Poster(node.posterUrl, kind, poster.fillMaxWidth())
             if (startsHere) {
                 Tag(
                     stringResource(R.string.related_start),
@@ -90,6 +96,6 @@ internal fun lineWords(relation: Relation): String? = when (relation) {
     Relation.other, Relation.unknown -> R.string.line_related
 }?.let { stringResource(it) }
 
-private val CARD = 112.dp
+private val CARD = 96.dp
 private const val LARGE_TEXT = 1.5f
 private const val LARGE_LINES = 4
