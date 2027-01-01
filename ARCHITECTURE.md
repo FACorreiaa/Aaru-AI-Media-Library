@@ -1439,13 +1439,14 @@ SvelteKit scaffold). Same screens as the Apple apps, in the same order they ship
 - App shell (DESIGN.md §18): one pathless layout route, `routes/_shell.tsx`, wraps every `/app`
   page (files `_shell.app.tsx` and `_shell.app_.*.tsx`; URLs unchanged). Its `beforeLoad` is the
   one sign-in check (`requireSession`, through the query cache, with `next`), and its component
-  is `components/shell/AppShell.tsx`: the shadcn-solid Sidebar from 1024px, the same sidebar as
-  a sheet below (loaded lazily, only on a narrow screen), the one Search dialog (⌘K) that pages
+  is `components/shell/AppShell.tsx`: the shadcn-solid Sidebar as a rail from 1024px and as
+  icons from 640px, a phone's top bar and tab bar below that, `SectionBar` above Library's and
+  Explore's own pages (which page shows what is `lib/shell/nav.ts`, pure and tested), the one Search dialog (⌘K) that pages
   lend their library to (`useSearchHost`), and the Toaster, which loads on the first `toast()`.
   Back links name the page you came from (`BackLink`).
 - Friends (SOC-001/002/003) is `/app/friends` (`_shell.app_.friends.index.tsx`: Lately, invites,
-  requests, friends, blocks) and `/app/friends/$handle` (a friend's profile), in the sidebar
-  between Lists and Groups. The invite letter `/i/$code` is public, outside the shell.
+  requests, friends, blocks) and `/app/friends/$handle` (a friend's profile), in
+  Explore beside Groups. The invite letter `/i/$code` is public, outside the shell.
 - Settings are eight child routes of `_shell.app_.settings.tsx` (`account`, `friends`,
   `notifications`, `import`, `connections`, `data`, `about`, `delete`) with a rail from 768px
   and a list below; the old slugs (`connected`, `imports`, `recaps`) and hashes redirect.

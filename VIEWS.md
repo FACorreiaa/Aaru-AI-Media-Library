@@ -47,7 +47,7 @@ Phases are the ones in `BACKLOG.md`: 0 Rails, 1 Basics, 2 Clients + widgets + im
 | Aaru Plus | none — the paywall sheet (Apple) and Settings → Account's Plus section (both). The agent never opens it | `GET /v1/me/entitlement`, `POST /v1/billing/apple/transactions` | 7 · BIL-003/004, pulled forward 2026-10-22 (DESIGN.md §1) |
 | Undo ribbon | `UndoRibbon` | action journal + undo endpoint | 1 · M4 |
 | History (Settings → Your data) | none — journaled actions newest first, by whom (you, an import, a connection), Undo; an applied import or request links here (UX-060) | `GET /v1/actions`, `POST /v1/actions/{id}/undo` | 2 · DESIGN.md §9, §18 (2026-10-21) |
-| Mac companion | sidebar + inspector over the same components; menu bar New List (⌘N), Search Titles (⌘F), Refresh (⌘R), Go ⌘1…⌘7, Settings scene panes (DESIGN.md §10) | same `/v1` | 2 · M7 |
+| Mac companion | sidebar + inspector over the same components; menu bar New List (⌘N), Search Titles (⌘F), Refresh (⌘R), Go ⌘1…⌘9, Settings scene panes (DESIGN.md §10) | same `/v1` | 2 · M7 |
 | Web (`aaru-client`) | same components as SolidJS views | same `/v1` | 2 · WEB-001 |
 | Widgets + Live Activity | widget renderings of `ContinueRow`, `CalendarRow`, `WeekGrid`, `NowPlayingCard`, Listening (MUS-001) (+ `StreakBar` in 5) | App Group snapshot; writes via App Intent → same `/v1` route as a tap. Android (AND-043): Glance widgets over what Home and the library keep, without `NowPlayingCard` (AND-086) | 2 · WID-* |
 | Now playing | `NowPlayingCard` | check-in (2), `POST /v1/scrobble/*` (3); Stremio `player` events fill `watch_events`; `GET /v1/me/now-playing` reads them back, top of the Field (SCR-008, 2026-10-21); with tracks (`playing_now`) and YouTube videos, up to three items (SCR-009, 2026-10-22) | 2–3 |
@@ -63,7 +63,7 @@ Phases are the ones in `BACKLOG.md`: 0 Rails, 1 Basics, 2 Clients + widgets + im
 | Share (sheet) | none — `ShareComposerSheet` in the apps; from a title, the catalog preview, a sports event sheet and a concert row: an optional note ("Only your friends see this note", 140 characters), Create link, then Share and Copy link | `POST /v1/shares` | SHR-002 (2026-10-28) |
 | Shared roadmap page | none — web `/r/{code}`, `SharePreviewView` in the apps: a list's name and numbered steps with posters, notes, Optional and side-by-side marks, "From {Name}" for the owner's friends, one action "Track this in Aaru" (the import review; through sign-in and back, `?add=1`), Report this list (anyone, signed in or not), What is Aaru? | `GET /v1/shares/{code}` (public), `POST /v1/shares/{code}/plan`, `POST /v1/shares/{code}/report` (public) | SHR-003 (2026-12-29; built, unverified on a device) |
 | Share a list (sheet) | none — on a list with steps only: what the link shows, Create link, Share, Copy link, Update link when the list changed, Stop sharing, how many titles are left out | `GET`/`PUT`/`DELETE /v1/lists/{id}/share` | SHR-003 (2026-12-29; built, unverified on a device) |
-| Friends (`/app/friends` on the web; a sidebar destination on iPad and Mac, pushed from Groups' toolbar and Friends & privacy on iPhone) | none — opens on Board; `Board \| Lately`. On Apple it gains Board and the post screen (BOARD-003). Lately: friends' last two weeks, Invite, requests, friends, blocks | `GET /v1/activity`, `/v1/social/*` | 4 · SOC-003 minimal (owner 2026-10-21) |
+| Friends (`/app/friends` on the web; in Explore beside Groups on every client but Android, DESIGN.md §18) | none — opens on Board; `Board \| Lately`. On Apple it gains Board and the post screen (BOARD-003). Lately: friends' last two weeks, Invite, requests, friends, blocks | `GET /v1/activity`, `/v1/social/*` | 4 · SOC-003 minimal (owner 2026-10-21) |
 | Board (the default view of Friends) | `PostComposer`, `PostCard` — Recent / Top this week, "Show older", owl empty states | `GET /v1/board`, `POST /v1/board/posts`, `PUT`/`DELETE …/upvote` | BOARD-002 (2026-10-23) |
 | Post page (`/app/friends/posts/$postId`) | `PostCard` (standalone, with upvoter names), `CommentThread` — one level of replies, Reply, Edit / Delete / Report; Report and Block on someone else's post or comment | `GET`/`PATCH`/`DELETE /v1/board/posts/{id}`, `…/comments[/{cid}]` | BOARD-002 (2026-10-23) |
 | From friends (on a title page) | `PostCard` ×5, "Write about this" opens Friends with `?title=` | `GET /v1/titles/{id}/posts` | BOARD-002 (2026-10-23) |
@@ -328,6 +328,9 @@ allowed to emit it. That is what keeps a failed model call from producing a dead
 
 ## Open
 
+- ~~**Four tabs.**~~ Closed 2027-01-01 by the owner: DESIGN.md §18. Tonight · Library · Calendar ·
+  Explore on every client, the rest inside them or the account menu. Supersedes the next entry's
+  sidebar and tab bar.
 - ~~**Navigation and Settings.**~~ Closed 2026-10-21 by the owner: DESIGN.md §18. Sidebar
   Home · Discover · Library · Calendar · Lists · Groups, then Insights and Settings; the iPhone
   tab bar keeps five (Lists moves into Library there); Settings in eight pages.

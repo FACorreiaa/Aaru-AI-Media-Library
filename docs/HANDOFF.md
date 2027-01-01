@@ -6,17 +6,23 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## The Tonight refocus
 
-*Written 2027-01-01 on `docs/tonight-refocus`, from `main` = `4d4358f3`.*
+*Updated 2027-01-01 on `feat/four-tab-shell`, which is stacked on `feat/tokens-v2`.*
 
 **Goal:** four tabs (Tonight, Library, Calendar, Explore), a Spoiler-Shield, one evening slate, a match diary, and Groups in the same style. Nothing live is removed. The design is `docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`; the items are `FLD-001` to `FLD-022` in `BACKLOG.md`.
 
-**Where it stopped:** the documents only. No code yet.
+**Where it is:** the documents are merged (#437). The tokens are draft #438. The Apple and web shells are on this branch. Merge #438 first, then this one.
 
 **Next:**
 
-- [ ] FLD-001, the tokens, on `feat/tokens-v2` (stacked on `docs/tonight-refocus`), draft #438. Web and Apple are done and checked. Android's code is changed, but its stored pictures are not recorded again: that waits for #431, #434, #435 and #436, which change the same pictures, so the picture check fails until then, and CI skips Android Lint and the build behind it. Its small private tags (`AiringBadgeChip`, `CatalogCard`, `Poster`, `ListSteps`, `HitRow`, `Facts`) become one shared tag in the same step.
-- [ ] FLD-002 and FLD-003, the Apple and web shells.
+- [ ] FLD-001, the tokens, draft #438. Web and Apple are done and checked. Android's code is changed, but its stored pictures are not recorded again: that waits for #431, #434, #435 and #436, which change the same pictures, so the picture check fails until then. CI stops there and skips Android Lint and the build; both passed on a laptop on 2027-01-01. Its small private tags (`AiringBadgeChip`, `CatalogCard`, `Poster`, `ListSteps`, `HitRow`, `Facts`) become one shared tag in the same step.
+- [ ] FLD-002 and FLD-003, the Apple and web shells: built. What was checked, and what was not, is in the pull request.
 - [ ] FLD-004, the Android shell, only after #431, #434, #435 and #436 are merged: they edit the same files.
+- [ ] Then FLD-005, the Spoiler-Shield on the server.
+
+**Good to know:**
+
+- Tonight still shows the old Home under its new name until FLD-011, and Explore's For You and Coming wait for FLD-013.
+- On the web, a route's `loader` ships in the entry chunk, which every page loads. Import it from a file with no UI in it (`lib/history/load.ts` is why).
 
 **Blocked on the owner:** the end of the brief (it stops in the paywall part), and six of its eight mockup sheets: Design System, iOS onboarding, two for Android, two for the web. Each is asked for when its phase starts.
 
