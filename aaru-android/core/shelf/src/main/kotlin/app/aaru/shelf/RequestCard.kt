@@ -23,12 +23,7 @@ import app.aaru.design.card
 
 /** One agent's request, or a plan of Aaru's own: who asks, what would change, and the two answers, or what came of it. */
 @Composable
-public fun RequestCard(
-    plan: AgentPlan,
-    answering: Boolean,
-    onAnswer: (Boolean) -> Unit,
-    onHistory: () -> Unit
-): Unit =
+public fun RequestCard(plan: AgentPlan, answering: Boolean, onAnswer: (Boolean) -> Unit, onHistory: () -> Unit): Unit =
     Column(
         Modifier
             .fillMaxWidth()
