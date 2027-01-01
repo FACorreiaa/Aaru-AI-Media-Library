@@ -14,6 +14,9 @@ import app.aaru.api.ChatReply
 import app.aaru.api.ChatReply.State
 import app.aaru.api.generated.models.ChatComponentsFrame
 import app.aaru.data.assistant.AssistantState
+import app.aaru.data.voice.VoiceProblem
+import app.aaru.data.voice.VoiceState
+import app.aaru.data.voice.VoiceState.Phase
 import app.aaru.design.AaruTheme
 import app.aaru.design.AskAaruButton
 import app.aaru.design.LocalAskAaru
@@ -58,7 +61,9 @@ class AssistantScreenshotTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/assistant-$name.png")
     }
 
-    private fun card(name: String, state: CardState) = capture(name) { AssistantCard(state, CardCallbacks()) }
+    private fun card(name: String, state: CardState) = capture(name) {
+        AssistantCard(state, CardCallbacks(), level = { 0.6f })
+    }
 
     @Test
     @Config(qualifiers = PHONE)
@@ -114,6 +119,26 @@ class AssistantScreenshotTest {
     fun `the owl in a top bar`() = capture("owl-light") {
         CompositionLocalProvider(LocalAskAaru provides {}) { Row { AskAaruButton("home") } }
     }
+
+    private fun talking(phase: Phase = Phase.Idle, problem: VoiceProblem? = null, isMuted: Boolean = false) =
+        CardState(talk.copy(turns = talk.turns.take(1)), voice = CardVoice(true, VoiceState(phase, problem), isMuted))
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `a card that can listen`() = card("voice-light", talking(isMuted = true))
+
+    @Test
+    @Config(qualifiers = PHONE_DARK)
+    fun `listening, dark`() = card("listening-dark", talking(Phase.Listening))
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `reading what was said`() = card("reading-light", talking(Phase.Reading))
+
+    @Test
+    @Config(qualifiers = SMALL_DARK, fontScale = 2f)
+    fun `a denied microphone on a small phone with text at 200 percent`() =
+        card("microphone-denied-small-dark-large-text", talking(problem = VoiceProblem.NotAllowed))
 
     private val roadmap = ChatComponentsFrame(roadmap = secretWars, importId = action)
 

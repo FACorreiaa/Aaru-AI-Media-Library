@@ -48,12 +48,14 @@ internal class AssistantKeeper @Inject constructor(
         val before = synchronized(lock) { account }
         val status = call({ api.getChatStatus() }) { it.body() }
         synchronized(lock) {
-            if (status is CallResult.Done && before == account) held.update { it.copy(isOn = status.value.assistant) }
+            if (status is CallResult.Done && before == account) {
+                held.update { it.copy(isOn = status.value.assistant, hasVoice = status.value.voice) }
+            }
         }
     }
 
     override fun open() {
-        if (!thread.reopen() && !held.value.isAnswering) held.update { AssistantState(it.isOn) }
+        if (!thread.reopen() && !held.value.isAnswering) held.update { it.emptied() }
     }
 
     override fun ask(question: String, hint: ChatHint?): Boolean = synchronized(lock) {
@@ -101,7 +103,7 @@ internal class AssistantKeeper @Inject constructor(
     override fun startOver() {
         close()
         thread.reset()
-        held.update { AssistantState(it.isOn) }
+        held.update { it.emptied() }
     }
 
     /** Its own job, as is an undo: what came of it must show also when the card is gone meanwhile. */

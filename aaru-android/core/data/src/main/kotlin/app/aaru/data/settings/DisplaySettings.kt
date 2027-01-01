@@ -30,6 +30,11 @@ public interface DisplaySettings {
 
     /** Changes come one at a time, each to what the one before it left. */
     public suspend fun setCalendar(change: (CalendarLook) -> CalendarLook)
+
+    /** Whether Aaru's answers to spoken questions stay silent. */
+    public val isMuted: Flow<Boolean>
+
+    public suspend fun setMuted(muted: Boolean)
 }
 
 internal class StoredDisplaySettings(private val store: DataStore<Preferences>) : DisplaySettings {
@@ -59,6 +64,12 @@ internal class StoredDisplaySettings(private val store: DataStore<Preferences>) 
         }
     }
 
+    override val isMuted: Flow<Boolean> = stored.map { it[MUTED] ?: false }.distinctUntilChanged()
+
+    override suspend fun setMuted(muted: Boolean) {
+        attempt { store.edit { it[MUTED] = muted } }
+    }
+
     /** What another version of the app stored, and this one does not know, is not chosen. */
     private fun Preferences.look(): CalendarLook = CalendarLook(
         view = named(VIEW, CalendarLook().view),
@@ -85,5 +96,6 @@ internal class StoredDisplaySettings(private val store: DataStore<Preferences>) 
         val HIDES_WATCHED = booleanPreferencesKey("calendar.hides_watched")
         val EPISODES = stringPreferencesKey("calendar.episodes")
         val KIND = stringPreferencesKey("calendar.kind")
+        val MUTED = booleanPreferencesKey("assistant.muted")
     }
 }

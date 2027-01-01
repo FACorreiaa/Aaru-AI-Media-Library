@@ -274,7 +274,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 | ☐ | The reply arrives as it is written, with a status line, and keeps its place while scrolling | `AssistantModel`, `ChatThread` | AND-060, AND-061 | built (`ChatThreadRacesTest`, `AssistantCardTest`), unproven |
 | ☐ | A chat goes on for 15 minutes, then a new one starts; a busy or lost chat recovers by itself | `ChatThread` | AND-060 | built (`ChatThreadTest`, `AssistantKeeperTest`), unproven |
 | ☐ | A reply shows titles, plans, roadmaps and its sources, and what it changed with Undo | `AssistantTurnView`, `RoadmapCardView` | AND-062 | built (`TurnPartsTest`), unproven |
-| ☐ | A spoken question stops by itself after a silence, 60 s at most, and its recording is deleted; replies are read aloud on the device, and mute is remembered | `VoiceRecorder`, `ReplySpeaker` | AND-063 | not built (rule ported: `AssistantVoiceTest`) |
+| ☑ | A spoken question stops by itself after a silence, 60 s at most, and its recording is deleted; replies are read aloud on the device, and mute is remembered | `VoiceRecorder`, `ReplySpeaker` | AND-063 | `VoiceKeeperTest`: `a question is heard until the quiet, sent, asked, and its answer read aloud`, `someone who talks on is sent after a minute`, `the recording is deleted before its words come back`; `DeviceVoiceTest`: `a recording is gone once it is stopped, discarded, or left by a crash`, `nothing is read when every voice needs the network`; `DisplaySettingsTest`: `answers are read aloud until muted, and the phone remembers`. Not tried with a real microphone |
 | ☐ | Up to five files or photos; a long paste becomes a file | `AssistantFiles` | AND-064 | not built |
 | ☐ | Past chats can be opened, continued and deleted | `ChatHistoryViews` | AND-065 | not built |
 

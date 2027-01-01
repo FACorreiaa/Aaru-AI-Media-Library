@@ -1,5 +1,11 @@
 package app.aaru.feature.assistant
 
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
@@ -12,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aaru.api.generated.models.CatalogHit
@@ -37,9 +44,17 @@ internal fun AssistantSheet(
     val state by model.state.collectAsStateWithLifecycle()
     val toasts = remember { SnackbarHostState() }
     val browser = LocalUriHandler.current
+    val context = LocalContext.current
     var opened by rememberSaveable { mutableStateOf(false) }
+    val level = model.talking.level.collectAsStateWithLifecycle()
+    // It answers at once when the user has decided before; what they said is asked again where it matters.
+    val mayListen = rememberLauncherForActivityResult(RequestPermission()) { model.talking.listen(from) }
+    val talk = { if (model.talking.canStart) mayListen.launch(Manifest.permission.RECORD_AUDIO) }
     LaunchedEffect(model) {
-        if (!opened) model.open()
+        if (!opened) {
+            model.open()
+            if (from.aloud) talk()
+        }
         opened = true
     }
     val close = {
@@ -63,12 +78,20 @@ internal fun AssistantSheet(
                 parts = partCallbacks(model, places, onList, close) { page ->
                     // A phone with no browser has nowhere to open it.
                     runCatching { browser.openUri(page) }
+                },
+                voice = VoiceCallbacks(talk, model.talking::done, model.talking::mute) {
+                    runCatching { context.startActivity(appSettings(context.packageName)) }
                 }
             ),
-            toasts = toasts
+            toasts = toasts,
+            level = { level.value },
+            opensTalking = from.aloud && state.voice.isOn
         )
     }
 }
+
+private fun appSettings(app: String) =
+    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app, null))
 
 /** A page of the app opens once the card is closed; the lists and the browser open over it. */
 private fun partCallbacks(

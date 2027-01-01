@@ -18,6 +18,7 @@ import app.aaru.rules.DaySpan
 import app.aaru.rules.NowItem
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -48,6 +49,10 @@ internal class FakeSettings(look: CalendarLook = CalendarLook()) : DisplaySettin
     override fun showsRows(on: RowsSetting) = error("not from the calendar")
 
     override suspend fun setShowsRows(on: RowsSetting, rows: Boolean) = error("not from the calendar")
+
+    override val isMuted: Flow<Boolean> get() = error("not from the calendar")
+
+    override suspend fun setMuted(muted: Boolean) = error("not from the calendar")
 }
 
 internal class FakeLibrary : Library {

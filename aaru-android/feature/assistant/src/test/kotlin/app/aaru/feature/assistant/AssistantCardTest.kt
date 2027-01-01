@@ -21,7 +21,11 @@ import androidx.compose.ui.unit.dp
 import app.aaru.api.ChatProblem
 import app.aaru.api.ChatReply
 import app.aaru.api.ChatReply.State
+import app.aaru.data.CallResult
 import app.aaru.data.assistant.AssistantState
+import app.aaru.data.voice.VoiceProblem
+import app.aaru.data.voice.VoiceState
+import app.aaru.data.voice.VoiceState.Phase
 import app.aaru.design.AaruTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -42,7 +46,8 @@ class AssistantCardTest {
         onSend = { did.add("send $it") },
         onNewChat = { did += "new" },
         onClose = { did += "close" },
-        sharing = SharingCallbacks({ did += "allow" }, { did += "not now" }, { did += "review" })
+        sharing = SharingCallbacks({ did += "allow" }, { did += "not now" }, { did += "review" }),
+        voice = VoiceCallbacks({ did += "talk" }, { did += "done" }, { did += "mute $it" }, { did += "settings" })
     )
 
     private fun show(modifier: Modifier = Modifier) =
@@ -145,5 +150,79 @@ class AssistantCardTest {
             ChatReply(status = "On the next one")
         )
         compose.onNodeWithText("On the next one").assertIsDisplayed()
+    }
+
+    private fun talks(phase: Phase = Phase.Idle, problem: VoiceProblem? = null) {
+        state = state.copy(voice = CardVoice(isOn = true, state = VoiceState(phase, problem)))
+    }
+
+    private val microphone get() = compose.onNodeWithContentDescription("Talk to Aaru")
+
+    @Test
+    fun `there is no microphone and no mute where there is no voice`() {
+        show()
+        microphone.assertDoesNotExist()
+        compose.onNodeWithContentDescription("Stop reading replies aloud").assertDoesNotExist()
+    }
+
+    @Test
+    fun `talking takes the field's place, and the words typed before are still there after`() {
+        talks()
+        show()
+        field.performTextInput("half a")
+        microphone.performClick()
+        talks(Phase.Listening)
+        compose.onNodeWithText("Listening…").assertIsDisplayed()
+        field.assertDoesNotExist()
+        send.assertDoesNotExist()
+        compose.onNodeWithContentDescription("Stop and send").performClick()
+        talks(Phase.Reading)
+        compose.onNodeWithText("Reading what you said…").assertIsDisplayed()
+        microphone.assertDoesNotExist()
+        talks()
+        compose.onNodeWithText("half a").assertIsDisplayed()
+        assertEquals(listOf("talk", "done"), did)
+    }
+
+    @Test
+    fun `the microphone waits while an answer comes`() {
+        talks()
+        shows(ChatReply("It"))
+        show()
+        microphone.assertIsNotEnabled()
+        shows(ChatReply("It is", state = State.Answered))
+        microphone.assertIsEnabled()
+    }
+
+    @Test
+    fun `each problem says what to do, and a denied microphone leads to Settings`() {
+        talks(problem = VoiceProblem.NotHeard)
+        show()
+        compose.onNodeWithText("I didn't catch that. Try again, or type.").assertIsDisplayed()
+        compose.onNodeWithText("Open Settings").assertDoesNotExist()
+        val words = mapOf(
+            VoiceProblem.TooLong to "That was too long. Try a shorter question.",
+            VoiceProblem.TooMany to "Too many spoken questions for now. You can still type.",
+            VoiceProblem.Off to "Voice is off right now. You can still type.",
+            VoiceProblem.NoMicrophone to "The mic could not start. You can still type.",
+            VoiceProblem.Failed(CallResult.Refused("Allow it first.")) to "Allow it first.",
+            VoiceProblem.NotAllowed to "Aaru can't use the microphone. Turn it on in Settings."
+        )
+        for ((problem, said) in words) {
+            talks(problem = problem)
+            compose.onNodeWithText(said).assertIsDisplayed()
+        }
+        compose.onNodeWithText("Open Settings").performClick()
+        assertEquals(listOf("settings"), did)
+    }
+
+    @Test
+    fun `mute says what a tap does`() {
+        talks()
+        show()
+        compose.onNodeWithContentDescription("Stop reading replies aloud").performClick()
+        state = state.copy(voice = state.voice.copy(isMuted = true))
+        compose.onNodeWithContentDescription("Read replies aloud").performClick()
+        assertEquals(listOf("mute true", "mute false"), did)
     }
 }

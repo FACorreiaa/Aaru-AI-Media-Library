@@ -26,14 +26,18 @@ public data class Asked(
 
 /**
  * [isOn]: the server has the assistant; false until it has said so. [turns] are the chat's, oldest first.
- * [undone]: the actions of theirs that were taken back.
+ * [undone]: the actions of theirs that were taken back. [hasVoice]: the server also takes a spoken question.
  */
 public data class AssistantState(
     val isOn: Boolean = false,
     val turns: List<Asked> = emptyList(),
-    val undone: Set<UUID> = emptySet()
+    val undone: Set<UUID> = emptySet(),
+    val hasVoice: Boolean = false
 ) {
     public val isAnswering: Boolean get() = turns.lastOrNull()?.reply?.state == ChatReply.State.Working
+
+    /** The same assistant with an empty card. */
+    internal fun emptied() = copy(turns = emptyList(), undone = emptySet())
 }
 
 /**
