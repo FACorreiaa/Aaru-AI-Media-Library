@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskAaruButton
 import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
 import app.aaru.design.FilterField
@@ -125,6 +126,7 @@ private fun rememberListView(): ListView {
 @Composable
 private fun ListBar(list: OpenList?, view: ListView, words: TextFieldState, on: ListCallbacks) =
     ListsBar(list?.name ?: stringResource(R.string.list_untitled), on.onBack) {
+        AskAaruButton("lists")
         if (list != null && view.canEdit(list)) {
             val edits = view.edits(list)
             TextButton({

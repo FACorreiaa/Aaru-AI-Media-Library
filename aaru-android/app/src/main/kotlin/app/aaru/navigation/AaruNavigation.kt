@@ -21,6 +21,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.aaru.design.ToastHost
+import app.aaru.feature.assistant.AssistantHost
+import app.aaru.feature.assistant.AssistantPlaces
 import app.aaru.feature.search.SearchRoute
 import app.aaru.rules.AppLink
 
@@ -39,15 +41,17 @@ fun AaruNavigation(links: LinkInbox, modifier: Modifier = Modifier) {
         links.done()
     }
     Box(modifier) {
-        NavDisplay(
-            entries = rememberEntries(stack) {
-                entryProvider {
-                    entry<Tabs> { AaruShell(onSearch = { stack.open(it) }) }
-                    fromSearch(stack, onRemoved, Modifier.safeDrawingPadding())
-                }
-            },
-            onBack = { stack.close() }
-        )
+        AssistantHost(remember(stack) { assistantPlaces(stack) }) {
+            NavDisplay(
+                entries = rememberEntries(stack) {
+                    entryProvider {
+                        entry<Tabs> { AaruShell(onSearch = { stack.open(it) }) }
+                        fromSearch(stack, onRemoved, Modifier.safeDrawingPadding())
+                    }
+                },
+                onBack = { stack.close() }
+            )
+        }
         ToastHost(
             said,
             Modifier
@@ -56,6 +60,14 @@ fun AaruNavigation(links: LinkInbox, modifier: Modifier = Modifier) {
         )
     }
 }
+
+/** Over everything, as Search's pages are, so Back leads to where the card was opened. */
+internal fun assistantPlaces(stack: NavBackStack<NavKey>) = AssistantPlaces(
+    onOpen = { stack.open(TitlePage(it.toString())) },
+    onHit = { stack.open(CatalogTitle(it)) },
+    onImport = { stack.openImport(it) },
+    onHistory = { stack.open(History) }
+)
 
 /**
  * Search, and every page a title found in it leads to: its graph, the import a chain is reviewed in, and the list

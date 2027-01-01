@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskAaruButton
 import app.aaru.design.R as Design
 import app.aaru.rules.CalendarView
 
@@ -39,6 +40,7 @@ internal fun CalendarBar(state: CalendarState, isWide: Boolean, onMove: (Move) -
             )
         },
         actions = {
+            AskAaruButton("calendar")
             val look = state.look ?: return@TopAppBar
             when (look.view) {
                 CalendarView.Week -> WeekSteps(state, isWide, onMove)

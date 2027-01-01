@@ -50,6 +50,7 @@ import app.aaru.api.generated.models.ListSummary
 import app.aaru.data.CallResult
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskAaruButton
 import app.aaru.design.LoadFailed
 import app.aaru.design.Muted
 import app.aaru.design.Owl
@@ -154,6 +155,7 @@ private fun HomeBar(onSearch: () -> Unit) {
             }
         },
         actions = {
+            AskAaruButton("home")
             IconButton(onSearch) {
                 Icon(painterResource(Design.drawable.ic_search), stringResource(R.string.home_search))
             }

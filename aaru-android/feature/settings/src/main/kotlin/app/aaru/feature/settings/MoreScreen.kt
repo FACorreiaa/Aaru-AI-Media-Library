@@ -36,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskAaruButton
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
 import app.aaru.design.icon
@@ -67,6 +68,7 @@ internal fun MoreScreen(places: MorePlaces, modifier: Modifier = Modifier, hasSp
                         fontWeight = FontWeight.SemiBold
                     )
                 },
+                actions = { AskAaruButton("more") },
                 windowInsets = WindowInsets.statusBars
             )
         },

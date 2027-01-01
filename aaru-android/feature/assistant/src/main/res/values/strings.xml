@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_name">Aaru</string>
+    <string name="assistant_new_chat">New chat</string>
+    <string name="assistant_close">Close</string>
+    <string name="assistant_empty">Ask about your library, what\'s airing, or anything you\'re tracking.</string>
+    <string name="assistant_thinking">Aaru is thinking…</string>
+    <string name="assistant_send">Send</string>
+    <string name="assistant_too_long">That\'s too long for Aaru. Try something shorter.</string>
+    <string name="assistant_cut_off">That answer was cut off. Ask again.</string>
+    <string name="assistant_busy">Aaru is still finishing the last answer. Try again in a moment.</string>
+    <string name="assistant_files_gone">Those files are no longer here. Attach them again.</string>
+    <string name="assistant_sharing_off">AI data sharing is off, so Aaru can\'t answer.</string>
+    <string name="assistant_sharing_review">Review</string>
+    <string name="assistant_sources">Sources</string>
+    <string name="assistant_open_page">Open in the browser</string>
+    <string name="assistant_review_import">Review the import</string>
+    <string name="assistant_changed">Aaru changed your library</string>
+
+    <!-- A list Aaru planned -->
+    <string name="roadmap_note">%1$s · nothing is added until you review</string>
+    <string name="roadmap_review">Review and save</string>
+    <string name="roadmap_review_gone">The review for this list was deleted.</string>
+    <string name="roadmap_step">%1$d. %2$s</string>
+    <string name="roadmap_optional">Optional</string>
+    <string name="roadmap_side_by_side">Side by side</string>
+    <plurals name="roadmap_titles">
+        <item quantity="one">%1$d title</item>
+        <item quantity="other">%1$d titles</item>
+    </plurals>
+    <plurals name="roadmap_stages">
+        <item quantity="one">%1$s in %2$d step</item>
+        <item quantity="other">%1$s in %2$d steps</item>
+    </plurals>
+</resources>
