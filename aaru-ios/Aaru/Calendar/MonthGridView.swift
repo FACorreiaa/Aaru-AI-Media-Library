@@ -1,7 +1,8 @@
 import AaruAPI
 import SwiftUI
 
-/// "September  October  November": the month in the middle, its neighbours a tap away (Stremio).
+/// "September  October  November": the month in the middle, its neighbours a tap away (Stremio), and
+/// Today while another month shows. ⌘← and ⌘→ step; plain arrows stay with the grid and lists.
 struct MonthSwitcher: View {
     let model: MonthModel
 
@@ -13,6 +14,11 @@ struct MonthSwitcher: View {
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
             neighbour(1)
+            // No room for a disabled button beside three months on a phone.
+            if !model.showsToday {
+                Button("Today") { Task { await model.goToToday() } }
+                    .keyboardShortcut("t", modifiers: .command)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
@@ -26,6 +32,8 @@ struct MonthSwitcher: View {
         .font(.aaruDisplay(.body))
         .foregroundStyle(Color(.muted))
         .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .keyboardShortcut(offset < 0 ? .leftArrow : .rightArrow, modifiers: .command)
         .accessibilityLabel(
             offset < 0 ? "Previous month, \(model.title(offset: offset))"
                 : "Next month, \(model.title(offset: offset))"

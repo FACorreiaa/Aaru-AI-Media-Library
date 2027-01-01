@@ -30,12 +30,28 @@ struct GroupsHome: View {
             GroupsListOverlay(groups: groups, onCreate: onCreate)
         }
         .navigationTitle("Groups")
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button("New group", systemImage: "plus", action: onCreate).disabled(groups.needsHandle)
-            }
+        #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+        #endif
+            .tabBarRow { GroupsBar(groups: groups, onCreate: onCreate) }
+            .refreshable { await groups.load() }
+    }
+}
+
+/// Explore's row on Groups: the switch to Friends and the Board, and a new group.
+struct GroupsBar: View {
+    let groups: GroupsModel
+    let onCreate: () -> Void
+
+    var body: some View {
+        ExploreBar {
+            SocialPicker()
+            Button(action: onCreate) { BarIcon(symbol: "plus") }
+                .buttonStyle(.plain)
+                .disabled(groups.needsHandle)
+                .accessibilityLabel("New group")
+                .help("New group")
         }
-        .refreshable { await groups.load() }
     }
 }
 
@@ -171,18 +187,27 @@ struct UnreadBadge: View {
 /// A channel on a list: its kind's mark and name, bold when unread.
 struct ChannelRow: View {
     let channel: GroupChannel
+    /// Increased on the blue of the open channel's row, where muted text cannot be read.
+    @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
         HStack(spacing: 8) {
             ChannelKindMark(channel: channel)
             Text(channel.name)
                 .fontWeight(channel.unread > 0 ? .semibold : .regular)
-                .foregroundStyle(channel.unread > 0 ? Color.primary : Color(.muted))
+                .foregroundStyle(nameColor)
                 .lineLimit(1)
             Spacer(minLength: 8)
             UnreadBadge(unread: 0, mentions: channel.mentions)
         }
         .accessibilityLabel(channel.kind == .text ? "#\(channel.name)" : "\(channel.kind.label): \(channel.name)")
+    }
+
+    private var nameColor: Color {
+        if prominence == .increased {
+            return Color(.onAccent)
+        }
+        return channel.unread > 0 ? .primary : Color(.muted)
     }
 }
 

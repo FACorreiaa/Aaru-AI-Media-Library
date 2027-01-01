@@ -15,9 +15,9 @@ struct HomeScreen: View {
     let lists: ListsModel
     /// The user's imports, for the newest one's note. Nil in previews.
     var imports: ImportsModel?
-    /// Switches the app to another destination (Calendar, Discover).
+    /// Switches the app to another destination (Calendar, Explore).
     var onSelectTab: (AppTab) -> Void
-    /// Switches to Library, filtered: to one status (the count chips) or one kind (the profile).
+    /// Switches to Library, filtered: to one status (the count chips).
     var onShowLibrary: (LibraryFilter) -> Void
 
     @State var model: HomeModel
@@ -69,25 +69,12 @@ struct HomeScreen: View {
     var body: some View {
         NavigationStack(path: $path) {
             content
-                .navigationTitle("Home")
+                .navigationTitle("Tonight")
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
-                // The profile (GAM-006b) leads; the top trailing spot is the account button's (§18).
-                .profileEntry(api: api, library: library, lists: lists) { onShowLibrary(LibraryFilter(kind: $0)) }
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button("Search", systemImage: "magnifyingglass") { router.showsSearch = true }
-                    }
-                    #if os(macOS)
-                        ToolbarItem {
-                            Button("Refresh", systemImage: "arrow.clockwise") { Task { await reload() } }
-                                .disabled(model.isLoading)
-                        }
-                    #endif
-                }
-                .assistantButton()
                 .accountButton()
+                .assistantButton()
                 // Each appearance: the first load, or a refetch if the library changed while away.
                 .task {
                     await model.loadIfNeeded()
@@ -181,9 +168,9 @@ struct HomeScreen: View {
                     localized: "What you are watching, reading and listening to, and what airs next, lands here."
                 )
             ) {
-                Button("Search") { router.showsSearch = true }
+                Button("Search") { router.openSearch() }
                     .buttonStyle(.borderedProminent)
-                Button("Browse Discover") { onSelectTab(.discover) }
+                Button("Browse Explore") { onSelectTab(.discover) }
                     .buttonStyle(.bordered)
                 if model.isBlank {
                     Button(HomeEmptyCopy.importAction) { router.openSettings(.imports) }

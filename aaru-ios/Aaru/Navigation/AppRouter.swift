@@ -3,98 +3,6 @@ import Foundation
 import Observation
 import SwiftUI
 
-/// The app's destinations (DESIGN.md §18), in sidebar order. iPhone's tab bar shows the first
-/// four and More, Aaru's own list (`MoreScreen`) of Groups, Books, Manga, Music and Sports, each
-/// pushed on More's one stack (NAV-005). Lists, Friends, Insights and Settings have no tab there
-/// and are reached from Library (Lists, Insights), Groups and Friends & privacy (Friends), and
-/// the account button.
-enum AppTab: String, CaseIterable, Identifiable {
-    case home, discover, library, calendar, lists, friends, groups, books, manga, music, sports, insights, settings
-    /// iPhone's fifth tab: the list of the `more` destinations. Never in a sidebar.
-    case moreMenu
-
-    var id: String {
-        rawValue
-    }
-
-    var title: String {
-        switch self {
-        case .home: String(localized: "Home")
-        case .discover: String(localized: "Discover")
-        case .library: String(localized: "Library")
-        case .calendar: String(localized: "Calendar")
-        case .lists: String(localized: "Lists")
-        case .friends: String(localized: "Friends")
-        case .groups: String(localized: "Groups")
-        case .books: String(localized: "Books")
-        case .manga: String(localized: "Manga")
-        case .music: String(localized: "Music")
-        case .sports: String(localized: "Sports")
-        case .insights: String(localized: "Insights")
-        case .settings: String(localized: "Settings")
-        case .moreMenu: String(localized: "More")
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .home: "house"
-        case .discover: "binoculars"
-        case .library: "books.vertical"
-        case .calendar: "calendar"
-        case .lists: "list.bullet.rectangle"
-        case .friends: "person.2"
-        case .groups: "bubble.left.and.bubble.right"
-        case .books: "book"
-        case .manga: "book.pages"
-        case .music: "music.note"
-        case .sports: "sportscourt"
-        case .insights: "chart.bar"
-        case .settings: "gearshape"
-        case .moreMenu: "ellipsis"
-        }
-    }
-
-    /// The kind a kind page shows (NAV-002): Books, Manga and Music. Nil for every other tab.
-    var kind: MediaKind? {
-        switch self {
-        case .books: .book
-        case .manga: .manga
-        case .music: .music
-        default: nil
-        }
-    }
-
-    /// The destinations at the top of the sidebar. Friends sits between Lists and the More
-    /// group (SOC-003, as on the web).
-    static let primary: [AppTab] = [.home, .discover, .library, .calendar, .lists, .friends]
-
-    /// The sidebar's More group, and iPhone's More tab (NAV-002). Sports (SPT-004) comes last,
-    /// and only while the server has it on.
-    static let more: [AppTab] = [.groups, .books, .manga, .music, .sports]
-
-    /// Set apart at the bottom of the sidebar. The Mac has no Settings row: Settings is its
-    /// Settings scene (⌘,).
-    static var secondary: [AppTab] {
-        #if os(macOS)
-            [.insights]
-        #else
-            [.insights, .settings]
-        #endif
-    }
-
-    /// The Mac's Go menu, in sidebar order; ⌘1…⌘9 go to the first nine.
-    static let goMenu: [AppTab] = primary + more + [.insights]
-
-    /// iPhone's tabs, in order. The `more` destinations are pushed from the last (NAV-005).
-    static let compact: [AppTab] = [.home, .discover, .library, .calendar, .moreMenu]
-
-    /// Has a place on iPhone, in the bar or under More. The rest are sidebar-only (§18, UX-001).
-    var isInCompactTabBar: Bool {
-        Self.compact.contains(self) || Self.more.contains(self)
-    }
-}
-
 /// The open Assistant card (ASK-009): where it is mounted and what the Chat turns are told.
 struct AssistantPresentation: Equatable {
     /// The sheet hosting the card; nil is the root host on the tab view.
@@ -111,36 +19,37 @@ struct AssistantPresentation: Equatable {
 @MainActor
 @Observable
 final class AppRouter {
-    var tab: AppTab = .home {
-        didSet { showInMore() }
-    }
-
-    /// iPhone: More's one stack (NAV-005). A `more` destination sits at the bottom, with whatever
-    /// that destination pushed above it. Emptied by a pop or the tab bar, it goes back to the list.
-    var morePath = NavigationPath() {
+    /// The destination on screen. Set through `select`, which also knows the ones with no tab.
+    private(set) var tab: AppTab = .home {
         didSet {
-            guard morePath.isEmpty, moreRoot != nil else { return }
-            moreRoot = nil
-            // Friends lives on this stack on iPhone, so it left with it.
-            showsFriendsInGroups = false
-            if AppTab.more.contains(tab) {
-                tab = .moreMenu
+            if let host = tab.host {
+                lastPage[host] = tab
             }
+            accountSheet = nil
         }
     }
 
-    /// The bottom of `morePath`: a `NavigationPath` cannot be read back.
-    private(set) var moreRoot: AppTab?
+    /// What each tab showed last, so a tap in the bar goes back to it.
+    private var lastPage: [AppTab: AppTab] = [:]
+
+    /// The part of Explore that `.discover` shows. Groups is its own destination.
+    private(set) var exploreSection: ExploreSection = .today
+    /// Explore's Today narrowed to films, shows or anime. The other kinds have pages of their own.
+    private(set) var exploreKind: MediaKind?
+    /// Friends' two views: the Board, and Lately.
+    var friendsSection: FriendsSection = .board
 
     /// Library's kind and status filter, here so Home's count chips can set it.
     var libraryFilter = LibraryFilter()
-    /// Search over the catalog, as a sheet over whichever destination is showing (⌘F).
-    var showsSearch = false
-    /// Library's stack. Its own pages (`LibraryPage`) are values like every title above them: a page
-    /// pushed by a Bool sits above anything pushed by value, so it covered the list just opened.
+    /// Bumped by `openSearch`: the Search tab puts the cursor in its field.
+    private(set) var searchRequest = 0
+    /// The Titles view's stack in Library.
     var libraryPath = NavigationPath()
-    /// iPhone: Groups pushes Friends, since Friends has no tab there.
-    var showsFriendsInGroups = false
+    /// The avatar's menu: a page over any tab, and a Recap to play.
+    var accountSheet: AccountSheet?
+    var recap: RecapPeriod?
+    /// The avatar's menu asked to sign out; the app confirms first.
+    var asksToSignOut = false
     /// A new list was asked for (⌘N, Home's "New list"); Lists starts one and clears it.
     var pendingNewList = false
     /// "Write about this" on a title page (BOARD-003): Friends opens on the Board and the composer
@@ -149,7 +58,7 @@ final class AppRouter {
 
     /// iPhone and iPad: the Settings stack (a page, an import job, History).
     var settingsPath = NavigationPath()
-    /// iPhone (and a compact iPad window): Settings as a sheet from the account button.
+    /// iPhone and iPad: Settings as a sheet from the avatar's menu.
     var showsSettingsSheet = false
     /// Mac: the Settings scene's selected pane.
     var settingsPane: SettingsPage = .account
@@ -168,28 +77,14 @@ final class AppRouter {
     /// Bumped by ⌘R; the selected destination reloads (`refreshesOnCommand`).
     private(set) var refreshTick = 0
 
-    /// Whether the main window is in a compact width right now (set by the root view).
-    var isCompact = false {
-        didSet {
-            if isCompact {
-                showInMore()
-            } else {
-                closeMore()
-                if tab == .moreMenu {
-                    tab = .home
-                }
-            }
-        }
-    }
-
-    /// Whether this server has Sports on (`getSportSettings`); the Sports tab shows only then.
+    /// Whether this server has Sports on (`getSportSettings`); it can be picked only then.
     var sportsAvailable = false {
         didSet {
-            if !sportsAvailable, tab == .sports {
-                tab = .home
-            }
-            if !sportsAvailable, moreRoot == .sports {
-                closeMore()
+            guard !sportsAvailable else { return }
+            if tab == .sports {
+                tab = .discover
+            } else if lastPage[.discover] == .sports {
+                lastPage[.discover] = nil
             }
         }
     }
@@ -204,18 +99,15 @@ final class AppRouter {
     }
 
     /// Opens Settings on a page, or on its list when `page` is nil, wherever Settings lives on
-    /// this platform: the Settings scene (Mac), the sidebar row (regular width) or a sheet.
+    /// this platform: the Settings scene (Mac) or a sheet.
     func openSettings(_ page: SettingsPage? = nil) {
         #if os(macOS)
             settingsPane = page?.macPane ?? settingsPane
             settingsWindowRequest += 1
         #else
+            accountSheet = nil
             settingsPath = page.map { NavigationPath([SettingsRoute.page($0)]) } ?? NavigationPath()
-            if isCompact {
-                showsSettingsSheet = true
-            } else {
-                tab = .settings
-            }
+            showsSettingsSheet = true
         #endif
     }
 
@@ -231,28 +123,15 @@ final class AppRouter {
         #endif
     }
 
-    /// Lists: its own destination in a sidebar, pushed from Library on iPhone.
+    /// Library's Lists, starting a new one when asked (⌘N).
     func showLists(startingNew: Bool = false) {
         pendingNewList = startingNew
-        if isCompact {
-            tab = .library
-            libraryPath = NavigationPath([LibraryPage.lists])
-        } else {
-            tab = .lists
-        }
+        tab = .lists
     }
 
-    /// Friends (SOC-003): its own destination in a sidebar. On iPhone it has no tab, so Groups
-    /// pushes it; from the Settings sheet, the sheet closes first.
+    /// Friends (SOC-003), in Explore beside Groups. From the Settings sheet, the sheet closes first.
     func showFriends() {
-        #if os(iOS)
-            if isCompact {
-                showsSettingsSheet = false
-                tab = .groups
-                showsFriendsInGroups = true
-                return
-            }
-        #endif
+        showsSettingsSheet = false
         tab = .friends
     }
 
@@ -263,39 +142,66 @@ final class AppRouter {
         select(.sports)
     }
 
-    /// iPhone: a `more` destination shows on More's stack, from wherever it was asked for. One
-    /// already there keeps what it pushed.
-    private func showInMore() {
-        guard isCompact, AppTab.more.contains(tab), moreRoot != tab else { return }
-        moreRoot = tab
-        morePath = NavigationPath([tab])
+    /// The tab that is lit.
+    var selectedTab: AppTab {
+        tab.host ?? .home
     }
 
-    private func closeMore() {
-        moreRoot = nil
-        morePath = NavigationPath()
+    /// What a tab is showing, on screen or behind another one.
+    func page(in host: AppTab) -> AppTab {
+        tab.host == host ? tab : lastPage[host] ?? host
     }
 
-    /// The tab bar's selection on iPhone. A `more` destination lights up More.
-    var tabBarSelection: AppTab {
-        AppTab.more.contains(tab) ? .moreMenu : tab
+    /// A tap in the tab bar or the sidebar: the tab shows what it showed last.
+    func selectTab(_ selection: AppTab) {
+        guard selection != selectedTab else { return }
+        tab = page(in: selection)
     }
 
-    /// A tap in the tab bar on iPhone. More shows what it showed last.
-    func selectInTabBar(_ selection: AppTab) {
-        tab = selection == .moreMenu ? moreRoot ?? .moreMenu : selection
-    }
-
+    /// Goes to a destination, wherever it lives.
     func select(_ destination: AppTab) {
         switch destination {
         case .lists: showLists()
         case .friends: showFriends()
         case .settings: openSettings()
-        case .insights where isCompact:
-            // No Insights tab on iPhone: Library's More menu holds it.
-            tab = .library
+        case .insights: accountSheet = .insights
+        case .search: openSearch()
+        // A server without Sports has no Sports page to show.
+        case .sports where !sportsAvailable: tab = .discover
         default: tab = destination
         }
+    }
+
+    /// One part of Explore, for every kind.
+    func showExplore(_ section: ExploreSection) {
+        exploreKind = nil
+        if section == .groups {
+            tab = .groups
+        } else {
+            exploreSection = section
+            tab = .discover
+        }
+    }
+
+    /// Explore for one kind: Today narrowed to it, or the kind's own page. Nil is all media.
+    func showExplore(kind: MediaKind?) {
+        exploreSection = .today
+        exploreKind = nil
+        switch kind {
+        case .book: tab = .books
+        case .manga: tab = .manga
+        case .music: tab = .music
+        case .film, .show, .anime, nil:
+            exploreKind = kind
+            tab = .discover
+        }
+    }
+
+    /// Search over the catalog (⌘F): its own tab, in front of whatever was open.
+    func openSearch() {
+        closeSheets()
+        tab = .search
+        searchRequest += 1
     }
 
     /// Listens (MUS-008): a view of the Music page, from Library's menu and Insights.
@@ -311,6 +217,7 @@ final class AppRouter {
     /// Library, filtered: to one status (Home's count chips) or one kind (the profile's tiles).
     func showLibrary(_ filter: LibraryFilter) {
         libraryFilter = filter
+        libraryPath = NavigationPath()
         tab = .library
     }
 
@@ -327,27 +234,26 @@ final class AppRouter {
         return true
     }
 
-    /// Closes the Assistant card, Search, the Settings sheet, the linked sheets MainTabs shows and
+    /// Closes the Assistant card, the avatar's sheets, the Settings sheet, the linked sheets MainTabs shows and
     /// every card host's sheets (`closeSheetsRequest`). The card first: whatever opens next would
     /// leave it live behind a sheet, mic and all.
     func closeSheets() {
         assistant = nil
-        showsSearch = false
+        accountSheet = nil
+        recap = nil
         showsSettingsSheet = false
         closeSheetsRequest += 1
     }
 
-    /// Opens the Assistant card over `hostID`, telling the server where the user is. Settings
-    /// sends no screen.
+    /// Opens the Assistant card over `hostID`, telling the server where the user is. Search and
+    /// Settings send no screen.
     func openAssistant(
         listening: Bool, titleID: String?, onTitlePage: Bool, hostID: UUID?, question: String? = nil
     ) {
         let hint: Components.Schemas.ChatHint? = if onTitlePage {
             .init(screen: "title", titleId: titleID)
-        } else if tab == .settings {
-            nil
         } else {
-            .init(screen: tab.rawValue, titleId: titleID)
+            tab.chatScreen.map { .init(screen: $0, titleId: titleID) }
         }
         assistant = AssistantPresentation(hostID: hostID, listening: listening, hint: hint, question: question)
     }
@@ -356,13 +262,17 @@ final class AppRouter {
         assistant = nil
     }
 
-    /// Signed out: back to Home with nothing of the last user's place.
+    /// Signed out: back to Tonight with nothing of the last user's place.
     func reset() {
         tab = .home
+        lastPage = [:]
         libraryFilter = LibraryFilter()
-        showsSearch = false
         libraryPath = NavigationPath()
-        showsFriendsInGroups = false
+        exploreSection = .today
+        exploreKind = nil
+        friendsSection = .board
+        recap = nil
+        asksToSignOut = false
         musicPane = .albums
         sportsAvailable = false
         pendingNewList = false
@@ -371,6 +281,5 @@ final class AppRouter {
         showsSettingsSheet = false
         settingsPane = .account
         assistant = nil
-        closeMore()
     }
 }

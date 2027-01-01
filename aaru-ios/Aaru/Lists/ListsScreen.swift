@@ -1,9 +1,8 @@
 import AaruAPI
 import SwiftUI
 
-/// The Lists destination (iPad and Mac sidebar). Regular width: the lists beside the chosen
-/// list, a split view; compact width (an iPad third, a narrow Mac window never gets here): a
-/// stack. iPhone reaches `ListsView` from Library instead.
+/// Lists, one of Library's views (FLD-002). Regular width: the lists beside the chosen list, a split
+/// view; compact width: a stack.
 struct ListsScreen: View {
     let lists: ListsModel
     let library: LibraryModel
@@ -26,6 +25,8 @@ struct ListsScreen: View {
             NavigationSplitView {
                 ListsView(lists: lists, library: library, api: api, selection: $selection)
                     .navigationSplitViewColumnWidth(min: 240, ideal: 280, max: 360)
+                    // The lists are this view's only way in: nothing folds them away.
+                    .toolbar(removing: .sidebarToggle)
             } detail: {
                 NavigationStack {
                     Group {
@@ -41,6 +42,7 @@ struct ListsScreen: View {
                             .background(Color(.paper))
                         }
                     }
+                    .accountButton()
                     .assistantButton()
                 }
             }
@@ -53,6 +55,7 @@ struct ListsScreen: View {
         } else {
             NavigationStack {
                 ListsView(lists: lists, library: library, api: api)
+                    .accountButton()
                     .assistantButton()
             }
         }

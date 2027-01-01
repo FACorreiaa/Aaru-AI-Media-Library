@@ -44,12 +44,17 @@ struct ListsView: View {
             .overlay { state }
             .safeAreaInset(edge: .bottom) { ProblemBanner(message: lists.problem) { lists.problem = nil } }
             .navigationTitle("Lists")
-            .searchable(text: $query, prompt: "Filter your lists")
+            .filterField($query, prompt: "Filter your lists")
             .onChange(of: query) { shown = Paging.pageSize }
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
+            .tabBarRow {
+                HStack {
+                    LibraryViewMenu()
+                    Spacer(minLength: 0)
                     // ⌘N (File → New List) does the same from anywhere.
-                    Button("New list", systemImage: "plus") { naming = .new }
+                    Button { naming = .new } label: { BarIcon(symbol: "plus") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("New list")
+                        .help("New list (⌘N)")
                 }
             }
             .sheet(item: $naming) { naming in

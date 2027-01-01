@@ -4,20 +4,18 @@ import SwiftUI
 // MARK: The Field's sections
 
 extension HomeScreen {
-    /// The owl beside "The Field", and when it is: "Tuesday evening · 3 in progress · 2 airing today".
+    /// When it is: "Tuesday evening · 3 in progress · 2 airing today". The owl is in the bar, as on
+    /// every tab (FLD-002).
     var header: some View {
-        HStack(spacing: AaruSpace.medium) {
-            OwlHead(size: 48, idle: true)
-            VStack(alignment: .leading, spacing: AaruSpace.xsmall) {
-                Text("The Field")
-                    .font(.aaruDisplay(.largeTitle, weight: .semibold))
-                    .foregroundStyle(Color(.ink))
-                    .accessibilityAddTraits(.isHeader)
-                Text(model.fieldLine(countsInProgress: !compact))
-                    .font(.subheadline)
-                    .monospacedDigit()
-                    .foregroundStyle(Color(.muted))
-            }
+        VStack(alignment: .leading, spacing: AaruSpace.xsmall) {
+            Text("The Field")
+                .font(.aaruDisplay(.largeTitle, weight: .semibold))
+                .foregroundStyle(Color(.ink))
+                .accessibilityAddTraits(.isHeader)
+            Text(model.fieldLine(countsInProgress: !compact))
+                .font(.subheadline)
+                .monospacedDigit()
+                .foregroundStyle(Color(.muted))
         }
         .padding(.horizontal, AaruSpace.xlarge)
     }
@@ -81,7 +79,7 @@ extension HomeScreen {
         if isEmpty, model.isBlank || model.hasLoaded {
             HomeWelcome(
                 isBlank: model.isBlank,
-                onSearch: { router.showsSearch = true },
+                onSearch: { router.openSearch() },
                 onImport: { router.openSettings(.imports) },
                 onLibrary: { onSelectTab(.library) }
             )
@@ -283,7 +281,7 @@ extension HomeScreen {
     }
 
     /// DISC-001 on Home: a break from the user's own rows, then three public rows by the kinds
-    /// the user keeps (2026-10-28). "More on Discover" leads to the rest.
+    /// the user keeps (2026-10-28). "More in Explore" leads to the rest.
     @ViewBuilder var discoverRows: some View {
         let rows = model.discoverHere
         if !rows.isEmpty {
@@ -294,7 +292,7 @@ extension HomeScreen {
                         Text("Discover").eyebrow()
                             .accessibilityAddTraits(.isHeader)
                         Spacer()
-                        HomeRowLink(label: String(localized: "More on Discover")) { onSelectTab(.discover) }
+                        HomeRowLink(label: String(localized: "More in Explore")) { onSelectTab(.discover) }
                     }
                     Text("What is out there, the same for everyone.")
                         .font(.footnote)

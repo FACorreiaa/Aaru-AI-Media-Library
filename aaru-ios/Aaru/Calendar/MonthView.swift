@@ -51,7 +51,6 @@ struct MonthView: View {
                 }
             }
         }
-        .toolbar { toolbar }
         .sheet(isPresented: $openDay.isPresent) {
             if let openDay {
                 DaySheet(day: openDay, feed: model.feed) { id in
@@ -61,22 +60,5 @@ struct MonthView: View {
                 .closesOnSheetsRequest()
             }
         }
-    }
-
-    /// ⌘← and ⌘→ step the month; plain arrows stay with the grid and lists.
-    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .primaryAction) {
-            Button("Previous month", systemImage: "chevron.left") { step(-1) }
-                .keyboardShortcut(.leftArrow, modifiers: .command)
-            Button("Today") { Task { await model.goToToday() } }
-                .keyboardShortcut("t", modifiers: .command)
-                .disabled(model.showsToday)
-            Button("Next month", systemImage: "chevron.right") { step(1) }
-                .keyboardShortcut(.rightArrow, modifiers: .command)
-        }
-    }
-
-    private func step(_ delta: Int) {
-        Task { await model.step(months: delta) }
     }
 }

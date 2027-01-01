@@ -11,15 +11,8 @@ struct LibraryFilter: Equatable {
     }
 }
 
-/// The pages Library pushes. iPhone reaches Lists from here, since it has no tab there.
-enum LibraryPage: Hashable {
-    case lists
-    case insights
-    case worlds
-}
-
-/// APP-003: the library. Filter by kind and status, poster grid or rows, readable offline. On
-/// iPhone it is also the way into Lists, which has no tab there (DESIGN.md §18). LIB-005: a
+/// APP-003: the library's titles, one of Library's four views (`LibraryViewMenu`). Filter by kind
+/// and status, poster grid or rows, readable offline. LIB-005: a
 /// filter over every title by name, and 20 at a time with more on scroll.
 struct LibraryView: View {
     let api: Client?
@@ -28,11 +21,7 @@ struct LibraryView: View {
     @Binding var filter: LibraryFilter
 
     @Environment(AppRouter.self) private var router
-    #if os(iOS)
-        @Environment(\.horizontalSizeClass) private var sizeClass
-    #endif
     @AppStorage("library.layout") private var layout = LibraryLayout.grid
-    @State private var recap: RecapPeriod?
     /// The row whose "Add to list…" was chosen.
     @State private var listTarget: LibraryRow?
     /// The row whose "Remove from library…" waits for a yes.
@@ -47,33 +36,27 @@ struct LibraryView: View {
             .filter { Paging.matches(query, $0.title, $0.originalTitle, $0.byline) }
     }
 
-    /// iPhone (and a compact iPad window): Lists opens from here.
-    private var showsListsEntry: Bool {
-        #if os(iOS)
-            sizeClass == .compact
-        #else
-            false
-        #endif
-    }
-
     var body: some View {
         @Bindable var router = router
         NavigationStack(path: $router.libraryPath) {
             content
                 .navigationTitle("Library")
+            #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+            #endif
                 .safeAreaInset(edge: .top, spacing: 0) {
                     LibraryFilterBar(
                         filter: $filter,
+                        layout: $layout,
                         counts: library.statusCounts(kind: filter.kind),
                         syncProblem: library.firstSyncProblem == nil ? library.syncProblem : nil
                     )
                 }
-                .searchable(text: $query, prompt: "Filter your library")
+                .filterField($query, prompt: "Filter your library")
                 .onChange(of: query) { shown = Paging.pageSize }
                 .onChange(of: filter) { shown = Paging.pageSize }
-                .toolbar { toolbar }
-                .assistantButton()
                 .accountButton()
+                .assistantButton()
                 .refreshable { await library.sync(api: api) }
                 .refreshesOnCommand(.library) { await library.sync(api: api) }
                 .task { await library.sync(api: api) }
@@ -85,13 +68,6 @@ struct LibraryView: View {
                 .catalogDestination(api: api, library: library, lists: lists)
                 .navigationDestination(for: NowGroupRoute.self) { route in
                     NowGroupView(route: route, library: library, api: api)
-                }
-                .navigationDestination(for: LibraryPage.self) { page in
-                    switch page {
-                    case .lists: ListsView(lists: lists, library: library, api: api).assistantButton()
-                    case .insights: InsightsView(api: api, library: library)
-                    case .worlds: WorldsView(api: api)
-                    }
                 }
                 .sheet(item: $listTarget) { row in
                     if let entry = library.entry(row.id) {
@@ -113,7 +89,6 @@ struct LibraryView: View {
                 } message: { _ in
                     Text(TitleRemoval.message)
                 }
-                .recapStory($recap, api: api)
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 0) {
                         RemovalRibbon(title: library.lastRemoval) {
@@ -135,21 +110,12 @@ struct LibraryView: View {
             emptyState
         } else if layout == .grid {
             ScrollView {
-                if showsListsEntry {
-                    ListsEntryRow(count: lists.hasLoaded ? lists.lists.count : nil) { router.showLists() }
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
-                }
                 now
                 LibraryGrid(rows: Array(rows.prefix(shown))) { row in rowMenu(row) }
                 LoadMore(shown: $shown, total: rows.count)
             }
         } else {
             List {
-                if showsListsEntry {
-                    ListsEntryRow(count: lists.hasLoaded ? lists.lists.count : nil) { router.showLists() }
-                        .listRowBackground(Color.clear)
-                }
                 now
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
@@ -182,7 +148,7 @@ struct LibraryView: View {
                 title: "Your library is empty",
                 message: "Search for a film, show, anime, book or album, or bring your history from another app."
             ) {
-                Button("Search") { router.showsSearch = true }
+                Button("Search") { router.openSearch() }
                     .buttonStyle(.borderedProminent)
                 Button("Bring your history") { router.openSettings(.imports) }
                     .buttonStyle(.bordered)
@@ -221,38 +187,6 @@ struct LibraryView: View {
 
     private func remove(_ row: LibraryRow) {
         Task { problem = await library.remove(row.id, api: api) }
-    }
-
-    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
-            // ⌘F is the menu bar's Search, so this button carries no shortcut of its own.
-            Button("Search", systemImage: "magnifyingglass") { router.showsSearch = true }
-        }
-        if showsListsEntry {
-            ToolbarItem(placement: .primaryAction) {
-                Button("Lists", systemImage: "list.bullet.rectangle") { router.showLists() }
-            }
-        }
-        ToolbarItem(placement: .primaryAction) {
-            Menu("More", systemImage: "ellipsis.circle") {
-                Picker("Layout", selection: $layout) {
-                    Label("Grid", systemImage: "square.grid.2x2").tag(LibraryLayout.grid)
-                    Label("Rows", systemImage: "list.bullet").tag(LibraryLayout.list)
-                }
-                Divider()
-                Button("Worlds", systemImage: "point.3.filled.connected.trianglepath.dotted") {
-                    router.libraryPath.append(LibraryPage.worlds)
-                }
-                Button("Insights", systemImage: "chart.bar") { router.libraryPath.append(LibraryPage.insights) }
-                // Listens is a view of the Music page (NAV-002).
-                Button("Listens", systemImage: "music.note.list") { router.showListens() }
-                Menu("Recaps", systemImage: "sparkles") {
-                    ForEach(RecapPeriod.shortcuts(now: .now, calendar: .aaru)) { period in
-                        Button(period.label) { recap = period }
-                    }
-                }
-            }
-        }
     }
 }
 

@@ -74,6 +74,8 @@ struct SearchView: View {
     let lists: ListsModel
     var intoList: Binding<ListDetail>?
     var pick: SearchPick?
+    /// The Search tab, where there is nothing to close. Otherwise this is a sheet.
+    var isTab = false
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicType
@@ -82,19 +84,22 @@ struct SearchView: View {
     @Environment(\.assistantHostID) private var hostID
     @State private var model: SearchModel
     @State private var listTarget: CatalogHit?
+    @FocusState private var isTyping: Bool
 
     init(
         api: Client?,
         library: LibraryModel,
         lists: ListsModel,
         intoList: Binding<ListDetail>? = nil,
-        pick: SearchPick? = nil
+        pick: SearchPick? = nil,
+        isTab: Bool = false
     ) {
         self.api = api
         self.library = library
         self.lists = lists
         self.intoList = intoList
         self.pick = pick
+        self.isTab = isTab
         _model = State(initialValue: SearchModel(api: api, library: library, lists: lists, pick: pick))
     }
 
@@ -159,16 +164,14 @@ struct SearchView: View {
                     ?? intoList.map { String(localized: "Add to \($0.wrappedValue.name)") }
                     ?? String(localized: "Search")
             )
-            #if os(iOS)
-            // Always showing: the sheet opens to type into, not to scroll first.
-            .searchable(
-                text: $model.query,
-                placement: .navigationBarDrawer(displayMode: .always),
-                prompt: model.scope.prompt
-            )
-            #else
-            .searchable(text: $model.query, prompt: model.scope.prompt)
-            #endif
+            .searchable(text: $model.query, placement: fieldPlacement, prompt: model.scope.prompt)
+            .searchFocused($isTyping)
+            // ⌘F and every Search button: the cursor is in the field.
+            .onChange(of: router?.searchRequest, initial: true) { _, request in
+                if isTab, let request, request > 0 {
+                    isTyping = true
+                }
+            }
             .task(id: model.key) { await model.search() }
             .navigationDestination(for: String.self) { id in
                 LibraryEntryDestination(id: id, api: api, library: library, lists: lists)
@@ -182,17 +185,28 @@ struct SearchView: View {
                 )
             }
             .toolbar {
-                if pick == nil {
+                // The Search tab has nothing to close.
+                if pick == nil, !isTab {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { dismiss() }
                     }
-                } else {
+                } else if pick != nil {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { dismiss() }
                     }
                 }
             }
         }
+    }
+
+    /// The tab's field goes where the system puts it. A sheet's always shows: it opens to type into,
+    /// not to scroll first.
+    private var fieldPlacement: SearchFieldPlacement {
+        #if os(iOS)
+            isTab ? .automatic : .navigationBarDrawer(displayMode: .always)
+        #else
+            .automatic
+        #endif
     }
 
     /// ASK-012: only while the Assistant is on, and never while this sheet picks a title for a list

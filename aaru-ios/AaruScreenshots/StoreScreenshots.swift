@@ -16,7 +16,7 @@ final class StoreScreenshots: XCTestCase {
     }
 
     func testStoreScreens() throws {
-        let home = tab("Home")
+        let home = tab("Tonight")
         guard home.waitForExistence(timeout: 20) else {
             throw XCTSkip("The app is not signed in on this simulator. Sign in, then run again.")
         }
@@ -38,14 +38,14 @@ final class StoreScreenshots: XCTestCase {
         tab("Calendar").tap()
         snap("04-calendar")
 
-        tab("Discover").tap()
+        tab("Explore").tap()
         let onAir = app.buttons["On air"].firstMatch
         if onAir.waitForExistence(timeout: 5) {
             onAir.tap()
         }
         snap("05-discover")
 
-        tab("Home").tap()
+        tab("Tonight").tap()
         askTheOwl("Add Dune, Arrival and Blade Runner 2049 to my plan to watch")
         snap("06-assistant")
         discardThePlan()
