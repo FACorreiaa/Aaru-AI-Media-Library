@@ -63,7 +63,9 @@ export function StandingsTable(props: { rows: SportStandingRow[] }) {
                   <TableRow
                     class={cn(
                       'border-l-2',
-                      row.isFavorite ? 'border-l-gold' : 'border-l-transparent',
+                      row.isFavorite
+                        ? 'border-l-accent'
+                        : 'border-l-transparent',
                     )}
                   >
                     <TableCell class="text-right text-muted">

@@ -15,10 +15,10 @@ export function CaptureCard(props: { job: ImportJob; from?: 'books' }) {
       to="/app/imports/$id"
       params={{ id: props.job.id }}
       search={{ from: props.from }}
-      class="edge-lit block rounded-card bg-surface p-5 hover:bg-surface/80"
+      class="hairline block rounded-card bg-surface p-5 hover:bg-surface/80"
     >
       <span class="flex items-center gap-2 eyebrow">
-        <span class="size-1.5 rounded-full bg-gold" aria-hidden="true" />
+        <span class="size-1.5 rounded-full bg-accent" aria-hidden="true" />
         Your capture
       </span>
       <Show

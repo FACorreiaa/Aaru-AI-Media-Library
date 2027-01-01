@@ -52,7 +52,7 @@ struct OwlMedallion: View {
 
     private var disc: some View {
         ZStack {
-            Circle().fill(Color(.night))
+            Circle().fill(Color(.night)).strokeBorder(Color(.line), lineWidth: 1)
             Image(pose.image)
                 .renderingMode(.original)
                 .resizable()
@@ -80,6 +80,7 @@ struct OwlHead: View {
             .frame(width: size, height: size)
             .background(Color(.night))
             .clipShape(Circle())
+            .overlay(Circle().strokeBorder(Color(.line), lineWidth: 1))
             .owlIdleLife(idle)
             .accessibilityHidden(true)
     }

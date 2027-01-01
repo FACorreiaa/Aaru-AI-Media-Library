@@ -235,7 +235,7 @@ struct WorldStrip: View {
                         WorldProgressBar(finished: world.finished, total: world.total)
                     }
                     .panel()
-                    .edgeLit()
+                    .hairline()
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)

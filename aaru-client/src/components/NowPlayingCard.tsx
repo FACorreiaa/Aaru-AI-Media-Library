@@ -35,7 +35,7 @@ export function NowPlayingCard(props: {
 
   return (
     <section class="mt-8" aria-labelledby="now-playing">
-      <article class="edge-lit overflow-hidden rounded-card bg-surface">
+      <article class="hairline overflow-hidden rounded-card bg-surface">
         <div class="md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div class="relative aspect-[21/9] md:aspect-auto md:min-h-48">
             <LeadArt item={lead()} />
@@ -157,7 +157,7 @@ function LeadArt(props: { item: NowPlayingItem }) {
         </span>
       </Match>
       <Match when={props.item.kind === 'track'}>
-        <span class="absolute inset-0 flex items-center justify-center bg-surface edge-lit p-4 md:p-6">
+        <span class="absolute inset-0 flex items-center justify-center bg-surface hairline p-4 md:p-6">
           <span class="aspect-square h-full overflow-hidden rounded-field">
             <Art sources={[props.item.artworkUrl]} title={props.item.name} />
           </span>
@@ -264,7 +264,7 @@ function Bar(props: { item: NowPlayingItem; fraction: number; class: string }) {
       aria-valuenow={Math.round(props.fraction * 100)}
     >
       <div
-        class="h-full rounded-full bg-gold"
+        class="h-full rounded-full bg-accent"
         style={{ width: `${props.fraction * 100}%` }}
       />
     </div>

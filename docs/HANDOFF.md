@@ -14,7 +14,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Next:**
 
-- [ ] FLD-001, the tokens, on a branch of its own.
+- [ ] FLD-001, the tokens, on `feat/tokens-v2` (stacked on `docs/tonight-refocus`), a draft. Web and Apple are done and checked. Android's code is changed, but its stored pictures are not recorded again: that waits for #431, #434, #435 and #436, which change the same pictures, so `verifyRoborazzi` fails until then.
 - [ ] FLD-002 and FLD-003, the Apple and web shells.
 - [ ] FLD-004, the Android shell, only after #431, #434, #435 and #436 are merged: they edit the same files.
 

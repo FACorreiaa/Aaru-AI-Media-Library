@@ -38,12 +38,12 @@ struct SportBadge: View {
     }
 }
 
-/// The live mark: a small accent dot. Still under Reduce Motion, and still otherwise too: the
-/// clock beside it is the news.
+/// The live mark: a small amber dot, always beside a word or a clock. Still under Reduce Motion,
+/// and still otherwise too: the clock beside it is the news.
 struct LiveDot: View {
     var body: some View {
         Circle()
-            .fill(Color(.accent))
+            .fill(Color(.live))
             .frame(width: 6, height: 6)
             .accessibilityHidden(true)
     }
@@ -51,7 +51,7 @@ struct LiveDot: View {
 
 /// One event as a score line: the status column (the live clock, the kick-off or the result),
 /// then home and away with badges and scores, or a card's poster and name. A favorite carries
-/// the amber edge and a star (gold is edge light only, never text). VoiceOver reads it as one
+/// the accent edge and a star. VoiceOver reads it as one
 /// sentence and opens it as a button.
 struct SportEventRow: View {
     let event: SportEvent
@@ -78,7 +78,7 @@ struct SportEventRow: View {
                 if event.isFavorite || event.isPinned == true {
                     Image(systemName: "star.fill")
                         .font(.caption2)
-                        .foregroundStyle(Color(.gold))
+                        .foregroundStyle(Color(.accent))
                         .accessibilityHidden(true)
                 }
             }
@@ -87,7 +87,7 @@ struct SportEventRow: View {
             .overlay(alignment: .leading) {
                 if event.isFavorite {
                     Capsule()
-                        .fill(Color(.gold))
+                        .fill(Color(.accent))
                         .frame(width: 3)
                         .padding(.vertical, 8)
                 }

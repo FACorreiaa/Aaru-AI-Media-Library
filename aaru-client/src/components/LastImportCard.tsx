@@ -51,7 +51,7 @@ export function LastImportCard(props: { job: ImportJob }) {
                 aria-hidden="true"
               >
                 <span
-                  class="block h-full rounded-full bg-gold"
+                  class="block h-full rounded-full bg-accent"
                   style={{ width: `${Math.round(value() * 100)}%` }}
                 />
               </span>

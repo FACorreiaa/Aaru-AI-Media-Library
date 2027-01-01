@@ -26,7 +26,7 @@ extension ImportJob {
         let running = state == .running
         let known = rowsTotal > 0
         let entryWord = rowsTotal == 1 ? String(localized: "entry") : String(localized: "entries")
-        let entries = "\(rowsTotal.formatted()) \(entryWord)"
+        let entries = "\(rowsTotal.numeral) \(entryWord)"
         let fromAccount = source == .trakt || source == .anilist
         let matching = running && known && rowsMatched < rowsTotal
         let checking = running && known && rowsMatched >= rowsTotal
@@ -38,7 +38,7 @@ extension ImportJob {
             String(localized: "Starts in a few seconds.")
         }
         let matched: String? = if matching {
-            String(localized: "\(rowsMatched.formatted()) of \(rowsTotal.formatted())")
+            String(localized: "\(rowsMatched.numeral) of \(rowsTotal.numeral)")
         } else if checking {
             String(localized: "All \(entries)")
         } else {
@@ -126,7 +126,7 @@ private extension ImportJob {
         // An account is read page by page while running; the count grows as it goes.
         let reading = fromAccount && running
         let playWord = rowsTotal == 1 ? String(localized: "play") : String(localized: "plays")
-        let plays = "\(rowsTotal.formatted()) \(playWord)"
+        let plays = "\(rowsTotal.numeral) \(playWord)"
         let waiting: String? = if running {
             nil
         } else if let errorSummary {

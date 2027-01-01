@@ -71,7 +71,7 @@ private struct BoardRow: View {
                 .fontWeight(entry.you ? .semibold : .regular)
                 .lineLimit(1)
             Spacer(minLength: 8)
-            Text(entry.points.formatted())
+            Text(entry.points.numeral)
                 .font(.body.weight(.semibold))
                 .monospacedDigit()
         }

@@ -278,7 +278,6 @@ extension TitleDetailView {
             }
         }
         .controlSize(.regular)
-        .buttonBorderShape(.capsule)
     }
 
     @ViewBuilder private var yours: some View {

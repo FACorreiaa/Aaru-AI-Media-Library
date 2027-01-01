@@ -18,7 +18,7 @@ export function RoadmapCard(props: {
   onReview: () => void
 }) {
   return (
-    <article class="edge-lit rounded-card bg-surface p-5">
+    <article class="hairline rounded-card bg-surface p-5">
       <Show when={props.roadmap.listName}>
         {(name) => <h3 class="font-display text-xl font-medium">{name()}</h3>}
       </Show>

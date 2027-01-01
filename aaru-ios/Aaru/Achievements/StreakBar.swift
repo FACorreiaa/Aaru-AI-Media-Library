@@ -93,7 +93,7 @@ struct LevelLine: View {
                 Text("Level \(progress.level)")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
-                Text("\((progress.nextLevelAt - progress.total).formatted()) to level \(progress.level + 1)")
+                Text("\((progress.nextLevelAt - progress.total).numeral) to level \(progress.level + 1)")
                     .font(.caption)
                     .monospacedDigit()
                     .foregroundStyle(Color(.muted))
@@ -110,7 +110,7 @@ enum StreakWords {
         switch current {
         case 0: String(localized: "No streak yet")
         case 1: String(localized: "1-day streak")
-        default: String(localized: "\(current.formatted())-day streak")
+        default: String(localized: "\(current.numeral)-day streak")
         }
     }
 
@@ -120,7 +120,7 @@ enum StreakWords {
             return String(localized: "Today is still open")
         }
         if streak.longest > streak.current {
-            return String(localized: "Longest: \(streak.longest.formatted()) days")
+            return String(localized: "Longest: \(streak.longest.numeral) days")
         }
         return streak
             .current > 0 ? String(localized: "Today is in") :

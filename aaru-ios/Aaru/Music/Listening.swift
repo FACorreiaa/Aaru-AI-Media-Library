@@ -41,7 +41,7 @@ enum TopListenBy: String, CaseIterable, Identifiable {
 enum Listening {
     /// "1 play", "1,204 plays".
     static func plays(_ count: Int) -> String {
-        count == 1 ? String(localized: "1 play") : String(localized: "\(count.formatted()) plays")
+        count == 1 ? String(localized: "1 play") : String(localized: "\(count.numeral) plays")
     }
 
     /// "Massive Attack · Mezzanine", or where it played when the album is unknown.

@@ -19,6 +19,7 @@ struct AaruAvatar: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
+        .overlay(Circle().strokeBorder(Color(.line), lineWidth: 1))
         .scaleEffect(inhale && !reduceMotion ? 1.06 : 1)
         .onAppear(perform: updateBreath)
         // The Assistant card starts answering long after its owl appeared.

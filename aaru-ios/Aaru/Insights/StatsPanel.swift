@@ -59,7 +59,7 @@ func hoursValue(minutes: Int) -> String {
     let hours = Double(minutes) / 60
     return hours < 10
         ? hours.formatted(.number.precision(.fractionLength(0 ... 1)))
-        : Int(hours.rounded()).formatted()
+        : Int(hours.rounded()).numeral
 }
 
 struct PanelSection<Content: View>: View {
@@ -90,15 +90,15 @@ private struct TotalsGrid: View {
                 delta: prior.flatMap { hoursDelta(totals.minutesWatched, $0.minutesWatched) }
             )
             StatTile(
-                value: totals.episodesWatched.formatted(), caption: String(localized: "episodes"),
+                value: totals.episodesWatched.numeral, caption: String(localized: "episodes"),
                 delta: prior.flatMap { countDelta(totals.episodesWatched, $0.episodesWatched) }
             )
             StatTile(
-                value: totals.finished.formatted(), caption: String(localized: "finished"),
+                value: totals.finished.numeral, caption: String(localized: "finished"),
                 delta: prior.flatMap { countDelta(totals.finished, $0.finished) }
             )
             StatTile(
-                value: totals.activeDays.formatted(),
+                value: totals.activeDays.numeral,
                 caption: totals.activeDays == 1 ? String(localized: "active day") : String(localized: "active days"),
                 delta: prior.flatMap { countDelta(totals.activeDays, $0.activeDays) }
             )

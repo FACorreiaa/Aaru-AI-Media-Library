@@ -150,7 +150,7 @@ struct RecapCardView: View {
                 RecapLine(
                     text: count == 1
                         ? String(localized: "Across 1 finished title.")
-                        : String(localized: "Across \(String(count)) finished titles."),
+                        : String(localized: "Across \(count.numeral) finished titles."),
                     delay: 0.24
                 )
                 if let highest {
@@ -217,7 +217,7 @@ struct RecapCardView: View {
 
     private func timeLine(_ entry: StatsTitle) -> String {
         entry.episodes > 0
-            ? String(localized: "\(String(entry.episodes)) episodes, \(entry.minutes.formatted()) minutes.")
-            : String(localized: "\(entry.minutes.formatted()) minutes.")
+            ? String(localized: "\(entry.episodes.numeral) episodes, \(entry.minutes.numeral) minutes.")
+            : String(localized: "\(entry.minutes.numeral) minutes.")
     }
 }

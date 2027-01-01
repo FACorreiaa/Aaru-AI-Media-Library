@@ -48,7 +48,7 @@ struct ProfileTimeSplit: View {
         var color: Color {
             switch kind {
             case .show: Color(.accent)
-            case .anime: Color(.gold)
+            case .anime: Color(.ink)
             default: Color(.medallion)
             }
         }
@@ -138,14 +138,14 @@ struct ProfileCountTiles: View {
     }
 
     private func watching(_ counts: LibraryCounts) -> String? {
-        counts.inProgress > 0 ? String(localized: "\(counts.inProgress.formatted()) watching") : nil
+        counts.inProgress > 0 ? String(localized: "\(counts.inProgress.numeral) watching") : nil
     }
 
     private var booksDetail: String? {
         if stats.pagesRead > 0 {
-            return String(localized: "\(stats.pagesRead.formatted()) pages")
+            return String(localized: "\(stats.pagesRead.numeral) pages")
         }
-        return stats.books.inProgress > 0 ? String(localized: "\(stats.books.inProgress.formatted()) reading") : nil
+        return stats.books.inProgress > 0 ? String(localized: "\(stats.books.inProgress.numeral) reading") : nil
     }
 
     private func tile(_ kind: MediaKind, _ count: Int, _ one: String, _ many: String, _ detail: String?)
@@ -157,7 +157,7 @@ struct ProfileCountTiles: View {
                     .font(.subheadline)
                     .foregroundStyle(Color(.accent))
                     .padding(.bottom, 4)
-                Text(count.formatted())
+                Text(count.numeral)
                     .font(.aaruDisplay(.title, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(Color(.ink))
@@ -213,7 +213,7 @@ struct ProfileGenreBars: View {
     }
 
     private func titles(_ count: Int) -> String {
-        count == 1 ? String(localized: "1 title") : String(localized: "\(count.formatted()) titles")
+        count == 1 ? String(localized: "1 title") : String(localized: "\(count.numeral) titles")
     }
 }
 

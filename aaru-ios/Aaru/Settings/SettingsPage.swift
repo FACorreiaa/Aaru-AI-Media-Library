@@ -51,13 +51,12 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// The tinted square behind the symbol, as in the system Settings, in Aaru's own four: the
-    /// accent for the account, gold for what brings titles in, danger for what removes them,
-    /// muted for the rest. The glyph on every one is `onAccent`.
+    /// The tinted square behind the symbol, as in the system Settings, in Aaru's own three: the
+    /// accent for the account and what brings titles in, danger for what removes them, muted for
+    /// the rest. The glyph on every one is `onAccent`.
     var tint: Color {
         switch self {
-        case .account: Color(.accent)
-        case .imports, .connections: Color(.gold)
+        case .account, .imports, .connections: Color(.accent)
         case .delete: Color(.danger)
         case .friends, .notifications, .data, .about: Color(.muted)
         }

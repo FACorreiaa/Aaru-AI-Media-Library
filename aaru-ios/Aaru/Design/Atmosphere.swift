@@ -63,9 +63,9 @@ struct FieldBackground: View {
 
     private var wash: Color {
         switch daypart {
-        case .dawn: Color(.gold).opacity(0.10)
+        case .dawn: Color(.accent).opacity(0.06)
         case .day: Color(.accent).opacity(0.05)
-        case .dusk: Color(.gold).opacity(0.14)
+        case .dusk: Color(.accent).opacity(0.08)
         case .night: Color(.accent).opacity(0.10)
         }
     }
@@ -94,33 +94,23 @@ struct ReedCode: View {
     }
 }
 
-private struct EdgeLit: ViewModifier {
+private struct Hairline: ViewModifier {
     let cornerRadius: CGFloat
     @Environment(\.colorSchemeContrast) private var contrast
 
     func body(content: Content) -> some View {
         content.overlay {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(
-                    contrast == .increased
-                        ? AnyShapeStyle(Color(.ink).opacity(0.4))
-                        : AnyShapeStyle(
-                            LinearGradient(
-                                colors: [Color(.gold).opacity(0.6), Color(.line)],
-                                startPoint: .top, endPoint: .center
-                            )
-                        ),
-                    lineWidth: 1
-                )
+                .strokeBorder(contrast == .increased ? Color(.ink).opacity(0.4) : Color(.line), lineWidth: 1)
                 .allowsHitTesting(false)
         }
     }
 }
 
 extension View {
-    /// A hairline border lit gold along the top edge, for the one or two focal pieces on a page.
-    func edgeLit(cornerRadius: CGFloat = AaruRadius.panel) -> some View {
-        modifier(EdgeLit(cornerRadius: cornerRadius))
+    /// A hairline border, for a card whose art runs to its edge.
+    func hairline(cornerRadius: CGFloat = AaruRadius.panel) -> some View {
+        modifier(Hairline(cornerRadius: cornerRadius))
     }
 
     /// A raised panel: Surface, a hairline, the panel radius.

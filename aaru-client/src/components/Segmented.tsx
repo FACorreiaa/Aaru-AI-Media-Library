@@ -15,15 +15,15 @@ export type SegmentedOption<T extends string> = {
   disabled?: boolean
 }
 
-// `pill`: one bordered track, the choice filled with ink. `chip`: separate chips that wrap,
+// `pill`: one quiet track, the choice raised on it as a card. `chip`: separate chips that wrap,
 // for longer sets (kinds, statuses, distances).
 const tracks = {
-  pill: 'flex w-fit rounded-full border border-line p-0.5',
+  pill: 'flex w-fit rounded-field bg-stone p-0.5',
   chip: 'flex flex-wrap gap-1.5',
 }
 const items = {
-  pill: 'rounded-full text-muted hover:text-ink data-[checked]:bg-ink data-[checked]:text-paper',
-  chip: 'rounded-full border border-line text-ink hover:bg-surface data-[checked]:border-transparent data-[checked]:bg-ink data-[checked]:text-paper',
+  pill: 'rounded-row text-muted hover:text-ink data-[checked]:bg-surface data-[checked]:text-ink data-[checked]:shadow-xs dark:data-[checked]:bg-medallion',
+  chip: 'rounded-full border border-line text-ink hover:bg-stone data-[checked]:border-transparent data-[checked]:bg-ink data-[checked]:text-paper',
 }
 
 /**

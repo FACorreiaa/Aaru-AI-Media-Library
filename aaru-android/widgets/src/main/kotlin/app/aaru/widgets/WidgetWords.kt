@@ -43,8 +43,6 @@ internal fun Context.parts(first: String, second: String?): String =
 
 private val Context.locale: Locale get() = resources.configuration.locales[0]
 
-internal fun Context.number(count: Int): String = NumberFormat.getIntegerInstance(locale).format(count)
-
 /** [parts] is a skeleton, as for the app's own `dayWords`. */
 internal fun Context.dayWords(day: Temporal, parts: String): String =
     DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, parts), locale).format(day)

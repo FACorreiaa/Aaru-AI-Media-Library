@@ -84,7 +84,7 @@ export function SettingsRail() {
               <Link
                 to={page.to}
                 class={cn(
-                  'block rounded-full px-3 py-2 hover:bg-surface',
+                  'block rounded-full px-3 py-2 hover:bg-stone',
                   page.danger ? 'text-danger' : 'text-muted hover:text-ink',
                   current(page.to) && 'bg-surface',
                   current(page.to) && !page.danger && 'text-ink',

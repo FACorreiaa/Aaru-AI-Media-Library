@@ -24,7 +24,7 @@ struct MusicInsights: View {
         PanelSection(title: String(localized: "Music")) {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
                 StatTile(
-                    value: music.listens.formatted(),
+                    value: music.listens.numeral,
                     caption: music.listens == 1 ? String(localized: "listen") : String(localized: "listens"),
                     delta: music.priorListens.flatMap { StatTile.Delta.count(music.listens, $0) }
                 )

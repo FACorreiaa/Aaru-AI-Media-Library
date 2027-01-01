@@ -10,10 +10,7 @@ export function YouCard(props: { progress: Progress; name: string }) {
   return (
     <Link
       to="/app/achievements"
-      class={cn(
-        cardClass,
-        'flex items-center gap-4 px-5 py-4 hover:bg-surface',
-      )}
+      class={cn(cardClass, 'flex items-center gap-4 px-5 py-4 hover:bg-stone')}
     >
       <span
         aria-hidden="true"

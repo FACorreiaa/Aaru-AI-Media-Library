@@ -105,14 +105,14 @@ private fun FavoriteCard(pick: Pick, star: Int?, enabled: Boolean, onClick: () -
                 pick.kind.media,
                 Modifier
                     .fillMaxWidth()
-                    .chosen(star != null, colors.gold)
+                    .chosen(star != null, colors.accent)
             )
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
                     .padding(AaruSpace.small)
                     .size(28.dp)
-                    .background(if (star == null) colors.scrim else colors.gold, CircleShape),
+                    .background(if (star == null) colors.scrim else colors.accent, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 if (star == null) {
@@ -126,7 +126,7 @@ private fun FavoriteCard(pick: Pick, star: Int?, enabled: Boolean, onClick: () -
                     // Its place among the favorites, which is the order of taps.
                     Text(
                         numeral(star),
-                        color = colors.night,
+                        color = colors.onAccent,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold
                     )

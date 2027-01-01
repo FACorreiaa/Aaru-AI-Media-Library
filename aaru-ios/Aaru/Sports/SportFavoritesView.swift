@@ -159,13 +159,13 @@ private struct FavoriteCard: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityHint("Opens its fixtures and results")
             if !item.live.isEmpty {
-                Text("LIVE")
-                    .font(.caption2.weight(.bold))
-                    .tracking(1)
-                    .foregroundStyle(Color(.onAccent))
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Color(.accent), in: .capsule)
+                HStack(spacing: 4) {
+                    LiveDot()
+                    Text("LIVE")
+                        .font(.caption2.weight(.bold))
+                        .tracking(1)
+                        .foregroundStyle(Color(.accent))
+                }
             }
             Menu {
                 Button("Unfollow \(item.entity.name)", systemImage: "star.slash", role: .destructive) {
@@ -251,13 +251,7 @@ struct SportFollowChip: View {
                     .font(.caption.weight(.semibold))
             }
             .foregroundStyle(Color(following ? .onAccent : .ink))
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(Color(following ? .accent : .surface), in: .capsule)
-            .overlay {
-                Capsule().strokeBorder(Color(following ? .accent : .line), lineWidth: 1)
-            }
-            .contentShape(.capsule)
+            .pill(Color(following ? .accent : .surface), edge: Color(following ? .accent : .line))
         }
         .buttonStyle(.plain)
         .disabled(model.changing.contains(entity.followKey))

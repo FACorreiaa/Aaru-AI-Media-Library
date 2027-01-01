@@ -640,7 +640,7 @@ function TitleRoom() {
                 <Poster
                   url={entry().title.posterUrl}
                   kind={kind()}
-                  class="fringe w-24 shrink-0 rounded-field md:w-40"
+                  class="hairline w-24 shrink-0 rounded-field md:w-40"
                 />
                 <div class="min-w-0 pt-14 pb-1 md:pt-0">
                   <h1

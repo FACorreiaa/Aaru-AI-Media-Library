@@ -106,7 +106,7 @@ struct BooksYearStrip: View {
 
     private func figure(_ value: Int, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value.formatted())
+            Text(value.numeral)
                 .font(.aaruDisplay(.title2, weight: .medium))
                 .foregroundStyle(Color(.ink))
             Text(label)

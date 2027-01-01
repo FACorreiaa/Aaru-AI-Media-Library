@@ -1397,7 +1397,7 @@ account or a stranger that has not happened yet.
 | AND-054 | Built, unverified | `feature/sports`, `core/data/sports`, `maestro/sports.yaml` | Unit tests, and the flow on emulators with Android 10 and 14; not on a real phone. Left: Share (AND-072), the offer of alerts (AND-041), and the country in Settings (AND-093) |
 | AND-042, AND-043 | Built, unverified | `aaru-android/widgets`, `core/data/widgets`, `WidgetUpdatesTest`, `MarkWorkerTest`, `WidgetRepositoryTest`, `WidgetScreenshotTest` | All five checked on Android 10 and 14 emulators, never on a phone. Left: a phone that sleeps through midnight and the hourly read, its own launcher, and a pass with TalkBack |
 | The rest from AND-040 | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
-| FLD-001 | Open | none | |
+| FLD-001 | In progress | `feat/tokens-v2` | Web and Apple done; Android pictures wait for its open stack |
 | FLD-002 | Open | none | |
 | FLD-003 | Open | none | |
 | FLD-004 | Open | none | |

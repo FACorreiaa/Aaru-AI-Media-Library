@@ -270,7 +270,9 @@ function Library() {
             label: (
               <>
                 <span>{tab.label}</span>
-                <span class="tabular-nums opacity-70">{tab.count}</span>
+                <span class="tabular-nums opacity-70">
+                  {tab.count.toLocaleString('en')}
+                </span>
               </>
             ),
           }))}
@@ -351,7 +353,9 @@ function Library() {
             >
               {shelfTitle()}
             </h2>
-            <span class="text-sm text-muted">{rows().length}</span>
+            <span class="text-sm text-muted tabular-nums">
+              {rows().length.toLocaleString('en')}
+            </span>
           </div>
           <Show
             when={layout() === 'grid'}

@@ -99,10 +99,10 @@ private struct WeekBanner: View {
             .accessibilityHidden(true)
     }
 
-    /// No art: a quiet blue-to-amber wash. The show's name is right below, so no text here.
+    /// No art: a quiet blue wash. The show's name is right below, so no text here.
     private var placeholder: some View {
         LinearGradient(
-            colors: [Color(.accent).opacity(AaruAlpha.ghost), Color(.gold).opacity(AaruAlpha.ghost)],
+            colors: [Color(.accent).opacity(AaruAlpha.ghost), Color(.medallion)],
             startPoint: .topLeading, endPoint: .bottomTrailing
         )
     }
@@ -140,9 +140,7 @@ struct WeekBadge: View {
             .font(.caption2.weight(.bold))
             .textCase(.uppercase)
             .foregroundStyle(Color(.paper))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 3)
-            .background(badge.tint, in: Capsule())
+            .pill(badge.tint, size: .tag)
     }
 }
 

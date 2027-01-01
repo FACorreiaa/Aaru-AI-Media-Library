@@ -19,7 +19,6 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -30,9 +29,9 @@ import app.aaru.design.Muted
 import app.aaru.design.SectionTitle
 import app.aaru.design.card
 import app.aaru.design.label
+import app.aaru.design.numeral
 import app.aaru.rules.MediaKind
 import app.aaru.shelf.CaptureCard
-import java.text.NumberFormat
 
 /** Above the shelf of books: this year's reading, the captures that wait, and the import box until there is a book. */
 internal fun LazyListScope.booksTop(books: BooksState, on: KindCallbacks, composer: @Composable () -> Unit) {
@@ -92,7 +91,6 @@ private fun YearCard(books: BooksState, modifier: Modifier) = Column(
         .semantics(mergeDescendants = true) { },
     verticalArrangement = Arrangement.spacedBy(AaruSpace.medium)
 ) {
-    val number = NumberFormat.getIntegerInstance(LocalLocale.current.platformLocale)
     val figures = listOf(
         books.read to R.string.kind_read_this_year,
         books.reading to LibraryStatus.inProgress.label(MediaKind.Book),
@@ -104,7 +102,7 @@ private fun YearCard(books: BooksState, modifier: Modifier) = Column(
             line.forEach { (count, of) ->
                 Column(Modifier.weight(1f)) {
                     Text(
-                        number.format(count),
+                        numeral(count),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Medium
                     )
