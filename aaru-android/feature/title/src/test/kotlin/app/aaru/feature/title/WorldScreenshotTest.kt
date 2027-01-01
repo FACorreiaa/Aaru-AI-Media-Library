@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -26,8 +29,12 @@ class WorldScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
+    /** The page comes after an empty first frame, or its picture was at times blank. */
     private fun capture(name: String, content: @Composable () -> Unit) {
-        compose.setContent { AaruTheme { Surface(content = content) } }
+        var opened by mutableStateOf(false)
+        compose.setContent { AaruTheme { if (opened) Surface(content = content) } }
+        compose.waitForIdle()
+        opened = true
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("src/test/screenshots/world-$name.png")
     }

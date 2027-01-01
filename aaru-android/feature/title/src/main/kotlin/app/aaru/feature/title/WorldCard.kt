@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
@@ -52,11 +53,12 @@ internal fun World.card(words: Resources) = WorldCard(
 @Composable
 internal fun rememberWorldCard(): (World) -> ImageBitmap {
     val fonts = LocalFontFamilyResolver.current
+    val languages = LocalLocaleList.current
     val words = LocalResources.current
     val colors = AaruTheme.colors
-    return remember(fonts, words, colors) {
+    return remember(fonts, languages, words, colors) {
         val painter = CardPainter(
-            TextMeasurer(fonts, PIXELS, LayoutDirection.Ltr),
+            TextMeasurer(fonts, languages, PIXELS, LayoutDirection.Ltr),
             colors,
             words.getString(R.string.world_card_over)
         )
