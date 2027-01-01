@@ -1,0 +1,78 @@
+# Music's listens: the log under its days, an older page, an album of the library opened from a row, and the top
+# list by album over all time. It needs the server of sign-in.yaml, with plays from
+#   python3 maestro/tools/play-music.py http://127.0.0.1:8080 reviewer@example.com 424242
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: parts/enter-code.yaml
+- runFlow: parts/to-home.yaml
+- tapOn: "More"
+- tapOn: "Music"
+- extendedWaitUntil:
+    visible: "Listens"
+    timeout: 20000
+- tapOn: "Listens"
+- extendedWaitUntil:
+    visible: "Nude.*"
+    timeout: 20000
+- assertVisible: "Today"
+- takeScreenshot: listens-recent
+# An album the library has opens, and the way back leads to where the log was.
+- tapOn: "Nude.*"
+- extendedWaitUntil:
+    notVisible: "Recent"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "In Rainbows"
+    timeout: 20000
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Nude.*"
+    timeout: 20000
+# The page after the first fifty, down to a day in another year.
+- scrollUntilVisible:
+    element: "Show more"
+    timeout: 90000
+    speed: 70
+- tapOn: "Show more"
+- scrollUntilVisible:
+    element: "Wake Up.*"
+    timeout: 60000
+    speed: 70
+- takeScreenshot: listens-older
+
+- scrollUntilVisible:
+    element: "Top"
+    direction: UP
+    timeout: 20000
+- tapOn: "Top"
+- extendedWaitUntil:
+    visible: "Radiohead.*"
+    timeout: 20000
+- assertNotVisible: "Arcade Fire.*"
+- tapOn: "All time"
+- extendedWaitUntil:
+    visible: "Arcade Fire.*"
+    timeout: 20000
+- tapOn:
+    text: "Albums"
+    index: 1
+- extendedWaitUntil:
+    visible: "Pure Heroine"
+    timeout: 20000
+- assertVisible: "In Rainbows"
+- assertVisible: "\\d+ plays"
+- takeScreenshot: listens-top
+# What was chosen is still there on the way back.
+- tapOn: "In Rainbows"
+- extendedWaitUntil:
+    notVisible: "All time"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "In Rainbows"
+    timeout: 20000
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Pure Heroine"
+    timeout: 20000

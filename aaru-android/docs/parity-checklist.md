@@ -253,7 +253,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 | ☑ | Concerts of the user's artists, then those near a typed city or the place of the moment, which is never kept; tickets open in the browser | `ConcertsView`, `ApproximateLocation` | AND-052 | `maestro/concerts.yaml`; `ConcertsScreenTest`: `the user's artists come first, five of them until all are asked for`, `a concert says its day and time at the venue wherever the phone is, and tickets open outside`; `ConcertsViewModelTest`: `my location is used for this visit, and the city comes back`; `ConcertRepositoryTest`: `around the saved city no place is sent, and around the user only a rounded one` |
 | ☑ | One artist's concerts, near or anywhere, after "Which one?" | `ConcertsView`, `ConcertsModel` | AND-052 | `maestro/concerts.yaml`; `ConcertsViewModelTest`: `a submitted name offers who it may be, and one picked is looked for near or anywhere` |
 | ☐ | The area looked in as a circle on a map, beside the list | `ConcertsView`, `ConcertsParts` | AND-052 | not built |
-| ☐ | Listens: Recent by day, and Top 20 by artist, track or album over a chosen time | `Listening`, `MusicInsights` | AND-053 | not built |
+| ☑ | Listens: Recent by day, and Top 20 by artist, track or album over a chosen time; an album opens when the library has it | `Listening`, `ListensModel`, `MusicView` | AND-053 | `ListensScreenTest`: `what was played stands under its days, with its artist, album and time`, `the top list ranks artists, tracks or albums over a chosen time`, `a row opens its album only when that is in the library`; `ListensViewModelTest`: `the page after begins where the last one ended, and a listen on both is there once`; `ListenRepositoryTest`: `the top twenty are asked for by the user's own days, and a year by its number there` |
 | ☐ | A World is a strip on a title's page and a map with a lane per kind; Worlds lists each with "5 of 11", adds the rest, and shares a card | `WorldScreen`, `WorldMap`, `WorldsView` | AND-057 | not built |
 
 ## Sports
@@ -312,6 +312,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 |---|---|---|---|---|
 | ☐ | Level, streak and badges; an unlock is said once; friends' board only for those who join | `AchievementsView`, `UnlockToast`, `LeaderboardSection` | AND-090 | not built (rule ported: `StreakTest`) |
 | ☐ | Insights by week, month, year or all time, compared with the time before | `InsightsView`, `StatsPanel` | AND-091 | not built |
+| ☐ | Listening under Insights' numbers: listens, hours and the top five, with the way to Listens | `MusicInsights` | AND-091 | not built |
 | ☐ | Recap as a story of cards, with an image to share | `RecapView`, `RecapShareCard` | AND-092 | not built |
 | ☐ | A review is asked for only after several good days, and rarely | `ReviewPrompter` | AND-095 | not built |
 | ☐ | Account: name, handle, photo, sign-in methods, appearance | `AccountPage`, `ProfileEditor` | AND-093 | not built |
