@@ -3,7 +3,6 @@ import { Show, createSignal } from 'solid-js'
 import { BoardView } from '../components/board/BoardView'
 import { FriendActivity } from '../components/FriendActivity'
 import { RecommendationInbox } from '../components/Recommendations'
-import { Segmented } from '../components/Segmented'
 import { Leaderboard } from '../components/achievements/Leaderboard'
 import { YouCard } from '../components/achievements/YouCard'
 import { FriendsSection } from '../components/settings/FriendsSection'
@@ -13,13 +12,8 @@ import { loadFriendsPage, saveSocialSettings } from '../lib/social/server'
 
 type FriendsView = 'board' | 'lately'
 
-const VIEWS = [
-  { value: 'board', label: 'Board' },
-  { value: 'lately', label: 'Lately' },
-] as const
-
-// BOARD-002: Friends opens on the Board, posts by you and your friends; Lately is its second
-// view (owner, 2026-10-23). Lately is SOC-002 / SOC-003 as before: your friends' last two weeks,
+// BOARD-002: Explore's Board, posts by you and your friends, and beside it Friends (`?view=lately`,
+// owner 2026-10-23; the shell's bar switches them, FLD-003). Lately is SOC-002 / SOC-003 as before: your friends' last two weeks,
 // then invites, requests and friends. A friend's name opens their profile. Your handle and name
 // are in Settings → Account; who sees your library is in Settings → Friends & privacy.
 // GAM-002/005: the "You" card on top and "This week", the friends board, once you join it.
@@ -66,18 +60,9 @@ function Friends() {
   return (
     <div class="flex-1">
       <div class="w-full min-w-0 px-4 pt-6 pb-16 md:px-8 lg:pt-8 2xl:px-12">
-        <div class="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <h1 class="font-display text-4xl font-medium tracking-tight">
-            Friends
-          </h1>
-          <Segmented
-            label="Friends view"
-            options={VIEWS}
-            value={view()}
-            onChange={switchView}
-            itemClass="min-h-9 px-4 text-sm"
-          />
-        </div>
+        <h1 class="font-display text-4xl font-medium tracking-tight">
+          {view() === 'board' ? 'Board' : 'Friends'}
+        </h1>
         {/* Both views stay mounted, so going back to one finds it as it was left: a post
             just shared, older pages, an open request. */}
         <div hidden={view() !== 'board'} class="mt-6">

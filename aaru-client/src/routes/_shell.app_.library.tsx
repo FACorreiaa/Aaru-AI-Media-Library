@@ -32,6 +32,7 @@ import type { MarkTarget } from '../lib/title/model'
 // opens Search on arrival; `?status=` and `?kind=` open it filtered (Home's count chips link
 // there, and back or a reload keeps the filter, UX-088). Every card has a menu (right-click, a
 // long press, or its "⋯") to mark it watched or open it.
+// The shell's bar holds the View menu and the kind (FLD-003).
 // Order (2026-10-22): the title, the filters, Now (capped, hidden while a status is chosen), then
 // the shelf under a heading that names the filter. Arriving filtered scrolls to that heading.
 // Search loads only when it is first opened: it is not part of the page's first paint.
@@ -215,38 +216,16 @@ function Library() {
   return (
     <div class="flex-1">
       <div class="w-full min-w-0 px-4 pt-6 pb-16 md:px-8 lg:pt-8 2xl:px-12">
-        <div class="flex flex-wrap items-baseline justify-between gap-3">
-          <h1 class="font-display text-4xl font-medium tracking-tight">
-            Library
-          </h1>
-          <Link
-            to="/app/worlds"
-            class={buttonVariants({ variant: 'outline', size: 'sm' })}
-          >
-            Worlds
-          </Link>
-        </div>
+        <h1 class="font-display text-4xl font-medium tracking-tight">
+          Library
+        </h1>
 
         <div class="mt-6 flex flex-wrap items-center gap-2">
-          <Segmented
-            label="Kind"
-            variant="chip"
-            itemClass="px-4 py-1.5 text-sm"
-            options={[
-              { value: 'all', label: 'All' },
-              ...KINDS.map((k) => ({ value: k.kind, label: k.label })),
-            ]}
-            value={kind() ?? 'all'}
-            onChange={(next) =>
-              setFilters({ kind: next === 'all' ? null : next })
-            }
-          />
           <FilterField
             label="Filter your library"
             placeholder="Filter your library"
             value={query()}
             onChange={(q) => setFilters({ q })}
-            class="sm:ml-auto"
           />
           <Segmented
             label="Layout"

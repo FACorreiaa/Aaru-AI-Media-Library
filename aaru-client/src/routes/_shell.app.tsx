@@ -10,13 +10,11 @@ import {
   onCleanup,
   onMount,
 } from 'solid-js'
-import { OwlMark } from '../components/Brand'
 import { DiscoverRows } from '../components/DiscoverRows'
 import { CaptureCard } from '../components/CaptureCard'
 import { CaptureComposer } from '../components/CaptureComposer'
 import { HomeInvite } from '../components/HomeInvite'
 import { LastImportCard } from '../components/LastImportCard'
-import { Medallion } from '../components/Medallion'
 import { PlanCard } from '../components/PlanCard'
 import { TonightStrip } from '../components/TonightStrip'
 import { Alert, AlertDescription, chipClass } from '~/components/ui'
@@ -147,7 +145,7 @@ const NowPlayingCard = lazy(() =>
 // meanwhile, so none is on the page twice.
 
 export const Route = createFileRoute('/_shell/app')({
-  head: () => ({ meta: [{ title: 'Home · Aaru' }] }),
+  head: () => ({ meta: [{ title: 'Tonight · Aaru' }] }),
   loader: ({ context: { queryClient } }) => {
     // In the browser (a click, or a hover that preloads) the rest of the page starts with
     // Up next instead of after it mounts. On the first load the server cannot know the
@@ -184,11 +182,6 @@ function Home() {
   const loaded = Route.useLoaderData()
   const context = Route.useRouteContext()
   const { queryClient } = context()
-  const session = () => ({
-    displayName: context().session.displayName,
-    handle: context().session.handle,
-    avatarUrl: context().session.avatarUrl,
-  })
   /** Up next again, past the cache: after a write the rows must show it. */
   const freshUpNext = () => queryClient.query({ ...upNextQuery, staleTime: 0 })
   const [continuing, setContinuing] = createSignal(loaded().continueWatching)
@@ -733,23 +726,10 @@ function Home() {
   return (
     <div class="atmos flex-1">
       <div class="w-full min-w-0 px-4 pt-6 pb-16 md:px-8 lg:pt-8 2xl:px-12">
-        <div class="mt-6 flex items-start justify-between gap-4">
-          {/* Aaru at rest beside the page's name (owner, 2026-10-23): idle, never "working". */}
-          <div class="flex min-w-0 items-center gap-3 md:gap-4">
-            <OwlMark idle class="size-12 md:size-14" />
-            <h1 class="font-display text-4xl font-medium tracking-tight md:text-5xl">
-              The Field
-            </h1>
-          </div>
-          {/* The way to the profile, as on the Apple apps' Home (owner, 2026-10-22). */}
-          <Link
-            to="/app/profile"
-            aria-label="Your profile"
-            class="shrink-0 rounded-full"
-          >
-            <Medallion person={session()} class="size-11 text-base" />
-          </Link>
-        </div>
+        {/* The owl and you are in the shell, on every tab (FLD-003). */}
+        <h1 class="mt-2 font-display text-4xl font-medium tracking-tight md:text-5xl">
+          The Field
+        </h1>
         {/* Filled in the browser, which knows the viewer's day; the line is held open so
  nothing moves when it lands. */}
         <p class="mt-1 min-h-6 text-muted tabular-nums">{subline()}</p>
@@ -1035,7 +1015,7 @@ function Home() {
                       id="home-discover"
                       class="font-display text-3xl font-medium tracking-tight"
                     >
-                      Discover
+                      Explore
                     </h2>
                     <p class="mt-1 text-sm text-muted">
                       What is out there, the same for everyone.
@@ -1045,7 +1025,7 @@ function Home() {
                     to="/app/discover"
                     class="shrink-0 text-sm font-medium text-accent hover:underline"
                   >
-                    More on Discover
+                    More in Explore
                   </Link>
                 </div>
                 <DiscoverRows

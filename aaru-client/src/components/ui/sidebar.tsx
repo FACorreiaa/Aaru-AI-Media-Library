@@ -13,11 +13,9 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  lazy,
   mergeProps,
   onCleanup,
   splitProps,
-  Suspense,
   useContext,
 } from 'solid-js'
 import type { ElementOf } from '@kobalte/core'
@@ -36,19 +34,17 @@ import { Skeleton } from './skeleton'
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state'
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
-const SIDEBAR_WIDTH = '16rem'
-const SIDEBAR_WIDTH_MOBILE = '18rem'
-const SIDEBAR_WIDTH_ICON = '3rem'
+const SIDEBAR_WIDTH = '13.75rem'
+const SIDEBAR_WIDTH_ICON = '4.5rem'
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b'
-const SIDEBAR_SHEET_MAX = 1023
+const SIDEBAR_ICONS_MAX = 1023
 
 interface SidebarContextProps {
   state: Accessor<'expanded' | 'collapsed'>
   open: Accessor<boolean>
   setOpen: Setter<boolean>
-  openMobile: Accessor<boolean>
-  setOpenMobile: Setter<boolean>
-  isMobile: Accessor<boolean>
+  /** Too narrow for anything but icons (640 to 1023px). */
+  isNarrow: Accessor<boolean>
   toggleSidebar: () => void
 }
 
@@ -85,9 +81,10 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
     'children',
   ])
 
-  // Aaru: the sidebar is persistent from 1024px (DESIGN.md §18); below that it is a sheet.
-  const isMobile = useIsMobile(SIDEBAR_SHEET_MAX)
-  const [openMobile, setOpenMobile] = createSignal(false)
+  // Aaru: from 1024px the user opens or folds the rail; from 640px to that it is icons, and on a
+  // phone the tab bar takes its place (DESIGN.md §18). CSS draws all three (`rail:`), so the
+  // server's page is already the right shape; this only keeps the toggle and the hints honest.
+  const isNarrow = useIsMobile(SIDEBAR_ICONS_MAX)
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
@@ -107,11 +104,7 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
 
   // Helper to toggle the sidebar.
   const toggleSidebar = () => {
-    if (isMobile()) {
-      setOpenMobile((prev) => !prev)
-    } else {
-      setOpen((prev) => !prev)
-    }
+    if (!isNarrow()) setOpen((prev) => !prev)
   }
 
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -138,9 +131,7 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
     state,
     open,
     setOpen,
-    isMobile,
-    openMobile,
-    setOpenMobile,
+    isNarrow,
     toggleSidebar,
   }
 
@@ -190,13 +181,13 @@ export const Sidebar = (props: SidebarProps) => {
     'children',
   ])
 
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { state } = useSidebar()
 
   return (
     <Switch
       fallback={
         <div
-          class="text-sidebar-foreground group peer hidden lg:block"
+          class="text-sidebar-foreground group peer hidden sm:block"
           data-state={state()}
           data-collapsible={state() === 'collapsed' ? merge.collapsible : ''}
           data-variant={merge.variant}
@@ -207,7 +198,7 @@ export const Sidebar = (props: SidebarProps) => {
           <div
             data-slot="sidebar-gap"
             class={cx(
-              'relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear',
+              'relative w-(--sidebar-width) max-lg:w-(--sidebar-width-icon) bg-transparent transition-[width] duration-200 ease-linear',
               'group-data-[collapsible=offcanvas]:w-0',
               'group-data-[side=right]:rotate-180',
               merge.variant === 'floating' || merge.variant === 'inset'
@@ -218,7 +209,7 @@ export const Sidebar = (props: SidebarProps) => {
           <div
             data-slot="sidebar-container"
             class={cx(
-              'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear lg:flex',
+              'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) max-lg:w-(--sidebar-width-icon) transition-[left,right,width] duration-200 ease-linear sm:flex',
               merge.side === 'left'
                 ? 'left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]'
                 : 'right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]',
@@ -253,25 +244,9 @@ export const Sidebar = (props: SidebarProps) => {
           {merge.children}
         </div>
       </Match>
-      <Match when={isMobile()}>
-        {/* Its own boundary, so loading the sheet never suspends the page around it. */}
-        <Suspense>
-          <SidebarSheet
-            open={openMobile()}
-            onOpenChange={setOpenMobile}
-            side={merge.side}
-            width={SIDEBAR_WIDTH_MOBILE}
-          >
-            {merge.children}
-          </SidebarSheet>
-        </Suspense>
-      </Match>
     </Switch>
   )
 }
-
-// Aaru: below 1024px only (WEB-013); see sidebar-sheet.tsx.
-const SidebarSheet = lazy(() => import('./sidebar-sheet'))
 
 export type SidebarTriggerProps<T extends ValidComponent = 'button'> =
   ComponentProps<typeof Button<T>>
@@ -446,7 +421,7 @@ export const SidebarContent = (props: SidebarContentProps) => {
       data-slot="sidebar-content"
       data-sidebar="content"
       class={cx(
-        'flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden',
+        'flex min-h-0 flex-1 flex-col gap-2 overflow-auto rail:overflow-hidden',
         props.class,
       )}
       {...rest}
@@ -497,7 +472,7 @@ export const SidebarGroupLabel = <T extends ValidComponent = 'div'>(
       data-sidebar="group-label"
       class={cx(
         'text-sidebar-foreground/70 ring-sidebar-ring flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
-        'group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0',
+        'rail:-mt-8 rail:opacity-0',
         merge.class,
       )}
       {...rest}
@@ -535,7 +510,7 @@ export const SidebarGroupAction = <T extends ValidComponent = 'button'>(
         'text-sidebar-foreground ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground absolute top-3.5 right-3 flex aspect-square w-5 items-center justify-center rounded-md p-0 outline-hidden transition-transform focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
         // Increases the hit area of the button on mobile.
         'after:absolute after:-inset-2 lg:after:hidden',
-        'group-data-[collapsible=icon]:hidden',
+        'rail:hidden',
         merge.class,
       )}
       {...rest}
@@ -589,7 +564,7 @@ export const SidebarMenuItem = (props: SidebarMenuItemProps) => {
 }
 
 export const SidebarMenuButtonVariants = cva({
-  base: 'peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0',
+  base: 'peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground rail:size-8! rail:p-2! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0',
   variants: {
     variant: {
       default: 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
@@ -599,7 +574,7 @@ export const SidebarMenuButtonVariants = cva({
     size: {
       default: 'h-8 text-sm',
       sm: 'h-7 text-xs',
-      lg: 'h-12 text-sm group-data-[collapsible=icon]:p-0!',
+      lg: 'h-12 text-sm rail:p-0!',
     },
   },
   defaultVariants: {
@@ -647,7 +622,7 @@ export const SidebarMenuButton = <T extends ValidComponent = 'button'>(
     'variant',
     'tooltip',
   ])
-  const { isMobile, state } = useSidebar()
+  const { isNarrow, state } = useSidebar()
 
   return (
     <Polymorphic
@@ -656,7 +631,7 @@ export const SidebarMenuButton = <T extends ValidComponent = 'button'>(
       data-sidebar="menu-button"
       data-size={merge.size}
       data-active={merge.isActive}
-      title={state() === 'collapsed' && !isMobile() ? merge.tooltip : undefined}
+      title={state() === 'collapsed' || isNarrow() ? merge.tooltip : undefined}
       class={SidebarMenuButtonVariants({
         size: merge.size,
         variant: merge.variant,
@@ -704,7 +679,7 @@ export const SidebarMenuAction = <T extends ValidComponent = 'button'>(
         'peer-data-[size=sm]/menu-button:top-1',
         'peer-data-[size=default]/menu-button:top-1.5',
         'peer-data-[size=lg]/menu-button:top-2.5',
-        'group-data-[collapsible=icon]:hidden',
+        'rail:hidden',
         merge.showOnHover &&
           'peer-data-[active=true]/menu-button:text-sidebar-accent-foreground group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-[state=open]:opacity-100 lg:opacity-0',
         merge.class,
@@ -732,7 +707,7 @@ export const SidebarMenuBadge = (props: SidebarMenuBadgeProps) => {
         'peer-data-[size=sm]/menu-button:top-1',
         'peer-data-[size=default]/menu-button:top-1.5',
         'peer-data-[size=lg]/menu-button:top-2.5',
-        'group-data-[collapsible=icon]:hidden',
+        'rail:hidden',
         props.class,
       )}
       {...rest}
@@ -787,7 +762,7 @@ export const SidebarMenuSub = (props: SidebarMenuSub) => {
       data-sidebar="menu-sub"
       class={cx(
         'border-sidebar-border mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l px-2.5 py-0.5',
-        'group-data-[collapsible=icon]:hidden',
+        'rail:hidden',
         props.class,
       )}
       {...rest}
@@ -850,7 +825,7 @@ export const SidebarMenuSubButton = <T extends ValidComponent = 'a'>(
         'data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground',
         merge.size === 'sm' && 'text-xs',
         merge.size === 'md' && 'text-sm',
-        'group-data-[collapsible=icon]:hidden',
+        'rail:hidden',
         merge.class,
       )}
       {...rest}

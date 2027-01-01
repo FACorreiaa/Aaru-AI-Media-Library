@@ -124,7 +124,7 @@ export async function loadKindPage(queryClient: QueryClient) {
       (err: unknown) => ({
         rows: [] as DiscoverRow[],
         rowsProblem:
-          err instanceof Error ? err.message : 'Discover is not available.',
+          err instanceof Error ? err.message : 'Explore is not available.',
       }),
     ),
   ])

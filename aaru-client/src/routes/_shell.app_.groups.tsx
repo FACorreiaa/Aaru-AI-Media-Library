@@ -23,7 +23,7 @@ import {
 } from '../lib/groups/server'
 import { connectionState, useRealtime } from '../lib/realtime/socket'
 
-// GRP-004 on the web: the groups shell, inside the app shell. From 1024px (the app sidebar
+// GRP-004 on the web: the groups shell, inside the app shell. From 1024px (the app rail
 // beside it) the rail, the channels and the channel; the member column joins at 1536px. A
 // tablet folds the rail and channels into a Drawer; a phone stacks groups → channels → chat.
 export const Route = createFileRoute('/_shell/app_/groups')({
@@ -41,7 +41,7 @@ function GroupsShell() {
   const [creating, setCreating] = createSignal(false)
   const params = useParams({ strict: false })
   const open = () => params() as { groupId?: string; channelId?: string }
-  // The app sidebar's Groups badge follows the live mention total.
+  // The shell's Explore badge follows the live mention total.
   const appShell = useAppShell()
   createEffect(() =>
     appShell.setMentions(groups().reduce((sum, g) => sum + g.mentions, 0)),
@@ -130,7 +130,7 @@ function GroupsShell() {
 
   return (
     <ShellContext.Provider value={shell}>
-      <div class="flex h-[calc(100dvh-3.5rem)] flex-col lg:h-[100dvh]">
+      <div class="flex min-h-0 flex-1 flex-col">
         <div class="relative flex min-h-0 flex-1">
           <GroupRail class="hidden lg:flex" />
           <Outlet />

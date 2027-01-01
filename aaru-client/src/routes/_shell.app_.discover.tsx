@@ -11,8 +11,11 @@ import {
   Show,
   Suspense,
   Switch,
+  createEffect,
+  createMemo,
   createSignal,
   lazy,
+  on,
   onMount,
 } from 'solid-js'
 import { DiscoverRows } from '../components/DiscoverRows'
@@ -24,12 +27,12 @@ import { isRetiredConcertsView, parseView } from '../lib/concerts/view'
 import type { DiscoverView } from '../lib/concerts/view'
 import type { DiscoverRow } from '../lib/home/model'
 import { TODAY_KINDS, rowsOfKinds } from '../lib/discover/kind'
+import type { TodayKind } from '../lib/discover/kind'
 import { seasonOf } from '../lib/discover/season'
 import type { SeasonKey, SeasonKind } from '../lib/discover/season'
 import { optionalEnum, optionalInt, optionalString } from '../lib/search-params'
 import { FilterField } from '../components/Paged'
 import { prefersReducedMotion } from '../lib/reduced-motion'
-import { Segmented } from '../components/Segmented'
 import { discoverQuery } from '../lib/queries'
 
 // The On air and Seasons views load on their own, the first time someone opens them.
@@ -44,20 +47,22 @@ const SeasonBrowser = lazy(() =>
   })),
 )
 
-// Discover on the web, the twin of the Apple apps' Discover tab: the same public rows Home
+// Explore on the web (`/app/discover` since it was Discover), the twin of the Apple apps' tab: the same public rows Home
 // shows under the user's own (DISC-001), on a page of their own, each card addable in place.
 // The server names and orders the rows and marks the titles already on the shelf.
+// The shell's bar holds its parts and the kind selector (FLD-003); `?media=` is that kind.
 // `?view=on-air` is DISC-003's On air view: this week's shows by channel or streamer.
 // `?view=seasons` is DISC-002's Seasons view: one season of anime, shows or films at a time.
 // LIB-005: `?q=` filters Today's rows into one grid of matching titles, 20 to a `?page=`.
 // NAV-001 (2026-10-25): Today keeps films, shows and anime; books, manga and albums have their
 // own pages. Concerts moved to Music, and an old `?view=concerts` link is sent there.
 export const Route = createFileRoute('/_shell/app_/discover')({
-  head: () => ({ meta: [{ title: 'Discover · Aaru' }] }),
+  head: () => ({ meta: [{ title: 'Explore · Aaru' }] }),
   validateSearch: (
     search,
   ): {
     view?: DiscoverView
+    media?: TodayKind
     kind?: SeasonKind
     season?: SeasonKey['season']
     year?: number
@@ -65,6 +70,7 @@ export const Route = createFileRoute('/_shell/app_/discover')({
     page?: number
   } => ({
     view: parseView(search.view),
+    media: optionalEnum(search.media, ['show', 'film', 'anime']),
     kind: optionalEnum(search.kind, [
       'anime',
       'shows_new',
@@ -89,7 +95,7 @@ export const Route = createFileRoute('/_shell/app_/discover')({
         problem:
           err instanceof Error
             ? err.message
-            : 'Discover is not available right now.',
+            : 'Explore is not available right now.',
       }),
     ),
   component: DiscoverPage,
@@ -144,6 +150,11 @@ function DiscoverPage() {
   const [rows, setRows] = createSignal<DiscoverRow[]>(
     rowsOfKinds(loaded().rows, TODAY_KINDS),
   )
+  /** `?media=` narrows Today to one kind. */
+  const shownRows = createMemo(() => {
+    const media = search().media
+    return media ? rowsOfKinds(rows(), [media]) : rows()
+  })
   const [today, setToday] = createSignal<string | null>(null)
   const [problem, setProblem] = createSignal<string | null>(loaded().problem)
 
@@ -170,6 +181,15 @@ function DiscoverPage() {
     })
   }
 
+  // The shell's bar changes the part or the kind: each starts unfiltered.
+  createEffect(
+    on(
+      () => [search().view, search().media],
+      () => setQuery(search().q ?? ''),
+      { defer: true },
+    ),
+  )
+
   // The release badges count days from the viewer's today, which only the browser knows.
   onMount(() => setToday(localDayKey(new Date())))
 
@@ -194,30 +214,10 @@ function DiscoverPage() {
       <div class="w-full min-w-0 px-4 pt-6 pb-16 md:px-8 lg:pt-8 2xl:px-12">
         <h1
           ref={heading}
-          class="mt-6 scroll-mt-20 font-display text-4xl font-medium tracking-tight"
+          class="scroll-mt-20 font-display text-4xl font-medium tracking-tight"
         >
-          Discover
+          Explore
         </h1>
-
-        <Segmented
-          label="Discover view"
-          class="mt-6"
-          itemClass="px-4 py-1.5 text-sm"
-          options={[
-            { value: 'today', label: 'Today' },
-            { value: 'on-air', label: 'On air' },
-            { value: 'seasons', label: 'Seasons' },
-          ]}
-          value={view()}
-          onChange={(next) => {
-            // Another view starts unfiltered.
-            setQuery('')
-            void navigate({
-              search: next === 'today' ? {} : { view: next },
-              replace: true,
-            })
-          }}
-        />
 
         <Show when={problem()}>
           {(message) => (
@@ -230,7 +230,7 @@ function DiscoverPage() {
         <Switch
           fallback={
             <Show
-              when={rows().some((row) => row.items.length > 0)}
+              when={shownRows().some((row) => row.items.length > 0)}
               fallback={
                 <OwlEmpty
                   class="mt-12"
@@ -253,15 +253,21 @@ function DiscoverPage() {
               }
             >
               <FilterField
-                label="Filter Discover"
-                placeholder="Filter Discover"
+                label="Filter Explore"
+                placeholder="Filter Explore"
                 value={query()}
                 onChange={filter}
                 class="mt-6"
               />
               <DiscoverRows
-                rows={rows()}
-                onRowsChange={setRows}
+                rows={shownRows()}
+                onRowsChange={(changed) =>
+                  setRows((all) =>
+                    all.map(
+                      (row) => changed.find((c) => c.id === row.id) ?? row,
+                    ),
+                  )
+                }
                 today={today()}
                 onProblem={setProblem}
                 query={query()}

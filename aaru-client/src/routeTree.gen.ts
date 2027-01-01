@@ -32,6 +32,7 @@ import { Route as ShellAppBooksRouteImport } from './routes/_shell.app_.books'
 import { Route as ShellAppCalendarRouteImport } from './routes/_shell.app_.calendar'
 import { Route as ShellAppDiscoverRouteImport } from './routes/_shell.app_.discover'
 import { Route as ShellAppGroupsRouteImport } from './routes/_shell.app_.groups'
+import { Route as ShellAppHistoryRouteImport } from './routes/_shell.app_.history'
 import { Route as ShellAppInsightsRouteImport } from './routes/_shell.app_.insights'
 import { Route as ShellAppLibraryRouteImport } from './routes/_shell.app_.library'
 import { Route as ShellAppMangaRouteImport } from './routes/_shell.app_.manga'
@@ -189,6 +190,11 @@ const ShellAppDiscoverRoute = ShellAppDiscoverRouteImport.update({
 const ShellAppGroupsRoute = ShellAppGroupsRouteImport.update({
   id: '/app_/groups',
   path: '/app/groups',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellAppHistoryRoute = ShellAppHistoryRouteImport.update({
+  id: '/app_/history',
+  path: '/app/history',
   getParentRoute: () => ShellRoute,
 } as any)
 const ShellAppInsightsRoute = ShellAppInsightsRouteImport.update({
@@ -437,6 +443,7 @@ export interface FileRoutesByFullPath {
   '/app/calendar': typeof ShellAppCalendarRoute
   '/app/discover': typeof ShellAppDiscoverRoute
   '/app/groups': typeof ShellAppGroupsRouteWithChildren
+  '/app/history': typeof ShellAppHistoryRoute
   '/app/insights': typeof ShellAppInsightsRoute
   '/app/library': typeof ShellAppLibraryRoute
   '/app/manga': typeof ShellAppMangaRoute
@@ -503,6 +510,7 @@ export interface FileRoutesByTo {
   '/app/books': typeof ShellAppBooksRoute
   '/app/calendar': typeof ShellAppCalendarRoute
   '/app/discover': typeof ShellAppDiscoverRoute
+  '/app/history': typeof ShellAppHistoryRoute
   '/app/insights': typeof ShellAppInsightsRoute
   '/app/library': typeof ShellAppLibraryRoute
   '/app/manga': typeof ShellAppMangaRoute
@@ -570,6 +578,7 @@ export interface FileRoutesById {
   '/_shell/app_/calendar': typeof ShellAppCalendarRoute
   '/_shell/app_/discover': typeof ShellAppDiscoverRoute
   '/_shell/app_/groups': typeof ShellAppGroupsRouteWithChildren
+  '/_shell/app_/history': typeof ShellAppHistoryRoute
   '/_shell/app_/insights': typeof ShellAppInsightsRoute
   '/_shell/app_/library': typeof ShellAppLibraryRoute
   '/_shell/app_/manga': typeof ShellAppMangaRoute
@@ -639,6 +648,7 @@ export interface FileRouteTypes {
     | '/app/calendar'
     | '/app/discover'
     | '/app/groups'
+    | '/app/history'
     | '/app/insights'
     | '/app/library'
     | '/app/manga'
@@ -705,6 +715,7 @@ export interface FileRouteTypes {
     | '/app/books'
     | '/app/calendar'
     | '/app/discover'
+    | '/app/history'
     | '/app/insights'
     | '/app/library'
     | '/app/manga'
@@ -771,6 +782,7 @@ export interface FileRouteTypes {
     | '/_shell/app_/calendar'
     | '/_shell/app_/discover'
     | '/_shell/app_/groups'
+    | '/_shell/app_/history'
     | '/_shell/app_/insights'
     | '/_shell/app_/library'
     | '/_shell/app_/manga'
@@ -1001,6 +1013,13 @@ declare module '@tanstack/solid-router' {
       path: '/app/groups'
       fullPath: '/app/groups'
       preLoaderRoute: typeof ShellAppGroupsRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/app_/history': {
+      id: '/_shell/app_/history'
+      path: '/app/history'
+      fullPath: '/app/history'
+      preLoaderRoute: typeof ShellAppHistoryRouteImport
       parentRoute: typeof ShellRoute
     }
     '/_shell/app_/insights': {
@@ -1376,6 +1395,7 @@ interface ShellRouteChildren {
   ShellAppCalendarRoute: typeof ShellAppCalendarRoute
   ShellAppDiscoverRoute: typeof ShellAppDiscoverRoute
   ShellAppGroupsRoute: typeof ShellAppGroupsRouteWithChildren
+  ShellAppHistoryRoute: typeof ShellAppHistoryRoute
   ShellAppInsightsRoute: typeof ShellAppInsightsRoute
   ShellAppLibraryRoute: typeof ShellAppLibraryRoute
   ShellAppMangaRoute: typeof ShellAppMangaRoute
@@ -1408,6 +1428,7 @@ const ShellRouteChildren: ShellRouteChildren = {
   ShellAppCalendarRoute: ShellAppCalendarRoute,
   ShellAppDiscoverRoute: ShellAppDiscoverRoute,
   ShellAppGroupsRoute: ShellAppGroupsRouteWithChildren,
+  ShellAppHistoryRoute: ShellAppHistoryRoute,
   ShellAppInsightsRoute: ShellAppInsightsRoute,
   ShellAppLibraryRoute: ShellAppLibraryRoute,
   ShellAppMangaRoute: ShellAppMangaRoute,

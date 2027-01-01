@@ -1,6 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/solid-router'
 import { For, Show } from 'solid-js'
-import { BackLink } from '../components/shell/BackLink'
 import { Poster } from '../components/Poster'
 import { WorldProgress } from '../components/WorldMap'
 import { countLabel, kindsLabel, laneKind } from '../lib/title/world'
@@ -21,10 +20,7 @@ function WorldsPage() {
   return (
     <div class="flex-1">
       <div class="w-full min-w-0 px-4 pt-6 pb-16 md:px-8 lg:pt-8 2xl:px-12">
-        <BackLink to="/app/library" label="Library" class="-ml-1" />
-        <h1 class="mt-4 font-display text-4xl font-medium tracking-tight">
-          Worlds
-        </h1>
+        <h1 class="font-display text-4xl font-medium tracking-tight">Worlds</h1>
         <Show
           when={worlds().length > 0}
           fallback={

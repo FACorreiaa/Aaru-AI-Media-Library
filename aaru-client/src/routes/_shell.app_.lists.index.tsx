@@ -137,7 +137,7 @@ function Lists() {
       <div class="w-full min-w-0 px-4 pt-6 pb-16 md:px-8 lg:pt-8 2xl:px-12">
         <h1
           ref={heading}
-          class="mt-4 scroll-mt-20 font-display text-4xl font-medium tracking-tight"
+          class="scroll-mt-20 font-display text-4xl font-medium tracking-tight"
         >
           Lists
         </h1>

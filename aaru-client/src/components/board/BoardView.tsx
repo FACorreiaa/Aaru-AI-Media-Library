@@ -163,7 +163,7 @@ export function BoardView(props: {
                   class="align-baseline font-medium"
                   onClick={() => props.onShowLately()}
                 >
-                  Lately
+                  Friends
                 </Button>
                 .
               </>

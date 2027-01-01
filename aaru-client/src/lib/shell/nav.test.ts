@@ -1,84 +1,107 @@
 import { describe, expect, it } from 'vitest'
-import { BOTTOM, MORE, TOP, inMore, isAt, moreRows } from './nav'
-import type { NavPath, NavTarget } from './nav'
+import {
+  ACCOUNT,
+  KIND_PAGES,
+  LIBRARY_VIEWS,
+  MEDIA,
+  TABS,
+  barFor,
+  isAt,
+} from './nav'
 
-const all = [...TOP, ...MORE, ...BOTTOM]
-const row = (to: NavPath): NavTarget => {
-  const found = all.find((d) => d.to === to)
-  if (!found) throw new Error(`no row ${to}`)
-  return found
-}
-/** The rows that light up on a path: always exactly one inside the app. */
-const activeOn = (path: string) =>
-  all.filter((d) => isAt(path, d)).map((d) => d.to)
+/** The tabs that light up on a path. */
+const litOn = (path: string) =>
+  TABS.filter((tab) => isAt(path, tab)).map((tab) => tab.label)
 
-describe('shell rows', () => {
-  it('keeps six rows on top and More in the owner’s order', () => {
-    expect(TOP.map((d) => d.label)).toEqual([
-      'Home',
-      'Discover',
+describe('tabs', () => {
+  it('are the same four, in the same order, as the Apple apps', () => {
+    expect(TABS.map((tab) => tab.label)).toEqual([
+      'Tonight',
       'Library',
       'Calendar',
-      'Lists',
-      'Friends',
+      'Explore',
     ])
-    expect(MORE.map((d) => d.label)).toEqual([
-      'Groups',
-      'Books',
-      'Manga',
-      'Music',
-      'Sports',
-    ])
-    expect(BOTTOM.map((d) => d.label)).toEqual(['Insights', 'Settings'])
   })
 
-  it('lists Sports only while it is on', () => {
-    expect(moreRows(true).map((d) => d.to)).toContain('/app/sports')
-    expect(moreRows(false).map((d) => d.to)).toEqual([
-      '/app/groups',
-      '/app/books',
-      '/app/manga',
-      '/app/music',
-    ])
+  it.each([
+    ['/app', 'Tonight'],
+    ['/app/', 'Tonight'],
+    ['/app/plans/p1', 'Tonight'],
+    ['/app/library', 'Library'],
+    ['/app/library/now/show', 'Library'],
+    ['/app/title/t1', 'Library'],
+    ['/app/lists/l1', 'Library'],
+    ['/app/worlds', 'Library'],
+    ['/app/world/t1', 'Library'],
+    ['/app/history', 'Library'],
+    ['/app/calendar', 'Calendar'],
+    ['/app/discover', 'Explore'],
+    ['/app/groups/g1/c1', 'Explore'],
+    ['/app/friends/ana', 'Explore'],
+    ['/app/books', 'Explore'],
+    ['/app/manga', 'Explore'],
+    ['/app/music', 'Explore'],
+    ['/app/sports', 'Explore'],
+  ])('%s lights only %s', (path, tab) => {
+    expect(litOn(path)).toEqual([tab])
+  })
+
+  it('leaves the account pages to the account menu', () => {
+    for (const page of ACCOUNT) expect(litOn(page.to)).toEqual([])
+    expect(litOn('/app/imports/i1')).toEqual([])
   })
 })
 
-describe('isAt', () => {
-  it('lights the More rows on their pages and below them', () => {
-    expect(activeOn('/app/books')).toEqual(['/app/books'])
-    expect(activeOn('/app/manga')).toEqual(['/app/manga'])
-    expect(activeOn('/app/groups/g1/c1')).toEqual(['/app/groups'])
-    expect(activeOn('/app/sports')).toEqual(['/app/sports'])
+describe('barFor', () => {
+  it('shows the View menu on each of Library’s views', () => {
+    for (const view of LIBRARY_VIEWS)
+      expect(barFor(view.to, {})).toEqual({ tab: 'library' })
   })
 
-  it('gives Music to its own row, not Insights', () => {
-    expect(activeOn('/app/music')).toEqual(['/app/music'])
-    expect(isAt('/app/music', row('/app/insights'))).toBe(false)
-    expect(activeOn('/app/insights')).toEqual(['/app/insights'])
-    expect(activeOn('/app/recap')).toEqual(['/app/insights'])
+  it('names the part of Explore and the kind on screen', () => {
+    expect(barFor('/app/discover', {})).toEqual({
+      tab: 'explore',
+      section: 'today',
+      media: 'all',
+    })
+    expect(barFor('/app/discover', { media: 'film' })).toMatchObject({
+      section: 'today',
+      media: 'film',
+    })
+    expect(barFor('/app/discover', { view: 'on-air' })).toMatchObject({
+      section: 'on-air',
+    })
+    expect(barFor('/app/music', { view: 'listens' })).toMatchObject({
+      section: 'today',
+      media: 'album',
+    })
+    expect(barFor('/app/friends/', { view: 'lately' })).toMatchObject({
+      section: 'groups',
+    })
   })
 
-  it('does not match a path that only starts with the same letters', () => {
-    expect(isAt('/app/bookshelf', row('/app/books'))).toBe(false)
-    expect(isAt('/app/musical', row('/app/music'))).toBe(false)
+  it('never claims a kind On air and Seasons do not narrow to', () => {
+    expect(
+      barFor('/app/discover', { view: 'seasons', media: 'film' }),
+    ).toMatchObject({ section: 'seasons', media: 'all' })
   })
 
-  it('keeps Home to itself and its plans', () => {
-    expect(activeOn('/app')).toEqual(['/app'])
-    expect(activeOn('/app/')).toEqual(['/app'])
-    expect(activeOn('/app/plans/p1')).toEqual(['/app'])
-    expect(activeOn('/app/title/t1')).toEqual(['/app/library'])
+  it('stays off a page opened from one of them', () => {
+    for (const path of [
+      '/app',
+      '/app/calendar',
+      '/app/title/t1',
+      '/app/lists/l1',
+      '/app/groups/g1/c1',
+      '/app/friends/ana',
+      '/app/settings/account',
+    ])
+      expect(barFor(path, {})).toBeNull()
   })
-})
 
-describe('inMore', () => {
-  it('opens the group on its own pages only', () => {
-    expect(inMore('/app/books')).toBe(true)
-    expect(inMore('/app/music')).toBe(true)
-    expect(inMore('/app/groups/g1')).toBe(true)
-    expect(inMore('/app/sports')).toBe(true)
-    expect(inMore('/app')).toBe(false)
-    expect(inMore('/app/discover')).toBe(false)
-    expect(inMore('/app/insights')).toBe(false)
+  it('gives every kind a way in', () => {
+    const narrows = new Set<string>(['all', 'show', 'film', 'anime'])
+    for (const { value } of MEDIA)
+      expect(value in KIND_PAGES || narrows.has(value)).toBe(true)
   })
 })

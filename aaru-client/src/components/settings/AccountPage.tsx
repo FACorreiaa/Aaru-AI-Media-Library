@@ -1,15 +1,11 @@
-import { useNavigate, useRouter } from '@tanstack/solid-router'
+import { useRouter } from '@tanstack/solid-router'
 import { Show, createSignal, lazy } from 'solid-js'
 import { GoogleSignInButton } from '../GoogleSignInButton'
 import { AppearanceSection } from '../AppearanceSection'
 import { Alert, AlertDescription, Button, toast } from '~/components/ui'
-import {
-  linkGoogle,
-  signOut,
-  signOutOtherDevices,
-} from '../../lib/session/session'
-import { forgetTonight } from '../../lib/home/tonight-cache'
-import { forgetAccount, forgetSession } from '../../lib/session/query'
+import { linkGoogle, signOutOtherDevices } from '../../lib/session/session'
+import { leave } from '../../lib/session/leave'
+import { forgetSession } from '../../lib/session/query'
 import type { AccountPageData } from '../../lib/settings/account'
 import { plusLine } from '../../lib/plus/model'
 import { FavoritesEditor } from './FavoritesEditor'
@@ -28,10 +24,9 @@ const providerNames = {
 } as const
 
 /** Settings → Account (DESIGN.md §18): your profile (SOC-001b), favorites (FAV-001), how you
- * sign in, this device's appearance, and Sign out, which lives here only (UX-009). */
+ * sign in, this device's appearance, and Sign out, which the account menu has too. */
 export function AccountPage(props: { data: AccountPageData }) {
   const router = useRouter()
-  const navigate = useNavigate()
   const [account, setAccount] = createSignal(props.data.account)
   const [problem, setProblem] = createSignal<string | null>(null)
   const [confirmingOthers, setConfirmingOthers] = createSignal(false)
@@ -65,14 +60,6 @@ export function AccountPage(props: { data: AccountPageData }) {
     props.data.googleClientId && !account().providers.includes('google')
       ? props.data.googleClientId
       : null
-
-  async function leave() {
-    await signOut()
-    forgetAccount(router.options.context.queryClient)
-    forgetTonight()
-    await router.invalidate()
-    await navigate({ to: '/' })
-  }
 
   return (
     <>
@@ -142,7 +129,7 @@ export function AccountPage(props: { data: AccountPageData }) {
 
       <SettingsSection title="Sign out">
         <div class="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => void leave()}>
+          <Button variant="outline" onClick={() => void leave(router)}>
             Sign out
           </Button>
           <Button variant="outline" onClick={() => setConfirmingOthers(true)}>
