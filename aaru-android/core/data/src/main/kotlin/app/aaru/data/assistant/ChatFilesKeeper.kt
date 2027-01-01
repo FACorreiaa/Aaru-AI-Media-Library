@@ -76,9 +76,10 @@ internal class ChatFilesKeeper @Inject constructor(
 
     /** The chat they were in is over, or the account is another one: nothing more is sent. */
     fun clear(): Unit = synchronized(lock) {
+        // First: the file after the one being cancelled looks here whether it is still wanted.
+        held.value = ChatFilesState()
         work.cancel()
         work = part()
-        held.value = ChatFilesState()
     }
 
     private fun part() = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
