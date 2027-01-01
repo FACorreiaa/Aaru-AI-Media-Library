@@ -1,5 +1,6 @@
 package app.aaru.navigation
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -7,6 +8,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import app.aaru.design.AaruTheme
+import app.aaru.design.AccountDoor
+import app.aaru.design.LocalAccountDoor
+import app.aaru.design.LocalAskAaru
+import app.aaru.design.TabBar
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
 import org.junit.Test
@@ -15,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The shell at each width and look it has to hold: `src/test/screenshots`. */
+/** The shell at each width and look it has to hold, with the top every tab has: `src/test/screenshots`. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AaruShellScreenshotTest {
@@ -23,7 +28,13 @@ class AaruShellScreenshotTest {
     val compose = createComposeRule()
 
     private fun capture(name: String) {
-        compose.setContent { AaruTheme { AaruShell(onSearch = {}, home = { TabName(AppTab.Home) }) } }
+        compose.setContent {
+            AaruTheme {
+                CompositionLocalProvider(LocalAskAaru provides {}, LocalAccountDoor provides AccountDoor()) {
+                    AaruShell(onSearch = {}, home = { TabBar("Tonight", "home") })
+                }
+            }
+        }
         compose.onRoot().captureRoboImage("src/test/screenshots/shell-$name.png")
     }
 
