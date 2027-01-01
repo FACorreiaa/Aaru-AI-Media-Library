@@ -21,6 +21,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.aaru.design.ToastHost
+import app.aaru.feature.assistant.AssistantHost
 import app.aaru.feature.search.SearchRoute
 import app.aaru.rules.AppLink
 
@@ -39,15 +40,17 @@ fun AaruNavigation(links: LinkInbox, modifier: Modifier = Modifier) {
         links.done()
     }
     Box(modifier) {
-        NavDisplay(
-            entries = rememberEntries(stack) {
-                entryProvider {
-                    entry<Tabs> { AaruShell(onSearch = { stack.open(it) }) }
-                    fromSearch(stack, onRemoved, Modifier.safeDrawingPadding())
-                }
-            },
-            onBack = { stack.close() }
-        )
+        AssistantHost {
+            NavDisplay(
+                entries = rememberEntries(stack) {
+                    entryProvider {
+                        entry<Tabs> { AaruShell(onSearch = { stack.open(it) }) }
+                        fromSearch(stack, onRemoved, Modifier.safeDrawingPadding())
+                    }
+                },
+                onBack = { stack.close() }
+            )
+        }
         ToastHost(
             said,
             Modifier

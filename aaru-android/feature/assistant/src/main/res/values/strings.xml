@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_name">Aaru</string>
+    <string name="assistant_new_chat">New chat</string>
+    <string name="assistant_close">Close</string>
+    <string name="assistant_empty">Ask about your library, what\'s airing, or anything you\'re tracking.</string>
+    <string name="assistant_thinking">Aaru is thinking…</string>
+    <string name="assistant_send">Send</string>
+    <string name="assistant_too_long">That\'s too long for Aaru. Try something shorter.</string>
+    <string name="assistant_cut_off">That answer was cut off. Ask again.</string>
+    <string name="assistant_busy">Aaru is still finishing the last answer. Try again in a moment.</string>
+    <string name="assistant_files_gone">Those files are no longer here. Attach them again.</string>
+    <string name="assistant_sharing_off">AI data sharing is off, so Aaru can\'t answer.</string>
+    <string name="assistant_sharing_review">Review</string>
+</resources>

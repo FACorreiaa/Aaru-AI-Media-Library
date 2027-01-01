@@ -51,6 +51,7 @@ import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.data.CallResult
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskAaruButton
 import app.aaru.design.LoadFailed
 import app.aaru.design.Muted
 import app.aaru.design.OwlMessage
@@ -253,6 +254,7 @@ private fun TitleBar(room: TitleContent.Room?, on: TitleCallbacks) {
             }
         },
         actions = {
+            AskAaruButton("title", room?.entry?.title?.id)
             if (room != null) {
                 IconButton({ menu = true }) {
                     Icon(painterResource(Design.drawable.ic_more), stringResource(R.string.title_more))

@@ -1678,6 +1678,11 @@ wrote. These are never called critics' reviews. With no score it says "I can't s
 The card, owl, mic and composer are chrome and are never agent-emitted; replies carry only
 components from the catalog below. Colours and type follow the Brand section.
 
+**On Android (AND-061, 2027-01-01)** the card is a bottom sheet: Back, a swipe or a tap beside it closes it and
+nothing under it, and turning the phone keeps it open with its answer coming. The owl stands in the same top bars,
+whole and not only its head. The card types and answers so far: what a reply brings with its words (AND-062), the mic
+(AND-063), files (AND-064) and past chats (AND-065) come after.
+
 On the web the owl sits in the top bar and the sidebar has an "Ask Aaru" row; ⌘J (Ctrl+J)
 toggles the card, since ⌘K is Search. The card is a bottom drawer, as wide as the reading column.
 Long press on the owl opens it listening; tap the mic again to send early, and silence sends on

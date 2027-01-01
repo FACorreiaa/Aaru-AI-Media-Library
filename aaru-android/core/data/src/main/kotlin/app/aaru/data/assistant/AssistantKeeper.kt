@@ -1,0 +1,114 @@
+package app.aaru.data.assistant
+
+import app.aaru.api.ChatProblem
+import app.aaru.api.ChatReply
+import app.aaru.api.ChatThread
+import app.aaru.api.generated.DefaultApi
+import app.aaru.api.generated.models.ChatHint
+import app.aaru.data.CallResult
+import app.aaru.data.call
+import app.aaru.data.di.ApplicationScope
+import app.aaru.data.firstrun.AiSharing
+import app.aaru.data.library.Library
+import app.aaru.data.session.SessionScoped
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+@Singleton
+internal class AssistantKeeper @Inject constructor(
+    private val api: DefaultApi,
+    private val thread: ChatThread,
+    private val library: Library,
+    private val sharing: AiSharing,
+    @param:ApplicationScope private val scope: CoroutineScope
+) : Assistant,
+    SessionScoped {
+    private val held = MutableStateFlow(AssistantState())
+    override val state: StateFlow<AssistantState> = held.asStateFlow()
+
+    private val lock = Any()
+    private var answer: Job? = null
+
+    /** Moves with a sign-out, after which what was on its way is another account's. */
+    private var account = 0
+
+    override suspend fun look() {
+        val before = synchronized(lock) { account }
+        val status = call({ api.getChatStatus() }) { it.body() }
+        synchronized(lock) {
+            if (status is CallResult.Done && before == account) held.update { it.copy(isOn = status.value.assistant) }
+        }
+    }
+
+    override fun open() {
+        if (!thread.reopen() && !held.value.isAnswering) held.update { it.copy(turns = emptyList()) }
+    }
+
+    override fun ask(question: String, hint: ChatHint?): Boolean = synchronized(lock) {
+        val words = question.trim()
+        if (words.isEmpty() || held.value.isAnswering) return false
+        val asked = Asked(UUID.randomUUID(), words)
+        held.update { it.copy(turns = it.turns + asked) }
+        val before = answer
+        val now = account
+        answer = scope.launch {
+            // One that was closed may still be stopping, and the chat takes one question at a time.
+            before?.join()
+            try {
+                thread.ask(words, hint).collect { reply -> show(asked.id, reply) }
+            } finally {
+                // Its own job: this one may have been stopped, and a change made before that must still show.
+                scope.launch { settle(asked.id, now) }
+            }
+        }
+        true
+    }
+
+    /** An answer that has ended, as one that was closed has, takes nothing more. */
+    private fun show(id: UUID, reply: ChatReply) = held.update { state ->
+        state.copy(
+            turns = state.turns.map {
+                if (it.id == id && it.reply.state == ChatReply.State.Working) it.copy(reply = reply) else it
+            }
+        )
+    }
+
+    private suspend fun settle(id: UUID, asker: Int) {
+        if (synchronized(lock) { asker != account }) return
+        val problem = held.value.turns.firstOrNull { it.id == id }?.reply?.problem
+        if (problem is ChatProblem.Said && problem.code == SHARING_NEEDED) sharing.refused()
+        if (problem != null) look()
+        library.sync()
+    }
+
+    override fun close() {
+        synchronized(lock) { answer?.cancel() }
+        held.update { state -> state.copy(turns = state.turns.map { it.copy(reply = it.reply.cancelled()) }) }
+    }
+
+    override fun startOver() {
+        close()
+        thread.reset()
+        held.update { it.copy(turns = emptyList()) }
+    }
+
+    override fun reset() {
+        synchronized(lock) {
+            account++
+            startOver()
+            held.value = AssistantState()
+        }
+    }
+
+    private companion object {
+        const val SHARING_NEEDED = "ai_sharing_required"
+    }
+}
