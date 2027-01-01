@@ -185,27 +185,33 @@ class SportsScreenTest {
         said("Follow English Premier League").assertIsDisplayed()
     }
 
-    @Test
-    fun `a league that arrives above the others is in sight`() {
-        val both = sportsState(view = SportsView.All)
-        fun withGroups(change: (List<SportScheduleGroup>) -> List<SportScheduleGroup>) = both.copy(
-            days = both.days.mapValues { (_, day) ->
-                day.copy(value = day.value?.let { it.copy(groups = change(it.groups)) })
+    /** More than a screen of leagues: on a short page everything is in sight wherever the list stands. */
+    private val more = List(30) { n ->
+        fights.copy(
+            leagueId = "more$n",
+            league = "League $n",
+            events = fights.events.map {
+                it.copy(id = "$n-${it.id}")
             }
         )
-        open(withGroups { it.drop(1) })
+    }.toTypedArray()
+
+    @Test
+    fun `a league that arrives above the others is in sight`() {
+        open(sportsState(schedule(*more), view = SportsView.All))
         said("Arsenal 2, Chelsea 1, Live, 67′, a favorite").assertDoesNotExist()
-        shown = both
+        shown = sportsState(schedule(premier, *more), view = SportsView.All)
         said("Arsenal 2, Chelsea 1, Live, 67′, a favorite").assertIsDisplayed()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-280dpi")
     fun `the first follow shows its day from the top, however far down it was made`() {
-        open(sportsState(schedule(), nobody))
+        val picks = List(40) { n -> lakers.copy(id = "pick$n", name = "Team $n") } + ufc.copy(following = false)
+        open(sportsState(schedule(), nobody).copy(picks = picks))
         scrollTo(hasContentDescription("Follow UFC"))
-        shown = sportsState()
-        said("Everton 0, Leeds United 3, Today, Final").assertIsDisplayed()
+        compose.onNodeWithText("Follow a league or a team").assertDoesNotExist()
+        shown = sportsState(schedule(premier.copy(events = listOf(evening)), *more)).copy(picks = picks)
+        said("Brighton and Hove Albion against Wolverhampton Wanderers, Today, 8:00$PM, starred").assertIsDisplayed()
     }
 
     @Test

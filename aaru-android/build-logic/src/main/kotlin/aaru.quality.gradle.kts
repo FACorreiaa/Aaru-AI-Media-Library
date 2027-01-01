@@ -45,7 +45,7 @@ tasks.withType<Detekt>().configureEach {
     exclude("**/generated/**", "**/*.gen.kt")
 }
 
-// A failure in CI says why: the report it would be in is not kept.
+// A failure says why in the log too. What it leaves out is in the test results CI keeps.
 tasks.withType<Test>().configureEach {
     testLogging.exceptionFormat = TestExceptionFormat.FULL
 }

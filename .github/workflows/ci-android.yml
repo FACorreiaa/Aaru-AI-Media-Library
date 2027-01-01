@@ -54,6 +54,13 @@ jobs:
           }
       - name: Unit tests, and how much of the shared rules they run
         run: ./gradlew test :core:rules:koverVerify
+      # The log leaves out suppressed exceptions, which is where runTest puts an error an earlier test left behind.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-results
+          path: aaru-android/**/build/test-results/**/*.xml
+          if-no-files-found: ignore
       - name: Screenshots match the committed ones
         run: ./gradlew :app:verifyRoborazziDevDebug :feature:calendar:verifyRoborazziDebug :feature:discover:verifyRoborazziDebug :feature:firstrun:verifyRoborazziDebug :feature:home:verifyRoborazziDebug :feature:imports:verifyRoborazziDebug :feature:library:verifyRoborazziDebug :feature:lists:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:sports:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug :widgets:verifyRoborazziDebug
       - uses: actions/upload-artifact@v7
