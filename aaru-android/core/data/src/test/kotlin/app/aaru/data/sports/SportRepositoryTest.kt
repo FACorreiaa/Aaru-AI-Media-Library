@@ -146,6 +146,20 @@ class SportRepositoryTest {
     }
 
     @Test
+    fun `a page that agrees with a follow does not undo it in a list read before`() {
+        server.answer(200, ARSENAL)
+        server.answer(
+            200,
+            """{"entity":$ARSENAL,"live":[],"next":[],"previous":[],"pending":false,"unavailable":false}"""
+        )
+        runBlocking {
+            marks.follow(team, true)
+            sports.page(team)
+        }
+        assertTrue(marks.made.value.follows(arsenal))
+    }
+
+    @Test
     fun `an answer a follow overtook does not take it back, and a sign-out forgets it all`() {
         val waits = CountDownLatch(1)
         val reached = CountDownLatch(1)

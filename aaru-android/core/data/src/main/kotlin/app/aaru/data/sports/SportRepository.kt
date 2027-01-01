@@ -59,8 +59,16 @@ internal class SportRepository @Inject constructor(
         }
 }
 
-/** The server has said of these itself. */
-private fun MarksMade.settled(events: List<SportEvent>) = copy(stars = stars - events.map { it.id }.toSet())
+/**
+ * The server has said of these itself. What it said stays over what was changed here, and is not only dropped:
+ * a list read before the change may still be on a page under this one.
+ */
+private fun MarksMade.settled(events: List<SportEvent>): MarksMade {
+    val said = events.associate { it.id to (it.isPinned == true) }
+    return copy(stars = stars.mapValues { (event, star) -> said[event] ?: star })
+}
 
-private fun MarksMade.settledFollows(entities: List<SportEntity>) =
-    copy(follows = follows - entities.map { it.ref }.toSet())
+private fun MarksMade.settledFollows(entities: List<SportEntity>): MarksMade {
+    val said = entities.associate { it.ref to it.following }
+    return copy(follows = follows.mapValues { (whom, follow) -> said[whom] ?: follow })
+}

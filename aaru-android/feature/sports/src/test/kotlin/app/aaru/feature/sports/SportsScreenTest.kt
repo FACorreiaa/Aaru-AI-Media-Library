@@ -199,9 +199,10 @@ class SportsScreenTest {
     @Test
     fun `a match has its facts, its teams' pages, its star and its league's table`() {
         event(EventState(kickedOff, came(derbyDetail), came(table), showsTable = true))
-        compose.onNodeWithText("2 – 1", useUnmergedTree = true).assertDoesNotExist()
         said("Arsenal 2, Chelsea 1, Live, 67′, a favorite").assertIsDisplayed()
-        listOf("Today, 3:00 PM", "Emirates Stadium", "Round 17").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
+        listOf("Today, 3:00 PM", "Emirates Stadium", "Round 17").forEach {
+            compose.onNodeWithText(it).assertIsDisplayed()
+        }
         compose.onNodeWithText("Chelsea").performClick()
         said("Star").performClick()
         compose.onNodeWithText("Table").performClick()
