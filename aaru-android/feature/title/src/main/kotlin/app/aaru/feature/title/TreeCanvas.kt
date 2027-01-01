@@ -32,6 +32,7 @@ import app.aaru.design.AaruMotion
 import app.aaru.design.AaruTheme
 import app.aaru.design.Muted
 import app.aaru.rules.GraphPoint
+import app.aaru.rules.TreeLine
 import app.aaru.rules.TreePlan
 import app.aaru.rules.TreeRowHeight
 import app.aaru.rules.TreeSizes
@@ -57,16 +58,10 @@ internal fun TreeCanvas(
                 .arriving(arrives, 0)
                 .drawBehind {
                     val stroke = Stroke(2.dp.toPx())
-                    plan.value?.lines?.forEach { line ->
-                        val path = Path().apply {
-                            line.points.forEachIndexed { at, (x, y) -> if (at == 0) moveTo(x, y) else lineTo(x, y) }
-                        }
-                        drawPath(
-                            path,
-                            if (line.lit) colors.accent else colors.muted.copy(alpha = AaruAlpha.half),
-                            style = stroke
-                        )
-                    }
+                    val (lit, quiet) = plan.value?.lines.orEmpty().partition { it.lit }
+                    // One path, or the trunk would be darker where more than one row's line runs down it.
+                    drawPath(path(quiet), colors.muted.copy(alpha = AaruAlpha.half), style = stroke)
+                    drawPath(path(lit), colors.accent, style = stroke)
                 }
         )
         Layout(contents = contents(tree, onOpen, arrives)) { (roots, labels, tiles), _ ->
@@ -109,6 +104,10 @@ internal fun TreeCanvas(
             }
         }
     }
+}
+
+private fun path(lines: List<TreeLine>) = Path().apply {
+    for (line in lines) line.points.forEachIndexed { at, (x, y) -> if (at == 0) moveTo(x, y) else lineTo(x, y) }
 }
 
 /** The title, each row's label, and every row's tiles one after another. */
