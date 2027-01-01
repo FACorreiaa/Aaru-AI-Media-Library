@@ -85,7 +85,7 @@ class HomeScreenTest {
         page.performScrollToNode(hasText(text))
     }
 
-    /** From a row's heading, which may be all of it there is room for, to the row. */
+    /** From a row's heading, which may be all of it there is room for and under Search, to the row. */
     private fun further() {
         page.performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f, FURTHER) }
     }
@@ -159,8 +159,8 @@ class HomeScreenTest {
     fun `an airing opens up close, and the row leads to the calendar`() {
         show()
         scrollTo("Airing soon")
-        tap("See calendar")
         further()
+        tap("See calendar")
         tap("Slow Horses")
         shown.value = state().copy(opened = airings.first())
         compose.onNodeWithText("Not aired yet").assertIsNotEnabled()
