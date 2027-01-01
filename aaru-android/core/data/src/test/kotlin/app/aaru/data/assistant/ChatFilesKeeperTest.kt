@@ -191,6 +191,7 @@ private class Uploads : Dispatcher() {
         while (holding) Thread.sleep(PAUSE)
         Thread.sleep(PAUSE)
         now.decrementAndGet()
+        underWay.value = false
         refusal?.let { return answer(403, it) }
         val label = name ?: "Pasted text"
         return answer(
