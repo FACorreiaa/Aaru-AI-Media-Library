@@ -35,7 +35,7 @@ class AssistantHostTest {
 
     @Composable
     private fun Page(places: AssistantPlaces = AssistantPlaces()) = AaruTheme {
-        AssistantHost(places, card) {
+        AssistantHost(places, card, onList = {}) {
             Column {
                 AskAaruButton("home")
                 Text("The page")

@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.aaru.api.generated.models.CatalogHit
 import app.aaru.design.AaruTheme
 import app.aaru.design.AskedFrom
 import app.aaru.shelf.CatalogTaps
@@ -26,7 +27,13 @@ import app.aaru.shelf.SaidToasts
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AssistantSheet(model: AssistantViewModel, from: AskedFrom, places: AssistantPlaces, onClosed: () -> Unit) {
+internal fun AssistantSheet(
+    model: AssistantViewModel,
+    from: AskedFrom,
+    places: AssistantPlaces,
+    onList: (CatalogHit) -> Unit,
+    onClosed: () -> Unit
+) {
     val state by model.state.collectAsStateWithLifecycle()
     val toasts = remember { SnackbarHostState() }
     val browser = LocalUriHandler.current
@@ -53,7 +60,7 @@ internal fun AssistantSheet(model: AssistantViewModel, from: AskedFrom, places: 
                     onNotNow = { if (state.reviewing) model.review(false) else close() },
                     onReview = { model.review(true) }
                 ),
-                parts = partCallbacks(model, places, close) { page ->
+                parts = partCallbacks(model, places, onList, close) { page ->
                     // A phone with no browser has nowhere to open it.
                     runCatching { browser.openUri(page) }
                 }
@@ -67,6 +74,7 @@ internal fun AssistantSheet(model: AssistantViewModel, from: AskedFrom, places: 
 private fun partCallbacks(
     model: AssistantViewModel,
     places: AssistantPlaces,
+    onList: (CatalogHit) -> Unit,
     close: () -> Unit,
     onPage: (String) -> Unit
 ): PartCallbacks {
@@ -75,7 +83,7 @@ private fun partCallbacks(
         open(to)
     }
     return PartCallbacks(
-        titles = CatalogTaps(leaving(places.onOpen), leaving(places.onHit), model::add, places.onList),
+        titles = CatalogTaps(leaving(places.onOpen), leaving(places.onHit), model::add, onList),
         onAnswer = model::answer,
         onUndo = model::undo,
         onImport = leaving(places.onImport),

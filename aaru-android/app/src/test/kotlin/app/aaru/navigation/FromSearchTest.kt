@@ -35,7 +35,7 @@ class FromSearchTest {
     fun `all that the assistant's card leads to opens over the tabs`() {
         val stack = NavBackStack<NavKey>(Tabs)
         val screens = entryProvider<NavKey> { fromSearch(stack, onRemoved = {}) }
-        val to = assistantPlaces(stack) { }
+        val to = assistantPlaces(stack)
         to.onOpen(UUID(0, 1))
         to.onHit(CatalogHit(MediaType.movie, "Dune", false, ExternalIds(tmdb = "438631")))
         to.onImport(UUID(0, 2))
