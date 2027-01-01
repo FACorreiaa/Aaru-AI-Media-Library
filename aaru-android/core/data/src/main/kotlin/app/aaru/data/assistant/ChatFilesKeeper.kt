@@ -10,9 +10,10 @@ import app.aaru.data.firstrun.AiSharing
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,7 +36,9 @@ internal class ChatFilesKeeper @Inject constructor(
 
     /** One pick is opened and sent before the next: several of 24 MB at once would fill the memory. */
     private val turns = Mutex()
-    private var work: CompletableJob = SupervisorJob()
+
+    /** What is on its way for this chat; [clear] ends it. */
+    private var work = part()
 
     /** Not known yet is not a no: the server says. */
     private val isRefused get() = sharing.standing.value.sharing in UNANSWERED
@@ -46,7 +49,7 @@ internal class ChatFilesKeeper @Inject constructor(
         val problem = ChatFileProblem.TooMany.takeIf { places.size < picked.size }
         held.update { ChatFilesState(it.files + places.map { (_, file) -> file }, problem) }
         places.forEach { (from, file) ->
-            scope.launch(work) { turns.withLock { if (has(file.id)) fill(file.id, picks.read(from, arePhotos)) } }
+            work.launch { turns.withLock { if (has(file.id)) fill(file.id, picks.read(from, arePhotos)) } }
         }
     }
 
@@ -54,7 +57,7 @@ internal class ChatFilesKeeper @Inject constructor(
         if (isRefused || held.value.room == 0) return false
         val file = ChatFile(UUID.randomUUID(), null)
         held.update { ChatFilesState(it.files + file) }
-        scope.launch(work) { send(file.id, ChatPick.Part(null, text.encodeToByteArray())) }
+        work.launch { send(file.id, ChatPick.Part(null, text.encodeToByteArray())) }
         true
     }
 
@@ -74,9 +77,11 @@ internal class ChatFilesKeeper @Inject constructor(
     /** The chat they were in is over, or the account is another one: nothing more is sent. */
     fun clear(): Unit = synchronized(lock) {
         work.cancel()
-        work = SupervisorJob()
+        work = part()
         held.value = ChatFilesState()
     }
+
+    private fun part() = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
 
     private fun has(id: UUID) = held.value.files.any { it.id == id }
 
