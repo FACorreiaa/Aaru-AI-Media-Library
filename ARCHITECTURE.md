@@ -1975,6 +1975,7 @@ window; an attempt is stamped on `titles.episodes_attempted_at` and not retried 
 
 | Topic | Decision |
 | --- | --- |
+| Tonight refocus (2027-01-01) | Planned, not built (`docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`). The server holds back what the Spoiler-Shield hides; clients never receive it. A logged match keeps its own copy of the event, outside `library_items`. New clients name what they support in a request header, because installed apps read some lists as closed |
 | Product | One app: library + tracking. Social, gamification, realtime after the Phase 2 gate (2026-10-09). |
 | Source of truth | Aaru after import |
 | Video catalog | TMDB |

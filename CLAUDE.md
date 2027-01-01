@@ -216,12 +216,23 @@ Use these words in code, APIs, and UI:
   follow (there is none), never a Favorite, never shown to friends
 - **Sport event** — one match, game or card from the sports provider. Catalog data for the Sports
   tab, kept no longer than the cache: never a Title, never a library item, never journaled. A
-  pinned event's id and snapshot are the one exception, kept until 7 days after it starts
+  pinned event's id and snapshot are the one exception, kept until 7 days after it starts; a match
+  logged in the match diary (FLD-014) will be the second
 - **Sport pin** — one sport event a user starred (SPT-014, owner 2026-12-19), by the provider's
   event id with a snapshot the server takes (name, league, sport, start), in
   `sport_event_pins`, 50 at most. It shows in Favorites on its day and alerts like a followed
   team's match or a followed promotion's card. Deleted 7 days after the event. The UI shows a
   star; never a Favorite (FAV-001), never shown to friends
+- **Spoiler-Shield** — a user's choice to have scores, match length and unwatched episodes' names and
+  stills held back (FLD-005, planned, owner 2027-01-01), for the account or for one show, team or
+  league. The server leaves them out; a client never hides what it was sent. *Reveal* returns one
+  match or episode. Not the veil on a friend's message, which the author's progress decides
+- **Match diary** — the matches a user logged (FLD-014, planned): on TV or there, a rating, a note. Each
+  entry keeps its own copy of the match, is an Action, and is never a library item or shown to friends
+- **Slate** — today's followed matches and episodes on Tonight, with one title that fits after the match
+  by its runtime (FLD-007, planned). Worked out from facts, never by the model
+- **Quick Log** — the one card on Tonight for what waits on a yes: a capture, an import, a connection's
+  request (FLD-011, planned). A label; the things in it keep their names
 - **AI sharing** — a user's yes or no to Aaru sending their data to its AI provider (PRV-002,
   owner 2026-11-12): `unanswered` | `allowed` | `declined`, with when it was decided. Unanswered
   counts as no. The server refuses every path that would send a user's data to the model without
@@ -410,7 +421,8 @@ imports (MNG-001…002) and profile favorites (FAV-001), 2026-10-23; the Sports 
 Friends tab, and group reactions, replies, images and presence (SOC-008…011, NAV-004,
 GRP-013…017), 2026-10-27; the Aaru assistant, a one-to-one chat with voice (ASK-009), 2026-11-04; relation graphs and
 roadmap lists (GRAPH-001…004), 2026-11-06; the title tree, with a provider's "best known" count
-(GRAPH-005), and its cast branches (GRAPH-006), 2026-11-11; Worlds (GRAPH-007), 2026-11-17).
+(GRAPH-005), and its cast branches (GRAPH-006), 2026-11-11; Worlds (GRAPH-007), 2026-11-17; the Tonight
+refocus: four tabs, the Spoiler-Shield, the match diary and a calendar link (FLD-001…020), 2027-01-01).
 
 ## Out of scope (do not add unless asked)
 
@@ -418,7 +430,8 @@ roadmap lists (GRAPH-001…004), 2026-11-06; the title tree, with a provider's "
 - A documented public API with third-party clients, quotas, and a deprecation policy
 - Recommendations engine. Provider-curated public rows on Home and the Discover tab
   (trending, this season, DISC-001) are allowed, as is the title tree's "best known" (a provider's
-  count, GRAPH-005); anything personalised is not. Asking is the
+  count, GRAPH-005), and For You (FLD-013, planned), which names the stored fact that links a title to one
+  of the user's and shows no score; anything else personalised is not. Asking is the
   exception: suggestions in the assistant, and titles a pasted request asks for (BOOK-003, owner
   2026-11-05), always reviewed before anything is added
 - A global or public activity feed; public profile pages indexed by search engines

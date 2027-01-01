@@ -34,6 +34,27 @@ library layer stay separate, external IDs stored whenever known, no second backe
 - **Anime is first-class from P1** (AniList catalog, `anilist`/`mal`/`anidb` external IDs).
 - DMs are **Signal-grade (libsignal)**. Licence and web support are OPEN — see DM-003, DM-004.
 
+## Decisions recorded 2027-01-01
+
+- **The Tonight refocus (owner, FLD-001…022).** Design: `docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`. Nothing live is removed.
+- **Four tabs, no More:** Tonight, Library, Calendar, Explore, with Search apart. An iPhone's Home becomes
+  Tonight. This replaces HOME-001's phone Home (2026-12-25), NAV-002's More tab and NAV-004.
+- **Every kind is equal.** One kind selector on Library and Explore holds TV, films, anime, sports, books,
+  manga and music.
+- **The owl stays the mascot and the door to the assistant.** It sits beside the avatar on the four tabs,
+  and in the rail on the web.
+- **Spoiler-Shield.** Scores, match length and unwatched episodes can be hidden, and the server holds them
+  back. Off for existing accounts, offered in the first run.
+- **A logged match is kept.** The match diary stores its own copy, journaled and undoable. This narrows
+  "sport events are never stored or journaled".
+- **The calendar takes matches, films and albums**, and gets a private `.ics` link.
+- **For You gives facts, not scores.** "Sequel to Dune" is allowed; a match percentage is not.
+- **Library's tabs become Watching, Queue and Done** (LIB-007 had six). Stored statuses and the status
+  pickers do not change.
+- **Amber is for live dots and mentions only.** Counts always read 1,908.
+- **Confirmed as they were:** ratings from 0 to 10 (LIB-009), Aaru's own symbols in Sports (SPT-016),
+  friends-only groups, Plus off sale.
+
 ## Decisions recorded 2026-12-29
 
 - **Growth first, money later (owner).** Users are still the owner's circle, so nothing new is sold.
@@ -1279,7 +1300,7 @@ account or a stranger that has not happened yet.
 | SOC-010 | Open | none | |
 | SOC-011 | Open | none | |
 | SOC-012 | Built, unverified | Word filter on text one person writes for another (owner 2026-11-13, App Store guideline 1.2): `internal/moderation` (a short reviewed list in `words.txt`: slurs and hate phrases, explicit sexual terms, threats; whole words after case, accents, leetspeak, stretched letters and spelled-out letters). Refuses Board posts and comments, group messages, group and channel names and topics, recommendation and share-link notes, names and handles with 422 `content_not_allowed`; a refused sign-in name is left out. `aaru_content_refusals_total{surface}`. Matcher tests, `content_filter_test.go` | English only; no photos; nothing already saved is scanned; no outside service, no model. Terms sentence waits for the owner's yes |
-| NAV-004 | Open | none | |
+| NAV-004 | Dropped | none | Replaced by FLD-002 and FLD-003 (2027-01-01) |
 | SHR-001 | Open | none | |
 | SHR-002 | Built, unverified | server #215 (promoted, infra #482); web #216; web visitor limits #217; iOS plan `docs/superpowers/plans/2026-10-28-share-links-03-ios.md` with the `/s/*` universal link | open a link from Messages on a TestFlight device; deploy the prod Worker (AASA) after that build is out |
 | SHR-003 | Built, unverified | server: `shared_lists`, `titles.adult`, `internal/shares/roadmap.go`, `shared_list_test.go`; web: `/r/$code`, `ShareListDialog` | live on the web since 2026-12-29 (API and Worker at 67e1520), apps in TestFlight. Check the sheets on a device and a real sign-in from the page (phone width seen in the iPhone simulator's Safari, 2026-12-29); then add `/r/*` to `lib/links/apple.ts`, in a PR of its own, once the App Store build that handles it is out (until then the link opens in the browser) |
@@ -1376,6 +1397,28 @@ account or a stranger that has not happened yet.
 | AND-054 | Built, unverified | `feature/sports`, `core/data/sports`, `maestro/sports.yaml` | Unit tests, and the flow on emulators with Android 10 and 14; not on a real phone. Left: Share (AND-072), the offer of alerts (AND-041), and the country in Settings (AND-093) |
 | AND-042, AND-043 | Built, unverified | `aaru-android/widgets`, `core/data/widgets`, `WidgetUpdatesTest`, `MarkWorkerTest`, `WidgetRepositoryTest`, `WidgetScreenshotTest` | All five checked on Android 10 and 14 emulators, never on a phone. Left: a phone that sleeps through midnight and the hourly read, its own launcher, and a pass with TalkBack |
 | The rest from AND-040 | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
+| FLD-001 | Open | none | |
+| FLD-002 | Open | none | |
+| FLD-003 | Open | none | |
+| FLD-004 | Open | none | |
+| FLD-005 | Open | none | |
+| FLD-006 | Open | none | |
+| FLD-007 | Open | none | |
+| FLD-008 | Open | none | |
+| FLD-009 | Open | none | |
+| FLD-010 | Open | none | |
+| FLD-011 | Open | none | |
+| FLD-012 | Open | none | |
+| FLD-013 | Open | none | |
+| FLD-014 | Open | none | |
+| FLD-015 | Open | none | |
+| FLD-016 | Open | none | |
+| FLD-017 | Open | none | |
+| FLD-018 | Open | none | |
+| FLD-019 | Open | none | |
+| FLD-020 | Open | none | |
+| FLD-021 | Deferred | none | |
+| FLD-022 | Deferred | none | |
 
 ### P0 progress log (from 2026-10-09; merged in #1, deployed 2026-10-15)
 
@@ -5589,11 +5632,148 @@ and import isolation, OAuth exchange, realtime fan-out, web CSRF and rendering.
 pass, and every confirmed record has an independent verifier decision.
 
 
+# The Tonight refocus (owner, 2027-01-01)
+
+Design: `docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`. Server first, then the promote PR, then
+the clients: beta talks to production. After each merge every page is still reachable.
+
+### FLD-001 · Tokens v2 · M
+**Needs:** BRD-008.
+`design/tokens.json` takes the values in the design, by role: names stay. New `live` for the dot only. Radii 14, 10 and 8. One shared pill per client, one count formatter (1,908, tabular digits). The rating slider turns from `gold` to `accent`.
+
+**Done when:** the generator's contrast check and `brand-guard.sh` pass on every client, wells and the owl's disc read on a dark card, and no client keeps a pill of its own.
+
+### FLD-002 · Apple shell · L
+**Needs:** FLD-001.
+iPhone, iPad and Mac: Tonight, Library, Calendar, Explore, and Search as the system's search tab. Owl and avatar on each of the four, nothing else. More goes; its pages move to the places in the design, with the kind selector, Library's View menu, Groups, Friends and Board inside Explore, and the avatar menu.
+
+**Done when:** every row of the design's "Where everything goes" opens on iPhone, iPad and Mac, a push and an `aaru://` link still open their page, and `StoreScreenshots` runs.
+
+### FLD-003 · Web shell · M
+**Needs:** FLD-001.
+A 220px left rail, 72px of icons under 1024px, and a bottom bar under 640px, with the same destinations.
+
+**Done when:** the same table holds at all three widths, old `/app` addresses still work, and `npm run size` passes.
+
+### FLD-004 · Android shell · M
+**Needs:** FLD-001, AND-055…057, AND-060.
+Four tabs, Search as a button above the bar on Tonight and Explore, and an avatar menu that holds Settings and sign out. After the open Android branches are merged: they edit the same files.
+
+**Done when:** the same table holds on a phone and a tablet, and the Maestro flows pass.
+
+### FLD-005 · Spoiler-Shield on the server · L
+**Needs:** SPT-001, GRP-007.
+Account settings (scores, match length, episode stills), a switch per show, team and league, and reveals that are remembered. Scores, bouts, tables, the clock, unwatched episodes' names, synopses and stills, pushes, the match Live Activity and shared match links all obey it. New clients name what they support in a header; they get no text of a veiled message until Reveal. `docs/privacy.md` first.
+
+**Done when:** tests prove that with the shield on none of these leaves the server, that Reveal returns one match or episode only, and that an installed app never shows a made-up 0–0.
+
+### FLD-006 · Spoiler-Shield on every client · M
+**Needs:** FLD-005.
+A settings page, a quick switch in the web rail, switches on show, team and league pages, and an eye-off mark with Reveal where something is hidden.
+
+**Done when:** VoiceOver, TalkBack and the page's source never hold a hidden score, and a reveal on one device shows on the other.
+
+### FLD-007 · Tonight's Slate · L
+**Needs:** FLD-005, AG-005, SPT-010.
+`GET /v1/tonight/slate`: today's followed and starred matches, today's episodes, one title that fits after the match (kick-off plus a fixed length per sport, then a known runtime), and Continue over every kind. No model call.
+
+**Done when:** tests cover a match ending past midnight, a missing runtime, no matches, time zones, and a show that is on both lists.
+
+### FLD-008 · Matches and releases on the calendar · L
+**Needs:** CAL-001, FLD-005.
+Followed matches, and films and albums through a new `titles.release_date`. An empty day shows what is next and two titles from the backlog.
+
+**Done when:** a followed match, a film and an episode share one day on each client, and no day is blank while something is ahead.
+
+### FLD-009 · Calendar link · M
+**Needs:** FLD-008.
+A private `.ics` address to subscribe to, renewed or ended at any time. Only a hash of its token is kept. Never a score or an episode's name. `docs/privacy.md` first.
+
+**Done when:** Apple and Google Calendar both follow it, and an ended link answers 404.
+
+### FLD-010 · Specials and wrestling · S
+**Needs:** CAL-001, SPT-001.
+Season 0 stays out of Tonight and reads "Special" on the calendar, never "premiere". Library says "176 of 176 episodes · +1 special". WWE's weekly shows count as sport in listings and appear once.
+
+**Done when:** tests hold for a show with specials and for Raw both tracked and followed.
+
+### FLD-011 · The Tonight screen · L
+**Needs:** FLD-002, FLD-003, FLD-007.
+Quick Log (today's capture and requests as one card, with the owl and Approve), the Slate, Continue, and on the web a right rail and a live bar. Android follows FLD-004.
+
+**Done when:** the screen matches its sheets in light and dark, at the largest text size, and with nothing to show.
+
+### FLD-012 · Library in three tabs · M
+**Needs:** FLD-002, FLD-003, FLD-004.
+Watching, Queue and Done under the kind selector, worded for the kind. On hold inside Watching, Dropped a filter in Done. A title shows once. Sports shows follows, stars and the diary.
+
+**Done when:** `?status=` links land on the right tab and filter, and counts match the server's.
+
+### FLD-013 · Explore and For You · M
+**Needs:** FLD-012, GRAPH-001.
+Today, For You, Coming and Groups for the chosen kind. For You names the fact that links a title to one of the user's: a sequel, a maker, a World. No percentage, and no card without a fact.
+
+**Done when:** each card's line can be traced to a stored relation or credit.
+
+### FLD-014 · Match diary · L
+**Needs:** FLD-005.
+Log a match: on TV or there, 0 to 10, a note, a man of the match. It keeps its own copy of teams, league, date, venue and score. Journaled, undoable, in the export, never shown to friends. `docs/privacy.md` first.
+
+**Done when:** a logged match still reads in full after the provider has dropped it, and Undo removes it.
+
+### FLD-015 · Live cards · M
+**Needs:** FLD-006, FLD-014, SPT-008.
+The match Live Activity without a score under the shield, and "finished, tap to rate" after an episode, which opens the title's rating. Android waits for push (AND-040).
+
+**Done when:** both seen on a real iPhone's Lock Screen.
+
+### FLD-016 · Locked channels, match days and polls · L
+**Needs:** FLD-005, GRP-007.
+A title channel can require an episode, a new `matchday` channel belongs to one match, and a poll is a message. Last-message previews arrive, and never for a locked channel. Installed apps read the channel kind as a closed list, so new kinds go only to clients that name them.
+
+**Done when:** a member who is behind gets no message text, preview or snippet from the server, and the last released app still opens the group.
+
+### FLD-017 · Groups safety · M
+**Needs:** GRP-003.
+Report one message, flag one as a spoiler, mute one person.
+
+**Done when:** each works from the message on every client, and a report names the message.
+
+### FLD-018 · Groups in the new style · L
+**Needs:** FLD-016, FLD-017.
+The same component, redrawn with the tokens; on a wide screen, "Your groups" in the rail. Android builds it for the first time (AND-080…085).
+
+**Done when:** two devices talk in a locked channel, a match day and a poll.
+
+### FLD-019 · First run: history first · M
+**Needs:** FLD-006, ONB-001.
+Import first, then kinds and picks for someone starting fresh, the shield with leagues and clubs to follow, AI sharing, alerts.
+
+**Done when:** a new account reaches Tonight with its own titles on it, and every step can be skipped.
+
+### FLD-020 · Zip files for TV Time and Letterboxd · M
+**Needs:** IMP-012.
+`internal/upload` takes a zip at this one door: limits on size, files and depth, CSV only.
+
+**Done when:** a real export of each imports as downloaded, a fuzz test runs in CI, and a zip bomb is refused.
+
+### FLD-021 · Public hubs
+**Needs:** FLD-017.
+**Deferred.** What must exist first is in the design. No code is prepared for it.
+
+**Done when:** decided again by the owner.
+
+### FLD-022 · Trial and lapsed
+**Needs:** BIL-002.
+**Deferred** until the three conditions in `BUSINESS.md` are met. Open questions are in the design. No code is prepared for it.
+
+**Done when:** decided again by the owner.
+
 ## Explicitly not doing
 
 Two-way sync (the one exception is MyAnimeList, SCR-010, owner 2026-10-23) · conflict engine ·
 recommendations engine (DISC-001's public provider rows are
-not one: nothing personalised) · a global or public activity feed ·
+not one: nothing personalised; For You names a stored fact, FLD-013) · a global or public activity feed ·
 public profile pages indexed by search engines · scraping any site
 without an official export (Pogdesign, IMDb pages, AniDB; the one owner exception is SCR-007's
 browser extension reading the user's own player page, 2026-10-21) · a Stremio `stream` resource or any
