@@ -14,7 +14,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Next:**
 
-- [ ] FLD-001, the tokens, on `feat/tokens-v2`, draft #438, with `main` merged in after the Android stack (#431, #434, #435, #436). Web, Apple and Android are done. Android's stored pictures are the ones GitHub drew, all looked at: a run that fails on them keeps what it drew in its `screenshot-differences` artifact. Take them from there, because a busy Mac kills the build and draws four sheets wrong. Search's seven changed once more after that (the field's radius) and wait for the next run.
+- [ ] FLD-001, the tokens, on `feat/tokens-v2`, draft #438, with `main` merged in after the Android stack (#431, #434, #435, #436). Web, Apple and Android are done. Android's stored pictures are the ones GitHub drew, all looked at: a run that fails on them keeps what it drew in its `screenshot-differences` artifact. Take them from there, because a busy Mac kills the build and draws four sheets wrong.
 - [ ] FLD-002 and FLD-003, the Apple and web shells.
 - [ ] FLD-004, the Android shell, only after #431, #434, #435 and #436 are merged: they edit the same files.
 
