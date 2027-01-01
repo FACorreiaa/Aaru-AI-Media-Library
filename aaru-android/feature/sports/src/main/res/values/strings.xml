@@ -89,15 +89,12 @@
     <string name="sports_won_spoken">%1$s won</string>
     <string name="sports_lost_spoken">%1$s lost</string>
     <string name="sports_played_spoken">%1$s played</string>
-    <string name="sports_record_spoken">%1$s won, %2$s drawn, %3$s lost</string>
     <string name="sports_difference_spoken">goal difference %1$s</string>
-    <string name="sports_form_spoken">form %1$s</string>
     <string name="sports_you_follow">you follow this team</string>
 
     <string name="sports_event">Event</string>
     <string name="sports_star">Star</string>
     <string name="sports_unstar">Unstar</string>
-    <string name="sports_star_body">Shows it in Favorites on its day</string>
     <string name="sports_win">%1$s def. %2$s</string>
     <string name="sports_draw">%1$s and %2$s drew</string>
     <string name="sports_no_contest">%1$s vs. %2$s: no contest</string>

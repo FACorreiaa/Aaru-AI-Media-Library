@@ -200,6 +200,15 @@ class SportsScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h640dp-280dpi")
+    fun `the first follow shows its day from the top, however far down it was made`() {
+        open(sportsState(schedule(), nobody))
+        scrollTo(hasContentDescription("Follow UFC"))
+        shown = sportsState()
+        said("Everton 0, Leeds United 3, Today, Final").assertIsDisplayed()
+    }
+
+    @Test
     fun `tables stand by conference, say a note once, and mark the followed team`() {
         open(sportsState(view = SportsView.Tables))
         said(

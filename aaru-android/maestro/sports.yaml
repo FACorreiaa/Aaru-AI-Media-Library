@@ -102,6 +102,11 @@ appId: ${APP_ID}
 - back
 
 # Another day, and back to today.
+# A swipe while the last page is still leaving would be lost.
+- extendedWaitUntil:
+    visible: "Today · .*"
+    timeout: 10000
+- waitForAnimationToEnd
 - swipe:
     direction: LEFT
 - extendedWaitUntil:

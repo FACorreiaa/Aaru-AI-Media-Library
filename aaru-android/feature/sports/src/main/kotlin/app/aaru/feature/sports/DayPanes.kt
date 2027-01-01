@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -74,41 +75,44 @@ internal fun FavoritesPane(day: LocalDate, state: SportsState, on: SportsCallbac
     )
     Answered(both, stringResource(R.string.sports_not_loaded), on.onRefresh) { schedule ->
         val followed = state.followed
-        FromTheTop(listOf(both.problem, schedule.groups.firstOrNull()?.key)) {
-            behind(both.problem)
-            groups(schedule, state, on)
-            when {
-                // A starred match shows on its day also while nothing is followed.
-                followed.isEmpty() -> start(state, on)
+        // With the first follow it is another page, and the leagues to begin with were far down the last one.
+        key(followed.isEmpty()) {
+            FromTheTop(listOf(both.problem, schedule.groups.firstOrNull()?.key)) {
+                behind(both.problem)
+                groups(schedule, state, on)
+                when {
+                    // A starred match shows on its day also while nothing is followed.
+                    followed.isEmpty() -> start(state, on)
 
-                schedule.groups.isEmpty() -> item("nothing") {
-                    QuietLine(
-                        nothingWords(schedule, day, day == state.today),
-                        Modifier.padding(AaruSpace.large),
-                        working = schedule.pending
-                    )
+                    schedule.groups.isEmpty() -> item("nothing") {
+                        QuietLine(
+                            nothingWords(schedule, day, day == state.today),
+                            Modifier.padding(AaruSpace.large),
+                            working = schedule.pending
+                        )
+                    }
                 }
-            }
-            if (day == state.today && followed.isNotEmpty()) {
-                item("following") {
-                    SectionTitle(
-                        stringResource(R.string.sports_following),
-                        Modifier.padding(AaruSpace.large)
-                    )
+                if (day == state.today && followed.isNotEmpty()) {
+                    item("following") {
+                        SectionTitle(
+                            stringResource(R.string.sports_following),
+                            Modifier.padding(AaruSpace.large)
+                        )
+                    }
+                    items(followed, key = { "follow-${it.entity.kind}-${it.entity.id}" }) {
+                        FollowCard(
+                            it,
+                            state,
+                            on,
+                            Modifier.padding(horizontal = AaruSpace.large).padding(bottom = AaruSpace.medium)
+                        )
+                    }
                 }
-                items(followed, key = { "follow-${it.entity.kind}-${it.entity.id}" }) {
-                    FollowCard(
-                        it,
-                        state,
-                        on,
-                        Modifier.padding(horizontal = AaruSpace.large).padding(bottom = AaruSpace.medium)
-                    )
+                if (followed.isNotEmpty()) {
+                    item("find") { Find(on.to.onFind, Modifier.padding(AaruSpace.large)) }
                 }
+                credit()
             }
-            if (followed.isNotEmpty()) {
-                item("find") { Find(on.to.onFind, Modifier.padding(AaruSpace.large)) }
-            }
-            credit()
         }
     }
 }
