@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import app.aaru.design.AaruTheme
 import app.aaru.design.R as Design
+import app.aaru.design.Segments
 import app.aaru.design.ToastHost
 
 /** What is out there, the same for everyone, to add from without typing: today, by channel, or by season. */

@@ -22,6 +22,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -30,6 +32,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Muted
@@ -40,9 +44,18 @@ import app.aaru.rules.MediaKind
 import app.aaru.rules.pagedKinds
 
 /** The More tab: the way to what the bar has no room for. It grows as those pages are built. */
+@Composable
+public fun MoreRoute(places: MorePlaces, modifier: Modifier = Modifier) {
+    val model = hiltViewModel<MoreViewModel>()
+    val hasSports by model.hasSports.collectAsStateWithLifecycle()
+    LaunchedEffect(model) { model.look() }
+    MoreScreen(places, modifier, hasSports)
+}
+
+/** [hasSports]: the server has Sports. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-public fun MoreScreen(places: MorePlaces, modifier: Modifier = Modifier) {
+internal fun MoreScreen(places: MorePlaces, modifier: Modifier = Modifier, hasSports: Boolean = true) {
     Scaffold(
         modifier,
         topBar = {
@@ -70,6 +83,14 @@ public fun MoreScreen(places: MorePlaces, modifier: Modifier = Modifier) {
                     Destination(kind.icon, stringResource(kind.label), stringResource(kind.body)) {
                         places.onKind(kind)
                     }
+                }
+                if (hasSports) {
+                    Destination(
+                        Design.drawable.ic_sport,
+                        stringResource(R.string.more_sports),
+                        stringResource(R.string.more_sports_body),
+                        places.onSports
+                    )
                 }
                 Destination(
                     R.drawable.ic_imported,

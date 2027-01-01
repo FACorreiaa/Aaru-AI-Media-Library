@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_title">Sports</string>
+    <string name="sports_views">What of Sports to show</string>
+    <string name="sports_favorites">Favorites</string>
+    <string name="sports_all">All</string>
+    <string name="sports_tables">Tables</string>
+    <string name="sports_find">Find leagues and teams</string>
+    <string name="sports_credit">Data: TheSportsDB</string>
+    <string name="sports_off">Sports are off right now</string>
+    <string name="sports_off_body">This server has Sports turned off.</string>
+    <string name="sports_silent">Sports aren\'t answering right now.</string>
+    <string name="sports_not_loaded">Couldn\'t load Sports</string>
+    <string name="sports_day_not_loaded">Couldn\'t load this day</string>
+    <string name="sports_tables_not_loaded">Couldn\'t load the tables</string>
+    <string name="sports_table_not_loaded">Couldn\'t load the table</string>
+    <string name="sports_event_not_loaded">Couldn\'t load this event</string>
+    <string name="sports_entity_not_loaded">Couldn\'t load %1$s</string>
+
+    <string name="sports_today">Today</string>
+    <string name="sports_tomorrow">Tomorrow</string>
+    <string name="sports_yesterday">Yesterday</string>
+    <string name="sports_choose_day">Choose a day</string>
+    <string name="sports_choose">Choose</string>
+
+    <string name="sports_fetching_fixtures">Fetching your fixtures…</string>
+    <string name="sports_nothing_today">Nothing you follow plays today.</string>
+    <string name="sports_nothing_on">Nothing you follow on %1$s.</string>
+    <string name="sports_nothing_followed">Follow a league or a team</string>
+    <string name="sports_nothing_followed_body">Their live scores, next fixtures and results show here.</string>
+    <string name="sports_start">Start with a league</string>
+    <string name="sports_following">Following</string>
+    <string name="sports_live_chip">LIVE</string>
+    <string name="sports_next">Next</string>
+    <string name="sports_last">Last result</string>
+    <string name="sports_results">Results</string>
+    <string name="sports_live">Live</string>
+    <string name="sports_fetching">Fetching fixtures…</string>
+    <string name="sports_no_fixtures">No fixtures listed.</string>
+    <string name="sports_more_for">More for %1$s</string>
+    <string name="sports_unfollow">Unfollow %1$s</string>
+    <string name="sports_follow">Follow</string>
+    <string name="sports_follow_this">Follow %1$s</string>
+    <string name="sports_opens_page">Open its fixtures and results</string>
+
+    <string name="sports_all_nothing_today">Nothing on today</string>
+    <string name="sports_all_nothing">Nothing on %1$s</string>
+    <string name="sports_all_nothing_body">The leagues you follow have no events this day.</string>
+    <string name="sports_fetching_leagues">Fetching your leagues…</string>
+    <string name="sports_fetching_more">Fetching more leagues…</string>
+
+    <string name="sports_league">League</string>
+    <string name="sports_team">Team</string>
+    <string name="sports_player">Player</string>
+    <string name="sports_leagues">Leagues</string>
+    <string name="sports_teams">Teams</string>
+    <string name="sports_players">Players</string>
+
+    <string name="sports_final">Final</string>
+    <string name="sports_postponed">Postponed</string>
+    <string name="sports_cancelled">Cancelled</string>
+    <string name="sports_tba">TBA</string>
+    <string name="sports_tbd">TBD</string>
+    <string name="sports_side_score">%1$s %2$s</string>
+    <string name="sports_sides">%1$s against %2$s</string>
+    <string name="sports_day_time">%1$s, %2$s</string>
+    <string name="sports_a_favorite">a favorite</string>
+    <string name="sports_starred">starred</string>
+    <string name="sports_live_at">Live · %1$s</string>
+    <string name="sports_score">%1$s – %2$s</string>
+
+    <string name="sports_no_tables">No tables yet</string>
+    <string name="sports_no_tables_body">Follow a league or a team to see its table here.</string>
+    <string name="sports_no_table">No table for this league.</string>
+    <string name="sports_fetching_table">Fetching the table…</string>
+    <string name="sports_table">Table</string>
+    <string name="sports_place">#</string>
+    <string name="sports_played">P</string>
+    <string name="sports_won">W</string>
+    <string name="sports_drawn">D</string>
+    <string name="sports_lost">L</string>
+    <string name="sports_difference">GD</string>
+    <string name="sports_points">Pts</string>
+    <string name="sports_form">Form</string>
+    <plurals name="sports_points_spoken">
+        <item quantity="one">%1$s point</item>
+        <item quantity="other">%1$s points</item>
+    </plurals>
+    <string name="sports_played_spoken">%1$s played</string>
+    <string name="sports_record_spoken">%1$s won, %2$s drawn, %3$s lost</string>
+    <string name="sports_difference_spoken">goal difference %1$s</string>
+    <string name="sports_form_spoken">form %1$s</string>
+    <string name="sports_you_follow">you follow this team</string>
+
+    <string name="sports_event">Event</string>
+    <string name="sports_star">Star</string>
+    <string name="sports_unstar">Unstar</string>
+    <string name="sports_star_body">Shows it in Favorites on its day</string>
+    <string name="sports_win">%1$s def. %2$s</string>
+    <string name="sports_draw">%1$s and %2$s drew</string>
+    <string name="sports_no_contest">%1$s vs. %2$s: no contest</string>
+    <string name="sports_round">R%1$s</string>
+    <string name="sports_no_results">No results are posted for this card yet.</string>
+    <string name="sports_results_later">Results appear here as they are posted, fight by fight.</string>
+
+    <string name="sports_watch">Where to watch</string>
+    <string name="sports_watch_in">In %1$s</string>
+    <string name="sports_no_channel_in">No channel listed in %1$s.</string>
+    <string name="sports_change">Change</string>
+    <string name="sports_change_country">Change the country to watch in</string>
+    <string name="sports_country_first">Choose your country to see its channels first.</string>
+    <string name="sports_choose_country">Choose a country</string>
+    <string name="sports_other_countries">Other countries</string>
+    <string name="sports_elsewhere">Elsewhere</string>
+    <string name="sports_no_channels">No channels are listed for this event yet.</string>
+    <string name="sports_folded">Folded</string>
+    <string name="sports_unfolded">Unfolded</string>
+    <string name="sports_country">Country</string>
+    <string name="sports_country_clear">Clear the country</string>
+    <string name="sports_suggested">Suggested</string>
+    <string name="sports_all_countries">All countries</string>
+    <string name="sports_no_country">No country has that name.</string>
+    <string name="sports_country_not_saved">The country was not saved.</string>
+    <string name="sports_remove">Remove</string>
+    <string name="sports_remove_this">Remove %1$s</string>
+
+    <string name="sports_find_title">Find in Sports</string>
+    <string name="sports_find_hint">Leagues, teams, players</string>
+    <string name="sports_find_clear">Clear the search</string>
+    <string name="sports_find_kinds">What to look for</string>
+    <string name="sports_find_body">Search by name: the Premier League, the Lakers, a fighter.</string>
+    <string name="sports_find_silent">Sports search isn\'t answering</string>
+    <string name="sports_find_silent_body">Try again in a moment.</string>
+    <string name="sports_find_nothing">Nothing found</string>
+    <string name="sports_find_nothing_body">No league, team or player is called that.</string>
+    <string name="sports_searching">Searching</string>
+</resources>

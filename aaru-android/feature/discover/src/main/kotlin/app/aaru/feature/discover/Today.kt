@@ -23,12 +23,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.aaru.api.generated.models.DiscoverRow
 import app.aaru.design.AaruSpace
+import app.aaru.design.Filling
 import app.aaru.design.FilterField
 import app.aaru.design.LoadFailed
+import app.aaru.design.Loading
 import app.aaru.design.OwlMessage
+import app.aaru.design.Refreshes
 import app.aaru.rules.discoverMatches
 import app.aaru.rules.discoverProviders
 import app.aaru.rules.key
+import app.aaru.shelf.Behind
 import app.aaru.shelf.CardSizes
 import app.aaru.shelf.CatalogPoster
 

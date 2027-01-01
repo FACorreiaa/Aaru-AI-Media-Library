@@ -1,0 +1,131 @@
+# Sports: a league and a team are followed, today's live match opens with its teams, its table and where to
+# watch, it is starred, another day is chosen, a card's fights are read, and both are unfollowed again. It needs
+# the server of sign-in.yaml with Sports on (THESPORTSDB_API_KEY), a stand-in for TheSportsDB with Arsenal
+# playing Chelsea now and a UFC card today (PLAN.md §9), and an account that follows nothing and has no country.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- runFlow: parts/enter-code.yaml
+- runFlow: parts/to-home.yaml
+- tapOn: "More"
+- tapOn: "Sports"
+- extendedWaitUntil:
+    visible: "Follow a league or a team"
+    timeout: 30000
+
+# Followed from the leagues to begin with, and by name.
+- scrollUntilVisible:
+    element: "Follow UFC"
+- tapOn: "Follow UFC"
+- extendedWaitUntil:
+    visible: "UFC Fight Night 263.*a favorite"
+    timeout: 45000
+- tapOn:
+    text: "Find leagues and teams"
+    index: 0
+- tapOn: "Leagues, teams, players"
+- inputText: "arsen"
+- extendedWaitUntil:
+    visible: "Follow Arsenal"
+    timeout: 15000
+- tapOn: "Follow Arsenal"
+- back
+# The first puts the keyboard away.
+- runFlow:
+    when:
+      visible: "Find in Sports"
+    commands:
+      - back
+
+# The live match, its team and the league's table.
+- extendedWaitUntil:
+    visible: "Arsenal 2, Chelsea 1, Live, 67′, a favorite"
+    timeout: 45000
+- tapOn:
+    text: "Arsenal 2, Chelsea 1, Live, 67′, a favorite"
+    index: 0
+- extendedWaitUntil:
+    visible: "Where to watch"
+    timeout: 20000
+- tapOn: "Chelsea"
+- extendedWaitUntil:
+    visible: "Team · Soccer · England"
+    timeout: 20000
+- back
+- tapOn: "Table"
+- extendedWaitUntil:
+    visible: "1, Arsenal, 36 points.*you follow this team.*"
+    timeout: 20000
+- tapOn: "Star"
+- extendedWaitUntil:
+    visible: "Unstar"
+    timeout: 10000
+
+# The country to watch in is chosen, and removed.
+- tapOn: "Table"
+- scrollUntilVisible:
+    element: "Choose a country"
+- tapOn: "Choose a country"
+- tapOn: "Country"
+- inputText: "portu"
+- tapOn: "Portugal"
+- extendedWaitUntil:
+    visible: "In Portugal"
+    timeout: 20000
+- assertVisible: "Sport TV 1"
+- tapOn: "Change the country to watch in"
+- tapOn: "Remove Portugal"
+- extendedWaitUntil:
+    visible: "Choose a country"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Unstar"
+    direction: UP
+- tapOn: "Unstar"
+- extendedWaitUntil:
+    visible: "Star"
+    timeout: 10000
+- back
+
+# A card's fights.
+- tapOn:
+    text: "UFC Fight Night 263.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Diego Lopes def. Charles Oliveira.*"
+    timeout: 20000
+- back
+
+# Another day, and back to today.
+- swipe:
+    direction: LEFT
+- extendedWaitUntil:
+    visible: "Tomorrow · .*"
+    timeout: 20000
+- tapOn: "Today"
+- extendedWaitUntil:
+    visible: "Today · .*"
+    timeout: 20000
+- tapOn: "All"
+- extendedWaitUntil:
+    visible: "Everton 0, Leeds United 3, Today, Final"
+    timeout: 30000
+- tapOn: "Tables"
+- extendedWaitUntil:
+    visible: "7, Wolverhampton Wanderers.*Relegation - Championship"
+    timeout: 30000
+
+# Unfollowed where they are shown.
+- tapOn: "Favorites"
+- scrollUntilVisible:
+    element: "More for UFC"
+- tapOn: "More for UFC"
+- tapOn: "Unfollow UFC"
+- scrollUntilVisible:
+    element: "More for Arsenal"
+- tapOn: "More for Arsenal"
+- tapOn: "Unfollow Arsenal"
+- extendedWaitUntil:
+    visible: "Follow a league or a team"
+    timeout: 20000

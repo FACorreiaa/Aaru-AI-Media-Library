@@ -1,4 +1,4 @@
-package app.aaru.feature.discover
+package app.aaru.design
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,12 +19,10 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import app.aaru.design.AaruSpace
-import app.aaru.design.AaruTheme
 
 /** The views of one page, under its bar. [label] says what the choice is of. */
 @Composable
-internal fun <T> Segments(views: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, label: String) {
+public fun <T> Segments(views: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, label: String) {
     BoxWithConstraints(Modifier.fillMaxWidth(), Alignment.Center) {
         val row = (maxWidth - AaruSpace.large * 2).coerceAtMost(WIDEST)
         val size = fitting(views.map { it.second }, row / views.size - BESIDE_A_NAME)

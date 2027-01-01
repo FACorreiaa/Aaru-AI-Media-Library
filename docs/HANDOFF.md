@@ -6,11 +6,13 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Android
 
-*Written 2026-12-31 on `feat/android-listens`, from `main` = `834e3d2e`.*
+*Written 2027-01-01 on `feat/android-sports`, from `main` = `a9ef1e80`.*
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** `main` has every Android branch up to Music's concerts (#424). `feat/android-listens` adds Music's listens (AND-053). M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
+**Where it stopped:** `main` has every Android branch up to Music's listens (#429). `feat/android-sports` adds Sports (AND-054): see below for what is checked. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
+
+**Sports:** `feature/sports` over `core/data/sports` and `core/rules/Sport*.kt`, from More while the server has it. A match, a team and the search are pages over each other, not sheets. Follows and stars are one holder for the app (`SportMarkKeeper`), so every page shows what another changed. Left, because what they need is not built: Share (AND-072), the offer of alerts (AND-041) and the country in Settings (AND-093); it is changed and removed from a match's page until then. `maestro/sports.yaml` has not run yet.
 
 **Listens:** Recent and Top are Music's third view, `ListensPane` in `feature/discover`, over `core/data/listens` and `core/rules/Listens.kt`. An album is found in the library by its MusicBrainz id. Nothing is kept on the phone. `maestro/listens.yaml` passes on emulators with Android 10 and 14; it needs plays on the server, put there by `maestro/tools/play-music.py`. The Android 14 run was on the build before the last fix (a note above the log's first row was out of sight); the Android 10 run was on the final one, where pulling down with and without a network was also checked by hand. Dark and 200% text were checked by hand on Android 14. Not checked: TalkBack, a real phone, and plays from a real scrobbler.
 
@@ -32,7 +34,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
 - [ ] Widgets on a real phone: midnight and the hourly read while it sleeps, its own launcher, TalkBack.
-- [ ] The rest of M5: sports, the graph, the title tree and Worlds (AND-054 to AND-057).
+- [ ] The rest of M5: the graph, the title tree and Worlds (AND-055 to AND-057).
 
 **Blocked on the owner** (`PLAN.md` §10):
 

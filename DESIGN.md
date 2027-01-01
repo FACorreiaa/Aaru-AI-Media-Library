@@ -866,6 +866,11 @@ colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-
 - **Where.** In More (§18) on every client: the More tab on iPhone, the More section of the
   sidebar on iPad, Mac and the web. Hidden everywhere while the server has no sports provider.
 
+**Sports on Android (AND-054, 2027-01-01)** is a page over More, and so is everything it leads to: a match, a team and
+the search open over each other, and Back goes one step. A match's page has its league's table folded, and the country
+picker is a sheet where the saved country can also be removed. A table shows won, drawn, lost and form where the names
+still have room, and with large text its numbers stand under the name. A row's status stands over the sides then.
+
 ## 13d. Books, Manga, Music (NAV-001…002, owner 2026-10-25)
 
 One page per kind, all in More (§18), built from one shape so they read alike:

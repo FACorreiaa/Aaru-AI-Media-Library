@@ -6,8 +6,6 @@
     <string name="discover_today">Today</string>
     <string name="discover_on_air">On air</string>
     <string name="discover_seasons">Seasons</string>
-    <string name="discover_offline">Offline. Showing the last load.</string>
-    <string name="discover_not_updated">Not updated. Showing the last load.</string>
     <!-- "Rows from TMDB and AniList" -->
     <string name="discover_credit">Rows from %1$s</string>
 

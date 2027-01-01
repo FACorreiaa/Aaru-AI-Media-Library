@@ -64,54 +64,6 @@ internal fun Credit(providers: List<String>, modifier: Modifier = Modifier) {
     }
 }
 
-/** What is shown is from before, and [why]. */
-@Composable
-internal fun Behind(why: CallResult.Failure, modifier: Modifier = Modifier) {
-    val offline = why == CallResult.Offline
-    Row(
-        modifier,
-        horizontalArrangement = Arrangement.spacedBy(AaruSpace.small),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painterResource(if (offline) Design.drawable.ic_offline else Design.drawable.ic_problem),
-            contentDescription = null,
-            Modifier.size(18.dp),
-            tint = AaruTheme.colors.muted
-        )
-        Muted(stringResource(if (offline) R.string.discover_offline else R.string.discover_not_updated))
-    }
-}
-
-/** Pulling down reads it again. Only a pull shows the spinner, not a load that began by itself. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun Refreshes(loading: Boolean, onRefresh: () -> Unit, content: @Composable () -> Unit) {
-    var pulled by remember { mutableStateOf(false) }
-    if (!loading) pulled = false
-    PullToRefreshBox(
-        isRefreshing = pulled && loading,
-        onRefresh = {
-            pulled = true
-            onRefresh()
-        },
-        modifier = Modifier.fillMaxSize()
-    ) { content() }
-}
-
-@Composable
-internal fun Loading() = Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-
-/** A message in the middle, which can still be pulled. */
-@Composable
-internal fun Filling(content: @Composable ColumnScope.() -> Unit) = Column(
-    Modifier
-        .fillMaxSize()
-        .verticalScroll(rememberScrollState()),
-    verticalArrangement = Arrangement.Center,
-    content = content
-)
-
 /** How wide a grid's posters are at least: wider in a wide window, and with large text. */
 @Composable
 internal fun posterWidth(window: Dp): Dp {

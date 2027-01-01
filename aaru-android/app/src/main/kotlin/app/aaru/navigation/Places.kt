@@ -3,6 +3,7 @@ package app.aaru.navigation
 import androidx.navigation3.runtime.NavKey
 import app.aaru.api.AaruJson
 import app.aaru.api.generated.models.CatalogHit
+import app.aaru.api.generated.models.SportEntityKind
 import app.aaru.feature.search.SearchPurpose
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
@@ -43,6 +44,22 @@ internal data class NowPage(val group: NowGroup, val kind: MediaKind?, val backl
 /** Books, Manga or Music, over the More tab. */
 @Serializable
 internal data class KindPage(val kind: MediaKind) : NavKey
+
+/** What the user follows in Sports: days and tables, over the More tab. */
+@Serializable
+internal data object SportsHome : NavKey
+
+/** One match or card, by the provider's id. */
+@Serializable
+internal data class SportEventPage(val id: String) : NavKey
+
+/** One league, team or player. [name] is what it is called until its page is there. */
+@Serializable
+internal data class SportEntityPage(val kind: SportEntityKind, val id: String, val name: String) : NavKey
+
+/** Finding leagues, teams and players to follow. */
+@Serializable
+internal data object SportsFindPage : NavKey
 
 /** The page of a search result that is not in the library. [hit] is the `CatalogHit` as JSON, which survives the app. */
 @Serializable
