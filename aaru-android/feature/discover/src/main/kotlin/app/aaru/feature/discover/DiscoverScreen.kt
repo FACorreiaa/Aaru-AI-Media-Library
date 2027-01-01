@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskAaruButton
 import app.aaru.design.R as Design
 import app.aaru.design.Segments
 import app.aaru.design.ToastHost
@@ -72,6 +73,7 @@ private fun DiscoverBar(onSearch: () -> Unit) {
             )
         },
         actions = {
+            AskAaruButton("discover")
             IconButton(onSearch) {
                 Icon(painterResource(Design.drawable.ic_search), stringResource(R.string.discover_search))
             }

@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskAaruButton
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
 import app.aaru.design.Refreshes
@@ -122,6 +123,7 @@ private fun KindBar(state: KindState, on: KindCallbacks) = TopAppBar(
         }
     },
     actions = {
+        AskAaruButton(state.kind.screen)
         // The box is on the page itself until there is a book.
         if (state.books?.none == false) {
             IconButton(on.onAdd) {
@@ -135,6 +137,14 @@ private fun KindBar(state: KindState, on: KindCallbacks) = TopAppBar(
     windowInsets = WindowInsets.statusBars,
     colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = AaruTheme.colors.paper)
 )
+
+/** What the server calls the kind's page. */
+private val MediaKind.screen: String
+    get() = when (this) {
+        MediaKind.Book -> "books"
+        MediaKind.Manga -> "manga"
+        else -> "music"
+    }
 
 @Composable
 private fun ShelfRow(kind: MediaKind, shelf: KindShelf, sizes: CardSizes, to: KindPlaces) {

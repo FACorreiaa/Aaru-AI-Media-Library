@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskAaruButton
 import app.aaru.design.LoadFailed
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
@@ -122,6 +123,7 @@ private fun LibraryBar(state: LibraryState, on: LibraryCallbacks) {
             )
         },
         actions = {
+            AskAaruButton("library")
             RowsButton(state.showsRows, on.onRows)
             IconButton(on.to.onSearch) {
                 Icon(painterResource(Design.drawable.ic_search), stringResource(R.string.library_search))

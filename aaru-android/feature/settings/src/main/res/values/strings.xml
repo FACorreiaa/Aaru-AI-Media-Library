@@ -6,6 +6,8 @@
     <string name="more_music_body">Your albums, new ones and those coming soon</string>
     <string name="more_sports">Sports</string>
     <string name="more_sports_body">Live scores, fixtures and tables of who you follow</string>
+    <string name="more_worlds">Worlds</string>
+    <string name="more_worlds_body">The larger stories your titles are part of</string>
     <string name="more_import">Import</string>
     <string name="more_import_body">Bring your history from another app</string>
     <string name="more_history_body">What changed, with Undo</string>

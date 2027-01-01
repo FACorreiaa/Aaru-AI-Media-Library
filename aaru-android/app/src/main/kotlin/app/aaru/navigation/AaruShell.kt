@@ -54,6 +54,7 @@ import app.aaru.feature.lists.ListRoute
 import app.aaru.feature.lists.ListsRoute
 import app.aaru.feature.settings.MorePlaces
 import app.aaru.feature.settings.MoreRoute
+import app.aaru.feature.title.WorldsRoute
 import java.util.UUID
 import kotlin.math.roundToInt
 
@@ -155,11 +156,7 @@ private fun screens(
             AppTab.More -> MoreRoute(
                 MorePlaces(
                     onKind = { stack.open(KindPage(it)) },
-                    onSports = { stack.open(SportsHome) },
-                    onImport = { stack.open(ImportsPage) },
-                    onHistory = { stack.open(History) },
-                    onData = { stack.open(YourDataPage) },
-                    onAccount = { stack.open(AccountPage) }
+                    onPage = { stack.open(it.key) }
                 )
             )
 
@@ -190,6 +187,9 @@ private fun screens(
     }
     kindPages(stack, between)
     sports(stack)
+    entry<WorldsHome> {
+        WorldsRoute(onBack = { stack.close() }, onOpen = { stack.open(WorldPage(it.toString())) })
+    }
     lists(stack, between.onSearch)
     imports(stack, between.onSearch)
     account(stack)
@@ -225,12 +225,17 @@ private fun EntryProviderScope<NavKey>.kindPages(stack: NavBackStack<NavKey>, be
         KindRoute(kind, places)
     }
 
-internal fun EntryProviderScope<NavKey>.lists(stack: NavBackStack<NavKey>, onSearch: (Search) -> Unit) {
+internal fun EntryProviderScope<NavKey>.lists(
+    stack: NavBackStack<NavKey>,
+    onSearch: (Search) -> Unit,
+    modifier: Modifier = Modifier
+) {
     entry<ListsPage> {
         ListsRoute(
             onBack = { stack.close() },
             onOpen = { stack.openList(it) },
-            onHistory = { stack.open(History) }
+            onHistory = { stack.open(History) },
+            modifier = modifier
         )
     }
     entry<ListPage> { page ->
@@ -241,10 +246,11 @@ internal fun EntryProviderScope<NavKey>.lists(stack: NavBackStack<NavKey>, onSea
                 onOpen = { stack.open(TitlePage(it.toString())) },
                 onHit = { stack.open(CatalogTitle(it)) },
                 onAddTitles = { onSearch(Search(list = page.id)) },
+                onGraph = { stack.open(ListGraph(page.id)) },
                 onHistory = { stack.open(History) }
             )
         }
-        ListRoute(id, places)
+        ListRoute(id, places, modifier)
     }
 }
 

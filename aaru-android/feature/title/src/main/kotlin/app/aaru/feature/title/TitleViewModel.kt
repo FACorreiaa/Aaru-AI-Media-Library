@@ -37,8 +37,13 @@ internal sealed interface Told {
     /** The action that takes it back, when there is one. */
     val undo: UUID? get() = null
 
-    /** [stopped]: it ended a rewatch or reread that was still open. */
-    data class Wrote(val write: TitleWrite, val result: Written, val stopped: Boolean = false) : Told {
+    /** [stopped]: it ended a rewatch or reread that was still open. [finished]: it made the title finished. */
+    data class Wrote(
+        val write: TitleWrite,
+        val result: Written,
+        val stopped: Boolean = false,
+        val finished: Boolean = false
+    ) : Told {
         override val undo get() = result.action
     }
 

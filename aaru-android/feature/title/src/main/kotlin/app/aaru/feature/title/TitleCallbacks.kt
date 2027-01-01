@@ -3,6 +3,7 @@ package app.aaru.feature.title
 import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.api.generated.models.LibraryItemPatch
 import app.aaru.api.generated.models.LibraryStatus
+import app.aaru.api.generated.models.TreeNode
 import app.aaru.data.title.TitleWrite
 import java.math.BigDecimal
 
@@ -10,10 +11,18 @@ import java.math.BigDecimal
 internal class TitleCallbacks(
     val onBack: () -> Unit = {},
     val onRetry: () -> Unit = {},
-    val onOpenPage: (String) -> Unit = {},
+    val ways: WaysOn = WaysOn(),
     val item: ItemCallbacks = ItemCallbacks(),
     val episodes: EpisodeCallbacks = EpisodeCallbacks(),
     val again: AgainCallbacks = AgainCallbacks()
+)
+
+/** What leads to another page: [onOpenPage] in the browser, [related], [onTree] and [onWorld] in the app. */
+internal class WaysOn(
+    val onOpenPage: (String) -> Unit = {},
+    val related: RelatedCallbacks = RelatedCallbacks(),
+    val onTree: (TreeNode) -> Unit = {},
+    val onWorld: () -> Unit = {}
 )
 
 internal class ItemCallbacks(

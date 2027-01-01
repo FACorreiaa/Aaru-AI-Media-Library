@@ -49,6 +49,7 @@ import app.aaru.api.generated.models.TitleDetail
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.AddToListItem
+import app.aaru.design.AskAaruButton
 import app.aaru.design.BETWEEN
 import app.aaru.design.LoadFailed
 import app.aaru.design.Muted
@@ -59,6 +60,7 @@ import app.aaru.design.label
 import app.aaru.rules.MediaKind
 import app.aaru.rules.addableStatuses
 import app.aaru.rules.isSpecials
+import java.util.UUID
 
 /** What a title is, before it is in the library. Nothing is written until it is added. */
 @Composable
@@ -70,7 +72,7 @@ internal fun CatalogScreen(
 ) {
     Scaffold(
         modifier,
-        topBar = { CatalogBar(on.onBack) },
+        topBar = { CatalogBar(page.title?.id, on.onBack) },
         snackbarHost = { ToastHost(toasts) },
         contentWindowInsets = WindowInsets()
     ) { inside ->
@@ -95,6 +97,7 @@ internal fun CatalogScreen(
                 Header(page)
                 AddRow(page, on.onAdd, on.onList)
                 Rest(page, on.onRetry)
+                page.related?.let { RelatedPanel(it, on.related) }
             }
         }
     }
@@ -102,12 +105,13 @@ internal fun CatalogScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CatalogBar(onBack: () -> Unit) {
+private fun CatalogBar(title: UUID?, onBack: () -> Unit) {
     TopAppBar(
         title = {},
         navigationIcon = {
             IconButton(onBack) { Icon(painterResource(Design.drawable.ic_back), stringResource(Design.string.back)) }
         },
+        actions = { AskAaruButton("title", title) },
         windowInsets = WindowInsets.statusBars,
         colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = AaruTheme.colors.paper)
     )

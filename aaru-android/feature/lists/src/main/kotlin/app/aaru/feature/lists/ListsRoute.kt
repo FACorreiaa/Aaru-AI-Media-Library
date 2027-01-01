@@ -49,12 +49,13 @@ public fun ListsRoute(
     )
 }
 
-/** Where one list leads. [onOpen] is a library item's page, and [onHit] that of a title not in the library. */
+/** Where one list leads. [onGraph] is its titles drawn in order. [onOpen] is a library item's page, and [onHit] that of a title not in the library. */
 public class ListPlaces(
     public val onBack: () -> Unit,
     public val onOpen: (UUID) -> Unit,
     public val onHit: (CatalogHit) -> Unit,
     public val onAddTitles: () -> Unit,
+    public val onGraph: () -> Unit,
     public val onHistory: () -> Unit
 )
 
@@ -77,6 +78,7 @@ public fun ListRoute(id: UUID, places: ListPlaces, modifier: Modifier = Modifier
                 onBack = places.onBack,
                 onRefresh = model::refresh,
                 onAddTitles = places.onAddTitles,
+                onGraph = places.onGraph,
                 members = MemberCallbacks(
                     onOpen = { member -> member.entry?.let { places.onOpen(it.id) } ?: places.onHit(member.hit) },
                     onAdd = model::add,

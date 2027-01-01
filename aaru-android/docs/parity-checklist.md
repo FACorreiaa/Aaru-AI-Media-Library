@@ -85,7 +85,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 | ☑ | Removing asks first; a refusal keeps the title | `LibraryView` | AND-023 | `LibraryScreenTest`: `removing asks first`; `LibraryTest`: `adds a title, removes one, and a refusal changes nothing` |
 | ☐ | An empty library offers Search and "Bring your history"; no match offers "Clear filters" | `LibraryView` | AND-023 | built, unproven |
 | ☑ | Lists are one tap away, and holding a title puts it on one | `LibraryView` | AND-032 | `LibraryScreenTest`: `the lists are one tap away, and so is putting a title on one` |
-| ☐ | The More menu leads to Worlds, Insights, Listens and Recaps | `LibraryView` | AND-053, AND-057, AND-091, AND-092 | not built |
+| ☐ | The More menu leads to Worlds, Insights, Listens and Recaps | `LibraryView` | AND-053, AND-057, AND-091, AND-092 | Worlds opens from the More tab (`MoreScreen`), which no test asserts yet; Listens opens from Music; Insights and Recaps are not built |
 
 ## Title page
 
@@ -111,8 +111,8 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 | ☑ | The menu puts the title on a list, and removes it after asking | `TitleDetailView` | AND-024, AND-032 | `TitleScreenTest`: `a title goes on a list, and removing it asks first` |
 | ☑ | Where to watch opens the browser and credits JustWatch; a way to watch with nothing in it is left out | `TitleWatch` | AND-024 | `TitleScreenTest`: `where to watch opens the browser, and an album lists its discs` |
 | ☑ | An album lists its discs, with the count and the length | `AlbumTracklist` | AND-024 | `TitlePageTest`: `an album's discs and length`; `TitleScreenTest`: `where to watch opens the browser, and an album lists its discs` |
-| ☐ | Related titles with their status and "Start here"; "Add the chain"; the Graph | `TitleRelated`, `RelationGraphCanvas` | AND-055 | not built |
-| ☐ | "From here": more by the same people, one person at a time on a phone | `TitleTree` | AND-056 | not built |
+| ☑ | Related titles with their status and "Start here"; "Add the chain"; the Graph | `TitleRelated`, `RelationGraphCanvas` | AND-055 | `GraphScreenTest`: `a page groups its related titles, with where the user is with each and where to start`, `a title opens, and the graph can be centred on any other`, `the story's order is offered only where there is one, and the chain waits while it is planned`; `GraphViewModelTest`: `the chain is planned once, in the order on screen` |
+| ☑ | "From here": more by the same people, one person at a time on a phone | `TitleTree` | AND-056 | `TreePanelTest`: `a phone shows one person at a time, and always the series and the adaptations`, `a tablet starts with everybody`, `a title of the library opens its page there, and another the catalog's`; `TreeViewModelTest`: `a finish opens the tree as it is now, once` |
 | ☐ | Friends' posts about the title with "Write about this"; the menu has Discuss in a group, Recommend to friends and Share | `TitleFromFriends`, `TitleDetailView` | AND-072, AND-073, AND-075, AND-084 | not built |
 
 ## Watching again, the catalog page and History
@@ -196,7 +196,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 | ☐ | Steps show their notes, Optional, what to read side by side and what was not found | `RoadmapSteps` | AND-032 | built, unproven (only the rule: `ListsTest`) |
 | ☑ | "Start here" is the first title not finished or dropped, never an optional one | `RoadmapSteps` | AND-032 | `ListsViewModelTest`: `a roadmap starts at the first title not finished or dropped`; `ListsTest`: `start here is the first title not finished or dropped, and never an optional one` |
 | ☑ | The list picker marks lists that have the title, and makes a new one on the spot | `ListPickerSheet` | AND-032 | `AddToListViewModelTest`: `a list that has it says so, and is not asked again`, `a new list keeps its name until it is saved, and then has the title` |
-| ☐ | A list has a Graph | `ListDetailView` | AND-055 | not built |
+| ☑ | A list has a Graph | `ListDetailView` | AND-055 | `ListsScreenTest`: `every list with titles has a graph, also one without steps`; `GraphViewModelTest`: `a list is drawn in its own order, and has no chain to add` |
 | ☐ | A list with steps can be shared, the link updated, and sharing stopped | `ShareListSheet` | AND-072b | not built |
 | ☐ | On a wide window the lists and one list are side by side | `ListsScreen` | AND-032 | not built |
 
@@ -247,14 +247,14 @@ On a tablet's window (iPad and Mac on the Apple side):
 | ☑ | Today: film, show and anime rows with a filter; opens from the last load offline | `DiscoverScreen`, `DiscoverModel` | AND-050 | `DiscoverScreenTest`, `DiscoverViewModelTest`: `rows from before stay when a refresh fails, which says so`; `maestro/discover.yaml` |
 | ☑ | On air: the week by channel, each show's next episode where the user is, and where else it streams in the device's country; holding one offers where to watch | `OnAirView` | AND-050 | `DiscoverScreenTest`: `a channel says how many it has, when each airs where the user is, and where else it streams`, `holding a show offers where to watch it`; `DiscoverViewModelTest`: `the guide is read once with the country, and keeps what it has` |
 | ☑ | Seasons: from 1970 to next year, by button and by swipe, for four kinds, with "Show more" | `SeasonBrowser` | AND-050 | `DiscoverScreenTest`: `a season says its months and how many it has, and steps by button and by swipe`; `DiscoverViewModelTest`: `the steps end where the server's seasons do`; `DiscoverTest`; `maestro/discover.yaml` |
-| ☐ | The filter finding nothing offers "Ask Aaru" beside Search | `DiscoverScreen` | AND-062 | not built |
+| ☐ | The filter finding nothing offers "Ask Aaru" beside Search | `DiscoverScreen` | AND-098 | not built |
 | ☑ | Books, Manga and Music pages: the shelf of that kind, then its rows; Books also has the Goodreads import and the year's figures | `KindScreen`, `KindShelf`, `BooksImport` | AND-051 | `KindPageTest`; `BooksYearTest`; `KindViewModelTest`: `books have their shelf, this year's figures, what waits and the kind's rows`; `KindScreenTest`: `the shelf comes first, opens its titles, and leads to the library on its status`, `then come the kind's rows, to be added from, and whose they are`, `without a book the import box is on the page, and once there is one behind the plus`, `music has its albums and no import, and manga says when there is none`; `maestro/kinds.yaml` |
 | ☐ | The year's figures on Books open Insights | `BooksYearStrip` | AND-091 | not built |
 | ☑ | Concerts of the user's artists, then those near a typed city or the place of the moment, which is never kept; tickets open in the browser | `ConcertsView`, `ApproximateLocation` | AND-052 | `maestro/concerts.yaml`; `ConcertsScreenTest`: `the user's artists come first, five of them until all are asked for`, `a concert says its day and time at the venue wherever the phone is, and tickets open outside`; `ConcertsViewModelTest`: `my location is used for this visit, and the city comes back`; `ConcertRepositoryTest`: `around the saved city no place is sent, and around the user only a rounded one` |
 | ☑ | One artist's concerts, near or anywhere, after "Which one?" | `ConcertsView`, `ConcertsModel` | AND-052 | `maestro/concerts.yaml`; `ConcertsViewModelTest`: `a submitted name offers who it may be, and one picked is looked for near or anywhere` |
 | ☐ | The area looked in as a circle on a map, beside the list | `ConcertsView`, `ConcertsParts` | AND-052 | not built |
 | ☑ | Listens: Recent by day, and Top 20 by artist, track or album over a chosen time; an album opens when the library has it | `Listening`, `ListensModel`, `MusicView` | AND-053 | `ListensScreenTest`: `what was played stands under its days, with its artist, album and time`, `the top list ranks artists, tracks or albums over a chosen time`, `a row opens its album only when that is in the library`; `ListensViewModelTest`: `the page after begins where the last one ended, and a listen on both is there once`; `ListenRepositoryTest`: `the top twenty are asked for by the user's own days, and a year by its number there` |
-| ☐ | A World is a strip on a title's page and a map with a lane per kind; Worlds lists each with "5 of 11", adds the rest, and shares a card | `WorldScreen`, `WorldMap`, `WorldsView` | AND-057 | not built |
+| ☑ | A World is a strip on a title's page and a map with a lane per kind; Worlds lists each with "5 of 11", adds the rest, and shares a card | `WorldScreen`, `WorldMap`, `WorldsView` | AND-057 | `TitleScreenTest`: `a title that is part of a World shows its strip, which opens the map, and another shows none`; `WorldScreenTest`: `the strip says the World and how far the user is, and opens the map`, `it is read lane by lane, each under its own heading and count`, `Worlds lists each with its count and what comes next`, `the rest is what is missing, and waits while it is being planned`, `the picture says each kind with a dot for each title`; `WorldViewModelTest`: `the rest is planned once however often it is tapped, and a refusal is passed on`; `SharedPictureTest`: `the picture is kept where the app it is shared with can read it` |
 
 ## Sports
 
@@ -270,10 +270,10 @@ On a tablet's window (iPad and Mac on the Apple side):
 
 | ☐ | Behaviour | iPhone source | Id | Proof |
 |---|---|---|---|---|
-| ☐ | The owl opens a card over any screen or sheet; holding it starts listening | `AssistantCard`, `AssistantHost` | AND-061 | not built |
-| ☐ | The reply arrives as it is written, with a status line, and keeps its place while scrolling | `AssistantModel`, `ChatThread` | AND-060, AND-061 | not built (frame reading only: `ChatFrameParserTest`) |
-| ☐ | A chat goes on for 15 minutes, then a new one starts; a busy or lost chat recovers by itself | `ChatThread` | AND-060 | not built |
-| ☐ | A reply shows titles, plans, roadmaps and its sources, and what it changed with Undo | `AssistantTurnView`, `RoadmapCardView` | AND-062 | not built |
+| ☐ | The owl opens a card over any screen or sheet; holding it starts listening | `AssistantCard`, `AssistantHost` | AND-061 | the card is built, unproven; holding the owl is AND-063 |
+| ☐ | The reply arrives as it is written, with a status line, and keeps its place while scrolling | `AssistantModel`, `ChatThread` | AND-060, AND-061 | built (`ChatThreadRacesTest`, `AssistantCardTest`), unproven |
+| ☐ | A chat goes on for 15 minutes, then a new one starts; a busy or lost chat recovers by itself | `ChatThread` | AND-060 | built (`ChatThreadTest`, `AssistantKeeperTest`), unproven |
+| ☐ | A reply shows titles, plans, roadmaps and its sources, and what it changed with Undo | `AssistantTurnView`, `RoadmapCardView` | AND-062 | built (`TurnPartsTest`), unproven |
 | ☐ | A spoken question stops by itself after a silence, 60 s at most, and its recording is deleted; replies are read aloud on the device, and mute is remembered | `VoiceRecorder`, `ReplySpeaker` | AND-063 | not built (rule ported: `AssistantVoiceTest`) |
 | ☐ | Up to five files or photos; a long paste becomes a file | `AssistantFiles` | AND-064 | not built |
 | ☐ | Past chats can be opened, continued and deleted | `ChatHistoryViews` | AND-065 | not built |

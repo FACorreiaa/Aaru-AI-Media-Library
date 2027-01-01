@@ -2,6 +2,7 @@
 <resources>
     <string name="owl_description">Aaru\'s mascot, a small white robot owl with glowing amber eyes</string>
     <string name="wordmark_description">Aaru</string>
+    <string name="ask_aaru">Ask Aaru</string>
     <string name="working">Working</string>
     <string name="try_again">Try again</string>
     <string name="undo">Undo</string>

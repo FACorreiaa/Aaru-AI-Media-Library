@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskAaruButton
 import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
 import app.aaru.design.FilterField
@@ -125,6 +126,7 @@ private fun rememberListView(): ListView {
 @Composable
 private fun ListBar(list: OpenList?, view: ListView, words: TextFieldState, on: ListCallbacks) =
     ListsBar(list?.name ?: stringResource(R.string.list_untitled), on.onBack) {
+        AskAaruButton("lists")
         if (list != null && view.canEdit(list)) {
             val edits = view.edits(list)
             TextButton({
@@ -132,6 +134,12 @@ private fun ListBar(list: OpenList?, view: ListView, words: TextFieldState, on: 
                 words.clearText()
                 view.editing = !edits
             }) { Text(stringResource(if (edits) R.string.list_done else R.string.list_edit)) }
+        }
+        // Also of a list without steps, which is drawn in its order (GRAPH-004).
+        if (list != null && list.members.isNotEmpty()) {
+            IconButton(on.onGraph) {
+                Icon(painterResource(Design.drawable.ic_graph), stringResource(R.string.list_graph))
+            }
         }
         IconButton(on.onAddTitles, enabled = list != null) {
             Icon(painterResource(Design.drawable.ic_add), stringResource(R.string.list_add_titles))
