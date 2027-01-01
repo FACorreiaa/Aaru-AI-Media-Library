@@ -155,6 +155,7 @@ private fun WorldTile(
             .semantics(mergeDescendants = true) { contentDescription = says }
     ) {
         Box(Modifier.aspectRatio(POSTER).clearAndSetSemantics { }, contentAlignment = Alignment.BottomCenter) {
+            // Around the cover only, so the chip is on a square one too.
             Box(Modifier.fillMaxWidth(if (title.side) SIDE else 1f)) {
                 Poster(
                     title.posterUrl,
@@ -165,13 +166,13 @@ private fun WorldTile(
                     shape
                 )
                 if (title.isFinished) FinishedMark(Modifier.align(Alignment.BottomEnd).padding(AaruSpace.xsmall))
-            }
-            if (steps) {
-                Tag(
-                    stringResource(if (startsHere) R.string.related_start else R.string.world_next),
-                    Modifier.align(Alignment.TopStart).padding(AaruSpace.xsmall),
-                    strong = true
-                )
+                if (steps) {
+                    Tag(
+                        stringResource(if (startsHere) R.string.related_start else R.string.world_next),
+                        Modifier.align(Alignment.TopStart).padding(AaruSpace.xsmall),
+                        strong = true
+                    )
+                }
             }
         }
         Column(Modifier.clearAndSetSemantics { }.padding(top = AaruSpace.xsmall)) {
