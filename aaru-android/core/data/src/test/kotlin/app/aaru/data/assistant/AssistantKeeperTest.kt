@@ -49,6 +49,7 @@ class AssistantKeeperTest {
     @get:Rule
     val server = ApiServerRule()
 
+    @Volatile
     private var time = Instant.ofEpochSecond(1_000_000)
     private val library = SyncedLibrary()
     private val sharing = SaidSharing()
@@ -115,6 +116,8 @@ class AssistantKeeperTest {
         answer("Hi")
         assistant.ask("hello")
         until(State.Answered)
+        // The chat was last used when its answer ended, which is after the last word shows.
+        synced()
         time = time.plusSeconds(14 * 60)
         assistant.open()
         assertEquals(1, assistant.state.value.turns.size)
