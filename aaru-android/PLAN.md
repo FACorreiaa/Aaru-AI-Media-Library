@@ -181,6 +181,8 @@ Gradle's checksums; they are used by tests only.
   picture of a class. The cause was not found. Two things together stopped it, 15 recordings out of 15:
   tests that take no picture leave `@GraphicsMode` out, and `StillPagesScreenshotTest` puts the page in after
   an empty first frame. Use its `capture` for such a page, and look at a new picture before committing it.
+  Four pictures of bottom sheets (`title-episode-dark`, `sharing-ask-dark`, `concerts-place-light`, `title-sheet`)
+  come out nearly empty on a Mac, on `main` too, and right on GitHub: do not commit them from a Mac.
 - **Tab names at 200% text** broke inside words; `TabLabel` shrinks them to one line. The
   screenshot at that size is what found it, so every new screen gets one.
 - **Maestro and "selected"**: Compose marks the tab, not its text. Match the tab by
