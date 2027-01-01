@@ -1,8 +1,8 @@
-# After signing in: past the first run, which a new account has, to Home.
+# After signing in: past the first run, which a new account has, to Tonight.
 appId: ${APP_ID}
 ---
 - extendedWaitUntil:
-    visible: "What do you keep\\?|Home"
+    visible: "What do you keep\\?|Tonight"
     timeout: 30000
 - runFlow:
     when:
@@ -13,5 +13,5 @@ appId: ${APP_ID}
     visible:
       selected: true
       containsDescendants:
-        - text: "Home"
+        - text: "Tonight"
     timeout: 30000

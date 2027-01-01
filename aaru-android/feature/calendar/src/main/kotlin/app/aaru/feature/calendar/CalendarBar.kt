@@ -1,57 +1,38 @@
 package app.aaru.feature.calendar
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
-import app.aaru.design.AskAaruButton
 import app.aaru.design.R as Design
 import app.aaru.rules.CalendarView
 
-/** The name, the way through time, and the filters. A wide week also moves by a day. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The way through time, and the filters. A wide week also moves by a day. */
 @Composable
-internal fun CalendarBar(state: CalendarState, isWide: Boolean, onMove: (Move) -> Unit, onFilters: () -> Unit) {
-    TopAppBar(
-        title = {
-            Text(
-                stringResource(R.string.calendar_title),
-                Modifier.semantics { heading() },
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        },
-        actions = {
-            AskAaruButton("calendar")
-            val look = state.look ?: return@TopAppBar
-            when (look.view) {
-                CalendarView.Week -> WeekSteps(state, isWide, onMove)
-                CalendarView.Month -> MonthSteps(state, onMove)
-                CalendarView.Missed -> Unit
-            }
-            FiltersButton(look.filter.isActive, onFilters)
-        },
-        windowInsets = WindowInsets.statusBars,
-        colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = AaruTheme.colors.paper)
-    )
+internal fun CalendarSteps(state: CalendarState, isWide: Boolean, onMove: (Move) -> Unit, onFilters: () -> Unit) {
+    val look = state.look ?: return
+    Row(Modifier.fillMaxWidth().padding(horizontal = AaruSpace.xsmall)) {
+        when (look.view) {
+            CalendarView.Week -> WeekSteps(state, isWide, onMove)
+            CalendarView.Month -> MonthSteps(state, onMove)
+            CalendarView.Missed -> Unit
+        }
+        Spacer(Modifier.weight(1f))
+        FiltersButton(look.filter.isActive, onFilters)
+    }
 }
 
 @Composable

@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.aaru.api.generated.models.DiscoverRow
 import app.aaru.design.AaruSpace
+import app.aaru.design.CLEAR_OF_SEARCH
 import app.aaru.design.CompactButton
 import app.aaru.design.Filling
 import app.aaru.design.FilterField
@@ -80,7 +81,7 @@ private fun Rows(rows: List<DiscoverRow>, known: Known, on: DiscoverCallbacks) =
         val sizes = CardSizes.of(maxWidth)
         LazyColumn(
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = AaruSpace.medium, bottom = AaruSpace.section),
+            contentPadding = PaddingValues(top = AaruSpace.medium, bottom = CLEAR_OF_SEARCH),
             verticalArrangement = Arrangement.spacedBy(AaruSpace.xxlarge)
         ) {
             items(rows, key = { it.id }) { DiscoverRowOf(it, known, sizes, on) }
@@ -117,7 +118,7 @@ private fun Found(rows: List<DiscoverRow>, typed: String, known: Known, on: Disc
             GridCells.Adaptive(posterWidth(maxWidth)),
             // Other words are another grid, from its start.
             state = remember(typed) { LazyGridState() },
-            contentPadding = PaddingValues(AaruSpace.large),
+            contentPadding = PaddingValues(AaruSpace.large, AaruSpace.large, AaruSpace.large, CLEAR_OF_SEARCH),
             horizontalArrangement = Arrangement.spacedBy(AaruSpace.medium),
             verticalArrangement = Arrangement.spacedBy(AaruSpace.xlarge)
         ) {

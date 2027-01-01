@@ -122,10 +122,37 @@ class LibraryScreenTest {
         val did = mutableListOf<String>()
         val titles = TitleCallbacks(onList = { did += it.title.title })
         library(LibraryCallbacks(LibraryPlaces(onLists = { did += "lists" }), titles = titles))
+        tap("Titles")
         tap("Lists")
         compose.onAllNodesWithText("Severance").onFirst().performTouchInput { longClick() }
         tap("Add to a list…")
         assertEquals(listOf("lists", "Severance"), did)
+    }
+
+    @Test
+    fun `the View menu leads to the lists, the Worlds and the history`() {
+        val did = mutableListOf<String>()
+        val places = LibraryPlaces(
+            onLists = { did += "lists" },
+            onWorlds = { did += "worlds" },
+            onHistory = { did += "history" }
+        )
+        library(LibraryCallbacks(places))
+        listOf("Lists", "Worlds", "History").forEach { view ->
+            tap("Titles")
+            tap(view)
+        }
+        assertEquals(listOf("lists", "worlds", "history"), did)
+    }
+
+    @Test
+    fun `the kind menu narrows the titles, and has no Sports`() {
+        val kinds = mutableListOf<MediaKind?>()
+        library(LibraryCallbacks(filter = FilterCallbacks(onKind = { kinds += it })))
+        tap("All media")
+        compose.onNodeWithText("Sports").assertDoesNotExist()
+        tap("TV")
+        assertEquals(listOf<MediaKind?>(MediaKind.Show), kinds)
     }
 
     @Test

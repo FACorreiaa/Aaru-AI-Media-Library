@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.CLEAR_OF_SEARCH
 import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
 import app.aaru.design.CompactOutlineButton
@@ -52,7 +53,7 @@ internal fun Seasons(state: SeasonsState, known: Known, on: DiscoverCallbacks) {
                     start = AaruSpace.large,
                     top = AaruSpace.small,
                     end = AaruSpace.large,
-                    bottom = AaruSpace.section
+                    bottom = CLEAR_OF_SEARCH
                 ),
                 horizontalArrangement = Arrangement.spacedBy(AaruSpace.medium),
                 verticalArrangement = Arrangement.spacedBy(AaruSpace.xlarge)

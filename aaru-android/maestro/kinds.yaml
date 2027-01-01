@@ -1,4 +1,4 @@
-# Books, Manga and Music, from More: a book added from its row stands on the shelf, "See all" opens the library
+# Books, Manga and Music, from Explore's kind menu: a book added from its row stands on the shelf, "See all" opens the library
 # on that kind and status, and a link in the import box becomes a review. Each run adds the first book that is
 # not in the library yet. It needs what sign-in.yaml needs, and the internet for Open Library and AniList.
 #   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/kinds.yaml   (the dev flavor)
@@ -8,7 +8,8 @@ appId: ${APP_ID}
     clearState: true
 - runFlow: parts/enter-code.yaml
 - runFlow: parts/to-home.yaml
-- tapOn: "More"
+- tapOn: "Explore"
+- tapOn: "Kind"
 - tapOn: "Books"
 # Only an account without a book has the import box on the page itself.
 - runFlow:
@@ -46,16 +47,14 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Filter your library"
     timeout: 15000
-- assertVisible:
-    checked: true
-    containsDescendants:
-      - text: "Books"
+# The kind menu reads what is chosen.
+- assertVisible: "Books"
 - assertVisible:
     checked: true
     containsDescendants:
       - text: "Plan to read"
-# More is where it was left.
-- tapOn: "More"
+# Explore is where it was left.
+- tapOn: "Explore"
 - tapOn: "Import books"
 - assertVisible: "Have a Goodreads export\\? Import it"
 - tapOn: "Capture"
@@ -76,12 +75,14 @@ appId: ${APP_ID}
     visible: "Import books"
     timeout: 30000
 - tapOn: "Back"
+- tapOn: "Kind"
 - tapOn: "Manga"
 - scrollUntilVisible:
     element: "Rows from AniList"
     timeout: 60000
 - takeScreenshot: kinds-manga
 - tapOn: "Back"
+- tapOn: "Kind"
 - tapOn: "Music"
 - extendedWaitUntil:
     visible: "(Listening|Plan to listen|No albums on your shelf yet.*)"

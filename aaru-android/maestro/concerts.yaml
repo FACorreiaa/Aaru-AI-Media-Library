@@ -12,7 +12,8 @@ appId: ${APP_ID}
       all: unset
 - runFlow: parts/enter-code.yaml
 - runFlow: parts/to-home.yaml
-- tapOn: "More"
+- tapOn: "Explore"
+- tapOn: "Kind"
 - tapOn: "Music"
 - extendedWaitUntil:
     visible: "Concerts"

@@ -40,6 +40,7 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
+import app.aaru.design.TabBar
 import app.aaru.design.ToastHost
 import app.aaru.rules.CalendarLook
 import app.aaru.rules.CalendarView
@@ -60,7 +61,7 @@ internal fun CalendarScreen(
     val isWide = maxWidth >= WIDE
     var filters by rememberSaveable { mutableStateOf(false) }
     Scaffold(
-        topBar = { CalendarBar(state, isWide, on.onMove, onFilters = { filters = true }) },
+        topBar = { TabBar(stringResource(R.string.calendar_title), "calendar") },
         snackbarHost = { ToastHost(toasts) },
         contentWindowInsets = WindowInsets()
     ) { inside ->
@@ -70,6 +71,7 @@ internal fun CalendarScreen(
         } else {
             Column(Modifier.padding(inside)) {
                 Views(look.view) { view -> on.onLook { it.copy(view = view) } }
+                CalendarSteps(state, isWide, on.onMove, onFilters = { filters = true })
                 Notices(state)
                 Refreshes(state.airings.loading, on.onRefresh) { CalendarBody(state, look, isWide, on) }
             }

@@ -10,6 +10,14 @@
     <string name="offline">Aaru could not reach the server. Check your connection and try again.</string>
     <string name="went_wrong">Something went wrong. Try again.</string>
 
+    <string name="your_account">Your account</string>
+    <string name="settings">Settings</string>
+    <string name="sign_out_ask">Sign out…</string>
+
+    <string name="kind_menu">Kind</string>
+    <string name="kind_all_media">All media</string>
+    <string name="kind_tv">TV</string>
+    <string name="kind_sports">Sports</string>
     <string name="kind_all">All</string>
     <string name="kind_films">Films</string>
     <string name="kind_shows">Shows</string>

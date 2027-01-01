@@ -1,4 +1,4 @@
-# The switch for AI data sharing: turned on and off in More → Your data, kept after the app was closed.
+# The switch for AI data sharing: turned on and off in Settings → Your data, kept after the app was closed.
 # It needs the server of sign-in.yaml, and starts from off. "Checked" is on the row, which holds the name.
 #   maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro/ai-sharing.yaml   (the dev flavor)
 appId: ${APP_ID}
@@ -7,7 +7,8 @@ appId: ${APP_ID}
     clearState: true
 - runFlow: parts/enter-code.yaml
 - runFlow: parts/to-home.yaml
-- tapOn: "More"
+- tapOn: "Your account"
+- tapOn: "Settings"
 - tapOn: "Your data"
 - extendedWaitUntil:
     visible: "Off"
@@ -34,7 +35,8 @@ appId: ${APP_ID}
 - stopApp
 - launchApp
 - runFlow: parts/to-home.yaml
-- tapOn: "More"
+- tapOn: "Your account"
+- tapOn: "Settings"
 - tapOn: "Your data"
 - extendedWaitUntil:
     visible: "On"

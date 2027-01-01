@@ -29,7 +29,7 @@ class RestoreTest {
         val app = StateRestorationTester(compose)
         app.setContent {
             asked = rememberAsked()
-            stack = rememberNavBackStack(TabStart(AppTab.More))
+            stack = rememberNavBackStack(TabStart(AppTab.Discover))
         }
         compose.runOnIdle(before)
         app.emulateSavedInstanceStateRestore()
@@ -44,7 +44,7 @@ class RestoreTest {
             stack.open(KindPage(MediaKind.Manga))
         }
         assertEquals(view, asked.value)
-        assertEquals(listOf(TabStart(AppTab.More), KindPage(MediaKind.Manga)), stack.toList())
+        assertEquals(listOf(TabStart(AppTab.Discover), KindPage(MediaKind.Manga)), stack.toList())
     }
 
     @Test

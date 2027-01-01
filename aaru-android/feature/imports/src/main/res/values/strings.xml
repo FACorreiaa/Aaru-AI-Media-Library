@@ -99,8 +99,8 @@
         <item quantity="other">%1$s plays</item>
     </plurals>
 
-    <string name="import_leave_library">You can leave: the plan waits under More → Import, and nothing reaches your library until you approve it.</string>
-    <string name="import_leave_music">You can leave: the plan waits under More → Import, and nothing reaches your Music log until you approve it.</string>
+    <string name="import_leave_library">You can leave: the plan waits under Settings → Import, and nothing reaches your library until you approve it.</string>
+    <string name="import_leave_music">You can leave: the plan waits under Settings → Import, and nothing reaches your Music log until you approve it.</string>
     <string name="import_cancel">Cancel this import</string>
     <string name="import_remove">Remove this import</string>
     <string name="import_plan">The plan</string>

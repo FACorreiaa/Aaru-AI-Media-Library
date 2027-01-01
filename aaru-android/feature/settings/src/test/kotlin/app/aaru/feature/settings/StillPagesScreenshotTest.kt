@@ -101,5 +101,5 @@ class StillPagesScreenshotTest {
         capture("sharing-tablet-dark") { SharingScreen(shared.copy(saving = false), {}, {}) }
 
     @Test
-    fun `more, light`() = capture("more-light") { MoreScreen(MorePlaces()) }
+    fun `settings, light`() = capture("settings-light") { SettingsScreen(SettingsPlaces()) }
 }

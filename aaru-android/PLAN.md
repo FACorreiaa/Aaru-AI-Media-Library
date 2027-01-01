@@ -35,7 +35,7 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | `feature/imports`: every source, one import from its queue to its result, CAT and Stremio (AND-033) | Done but for what the M3 table names |
 | `feature/library`, `feature/search`: the Library tab, the Now group pages, search with adding (AND-022, AND-023) | Done but for what the M2 table names |
 | `feature/title`: a library item's page (AND-024, AND-027), and the page of a title not in the library (AND-025) | Done but for what the M2 table names |
-| `feature/settings`: the More tab, History (AND-026), Account and Your data (AND-016), AI data sharing | Done for History, for signing out and deleting the account, for the export (AND-016), and for the AI data sharing switch. More lists those and Import; the rest of Settings is AND-093 |
+| `feature/settings`: the account menu, Settings, History (AND-026), Account and Your data (AND-016), AI data sharing | Done for History, for signing out and deleting the account, for the export (AND-016), and for the AI data sharing switch. More lists those and Import; the rest of Settings is AND-093 |
 | `core/testing`: `ApiServerRule`, `MainDispatcherRule`; `ModuleBoundaryTest` and `ResourceNamesTest` in `app` | Done |
 | Screenshots of the shell, Welcome, email sign-in, Home, Discover, Calendar, Library, Now, Lists, Import, Search, the title pages and History (light, dark, 200% text, small phone, phone on its side, tablet), committed and compared in CI | Done |
 | `maestro/sign-in.yaml`: signs in with a code against a local server, taps every tab, reopens the app | Done, by hand on an emulator |
@@ -333,7 +333,8 @@ lists every Swift file of the Apple app with its line count, by folder. Each mil
 
 **Changed 2027-01-01 (owner): the Tonight refocus**, `docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`.
 The app gets four tabs (Tonight, Library, Calendar, Explore), no More, and an avatar menu (FLD-004),
-once the open branches for AND-055 to AND-060 are merged. Until then, build on the shell that is there.
+which is built: History, Lists and Worlds open from Library's View menu, the kinds' pages and Sports from Explore's
+kind menu, and Import, Your data and Account from Settings. "More" in the items below means those places.
 The assistant (M6) goes on as planned: the owl sits beside the avatar. Groups (M8) is built straight in
 the new style, with locked channels, match days and polls (FLD-016 to FLD-018), not as iOS has it today.
 
@@ -362,7 +363,7 @@ Endpoints: `auth/apple`, `auth/google`, `auth/email/link`, `auth/email/verify`, 
 | AND-012 | Email code: request, type the 6 digits, verify. The app opens no link | S | Wrong and expired codes show the server's message. Done |
 | AND-013 | Sign in with Apple through a Custom Tab (S2) | M | An account made with Apple on iOS reaches its library on Android |
 | AND-014 | Launch gate and first run (ONB-001): kinds, picks with a status, favorites, related titles, AI sharing, alerts; Skip on every screen | L | A new account lands on Home with its picks journaled as `onboarding`; rules come from `core/rules` Onboarding. Built: kinds, pickers, favorites, related titles, AI sharing, Skip, and "Bring your history instead" with Import's own pages. Left: the alerts screen, which waits for push (AND-040) |
-| AND-015 | AI sharing ask and the 403 `ai_sharing_required` path used by every later AI feature | S | Declining leaves every AI entry point asking, never failing silently. Built: the question in the first run, and in place (`AiSharingSheet` in `core/shelf`), which capture is the first to use. The answer is changed in More → Your data → AI data sharing, which is the first piece of AND-093 |
+| AND-015 | AI sharing ask and the 403 `ai_sharing_required` path used by every later AI feature | S | Declining leaves every AI entry point asking, never failing silently. Built: the question in the first run, and in place (`AiSharingSheet` in `core/shelf`), which capture is the first to use. The answer is changed in Settings → Your data → AI data sharing, which is the first piece of AND-093 |
 | AND-016 | Sign out, delete account with `reauth_required`, the export | S | Sign-out clears the token, Room and DataStore caches. Done but for a pass with TalkBack; once push is built (M4), signing out also forgets the device, as `AuthFlow.signOut` does |
 
 ### M2 Basics: search, library, title

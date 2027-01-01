@@ -16,7 +16,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 - [ ] FLD-001, the tokens, on `feat/tokens-v2`, draft #438, with `main` merged in after the Android stack (#431, #434, #435, #436). Web, Apple and Android are done. Android's stored pictures are being recorded again: GitHub's run fails on them and keeps what it drew in its `screenshot-differences` artifact; those are looked at and committed, because a busy Mac kills the build and draws four sheets wrong.
 - [ ] FLD-002 and FLD-003, the Apple and web shells: built, draft #440. What was checked, and what was not, is in the pull request.
-- [ ] FLD-004, the Android shell: #431, #434, #435 and #436 are merged, so it can start, on top of this branch. #439 (the voice) is open and edits the assistant, not the shell.
+- [ ] FLD-004, the Android shell, on `feat/android-four-tabs`, stacked on `feat/four-tab-shell`. Written without a build: on 2027-01-01 the owner asked every session to run no test, simulator or emulator on the Mac until they say so. GitHub's checks are the only ones that ran. Left: make them pass, record the pictures from GitHub's artifact and look at them, run the Maestro flows, and walk it on an emulator with TalkBack and large text.
 - [ ] Then FLD-005, the Spoiler-Shield on the server.
 
 **Good to know:**

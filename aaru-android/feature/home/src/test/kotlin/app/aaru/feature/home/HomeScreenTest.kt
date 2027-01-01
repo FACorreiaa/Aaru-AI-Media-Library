@@ -231,7 +231,7 @@ class HomeScreenTest {
             "Last 7 days",
             "Your lists",
             "Last import",
-            "Discover"
+            "Explore"
         )
         elsewhere.forEach { text ->
             val found = runCatching { scrollTo(text) }

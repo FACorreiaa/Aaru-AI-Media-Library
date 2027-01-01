@@ -1,4 +1,4 @@
-# The Discover tab: its rows, seasons by button and by swipe, a title added, the filter, and the rows once
+# The Explore tab: its rows, seasons by button and by swipe, a title added, the filter, and the rows once
 # more without a network. Each run adds the first title that is not in the library yet. It needs what
 # sign-in.yaml needs and the internet for AniList. A server without a TMDB key has only the anime, which is
 # all this looks at, and nothing On air.
@@ -9,10 +9,10 @@ appId: ${APP_ID}
     clearState: true
 - runFlow: parts/enter-code.yaml
 - runFlow: parts/to-home.yaml
-# Home can have a heading of the same name.
+# Tonight can have a heading of the same name.
 - tapOn:
-    text: "Discover"
-    rightOf: "Home"
+    text: "Explore"
+    rightOf: "Calendar"
 - extendedWaitUntil:
     visible: "All seasons"
     timeout: 60000
@@ -50,7 +50,7 @@ appId: ${APP_ID}
     visible: "Added .*: Plan to watch"
     timeout: 30000
 - tapOn: "Today"
-- tapOn: "Filter Discover"
+- tapOn: "Filter Explore"
 - inputText: "zzzz"
 - hideKeyboard
 - extendedWaitUntil:
@@ -60,11 +60,11 @@ appId: ${APP_ID}
 - setAirplaneMode: enabled
 - launchApp
 - extendedWaitUntil:
-    visible: "Discover"
+    visible: "Explore"
     timeout: 30000
 - tapOn:
-    text: "Discover"
-    rightOf: "Home"
+    text: "Explore"
+    rightOf: "Calendar"
 - extendedWaitUntil:
     visible: "All seasons"
     timeout: 30000

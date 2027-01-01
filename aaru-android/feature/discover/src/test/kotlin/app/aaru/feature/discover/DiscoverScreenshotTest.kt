@@ -32,7 +32,7 @@ class DiscoverScreenshotTest {
         compose.setContent {
             AaruTheme { Surface { DiscoverScreen(section, state, SnackbarHostState(), DiscoverCallbacks()) } }
         }
-        typed?.let { compose.onNodeWithText("Filter Discover").performTextInput(it) }
+        typed?.let { compose.onNodeWithText("Filter Explore").performTextInput(it) }
         compose.onRoot().captureRoboImage("src/test/screenshots/discover-$name.png")
     }
 

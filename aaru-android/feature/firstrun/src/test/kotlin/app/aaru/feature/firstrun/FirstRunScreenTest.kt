@@ -225,7 +225,7 @@ class FirstRunScreenTest {
         tap("Skip")
         assertEquals(listOf("next", "skip"), did)
         state = history.copy(imports = listOf(job(State.planned)))
-        compose.onNodeWithText("Your plan waits on Home. Nothing is added until you approve it.").assertExists()
+        compose.onNodeWithText("Your plan waits on Tonight. Nothing is added until you approve it.").assertExists()
         compose.onNodeWithText("Continue").assertIsEnabled()
     }
 }

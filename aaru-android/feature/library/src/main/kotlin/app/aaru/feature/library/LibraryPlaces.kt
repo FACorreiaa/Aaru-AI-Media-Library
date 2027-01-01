@@ -9,6 +9,7 @@ import java.util.UUID
 public class LibraryPlaces(
     public val onSearch: () -> Unit = {},
     public val onLists: () -> Unit = {},
+    public val onWorlds: () -> Unit = {},
     public val onGroup: (NowGroup, MediaKind?, backlog: Boolean) -> Unit = { _, _, _ -> },
     public val onOpen: (UUID) -> Unit = {},
     public val onHistory: () -> Unit = {},

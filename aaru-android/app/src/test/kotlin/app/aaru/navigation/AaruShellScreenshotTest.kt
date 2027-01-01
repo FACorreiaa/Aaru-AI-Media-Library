@@ -55,8 +55,8 @@ class AaruShellScreenshotTest {
                 )
             }
         }
-        compose.onNodeWithText("Discover").performClick()
+        compose.onNodeWithText("Explore").performClick()
         // Its name is now the page as well as the tab.
-        compose.onAllNodesWithText("Discover").assertCountEquals(2)
+        compose.onAllNodesWithText("Explore").assertCountEquals(2)
     }
 }

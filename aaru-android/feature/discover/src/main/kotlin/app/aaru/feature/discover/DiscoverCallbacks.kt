@@ -1,17 +1,21 @@
 package app.aaru.feature.discover
 
+import app.aaru.design.MediaChoice
+import app.aaru.rules.MediaKind
 import app.aaru.rules.SeasonKind
 import app.aaru.shelf.CatalogTaps
 
 /** Discover's three views: the rows, the week by channel, and one season at a time. */
 internal enum class DiscoverSection { Today, OnAir, Seasons }
 
-/** [known] is what the user has of what the three show. */
+/** [known] is what the user has of what the three show. [kind] narrows Today; null shows every kind. */
 internal data class DiscoverState(
     val today: RowsState,
     val onAir: OnAirState,
     val seasons: SeasonsState,
-    val known: Known = Known()
+    val known: Known = Known(),
+    val kind: MediaKind? = null,
+    val hasSports: Boolean = false
 )
 
 /** [onSeasons] opens the seasons of anime. */
@@ -28,9 +32,11 @@ internal class SeasonCallbacks(
     val onRefresh: () -> Unit = {}
 )
 
+/** [onKind] narrows Today, or opens the page that books, manga, music and sports have. */
 internal class DiscoverCallbacks(
     val onSection: (DiscoverSection) -> Unit = {},
     val onSearch: () -> Unit = {},
+    val onKind: (MediaChoice) -> Unit = {},
     val cards: CatalogTaps = CatalogTaps(),
     val today: TodayCallbacks = TodayCallbacks(),
     val onAir: OnAirCallbacks = OnAirCallbacks(),

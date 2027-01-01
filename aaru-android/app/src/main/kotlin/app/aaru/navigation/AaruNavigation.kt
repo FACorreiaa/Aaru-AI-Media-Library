@@ -24,6 +24,7 @@ import app.aaru.design.ToastHost
 import app.aaru.feature.assistant.AssistantHost
 import app.aaru.feature.assistant.AssistantPlaces
 import app.aaru.feature.search.SearchRoute
+import app.aaru.feature.settings.AccountHost
 import app.aaru.rules.AppLink
 
 /** Everything a signed-in device shows: the tabs, and over them what takes the whole window. */
@@ -45,7 +46,10 @@ fun AaruNavigation(links: LinkInbox, modifier: Modifier = Modifier) {
             NavDisplay(
                 entries = rememberEntries(stack) {
                     entryProvider {
-                        entry<Tabs> { AaruShell(onSearch = { stack.open(it) }) }
+                        entry<Tabs> {
+                            AccountHost({ stack.open(SettingsHome) }) { AaruShell(onSearch = { stack.open(it) }) }
+                        }
+                        account(stack, Modifier.safeDrawingPadding())
                         fromSearch(stack, onRemoved, Modifier.safeDrawingPadding())
                     }
                 },

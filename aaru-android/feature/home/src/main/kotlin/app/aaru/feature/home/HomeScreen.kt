@@ -9,11 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
@@ -22,14 +20,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -50,12 +44,13 @@ import app.aaru.api.generated.models.ListSummary
 import app.aaru.data.CallResult
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
-import app.aaru.design.AskAaruButton
+import app.aaru.design.CLEAR_OF_SEARCH
 import app.aaru.design.LoadFailed
 import app.aaru.design.Muted
-import app.aaru.design.Owl
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
+import app.aaru.design.SearchButton
+import app.aaru.design.TabBar
 import app.aaru.design.ToastHost
 import app.aaru.design.isPhoneWindow
 import app.aaru.shelf.AiringSheet
@@ -83,7 +78,8 @@ internal fun HomeScreen(
     if (!state.loading) pulled = false
     Scaffold(
         modifier.imePadding(),
-        topBar = { HomeBar(on.to.beyond.onSearch) },
+        topBar = { TabBar(stringResource(R.string.home_title), "home") },
+        floatingActionButton = { SearchButton(stringResource(R.string.home_search), on.to.beyond.onSearch) },
         snackbarHost = { ToastHost(toasts) },
         contentWindowInsets = WindowInsets()
     ) { inside ->
@@ -133,38 +129,6 @@ internal fun HomeScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun HomeBar(onSearch: () -> Unit) {
-    TopAppBar(
-        title = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(AaruSpace.small),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Owl(
-                    Modifier
-                        .height(36.dp)
-                        .clearAndSetSemantics { }
-                )
-                Text(
-                    stringResource(R.string.home_title),
-                    Modifier.semantics { heading() },
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        },
-        actions = {
-            AskAaruButton("home")
-            IconButton(onSearch) {
-                Icon(painterResource(Design.drawable.ic_search), stringResource(R.string.home_search))
-            }
-        },
-        windowInsets = WindowInsets.statusBars,
-        colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = AaruTheme.colors.paper)
-    )
-}
-
 @Composable
 private fun Rows(
     state: HomeState,
@@ -177,7 +141,7 @@ private fun Rows(
     val onPhone = !sizes.isWide || isPhoneWindow()
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = AaruSpace.section),
+        contentPadding = PaddingValues(bottom = CLEAR_OF_SEARCH),
         verticalArrangement = Arrangement.spacedBy(AaruSpace.xxlarge)
     ) {
         item("field") { Field(state, rows, countsInProgress = !onPhone) }
