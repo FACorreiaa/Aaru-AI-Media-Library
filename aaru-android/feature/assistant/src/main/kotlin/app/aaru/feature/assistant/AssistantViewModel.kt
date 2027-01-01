@@ -10,6 +10,7 @@ import app.aaru.data.CallResult
 import app.aaru.data.assistant.Assistant
 import app.aaru.data.firstrun.AiSharing
 import app.aaru.data.library.Library
+import app.aaru.data.voice.Voice
 import app.aaru.design.AskedFrom
 import app.aaru.rules.LibraryIndex
 import app.aaru.shelf.CatalogCard
@@ -30,10 +31,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** The card over the whole app. The chat itself is [Assistant]'s; this adds the question about AI sharing. */
+/** The card over the whole app. The chat is [Assistant]'s and talking [Voice]'s; this adds the AI sharing question. */
 @HiltViewModel
 public class AssistantViewModel @Inject internal constructor(
     private val assistant: Assistant,
+    private val voice: Voice,
     private val sharing: AiSharing,
     library: Library,
     private val actions: LibraryActions
@@ -44,15 +46,27 @@ public class AssistantViewModel @Inject internal constructor(
     private val titles = library.shelf.map { it.entries }.distinctUntilChanged().map(::LibraryIndex)
     internal val said: Flow<Said> = actions.said
 
+    private val talk = combine(assistant.state, voice.state, voice.isMuted) { chat, talk, muted ->
+        chat to CardVoice(chat.hasVoice && voice.hasMicrophone, talk, muted)
+    }
+
     internal val state: StateFlow<CardState> = combine(
         held,
-        assistant.state,
+        talk,
         sharing.standing,
         titles,
         actions.pending
     ) { held, chat, standing, titles, pending ->
-        held.copy(chat = chat, needsSharing = standing.sharing in UNANSWERED, library = titles, pending = pending)
+        held.copy(
+            chat = chat.first,
+            voice = chat.second,
+            needsSharing = standing.sharing in UNANSWERED,
+            library = titles,
+            pending = pending
+        )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, CardState())
+
+    internal val talking = Talking(voice, viewModelScope) { state.value }
 
     /** Whether there is anybody to ask, each time the app comes to the front. */
     public suspend fun look(): Unit = assistant.look()
@@ -62,12 +76,23 @@ public class AssistantViewModel @Inject internal constructor(
         assistant.open()
     }
 
-    internal fun close() = assistant.close()
+    internal fun close() {
+        voice.cancel()
+        assistant.close()
+    }
 
-    internal fun startOver() = assistant.startOver()
+    internal fun startOver() {
+        voice.cancel()
+        assistant.startOver()
+    }
 
-    internal fun send(question: String, from: AskedFrom): Boolean = !state.value.needsSharing && !isTooLong(question) &&
-        assistant.ask(question, ChatHint(from.screen, from.title))
+    /** A typed question is answered in writing, and ends the reading aloud of the answer before. */
+    internal fun send(question: String, from: AskedFrom): Boolean {
+        val asked = !state.value.needsSharing && !isTooLong(question) &&
+            assistant.ask(question, ChatHint(from.screen, from.title))
+        if (asked) voice.cancel()
+        return asked
+    }
 
     internal fun allow() {
         if (held.value.asking.answering) return

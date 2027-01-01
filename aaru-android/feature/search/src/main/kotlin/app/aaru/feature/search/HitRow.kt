@@ -150,7 +150,7 @@ internal val Into.words: String
 private fun AddWord() {
     Surface(
         Modifier.clearAndSetSemantics { },
-        shape = CircleShape,
+        shape = MaterialTheme.shapes.medium,
         color = Color.Transparent,
         border = BorderStroke(1.dp, AaruTheme.colors.lineStrong)
     ) {

@@ -12,7 +12,8 @@ import okhttp3.Response
  * wait for their providers when the server has none kept, also for one that is down, and so do a title's
  * relation graph and tree. The server gives up on a request after 30 seconds, so by then its answer has come. A first
  * run's picks alone have two minutes there: up to 60 titles are looked up at their catalog's pace.
- * While Aaru answers a question, 15 seconds can pass between two signs of life.
+ * While Aaru answers a question, 15 seconds can pass between two signs of life. A spoken one is turned into words
+ * on a server without a graphics card, which takes its time.
  */
 internal object SlowRoutes : Interceptor {
     private const val WAIT_MILLIS = 45_000
@@ -39,6 +40,7 @@ internal object SlowRoutes : Interceptor {
                     path.contains("/relations") ||
                     path.endsWith("/tree") ||
                     (path.contains("/v1/chats/") && path.endsWith("/turns")) ||
+                    path.endsWith("/v1/chats/transcribe") ||
                     path.endsWith("/v1/me/export") ||
                     (method == "DELETE" && path.endsWith("/v1/me")) -> WAIT_MILLIS
 

@@ -43,12 +43,12 @@ file is not the one that was recorded; find out why before running the script.
 | `app` | Entry point, navigation shell, Hilt graph, flavors `dev` / `beta` / `prod` |
 | `core/api-generated` | The `/v1` client generated from `openapi.yaml` (`src/generated`, committed), and the reader its enums use |
 | `core/api` | The hand-written session, time zone and assistant-stream code around it |
-| `core/data` | The session, signing in, the token's safe place, the shared HTTP client, the library (synced, cached in Room), Home's parts (cached too), the calendar's episodes, a title's page, catalog search and the action journal |
+| `core/data` | The session, signing in, the token's safe place, the shared HTTP client, the library (synced, cached in Room), Home's parts (cached too), the calendar's episodes, a title's page, catalog search, the action journal and a spoken question (microphone, upload, reading aloud) |
 | `core/rules` | The AaruCore rules the clients use, in Kotlin, with the same test cases, and the library's: kinds, Now, the word filter, Tonight, Home's rows and the calendar's days and filters |
 | `core/testing` | What every module's tests share: a stand-in server, the main-thread rule |
 | `core/design` | `Tokens.gen.kt` and `colors.gen.xml` (generated from `design/tokens.json`), `AaruTheme`, the owl and the wordmark, shared components |
 | `core/shelf` | What the tabs show and do alike with a title: the Now card, its page dialog, the actions sheet, an episode's sheet, a write with its toast and undo |
-| `feature/assistant` | The card the owl opens: one chat with Aaru |
+| `feature/assistant` | The card the owl opens: one chat with Aaru, typed or spoken |
 | `feature/calendar` | The Calendar tab: what the user's shows air by week and by month, and what was missed |
 | `feature/home` | The Home tab, "The Field": what to watch, read and listen to next, and what is out there |
 | `feature/library` | The Library tab and the Now group pages |

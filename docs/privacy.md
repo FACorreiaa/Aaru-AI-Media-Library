@@ -269,7 +269,9 @@ On the web the recording passes through Aaru's web server on its way there and i
 there either.
 
 **Read aloud.** After a spoken question Aaru reads its answer aloud, unless you mute it. On
-iPhone and Mac the system voice does this on the device. On the web Aaru reads aloud only with a
+iPhone and Mac the system voice does this on the device. On Android Aaru uses only a voice that
+your phone's speech service marks as working without a network; when it has none for the language,
+Aaru shows the answer and does not read it. On the web Aaru reads aloud only with a
 voice your browser runs on your device; when the browser has only online voices, which would send
 the answer's text to the browser's maker, Aaru shows the answer and does not read it.
 

@@ -88,6 +88,20 @@ public object SpokenText {
 
     public fun plain(markdown: String): String =
         steps.fold(markdown) { text, (pattern, replacement) -> pattern.replace(text, replacement) }.trim()
+
+    /** A voice takes [most] characters at a time: cut at the end of a line, a sentence or a word if there is one. */
+    public fun parts(text: String, most: Int): List<String> = buildList {
+        var left = text.trim()
+        while (left.length > most) {
+            val head = left.take(most)
+            val end = ends.map { head.lastIndexOf(it) + 1 }.firstOrNull { it > most / 2 } ?: most
+            add(left.take(end).trim())
+            left = left.drop(end).trim()
+        }
+        if (left.isNotEmpty()) add(left)
+    }
+
+    private val ends = listOf("\n", ". ", "。", " ")
 }
 
 /** Reads the language Whisper reports (a code, or an English name) as a two or three letter code. */

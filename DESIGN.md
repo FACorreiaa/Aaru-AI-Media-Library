@@ -1616,7 +1616,7 @@ never emits it.
 **The owl.** The owl's head sits in the top bar of every main screen, beside Search, and on title
 pages (where the card is told which title is open). It shows only while the server has the
 assistant on. Tap opens the card ready to type, with the keyboard up. Long press (0.4 s, with a
-haptic on iPhone) opens it listening, so the user can talk at once; with no mic permission or no
+haptic on a phone) opens it listening, so the user can talk at once; with no mic permission or no
 voice on the server it opens ready to type. On the Mac it is a click, and ⌘K (Ask Aaru, in the
 menu bar and on an iPad keyboard) opens it. ⌘K with a card open closes it, as Spotlight does.
 
@@ -1634,7 +1634,8 @@ the answer. Silence says "I didn't catch that" and uploads nothing. Audio is hel
 that is deleted when the recording ends, sent or not. With the mic denied typing still works and a
 line opens Settings. Written replies are read aloud only after a spoken question, in the
 language the user spoke, with an on-device voice; a mute button stops it and is remembered on the
-device.
+device. On Android a voice that needs a network is never used, and leaving the app stops the microphone
+and the reading.
 
 **The undo ribbon.** A change Aaru applies to one item shows a ribbon in the card with Undo, which
 reverts the library and the screen behind it together. A larger change is a Plan card with

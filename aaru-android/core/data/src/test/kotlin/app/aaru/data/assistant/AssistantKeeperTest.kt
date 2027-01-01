@@ -150,10 +150,13 @@ class AssistantKeeperTest {
         assertFalse(assistant.state.value.isOn)
         server.answer(200, """{"assistant":true,"voice":true}""")
         assistant.look()
-        assertTrue(assistant.state.value.isOn)
+        val on = AssistantState(isOn = true, hasVoice = true)
+        assertEquals(on, assistant.state.value)
         server.answer(500)
         assistant.look()
-        assertTrue(assistant.state.value.isOn)
+        assertEquals(on, assistant.state.value)
+        assistant.startOver()
+        assertEquals("New chat empties the card and no more", on, assistant.state.value)
     }
 
     @Test

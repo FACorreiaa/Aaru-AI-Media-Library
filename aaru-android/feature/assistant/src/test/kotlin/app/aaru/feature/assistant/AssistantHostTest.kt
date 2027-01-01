@@ -1,14 +1,27 @@
 package app.aaru.feature.assistant
 
+import android.Manifest
+import android.app.Application
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso
 import app.aaru.api.ChatReply
 import app.aaru.api.generated.models.ChatComponentsFrame
@@ -20,6 +33,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** The card in its sheet, over a page with an owl. */
@@ -30,7 +44,8 @@ class AssistantHostTest {
     val compose = createComposeRule()
 
     private val assistant = FakeAssistant()
-    private val card = model(assistant)
+    private val voice = FakeVoice()
+    private val card = model(assistant, voice = voice)
     private val did get() = assistant.did.filter { it != "look" }
 
     @Composable
@@ -92,5 +107,60 @@ class AssistantHostTest {
         compose.waitForIdle()
         close.assertDoesNotExist()
         assertEquals(listOf("open", "close", "import $action"), did)
+    }
+
+    private fun allowMicrophone() {
+        assistant.state.value = AssistantState(isOn = true, hasVoice = true)
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
+    }
+
+    @Test
+    fun `holding the owl listens at once, and turning the phone does not listen again`() {
+        allowMicrophone()
+        val phone = StateRestorationTester(compose)
+        phone.setContent { Page() }
+        owl.performTouchInput { longClick() }
+        compose.waitForIdle()
+        assertEquals(listOf("listen home"), voice.did)
+        compose.onNode(hasSetTextAction()).assertIsNotFocused()
+        phone.emulateSavedInstanceStateRestore()
+        close.assertIsDisplayed()
+        assertEquals(listOf("listen home"), voice.did)
+    }
+
+    @Test
+    fun `holding the owl opens the card to type in where there is no voice`() {
+        compose.setContent { Page() }
+        owl.performTouchInput { longClick() }
+        compose.waitForIdle()
+        assertEquals(emptyList<String>(), voice.did)
+        compose.onNode(hasSetTextAction()).assertIsFocused()
+    }
+
+    @Test
+    fun `a tap on the microphone listens, and a tap on the owl does not`() {
+        allowMicrophone()
+        compose.setContent { Page() }
+        owl.performClick()
+        compose.waitForIdle()
+        assertEquals(emptyList<String>(), voice.did)
+        compose.onNodeWithContentDescription("Talk to Aaru").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("listen home"), voice.did)
+    }
+
+    @Test
+    fun `the voice is told when the app goes out of sight`() {
+        val app = object : LifecycleOwner {
+            override val lifecycle = LifecycleRegistry.createUnsafe(this).apply {
+                currentState = Lifecycle.State.RESUMED
+            }
+        }
+        compose.setContent { CompositionLocalProvider(LocalLifecycleOwner provides app) { Page() } }
+        compose.runOnIdle { app.lifecycle.currentState = Lifecycle.State.STARTED }
+        assertEquals(emptyList<String>(), voice.did)
+        compose.runOnIdle { app.lifecycle.currentState = Lifecycle.State.CREATED }
+        assertEquals(listOf("leave"), voice.did)
     }
 }

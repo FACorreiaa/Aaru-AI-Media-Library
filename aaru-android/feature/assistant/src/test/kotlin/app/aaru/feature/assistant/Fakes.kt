@@ -24,6 +24,7 @@ import app.aaru.data.library.MarkedWatched
 import app.aaru.data.library.NowWrite
 import app.aaru.data.library.Saved
 import app.aaru.data.library.Shelf
+import app.aaru.data.voice.Voice
 import app.aaru.rules.NowItem
 import app.aaru.shelf.LibraryActions
 import java.time.OffsetDateTime
@@ -95,8 +96,9 @@ internal val dune = TitleSummary(UUID(0, 7), MediaType.movie, "Dune", false, Ext
 internal fun model(
     assistant: Assistant,
     sharing: AiSharing = FakeSharing(AISharing.State.allowed),
-    library: Library = FakeLibrary()
-) = AssistantViewModel(assistant, sharing, library, LibraryActions(library))
+    library: Library = FakeLibrary(),
+    voice: Voice = FakeVoice()
+) = AssistantViewModel(assistant, voice, sharing, library, LibraryActions(library))
 
 internal class FakeLibrary : Library {
     override val shelf = MutableStateFlow(Shelf())
