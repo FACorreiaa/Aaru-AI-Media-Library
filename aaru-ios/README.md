@@ -88,6 +88,9 @@ bundle exec fastlane metadata      # store copy in fastlane/metadata -> App Stor
 bundle exec fastlane seed_signing  # refresh match profiles by hand
 ```
 
+`release` and `hotfix` stop at once, before building anything, while a version of Aaru for iPhone or Mac
+is still with Apple. Wait until it is on the App Store, or remove it from review in App Store Connect.
+
 In CI, `Apple Release` runs `beta` after `Apple CI` passes on `main`; `release` and `hotfix`
 run only on manual dispatch behind the `app-store` environment. Until the secrets exist the
 beta job skips with a notice.
