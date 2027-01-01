@@ -58,6 +58,7 @@ class ImportUploadsTest {
             Request(server.url.resolve("v1/onboarding/rows?kind=film")!!) to 45_000,
             Request(server.url.resolve("v1/onboarding/related")!!) to 45_000,
             Request(server.url.resolve("v1/discover")!!) to 45_000,
+            Request(server.url.resolve("v1/titles/t1/relations?order=story")!!) to 45_000,
             Request(server.url.resolve("v1/discover/season?kind=anime")!!) to 45_000,
             Request(server.url.resolve("v1/me/onboarding")!!) to usual,
             Request(server.url.resolve("v1/me")!!) to usual,
