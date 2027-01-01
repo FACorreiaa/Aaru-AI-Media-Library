@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskAaruButton
 import app.aaru.design.Filling
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
@@ -55,6 +56,7 @@ internal fun SportsScreen(
     on.to.onBack,
     modifier,
     actions = {
+        AskAaruButton("sports")
         if (!state.isOff) {
             IconButton(on.to.onFind) {
                 Icon(painterResource(Design.drawable.ic_search), stringResource(R.string.sports_find))

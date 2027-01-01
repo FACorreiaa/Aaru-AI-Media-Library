@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,6 +27,7 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
+import app.aaru.design.CompactOutlineButton
 import app.aaru.design.LoadFailed
 import app.aaru.design.Muted
 import app.aaru.design.OwlMessage
@@ -129,7 +129,7 @@ private fun More(listing: Listing, onMore: () -> Unit) = Column(
     Alignment.CenterHorizontally
 ) {
     listing.problem?.let { Muted(failureWords(it)) }
-    OutlinedButton(onMore, enabled = !listing.loading) {
+    CompactOutlineButton(onMore, enabled = !listing.loading) {
         Text(stringResource(if (listing.loading) R.string.season_loading_more else R.string.season_more))
     }
 }

@@ -11,13 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +40,8 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.BETWEEN
 import app.aaru.design.Backdrop
+import app.aaru.design.CompactButton
+import app.aaru.design.CompactOutlineButton
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
 import app.aaru.design.SectionTitle
@@ -99,13 +99,13 @@ private fun Steps(pick: Pick, pending: Boolean, on: HomeCallbacks, modifier: Mod
         pick.next?.let { card ->
             val code = episodeCode(card.next)
             val says = stringResource(R.string.tonight_mark_of, pick.title.title, code)
-            Button(
+            CompactButton(
                 { on.marks.onTick(card) },
                 Modifier.semantics { contentDescription = says },
                 enabled = !pending
             ) { Text(stringResource(R.string.tonight_mark, code)) }
         }
-        OutlinedButton({ on.to.onOpen(pick.item) }) { Text(stringResource(R.string.tonight_open)) }
+        CompactOutlineButton({ on.to.onOpen(pick.item) }) { Text(stringResource(R.string.tonight_open)) }
         More(pick, pending, on)
     }
 }

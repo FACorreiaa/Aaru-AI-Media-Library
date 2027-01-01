@@ -2,6 +2,7 @@ package app.aaru.feature.title
 
 import app.aaru.api.generated.models.LibraryEntry
 import app.aaru.api.generated.models.LibraryItemPatch
+import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.MediaType
 import app.aaru.data.CallResult
 import app.aaru.data.library.Library
@@ -110,13 +111,20 @@ internal class OpenTitle(private val id: UUID, private val pages: TitlePages, pr
         held.update {
             it.copy(sending = it.sending + sending, rating = it.rating.takeIf { patch?.rating == null })
         }
+        val onShelf = library.shelf.value.entry()?.status
         val answer = pages.write(id, write)
+        // As the server last said it, so of two writes on their way only the one that finished it did.
+        val before = held.value.entry?.status ?: onShelf
         held.update {
             val left = it.copy(sending = it.sending - sending, sent = it.sent + 1)
             if (answer is CallResult.Done) left.with(answer.value.entry) else left
         }
         return when (answer) {
-            is CallResult.Done -> Told.Wrote(write, answer.value, stops)
+            is CallResult.Done -> {
+                val finished = answer.value.entry.status == LibraryStatus.finished && before != LibraryStatus.finished
+                Told.Wrote(write, answer.value, stops, finished)
+            }
+
             is CallResult.Failure -> Told.Failed(answer)
         }
     }

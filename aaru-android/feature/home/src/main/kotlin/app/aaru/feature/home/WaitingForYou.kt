@@ -11,6 +11,7 @@ import app.aaru.api.generated.models.ImportJob
 import app.aaru.design.AaruSpace
 import app.aaru.design.SectionTitle
 import app.aaru.shelf.CaptureCard
+import app.aaru.shelf.RequestCard
 
 /** What does nothing until the user says yes: the captures being read or with a plan, and agents' [requests]. */
 @Composable

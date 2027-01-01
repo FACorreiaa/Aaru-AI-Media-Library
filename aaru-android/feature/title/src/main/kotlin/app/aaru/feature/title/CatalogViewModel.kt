@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
  * @property hit what the search said of it, which is there from the start.
  * @property title the rest, null until it has loaded. [failed] is why it did not.
  * @property item the library's own item, once there is one: its page takes this one's place, and keeps it.
+ * @property related the titles one relation away, null while there is nothing to say of them.
  */
 internal data class CatalogPage(
     val hit: CatalogHit,
@@ -43,7 +44,8 @@ internal data class CatalogPage(
     val title: TitleDetail? = null,
     val failed: CallResult.Failure? = null,
     val adding: Boolean = false,
-    val item: UUID? = null
+    val item: UUID? = null,
+    val related: Related? = null
 )
 
 @HiltViewModel(assistedFactory = CatalogViewModel.Factory::class)

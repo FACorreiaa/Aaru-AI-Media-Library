@@ -1,6 +1,6 @@
 package app.aaru.data
 
-import app.aaru.api.AaruJson
+import app.aaru.api.errorOf
 import app.aaru.api.generated.models.ErrorResponse
 import java.io.IOException
 import kotlinx.serialization.SerializationException
@@ -41,11 +41,4 @@ internal suspend fun <R, T : Any> call(
     CallResult.Offline
 } catch (_: SerializationException) {
     CallResult.Refused(null)
-}
-
-/** A proxy in between answers in HTML, which is not for the user. */
-private fun errorOf(body: String): ErrorResponse? = try {
-    AaruJson.decodeFromString<ErrorResponse>(body)
-} catch (_: SerializationException) {
-    null
 }

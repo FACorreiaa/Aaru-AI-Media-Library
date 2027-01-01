@@ -32,6 +32,7 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.MainButton
 import app.aaru.design.Muted
 import app.aaru.design.Poster
+import app.aaru.design.R as Design
 import app.aaru.design.SectionTitle
 import app.aaru.design.numeral
 import app.aaru.design.whole
@@ -117,7 +118,7 @@ private fun FavoriteCard(pick: Pick, star: Int?, enabled: Boolean, onClick: () -
             ) {
                 if (star == null) {
                     Icon(
-                        painterResource(R.drawable.ic_star),
+                        painterResource(Design.drawable.ic_star),
                         contentDescription = null,
                         Modifier.size(18.dp),
                         tint = colors.onScrim

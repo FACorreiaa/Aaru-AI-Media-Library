@@ -318,6 +318,13 @@ chips with the service's logo, grouped Stream, Rent, Buy. "All options" opens TM
 plays nothing and has no link per service. The JustWatch credit sits under the chips. Nothing to
 show is no section at all.
 
+**Related titles on Android (AND-055, 2027-01-01)** sit in the same places. The graph is a page of its own, not a sheet,
+so a title opened from it comes back to it: it scrolls both ways and two fingers zoom it. Add the chain opens the
+import to review. A list's Graph is in its bar. Android has no "Ask Aaru for more" yet: a screen cannot hand the card a question (AND-098).
+
+**"From here" on Android (AND-056, 2027-01-01)** is the same tree under Related, and the same sheet once after a tap
+finishes the title. Its tiles grow with the text and each row is as high as its highest tile.
+
 **Worlds (GRAPH-007, 2026-11-17; web, iPhone, iPad, Mac).** A title that is part of a
 larger story says so in one panel above Related, the one lit edge in that part of the page: the
 World's name, "5 of 11", its kinds, a thin bar. It opens the map. The map is a row per kind, the
@@ -330,6 +337,10 @@ shows what exists and where the user stands, and suggests nothing. "Share my pat
 image of dots, not posters: the user's own count, safe to post. "Add the rest" opens the import
 review, where everything is unticked or approved before a thing is added. A universe past the
 map's size says it is shown from its first title.
+
+**Worlds on Android (AND-057, 2027-01-01)** opens from the More tab. The map is a page, not a sheet, so a title opened
+from it comes back to it. The page scrolls down as one, and only the map scrolls sideways, so the map keeps its room at
+large text. Each lane is as high as its highest tile.
 
 **From here (GRAPH-005, 2026-11-11, web, iPhone, iPad, Mac).** Under Related, a small tree in the
 manner of a game's skill tree: this title on the left, ringed in the accent, a trunk down from it,
@@ -1674,6 +1685,12 @@ wrote. These are never called critics' reviews. With no score it says "I can't s
 
 The card, owl, mic and composer are chrome and are never agent-emitted; replies carry only
 components from the catalog below. Colours and type follow the Brand section.
+
+**On Android (AND-061, 2027-01-01)** the card is a bottom sheet: Back, a swipe or a tap beside it closes it and
+nothing under it, and turning the phone keeps it open with its answer coming. The owl stands in the same top bars,
+whole and not only its head. A reply brings its titles, plan, list, change and pages as on the iPhone (AND-062). A title, an import
+or History opens as a page once the card is closed, and what came of a tap is said in the card, because the app's toasts
+are under the sheet. The mic (AND-063), files (AND-064) and past chats (AND-065) come after.
 
 The owl sits beside your photo on all four tabs (§18); on the web's rail it is the "Ask Aaru" row. ⌘J (Ctrl+J)
 toggles the card, since ⌘K is Search. The card is a bottom drawer, as wide as the reading column.

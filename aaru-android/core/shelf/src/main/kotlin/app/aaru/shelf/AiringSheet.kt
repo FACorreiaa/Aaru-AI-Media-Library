@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
@@ -34,6 +32,8 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.ArtChip
 import app.aaru.design.BETWEEN
 import app.aaru.design.Backdrop
+import app.aaru.design.CompactButton
+import app.aaru.design.CompactOutlineButton
 import app.aaru.design.Muted
 import app.aaru.design.Poster
 import app.aaru.design.R as Design
@@ -111,7 +111,7 @@ private fun Actions(
     onShow: () -> Unit
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AaruSpace.medium)) {
-        Button({ onMark(!entry.watched) }, enabled = !pending && entry.canMark(now.toInstant())) {
+        CompactButton({ onMark(!entry.watched) }, enabled = !pending && entry.canMark(now.toInstant())) {
             Icon(
                 painterResource(if (entry.watched) Design.drawable.ic_check_circle else Design.drawable.ic_circle),
                 contentDescription = null,
@@ -127,7 +127,7 @@ private fun Actions(
                 )
             )
         }
-        OutlinedButton(
+        CompactOutlineButton(
             onShow,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = AaruTheme.colors.ink),
             border = BorderStroke(1.dp, AaruTheme.colors.lineStrong)

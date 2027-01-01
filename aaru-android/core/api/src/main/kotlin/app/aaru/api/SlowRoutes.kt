@@ -9,9 +9,10 @@ import okhttp3.Response
  * Some answers take longer than OkHttp waits by itself. Imports are worked on in the background, but
  * not all of it: approving a large plan, matching what is left and reading a Stremio library are not.
  * Nor is gathering an account's export, or deleting it, or finding a first run's titles. Discover's lists
- * wait for their providers when the server has none kept, also for one that is down. The server gives up on
- * a request after 30 seconds, so by then its answer has come. A first run's picks alone have two minutes
- * there: up to 60 titles are looked up at their catalog's pace.
+ * wait for their providers when the server has none kept, also for one that is down, and so do a title's
+ * relation graph and tree. The server gives up on a request after 30 seconds, so by then its answer has come. A first
+ * run's picks alone have two minutes there: up to 60 titles are looked up at their catalog's pace.
+ * While Aaru answers a question, 15 seconds can pass between two signs of life.
  */
 internal object SlowRoutes : Interceptor {
     private const val WAIT_MILLIS = 45_000
@@ -35,6 +36,9 @@ internal object SlowRoutes : Interceptor {
                 path.contains("/v1/imports") ||
                     path.contains("/v1/onboarding/") ||
                     path.contains("/v1/discover") ||
+                    path.contains("/relations") ||
+                    path.endsWith("/tree") ||
+                    (path.contains("/v1/chats/") && path.endsWith("/turns")) ||
                     path.endsWith("/v1/me/export") ||
                     (method == "DELETE" && path.endsWith("/v1/me")) -> WAIT_MILLIS
 

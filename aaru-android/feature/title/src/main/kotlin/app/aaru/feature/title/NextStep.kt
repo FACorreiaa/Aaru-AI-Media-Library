@@ -4,11 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +23,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.design.AaruSpace
+import app.aaru.design.CompactButton
+import app.aaru.design.CompactOutlineButton
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
 import app.aaru.design.episodeCode
@@ -45,7 +45,7 @@ internal fun NextStep(room: TitleContent.Room, on: TitleCallbacks, modifier: Mod
     ) {
         room.next?.takeIf { room.ticksKnown }?.let { next ->
             val words = if (room.run == null) R.string.mark_watched else R.string.mark_rewatched
-            Button({ on.episodes.onTick(next) }, enabled = !room.isTicking(next)) {
+            CompactButton({ on.episodes.onTick(next) }, enabled = !room.isTicking(next)) {
                 Text(stringResource(words, episodeCode(next)))
             }
         }
@@ -68,7 +68,7 @@ private fun StatusMenu(status: LibraryStatus, kind: MediaKind, onStatus: (Librar
     val words = stringResource(status.label(kind))
     val spoken = stringResource(R.string.status_of, words)
     Box {
-        OutlinedButton({ open = true }, Modifier.semantics { contentDescription = spoken }) {
+        CompactOutlineButton({ open = true }, Modifier.semantics { contentDescription = spoken }) {
             Text(words)
             Icon(painterResource(Design.drawable.ic_expand), contentDescription = null)
         }

@@ -88,6 +88,74 @@
     <string name="places_buy">Buy</string>
     <string name="places_credit">Streaming data from JustWatch</string>
 
+    <string name="related">Related</string>
+    <string name="related_graph">Graph</string>
+    <string name="related_start">Start here</string>
+    <string name="related_failed">Related titles didn\'t load.</string>
+    <string name="related_before">Before</string>
+    <string name="related_after">After</string>
+    <string name="related_based_on">Based on</string>
+    <string name="related_adaptations">Adaptations</string>
+    <string name="related_main_story">Main story</string>
+    <string name="related_side_stories">Side stories</string>
+    <string name="related_spin_offs">Spin-offs</string>
+    <string name="related_alternatives">Other versions</string>
+    <string name="related_summaries">Recaps</string>
+    <string name="format_tv">TV</string>
+    <string name="format_tv_short">TV short</string>
+    <string name="format_film">Film</string>
+    <string name="format_ova">OVA</string>
+    <string name="format_ona">ONA</string>
+    <string name="format_special">Special</string>
+    <string name="format_manga">Manga</string>
+    <string name="format_novel">Light novel</string>
+    <string name="format_one_shot">One-shot</string>
+
+    <!-- What a line in the graph says between two titles. -->
+    <string name="line_adapted">adapted</string>
+    <string name="line_source">source</string>
+    <string name="line_side_story">side story</string>
+    <string name="line_main_story">main story</string>
+    <string name="line_spin_off">spin-off</string>
+    <string name="line_other_version">other version</string>
+    <string name="line_recap">recap</string>
+    <string name="line_related">related</string>
+
+    <string name="graph_list">In order</string>
+    <string name="graph_order">The order of the main story</string>
+    <string name="graph_release">Release order</string>
+    <string name="graph_story">Story order</string>
+    <string name="graph_partial">Some related titles are still being found.</string>
+    <string name="graph_centre">Centre</string>
+    <string name="graph_centre_on">Centre the graph on %1$s</string>
+    <string name="graph_centre_here">The centre of the graph</string>
+    <string name="graph_add">Add the chain</string>
+    <string name="graph_credit">Relations from AniList, TMDB and Wikidata.</string>
+    <string name="graph_none">Nothing related yet</string>
+    <string name="graph_none_body">No related titles are known for this one.</string>
+    <string name="graph_failed">The graph didn\'t load</string>
+    <string name="graph_not_planned">Aaru couldn\'t plan the chain. Try again.</string>
+    <string name="graph_not_centred">Aaru couldn\'t centre on %1$s. Try again.</string>
+
+    <!-- From here: where a title leads. Never "for you" or "recommended": it is the same for everybody. -->
+    <string name="tree_title">From here</string>
+    <string name="tree_body">Where %1$s leads: who made it, and what comes after.</string>
+    <string name="tree_whose">Whose titles to show</string>
+    <string name="tree_all">All</string>
+    <string name="tree_director">Director</string>
+    <string name="tree_creator">Creator</string>
+    <string name="tree_studio">Studio</string>
+    <string name="tree_author">Author</string>
+    <string name="tree_artist">Artist</string>
+    <string name="tree_lead">Lead</string>
+    <string name="tree_second">2nd</string>
+    <string name="tree_also_starring">Also starring</string>
+    <string name="tree_series">Series</string>
+    <string name="tree_adaptations">Adaptations</string>
+    <string name="tree_best_known">best known</string>
+    <string name="tree_not_yours">not in your library</string>
+    <string name="tree_this">this title</string>
+
     <string name="episodes">Episodes</string>
     <string name="episodes_failed">Episodes didn\'t load</string>
     <string name="season">Season %1$d</string>
@@ -139,4 +207,34 @@
     <string name="told_stopped_read">Stopped rereading %1$s</string>
     <string name="told_removed_watch">Removed a rewatch of %1$s</string>
     <string name="told_removed_read">Removed a reread of %1$s</string>
+
+    <!-- Worlds (GRAPH-007): one story universe across every kind. -->
+    <string name="world">World</string>
+    <string name="world_count">%1$d of %2$d</string>
+    <string name="world_strip">World: %1$s, %2$s finished</string>
+    <string name="world_open">Open the map</string>
+    <string name="world_next">Next</string>
+    <string name="world_ahead">Ahead</string>
+    <string name="world_side_story">side story</string>
+    <string name="world_start_here">start here</string>
+    <string name="world_next_here">next in this row</string>
+    <string name="world_mapping">Mapping this world…</string>
+    <string name="world_building">This world is still being mapped</string>
+    <string name="world_building_body">A large story takes a few minutes. Look again in a while.</string>
+    <string name="world_failed">This world didn\'t load</string>
+    <string name="world_none">No world here</string>
+    <string name="world_none_body">This title is not part of a larger story the catalog knows.</string>
+    <string name="world_truncated">This universe is larger than one map holds. It is shown from its first title.</string>
+    <string name="world_partial">Some titles are still being found.</string>
+    <string name="world_share">Share my path</string>
+    <string name="world_not_shared">Aaru couldn\'t make the picture. Try again.</string>
+    <string name="world_card_over">MY PATH THROUGH</string>
+    <string name="world_add">Add the rest (%1$s)</string>
+    <string name="world_add_body">You review the list before anything is added.</string>
+    <string name="world_not_planned">Aaru couldn\'t plan the rest of this world. Try again.</string>
+    <string name="worlds">Worlds</string>
+    <string name="worlds_next">Next: %1$s</string>
+    <string name="worlds_failed">Your worlds didn\'t load</string>
+    <string name="worlds_none">No worlds yet</string>
+    <string name="worlds_none_body">A world appears when a title in your library is part of a larger story: a sequel, an adaptation, a spin-off.</string>
 </resources>

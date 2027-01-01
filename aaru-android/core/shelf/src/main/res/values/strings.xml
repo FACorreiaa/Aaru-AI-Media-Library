@@ -125,4 +125,31 @@
     <string name="where_to_watch">Where to watch</string>
     <string name="behind_offline">Offline. Showing the last load.</string>
     <string name="behind_not_updated">Not updated. Showing the last load.</string>
+
+    <!-- A request to change the library, which waits for a yes -->
+    <string name="request_asks">%1$s asks</string>
+    <string name="request_note">%1$s · nothing changes until you approve</string>
+    <string name="request_approve">Approve</string>
+    <string name="request_refuse">Not this</string>
+    <string name="request_history">Open History</string>
+    <string name="request_applied">Applied. You can undo it from History.</string>
+    <string name="request_denied">You said no. Nothing changed.</string>
+    <string name="request_stale">Your library changed since, so nothing was applied.</string>
+    <string name="request_expired">Expired. Nothing changed.</string>
+    <plurals name="request_episodes">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
+    <plurals name="request_adds">
+        <item quantity="one">%1$d title added</item>
+        <item quantity="other">%1$d titles added</item>
+    </plurals>
+    <plurals name="request_updates">
+        <item quantity="one">%1$d item updated</item>
+        <item quantity="other">%1$d items updated</item>
+    </plurals>
+    <plurals name="request_removes">
+        <item quantity="one">%1$d title removed</item>
+        <item quantity="other">%1$d titles removed</item>
+    </plurals>
 </resources>

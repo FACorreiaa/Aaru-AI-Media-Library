@@ -1,13 +1,11 @@
-package app.aaru.feature.home
+package app.aaru.shelf
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,12 +16,14 @@ import app.aaru.api.generated.models.AgentPlan
 import app.aaru.api.generated.models.AgentPlan.Status
 import app.aaru.api.generated.models.AgentPlanCounts
 import app.aaru.design.AaruSpace
+import app.aaru.design.CompactButton
+import app.aaru.design.CompactOutlineButton
 import app.aaru.design.Muted
 import app.aaru.design.card
 
-/** One agent's request: who asks, what would change, and the two answers, or what came of it. */
+/** One agent's request, or a plan of Aaru's own: who asks, what would change, and the two answers, or what came of it. */
 @Composable
-internal fun RequestCard(plan: AgentPlan, answering: Boolean, onAnswer: (Boolean) -> Unit, onHistory: () -> Unit) =
+public fun RequestCard(plan: AgentPlan, answering: Boolean, onAnswer: (Boolean) -> Unit, onHistory: () -> Unit): Unit =
     Column(
         Modifier
             .fillMaxWidth()
@@ -46,7 +46,7 @@ internal fun RequestCard(plan: AgentPlan, answering: Boolean, onAnswer: (Boolean
         } else {
             Text(ended, fontWeight = FontWeight.Medium)
             if (plan.status == Status.applied) {
-                OutlinedButton(onHistory) { Text(stringResource(R.string.request_history)) }
+                CompactOutlineButton(onHistory) { Text(stringResource(R.string.request_history)) }
             }
         }
     }
@@ -54,8 +54,10 @@ internal fun RequestCard(plan: AgentPlan, answering: Boolean, onAnswer: (Boolean
 @Composable
 private fun Answers(answering: Boolean, onAnswer: (Boolean) -> Unit) =
     FlowRow(horizontalArrangement = Arrangement.spacedBy(AaruSpace.small)) {
-        Button({ onAnswer(true) }, enabled = !answering) { Text(stringResource(R.string.request_approve)) }
-        OutlinedButton({ onAnswer(false) }, enabled = !answering) { Text(stringResource(R.string.request_refuse)) }
+        CompactButton({ onAnswer(true) }, enabled = !answering) { Text(stringResource(R.string.request_approve)) }
+        CompactOutlineButton({ onAnswer(false) }, enabled = !answering) {
+            Text(stringResource(R.string.request_refuse))
+        }
     }
 
 @Composable

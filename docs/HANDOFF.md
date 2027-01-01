@@ -14,9 +14,9 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Next:**
 
-- [ ] FLD-001, the tokens, draft #438. Web and Apple are done and checked. Android's code is changed, but its stored pictures are not recorded again: that waits for #431, #434, #435 and #436, which change the same pictures, so the picture check fails until then. CI stops there and skips Android Lint and the build; both passed on a laptop on 2027-01-01. Its small private tags (`AiringBadgeChip`, `CatalogCard`, `Poster`, `ListSteps`, `HitRow`, `Facts`) become one shared tag in the same step.
+- [ ] FLD-001, the tokens, on `feat/tokens-v2`, draft #438, with `main` merged in after the Android stack (#431, #434, #435, #436). Web, Apple and Android are done. Android's stored pictures are being recorded again: GitHub's run fails on them and keeps what it drew in its `screenshot-differences` artifact; those are looked at and committed, because a busy Mac kills the build and draws four sheets wrong.
 - [ ] FLD-002 and FLD-003, the Apple and web shells: built, draft #440. What was checked, and what was not, is in the pull request.
-- [ ] FLD-004, the Android shell, only after #431, #434, #435 and #436 are merged: they edit the same files.
+- [ ] FLD-004, the Android shell: #431, #434, #435 and #436 are merged, so it can start, on top of this branch. #439 (the voice) is open and edits the assistant, not the shell.
 - [ ] Then FLD-005, the Spoiler-Shield on the server.
 
 **Good to know:**
@@ -28,11 +28,19 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## Android
 
-*Written 2027-01-01 on `feat/android-sports`, from `main` = `a9ef1e80`.*
+*Written 2027-01-01 on `feat/android-relations`, from `main` = `0f095d0d`.*
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** `main` has every Android branch up to Music's listens (#429). `feat/android-sports` adds Sports (AND-054): see below for what is checked. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
+**Where it stopped:** `main` has every Android branch up to Sports (#430). `feat/android-relations` adds the relation graph (AND-055): see below for what is checked. M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
+
+**Relations:** the grouping is `core/rules/Relations.kt` and where cards and lines go is `GraphPlan.kt`; the reads are `core/data/relations`; `RelatedPanel` (both title pages) and `GraphRoute` (a title's graph or a list's) are in `feature/title`, over one `GraphReader`. Relations are asked for by the title's id, not the library item's. A page opened over Search needs an entry in `fromSearch` (`AaruNavigation.kt`), or opening it closes the app. GitHub's check passes, pictures, Lint and builds included. `maestro/relations.yaml` is a draft that has never been run. Not checked: an emulator, TalkBack, a real phone, real providers.
+
+**The title tree:** `feat/android-tree`, on top of `feat/android-relations`. What may be shown is `core/rules/TitleTrees.kt` and where it goes `TreePlan.kt`; `TreePanel` is under Related on a library title's page and `TreeSheet` opens once after a tap there finishes the title. A page opened from search has no tree, as on the iPhone. A read that fails shows nothing, on purpose. GitHub's check passes. Not checked: an emulator, TalkBack, a real phone, real providers.
+
+**Worlds:** `feat/android-worlds`, on top of `feat/android-tree`. The rules are `core/rules/Worlds.kt` and the layout `WorldPlan.kt`, the reads `core/data/worlds`, and the strip, the map's page, the list and the picture to share are in `feature/title` (`WorldStrip`, `WorldRoute`, `WorldsRoute`, `WorldCard`). The picture is drawn on the phone, kept in the cache and handed to the system's share sheet through a `FileProvider`; nothing is uploaded. GitHub's check passes. Not checked: an emulator, TalkBack, a real phone, real providers.
+
+**The assistant:** `feat/android-assistant`, on top of `feat/android-worlds`. The chat (AND-060) is in `core/api`: `ChatThread` keeps one chat and its rules, `ChatTurns` reads an answer as it is written, and `ChatReply` is what the answer looks like so far. `ask` is a flow: to stop collecting it hangs up, which ends the server's work too. An answer is waited for 45 seconds at a time (`SlowRoutes`), because the server may say nothing for 15. GitHub's check passes for it. The card (AND-061) is `feature/assistant`, a bottom sheet over the whole app; `AssistantHost` is around the screens in `AaruNavigation`, and `Assistant` in `core/data` holds the turns, so turning the phone loses nothing. A screen gets its owl with `AskAaruButton` in its bar, which is not there while the server has the assistant off. What a reply brings with its words (AND-062) is `TurnParts`. Unit tests pass, and the pictures are recorded and looked at. **Not checked:** nothing of it was opened on an emulator or a phone, and the real model never answered it. The keeper holds what was answered and undone, so a turned phone cannot do either twice. Next: voice (AND-063).
 
 **Sports:** `feature/sports` over `core/data/sports` and `core/rules/Sport*.kt`, from More while the server has it. A match, a team and the search are pages over each other, not sheets. Follows and stars are one holder for the app (`SportMarkKeeper`), so every page shows what another changed. Left, because what they need is not built: Share (AND-072), the offer of alerts (AND-041) and the country in Settings (AND-093); it is changed and removed from a match's page until then. `maestro/sports.yaml` passes on emulators with Android 10 and 14 against a stand-in for TheSportsDB; the Android 14 run was on the build before the last fix (after the first follow, the page starts from its top). Dark and 200% text were checked by hand on Android 14. Not checked: TalkBack, a real phone, and real data, so a provider's odd names or empty answers were only seen in tests. A list row's key must say what kind of row it is: a league once stood twice in Favorites, as a heading and as a league to follow, and that closed the app.
 
@@ -56,7 +64,7 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
 - [ ] Widgets on a real phone: midnight and the hourly read while it sleeps, its own launcher, TalkBack.
-- [ ] The rest of M5: the graph, the title tree and Worlds (AND-055 to AND-057).
+- [ ] The rest of M5: check and merge the relation graph, the title tree and Worlds (AND-055…057), in that order.
 
 **Blocked on the owner** (`PLAN.md` §10):
 
