@@ -271,8 +271,8 @@ On a tablet's window (iPad and Mac on the Apple side):
 | ☐ | Behaviour | iPhone source | Id | Proof |
 |---|---|---|---|---|
 | ☐ | The owl opens a card over any screen or sheet; holding it starts listening | `AssistantCard`, `AssistantHost` | AND-061 | not built |
-| ☐ | The reply arrives as it is written, with a status line, and keeps its place while scrolling | `AssistantModel`, `ChatThread` | AND-060, AND-061 | not built (frame reading only: `ChatFrameParserTest`) |
-| ☐ | A chat goes on for 15 minutes, then a new one starts; a busy or lost chat recovers by itself | `ChatThread` | AND-060 | not built |
+| ☐ | The reply arrives as it is written, with a status line, and keeps its place while scrolling | `AssistantModel`, `ChatThread` | AND-060, AND-061 | reading it built (`ChatThreadRacesTest`, `ChatFrameParserTest`), no card yet |
+| ☐ | A chat goes on for 15 minutes, then a new one starts; a busy or lost chat recovers by itself | `ChatThread` | AND-060 | rules built (`ChatThreadTest`, `ChatThreadRacesTest`), no card to show them yet |
 | ☐ | A reply shows titles, plans, roadmaps and its sources, and what it changed with Undo | `AssistantTurnView`, `RoadmapCardView` | AND-062 | not built |
 | ☐ | A spoken question stops by itself after a silence, 60 s at most, and its recording is deleted; replies are read aloud on the device, and mute is remembered | `VoiceRecorder`, `ReplySpeaker` | AND-063 | not built (rule ported: `AssistantVoiceTest`) |
 | ☐ | Up to five files or photos; a long paste becomes a file | `AssistantFiles` | AND-064 | not built |

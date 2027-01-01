@@ -17,7 +17,7 @@ AND-004, and signing in by email with AND-012. CI runs every gate below except t
 | Gradle project (`settings`, wrapper 9.9.2, version catalog, `build-logic` convention plugins) | Done, builds |
 | Quality gates: Spotless + ktlint 1.8.0, detekt 1.23.8 with the Compose rules, Android Lint with warnings as errors, Kotlin `allWarningsAsErrors`, explicit API in libraries | Done, green for `dev` and `beta`. Only `core/api-generated` turns `allWarningsAsErrors` off |
 | `core/api-generated`: Retrofit client generated from `openapi.yaml` (240 operations, 345 files, committed under `src/generated`) | Done, compiles |
-| `core/api` hand-written: `AaruJson`, `SessionInterceptor`, `TimeZoneInterceptor`, `ServerOnly` (both run for Aaru's own server alone, since the client also loads posters), `ChatFrameParser`, `AaruClient` | Done |
+| `core/api` hand-written: `AaruJson`, `SessionInterceptor`, `TimeZoneInterceptor`, `ServerOnly` (both run for Aaru's own server alone, since the client also loads posters), `ChatFrameParser`, `ChatThread` (AND-060), `AaruClient` | Done |
 | `core/design`: `Tokens.gen.kt`, `colors.gen.xml` (light and night), `AaruTheme` on Material 3; poster, card, choice strip, toast, load-failed and owl message, kind and status words | Done |
 | `core/rules`: Board, streak, first run, share link and assistant voice rules, with the Swift tests' cases; `koverVerify` holds 90% of lines | Done |
 | `core/data`: `SessionManager` (one sign-out per ended session, `SessionScoped.reset()` fan-out), the token sealed with a Keystore key in DataStore, the shared `OkHttpClient` and `DefaultApi`, dispatchers, `OpenedReporter` (OBS-001) | Done |
@@ -432,7 +432,7 @@ attachments.
 
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
-| AND-060 | `ChatThread` in `core/api`: turn stream over OkHttp, the 404/409/15-minute rules, tests ported from `AaruAPITests` | M | The scripted-transport tests pass with the same scripts |
+| AND-060 | `ChatThread` in `core/api`: turn stream over OkHttp, the 404/409/15-minute rules, tests ported from `AaruAPITests` | M | The scripted-transport tests pass with the same scripts. Built, and used by nothing until AND-061. Different from the iPhone: the reply is a flow, so to stop collecting it stops the answer, and a chat that is forgotten midway ends the reply too; a problem is a kind the app words, not a sentence |
 | AND-061 | The card: opened from the owl in the top bar over any screen and any sheet, typed question, streaming reply, status line, New chat | L | Back closes the card, not the screen under it |
 | AND-062 | Components in a reply: titles (TitleCard), PlanCard, import link, RoadmapCard, action summary with undo, sources under the reply | M | A searched turn shows its pages and writes only plans |
 | AND-063 | Voice: `MediaRecorder` m4a AAC 16 kHz mono, 60 s cap, end of speech by `SilenceDetector`, upload to transcribe (422, 413, 429, 503 handled); read-aloud with `TextToSpeech` in the language Whisper found, sources never read; mute | M | Microphone permission asked at first use only |
