@@ -11,6 +11,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.aaru.api.generated.models.LibraryStatus
+import app.aaru.api.generated.models.TreeNode
 import app.aaru.data.title.TitleWrite
 import app.aaru.rules.watchRegion
 import app.aaru.shelf.AddToListSheet
@@ -25,20 +27,24 @@ public fun TitleRoute(id: UUID, places: TitlePlaces, modifier: Modifier = Modifi
     val content by model.content.collectAsStateWithLifecycle()
     val room = content as? TitleContent.Room
     val (related, onRelated) = rememberRelated(room?.entry?.title?.id, places)
+    val tree = rememberTree(room?.entry?.title?.id)
+    val leads = tree?.state?.collectAsStateWithLifecycle()?.value ?: TreeState()
     val toasts = remember { SnackbarHostState() }
     val browser = LocalUriHandler.current
     val region = watchRegion(LocalLocale.current.platformLocale.country)
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.refresh(region) }
-    ToldToasts(model.told, toasts, model::undo, places.onRemoved)
+    ToldToasts(model.told, toasts, model::undo, places.onRemoved) {
+        tree?.finished { (model.content.value as? TitleContent.Room)?.entry?.status == LibraryStatus.finished }
+    }
     TitleScreen(
-        content = room?.copy(related = related) ?: content,
+        content = room?.copy(related = related, tree = leads.tree) ?: content,
         toasts = toasts,
         on = remember(model, listing, browser, places, region, room?.entry?.title?.id) {
             TitleCallbacks(
                 onBack = places.onBack,
                 onRetry = { model.refresh(region) },
                 // A phone with no browser has nowhere to open it.
-                ways = WaysOn({ url -> runCatching { browser.openUri(url) } }, onRelated),
+                ways = WaysOn({ url -> runCatching { browser.openUri(url) } }, onRelated, places::open),
                 item = ItemCallbacks(
                     onStatus = model::choose,
                     onRate = model::rate,
@@ -54,4 +60,20 @@ public fun TitleRoute(id: UUID, places: TitlePlaces, modifier: Modifier = Modifi
         modifier = modifier
     )
     AddToListSheet(listing)
+    FinishedSheet(room, leads, places::open) { tree?.close() }
+}
+
+/** Where a title just finished leads. */
+@Composable
+private fun FinishedSheet(room: TitleContent.Room?, leads: TreeState, onOpen: (TreeNode) -> Unit, onClose: () -> Unit) {
+    val tree = leads.tree?.takeIf { leads.opened } ?: return
+    TreeSheet(
+        room?.entry?.title?.title.orEmpty(),
+        tree,
+        onOpen = {
+            onClose()
+            onOpen(it)
+        },
+        onClose = onClose
+    )
 }

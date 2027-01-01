@@ -9,6 +9,11 @@ import app.aaru.api.generated.models.RelationEdge
 import app.aaru.api.generated.models.RelationGraph
 import app.aaru.api.generated.models.RelationNode
 import app.aaru.api.generated.models.RelationOrder
+import app.aaru.api.generated.models.TitleTree
+import app.aaru.api.generated.models.TreeBranch
+import app.aaru.api.generated.models.TreeBranchKind
+import app.aaru.api.generated.models.TreeNode
+import app.aaru.api.generated.models.TreePick
 import app.aaru.data.CallResult
 import app.aaru.data.relations.Relations
 import java.util.UUID
@@ -52,11 +57,61 @@ internal val duneGraph = RelationGraph(
 internal val duneTitle = UUID(0, 5)
 internal val drawn = GraphState(Asked(GraphOf.Title(duneTitle)), duneGraph, loading = false)
 
+private fun leaf(title: String, year: Int, pick: TreePick, type: MediaType = MediaType.movie) =
+    TreeNode(title, MediaRef(type, ids = ExternalIds(tmdb = title), title = title, year = year), pick)
+
+/** Where the first film leads: its director, its two first actors, its series and the book's other film. */
+internal val duneTree = TitleTree(
+    root = leaf("Dune: Part One", 2021, TreePick.root).copy(status = LibraryStatus.finished),
+    branches = listOf(
+        TreeBranch(
+            TreeBranchKind.director,
+            listOf(
+                leaf("Dune: Part Two", 2024, TreePick.next)
+                    .copy(status = LibraryStatus.wishlist, libraryItemId = dunePartTwoItem),
+                leaf("Arrival", 2016, TreePick.bestKnown).copy(status = LibraryStatus.finished),
+                leaf("Blade Runner 2049", 2017, TreePick.bestKnown)
+            ),
+            label = "Denis Villeneuve"
+        ),
+        TreeBranch(
+            TreeBranchKind.leadActor,
+            listOf(leaf("Wonka", 2023, TreePick.next), leaf("Little Women", 2019, TreePick.bestKnown)),
+            label = "Timothée Chalamet"
+        ),
+        TreeBranch(
+            TreeBranchKind.secondActor,
+            listOf(leaf("Silo", 2023, TreePick.next, MediaType.show)),
+            label = "Rebecca Ferguson"
+        ),
+        TreeBranch(TreeBranchKind.series, listOf(leaf("Dune: Part Three", 2026, TreePick.series))),
+        TreeBranch(TreeBranchKind.adaptation, listOf(leaf("Dune", 1965, TreePick.adaptation, MediaType.book)))
+    ),
+    partial = false
+)
+
+/** An album, which leads only to what its artist made. */
+internal val albumTree = TitleTree(
+    root = leaf("In Rainbows", 2007, TreePick.root, MediaType.album).copy(status = LibraryStatus.finished),
+    branches = listOf(
+        TreeBranch(
+            TreeBranchKind.artist,
+            listOf(
+                leaf("The King of Limbs", 2011, TreePick.next, MediaType.album).copy(status = LibraryStatus.wishlist),
+                leaf("OK Computer", 1997, TreePick.bestKnown, MediaType.album)
+            ),
+            label = "Radiohead"
+        )
+    ),
+    partial = false
+)
+
 /** The server. Each question waits for its turn in [gates], if it has one. */
 internal class FakeRelations : Relations {
     val asked = mutableListOf<String>()
     val gates = mutableMapOf<String, CompletableDeferred<Unit>>()
     var answer: CallResult<RelationGraph> = CallResult.Done(duneGraph)
+    var tree: CallResult<TitleTree> = CallResult.Done(duneTree)
     var found: CallResult<UUID> = CallResult.Done(UUID(0, 6))
     var planned: CallResult<UUID> = CallResult.Done(UUID(0, 7))
 
@@ -66,6 +121,8 @@ internal class FakeRelations : Relations {
         gates[question]?.await()
         return answer()
     }
+
+    override suspend fun tree(id: UUID): CallResult<TitleTree> = take("tree ${id.leastSignificantBits}") { tree }
 
     override suspend fun title(id: UUID, order: RelationOrder): CallResult<RelationGraph> =
         take("title ${id.leastSignificantBits} $order") {

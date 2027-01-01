@@ -322,6 +322,9 @@ show is no section at all.
 so a title opened from it comes back to it: it scrolls both ways and two fingers zoom it. Add the chain opens the
 import to review. A list's Graph is in its bar. Android has no "Ask Aaru for more" until it has the assistant (AND-062).
 
+**"From here" on Android (AND-056, 2027-01-01)** is the same tree under Related, and the same sheet once after a tap
+finishes the title. Its tiles grow with the text and each row is as high as its highest tile.
+
 **Worlds (GRAPH-007, 2026-11-17; web, iPhone, iPad, Mac).** A title that is part of a
 larger story says so in one panel above Related, the one lit edge in that part of the page: the
 World's name, "5 of 11", its kinds, a thin bar. It opens the map. The map is a row per kind, the

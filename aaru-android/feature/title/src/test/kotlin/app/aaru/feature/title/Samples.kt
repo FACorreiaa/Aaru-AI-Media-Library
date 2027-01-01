@@ -41,7 +41,7 @@ private fun entry(name: String, type: MediaType, year: Int, status: LibraryStatu
         inBacklog = false
     )
 
-private fun detail(entry: LibraryEntry, synopsis: String? = null) = with(entry.title) {
+internal fun detail(entry: LibraryEntry, synopsis: String? = null) = with(entry.title) {
     TitleDetail(id, type, title, isAnime, ids, year = year, byline = byline, synopsis = synopsis)
 }
 

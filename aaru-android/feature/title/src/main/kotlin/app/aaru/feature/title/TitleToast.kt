@@ -30,13 +30,16 @@ internal fun ToldToasts(
     told: Flow<Told>,
     toasts: SnackbarHostState,
     onUndo: (UUID) -> Unit,
-    onRemoved: (String) -> Unit
+    onRemoved: (String) -> Unit,
+    onFinished: () -> Unit
 ) {
     val words = LocalResources.current
     val undo by rememberUpdatedState(onUndo)
     val removed by rememberUpdatedState(onRemoved)
+    val finished by rememberUpdatedState(onFinished)
     LaunchedEffect(told, toasts, words) {
         told.collectLatest { came ->
+            if (came is Told.Wrote && came.finished) finished()
             when (came) {
                 is Told.Removed -> removed(came.title)
                 else -> came.toast(words)?.let { if (toasts.show(it)) came.undo?.let(undo) }

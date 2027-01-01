@@ -249,4 +249,20 @@ class TitleViewModelTest {
             assertEquals(Told.Removed("Severance"), awaitItem())
         }
     }
+
+    @Test
+    fun `only the tap that finished the title says so`() = runTest(main.dispatcher) {
+        val page = Page(this, arrival.copy(status = LibraryStatus.inProgress), detail(arrival, "")).opened()
+        val watched = TitleWrite.Item(LibraryItemPatch(status = LibraryStatus.finished))
+        page.pages.gates[watched] = CompletableDeferred()
+        page.model.told.test {
+            page.model.note("Again")
+            assertFalse((awaitItem() as Told.Wrote).finished)
+            page.model.choose(LibraryStatus.finished)
+            page.pages.gates.getValue(watched).complete(Unit)
+            assertTrue((awaitItem() as Told.Wrote).finished)
+            page.model.note("Once more")
+            assertFalse("it was finished already", (awaitItem() as Told.Wrote).finished)
+        }
+    }
 }

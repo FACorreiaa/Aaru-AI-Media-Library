@@ -8,6 +8,7 @@ import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.MediaType
 import app.aaru.api.generated.models.Season
 import app.aaru.api.generated.models.TitleDetail
+import app.aaru.api.generated.models.TitleTree
 import app.aaru.api.generated.models.TitleWatch
 import app.aaru.data.CallResult
 import app.aaru.data.title.TitleWrite
@@ -43,6 +44,7 @@ internal sealed interface TitleContent {
      * @property behind why the item may be out of date.
      * @property showsFirst during a rewatch, the first watch's ticks are on screen.
      * @property related the titles one relation away, null while there is nothing to say of them.
+     * @property tree where it leads, null when nowhere or not known.
      */
     data class Room(
         val entry: LibraryEntry,
@@ -55,7 +57,8 @@ internal sealed interface TitleContent {
         val sending: List<TitleWrite> = emptyList(),
         val showsFirst: Boolean = false,
         val places: TitleWatch? = null,
-        val related: Related? = null
+        val related: Related? = null,
+        val tree: TitleTree? = null
     ) : TitleContent {
         private val instant: Instant get() = now.toInstant()
         val isShow: Boolean get() = entry.title.type == MediaType.show

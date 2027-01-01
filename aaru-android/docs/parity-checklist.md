@@ -112,7 +112,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 | ☑ | Where to watch opens the browser and credits JustWatch; a way to watch with nothing in it is left out | `TitleWatch` | AND-024 | `TitleScreenTest`: `where to watch opens the browser, and an album lists its discs` |
 | ☑ | An album lists its discs, with the count and the length | `AlbumTracklist` | AND-024 | `TitlePageTest`: `an album's discs and length`; `TitleScreenTest`: `where to watch opens the browser, and an album lists its discs` |
 | ☑ | Related titles with their status and "Start here"; "Add the chain"; the Graph | `TitleRelated`, `RelationGraphCanvas` | AND-055 | `GraphScreenTest`: `a page groups its related titles, with where the user is with each and where to start`, `a title opens, and the graph can be centred on any other`, `the story's order is offered only where there is one, and the chain waits while it is planned`; `GraphViewModelTest`: `the chain is planned once, in the order on screen` |
-| ☐ | "From here": more by the same people, one person at a time on a phone | `TitleTree` | AND-056 | not built |
+| ☑ | "From here": more by the same people, one person at a time on a phone | `TitleTree` | AND-056 | `TreePanelTest`: `a phone shows one person at a time, and always the series and the adaptations`, `a tablet starts with everybody`, `a title of the library opens its page there, and another the catalog's`; `TreeViewModelTest`: `a finish opens the tree as it is now, once` |
 | ☐ | Friends' posts about the title with "Write about this"; the menu has Discuss in a group, Recommend to friends and Share | `TitleFromFriends`, `TitleDetailView` | AND-072, AND-073, AND-075, AND-084 | not built |
 
 ## Watching again, the catalog page and History

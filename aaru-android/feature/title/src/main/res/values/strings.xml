@@ -137,6 +137,25 @@
     <string name="graph_not_planned">Aaru couldn\'t plan the chain. Try again.</string>
     <string name="graph_not_centred">Aaru couldn\'t centre on %1$s. Try again.</string>
 
+    <!-- From here: where a title leads. Never "for you" or "recommended": it is the same for everybody. -->
+    <string name="tree_title">From here</string>
+    <string name="tree_body">Where %1$s leads: who made it, and what comes after.</string>
+    <string name="tree_whose">Whose titles to show</string>
+    <string name="tree_all">All</string>
+    <string name="tree_director">Director</string>
+    <string name="tree_creator">Creator</string>
+    <string name="tree_studio">Studio</string>
+    <string name="tree_author">Author</string>
+    <string name="tree_artist">Artist</string>
+    <string name="tree_lead">Lead</string>
+    <string name="tree_second">2nd</string>
+    <string name="tree_also_starring">Also starring</string>
+    <string name="tree_series">Series</string>
+    <string name="tree_adaptations">Adaptations</string>
+    <string name="tree_best_known">best known</string>
+    <string name="tree_not_yours">not in your library</string>
+    <string name="tree_this">this title</string>
+
     <string name="episodes">Episodes</string>
     <string name="episodes_failed">Episodes didn\'t load</string>
     <string name="season">Season %1$d</string>
