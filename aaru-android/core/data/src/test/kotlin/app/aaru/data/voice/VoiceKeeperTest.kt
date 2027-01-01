@@ -33,7 +33,7 @@ class VoiceKeeperTest {
     private val assistant = AskedAssistant()
     private val settings = MuteSetting()
     private val sharing = RefusedSharing()
-    private val voice by lazy {
+    private val voice: VoiceKeeper by lazy {
         val uploads = AaruClient.voice(server.url, AaruClient.http(server.url, { "t1" }, { }))
         VoiceKeeper(
             VoiceEar(recorder, Transcripts(uploads, sharing)),
