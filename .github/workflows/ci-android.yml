@@ -53,7 +53,7 @@ jobs:
             exit 1
           }
       - name: Unit tests, and how much of the shared rules they run
-        run: ./gradlew test :core:rules:koverVerify
+        run: ./gradlew --continue test :core:rules:koverVerify
       # The log leaves out suppressed exceptions, which is where runTest puts an error an earlier test left behind.
       - uses: actions/upload-artifact@v7
         if: failure()

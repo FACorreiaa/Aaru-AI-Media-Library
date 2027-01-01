@@ -25,7 +25,7 @@ import app.aaru.design.R as Design
 
 /** What the account menu's Settings opens. It grows as its pages are built (AND-093). */
 @Composable
-public fun SettingsScreen(places: SettingsPlaces, modifier: Modifier = Modifier) =
+public fun SettingsScreen(places: SettingsPlaces, modifier: Modifier = Modifier): Unit =
     SettingsPage(stringResource(Design.string.settings), places.onBack, modifier) {
         Destination(
             R.drawable.ic_imported,
