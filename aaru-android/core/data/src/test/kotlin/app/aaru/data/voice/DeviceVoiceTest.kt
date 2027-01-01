@@ -2,13 +2,11 @@ package app.aaru.data.voice
 
 import android.Manifest.permission.RECORD_AUDIO
 import android.app.Application
-import android.content.Context
 import android.content.pm.FeatureInfo
 import android.content.pm.PackageManager
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice as EngineVoice
-import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.CoroutineStart
@@ -24,13 +22,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowTextToSpeech
 
 /** The phone's microphone and its speech service, as far as Robolectric has them. */
 @RunWith(RobolectricTestRunner::class)
 class DeviceVoiceTest {
-    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val context: Application = RuntimeEnvironment.getApplication()
     private val recorder = DeviceVoiceRecorder(context, SoundFocus(context))
     private val speaker = DeviceReplySpeaker(context, SoundFocus(context))
 
@@ -51,7 +50,7 @@ class DeviceVoiceTest {
     @Test
     fun `it may listen once the user said yes`() {
         assertFalse(recorder.isAllowed)
-        shadowOf(context as Application).grantPermissions(RECORD_AUDIO)
+        shadowOf(context).grantPermissions(RECORD_AUDIO)
         assertTrue(recorder.isAllowed)
     }
 
