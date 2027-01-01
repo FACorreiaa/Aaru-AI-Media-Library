@@ -41,7 +41,9 @@ internal class AssistantKeeper @Inject constructor(
     private var answer: Job? = null
 
     /** Moves with a sign-out, after which what was on its way is another account's. */
-    private var account = 0
+    @Volatile
+    var account: Int = 0
+        private set
 
     override suspend fun look() {
         val before = synchronized(lock) { account }
@@ -72,7 +74,13 @@ internal class AssistantKeeper @Inject constructor(
             // One that was closed may still be stopping, and the chat takes one question at a time.
             before?.join()
             try {
-                thread.ask(words, hint, sent.map { it.file.id }).collect { reply -> show(asked.id, reply) }
+                thread.ask(
+                    words,
+                    hint,
+                    sent.map {
+                        it.file.id
+                    }
+                ).collect { reply -> held.update { it.with(asked.id, reply) } }
             } finally {
                 // Its own job: this one may have been stopped, and a change made before that must still show.
                 scope.launch { settle(asked.id, now) }
@@ -81,13 +89,13 @@ internal class AssistantKeeper @Inject constructor(
         true
     }
 
-    /** An answer that has ended, as one that was closed has, takes nothing more. */
-    private fun show(id: UUID, reply: ChatReply) = held.update { state ->
-        state.copy(
-            turns = state.turns.map {
-                if (it.id == id && it.reply.state == ChatReply.State.Working) it.copy(reply = reply) else it
-            }
-        )
+    /** A chat from before in place of the one shown, if [asker], the [account] it was read for, is still the one. */
+    fun show(chat: StoredChat, asker: Int): Boolean = synchronized(lock) {
+        if (asker != account) return false
+        startOver()
+        thread.adopt(chat.id)
+        held.update { it.copy(turns = chat.turns) }
+        true
     }
 
     private suspend fun settle(id: UUID, asker: Int) {

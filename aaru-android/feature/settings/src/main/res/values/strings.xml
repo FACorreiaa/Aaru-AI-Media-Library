@@ -52,6 +52,15 @@
     <string name="ai_sharing_not_read">Your answer could not be read.</string>
     <string name="ai_sharing_not_saved">Your answer was not saved.</string>
 
+    <string name="chats">Chats with Aaru</string>
+    <string name="chats_delete">Delete my chats with Aaru</string>
+    <string name="chats_body">Aaru keeps your chats until you delete them, one at a time or all at once.</string>
+    <string name="chats_ask">Delete your chats with Aaru?</string>
+    <string name="chats_ask_body">This removes everything you and Aaru said. Changes Aaru made to your library stay, and your daily count of questions stays.</string>
+    <string name="chats_confirm">Delete my chats</string>
+    <string name="chats_deleted">Your chats are deleted.</string>
+    <string name="chats_not_deleted">Your chats could not be deleted.</string>
+
     <string name="history_failed">History didn\'t load</string>
     <string name="history_empty_title">Nothing yet</string>
     <string name="history_empty_body">What you add, change or remove shows up here, with Undo.</string>
@@ -59,7 +68,6 @@
     <string name="history_import">An import</string>
     <string name="history_connection">A connection</string>
     <string name="history_aaru">Aaru</string>
-    <string name="history_just_now">Just now</string>
     <string name="history_undo_this">Undo: %1$s</string>
     <string name="history_ask">Undo “%1$s”?</string>
     <string name="history_ask_one">This puts it back as it was before.</string>
