@@ -65,4 +65,8 @@ internal class FakeDisplay : DisplaySettings {
     override val calendar: Flow<CalendarLook> get() = error("not from the library")
 
     override suspend fun setCalendar(change: (CalendarLook) -> CalendarLook) = error("not from the library")
+
+    override val isMuted: Flow<Boolean> get() = error("not from the library")
+
+    override suspend fun setMuted(muted: Boolean) = error("not from the library")
 }

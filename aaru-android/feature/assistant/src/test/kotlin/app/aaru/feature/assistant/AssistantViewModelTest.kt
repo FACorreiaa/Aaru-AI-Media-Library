@@ -7,6 +7,7 @@ import app.aaru.api.generated.models.ChatHint
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.data.CallResult
 import app.aaru.data.assistant.AssistantState
+import app.aaru.data.voice.VoiceState
 import app.aaru.design.AskedFrom
 import app.aaru.rules.hit
 import app.aaru.shelf.CatalogCard
@@ -104,5 +105,55 @@ class AssistantViewModelTest {
         model.add(card, LibraryStatus.wishlist)
         assertEquals(listOf("Dune wishlist"), library.added)
         assertEquals(Said.Failed(CallResult.Offline), model.said.first())
+    }
+
+    @Test
+    fun `the microphone is there when the server and the phone have it`() = runTest(main.dispatcher) {
+        val voice = FakeVoice()
+        assertFalse(model(assistant, voice = voice).state.value.voice.isOn)
+        assistant.state.value = AssistantState(isOn = true, hasVoice = true)
+        assertTrue(model(assistant, voice = voice).state.value.voice.isOn)
+        voice.hasMicrophone = false
+        assertFalse(model(assistant, voice = voice).state.value.voice.isOn)
+    }
+
+    @Test
+    fun `it listens with the screen it was opened from, and never before a yes to AI sharing`() =
+        runTest(main.dispatcher) {
+            assistant.state.value = AssistantState(isOn = true, hasVoice = true)
+            val voice = FakeVoice()
+            val model = model(assistant, FakeSharing(State.unanswered), voice = voice)
+            assertFalse(model.talking.canStart)
+            model.talking.listen(home)
+            assertEquals(emptyList<String>(), voice.did)
+            model.allow()
+            assertTrue(model.talking.canStart)
+            model.talking.listen(home)
+            assertEquals(listOf("listen home"), voice.did)
+            voice.state.value = VoiceState(VoiceState.Phase.Listening)
+            assertFalse("one at a time", model.talking.canStart)
+            voice.state.value = VoiceState()
+            assistant.state.value = assistant.state.value.copy(turns = listOf(asked("hi", ChatReply())))
+            assertFalse("not while an answer comes", model.talking.canStart)
+        }
+
+    @Test
+    fun `closing, a new chat and a typed question stop the voice, and one not taken does not`() =
+        runTest(main.dispatcher) {
+            val voice = FakeVoice()
+            val model = model(assistant, voice = voice)
+            model.send("x".repeat(4001), home)
+            assertEquals(emptyList<String>(), voice.did)
+            model.send("hello", home)
+            model.startOver()
+            model.close()
+            assertEquals(List(3) { "cancel" }, voice.did)
+        }
+
+    @Test
+    fun `mute is kept, and shown`() = runTest(main.dispatcher) {
+        val model = model(assistant)
+        model.talking.mute(true)
+        assertTrue(model.state.value.voice.isMuted)
     }
 }

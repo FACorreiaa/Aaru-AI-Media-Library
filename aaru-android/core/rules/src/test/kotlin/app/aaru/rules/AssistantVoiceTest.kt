@@ -100,4 +100,19 @@ class AssistantVoiceTest {
             "klingonese" to null
         ).forEach { (whisper, code) -> assertEquals(whisper, code, SpeechLanguage.code(whisper)) }
     }
+
+    @Test
+    fun `a long answer is cut where a line, a sentence or a word ends`() {
+        assertEquals(listOf("Short."), SpokenText.parts("Short. ", 20))
+        assertEquals(
+            listOf("One two. Three.", "Four five six."),
+            SpokenText.parts("One two. Three. Four five six.", 20)
+        )
+        assertEquals(
+            listOf("First line.", "The second. Is long"),
+            SpokenText.parts("First line.\nThe second. Is long", 20)
+        )
+        assertEquals(listOf("abcdefghij", "klm"), SpokenText.parts("abcdefghijklm", 10))
+        assertEquals(emptyList<String>(), SpokenText.parts(" ", 10))
+    }
 }
