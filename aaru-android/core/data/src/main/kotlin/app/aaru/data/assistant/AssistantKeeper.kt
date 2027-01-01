@@ -3,11 +3,10 @@ package app.aaru.data.assistant
 import app.aaru.api.ChatProblem
 import app.aaru.api.ChatReply
 import app.aaru.api.ChatThread
-import app.aaru.api.generated.DefaultApi
 import app.aaru.api.generated.models.AgentPlan
 import app.aaru.api.generated.models.ChatHint
+import app.aaru.api.status
 import app.aaru.data.CallResult
-import app.aaru.data.call
 import app.aaru.data.di.ApplicationScope
 import app.aaru.data.firstrun.AiSharing
 import app.aaru.data.library.Library
@@ -27,8 +26,8 @@ import kotlinx.coroutines.launch
 
 @Singleton
 internal class AssistantKeeper @Inject constructor(
-    private val api: DefaultApi,
     private val thread: ChatThread,
+    private val files: ChatFilesKeeper,
     private val library: Library,
     private val sharing: AiSharing,
     private val requests: Requests,
@@ -46,22 +45,26 @@ internal class AssistantKeeper @Inject constructor(
 
     override suspend fun look() {
         val before = synchronized(lock) { account }
-        val status = call({ api.getChatStatus() }) { it.body() }
+        val status = thread.status()
         synchronized(lock) {
-            if (status is CallResult.Done && before == account) {
-                held.update { it.copy(isOn = status.value.assistant, hasVoice = status.value.voice) }
+            if (status != null && before == account) {
+                held.update { it.copy(isOn = status.assistant, hasVoice = status.voice) }
             }
         }
     }
 
     override fun open() {
-        if (!thread.reopen() && !held.value.isAnswering) held.update { it.emptied() }
+        if (!thread.reopen() && !held.value.isAnswering) {
+            files.clear()
+            held.update { it.emptied() }
+        }
     }
 
     override fun ask(question: String, hint: ChatHint?): Boolean = synchronized(lock) {
         val words = question.trim()
-        if (words.isEmpty() || held.value.isAnswering) return false
-        val asked = Asked(UUID.randomUUID(), words)
+        val sent = if (held.value.isAnswering) null else files.take()
+        if (sent == null || (words.isEmpty() && sent.isEmpty())) return false
+        val asked = Asked(UUID.randomUUID(), words, sent.map { it.file.name })
         held.update { it.copy(turns = it.turns + asked) }
         val before = answer
         val now = account
@@ -69,7 +72,7 @@ internal class AssistantKeeper @Inject constructor(
             // One that was closed may still be stopping, and the chat takes one question at a time.
             before?.join()
             try {
-                thread.ask(words, hint).collect { reply -> show(asked.id, reply) }
+                thread.ask(words, hint, sent.map { it.file.id }).collect { reply -> show(asked.id, reply) }
             } finally {
                 // Its own job: this one may have been stopped, and a change made before that must still show.
                 scope.launch { settle(asked.id, now) }
@@ -102,6 +105,7 @@ internal class AssistantKeeper @Inject constructor(
 
     override fun startOver() {
         close()
+        files.clear()
         thread.reset()
         held.update { it.emptied() }
     }

@@ -50,6 +50,7 @@ internal fun AssistantSheet(
     // It answers at once when the user has decided before; what they said is asked again where it matters.
     val mayListen = rememberLauncherForActivityResult(RequestPermission()) { model.talking.listen(from) }
     val talk = { if (model.talking.canStart) mayListen.launch(Manifest.permission.RECORD_AUDIO) }
+    val picking = rememberFilePicking(state.files.room, model.files)
     LaunchedEffect(model) {
         if (!opened) {
             model.open()
@@ -67,7 +68,13 @@ internal fun AssistantSheet(
         AssistantCard(
             state,
             CardCallbacks(
-                onSend = { model.send(it, from) },
+                composer = ComposerCallbacks(
+                    onSend = { model.send(it, from) },
+                    voice = VoiceCallbacks(talk, model.talking::done, model.talking::mute) {
+                        runCatching { context.startActivity(appSettings(context.packageName)) }
+                    },
+                    files = picking
+                ),
                 onNewChat = model::startOver,
                 onClose = close,
                 sharing = SharingCallbacks(
@@ -78,9 +85,6 @@ internal fun AssistantSheet(
                 parts = partCallbacks(model, places, onList, close) { page ->
                     // A phone with no browser has nowhere to open it.
                     runCatching { browser.openUri(page) }
-                },
-                voice = VoiceCallbacks(talk, model.talking::done, model.talking::mute) {
-                    runCatching { context.startActivity(appSettings(context.packageName)) }
                 }
             ),
             toasts = toasts,

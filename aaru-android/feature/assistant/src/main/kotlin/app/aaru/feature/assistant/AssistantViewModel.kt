@@ -8,6 +8,7 @@ import app.aaru.api.generated.models.ChatHint
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.data.CallResult
 import app.aaru.data.assistant.Assistant
+import app.aaru.data.assistant.ChatFiles
 import app.aaru.data.firstrun.AiSharing
 import app.aaru.data.library.Library
 import app.aaru.data.voice.Voice
@@ -35,6 +36,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 public class AssistantViewModel @Inject internal constructor(
     private val assistant: Assistant,
+    internal val files: ChatFiles,
     private val voice: Voice,
     private val sharing: AiSharing,
     library: Library,
@@ -46,8 +48,8 @@ public class AssistantViewModel @Inject internal constructor(
     private val titles = library.shelf.map { it.entries }.distinctUntilChanged().map(::LibraryIndex)
     internal val said: Flow<Said> = actions.said
 
-    private val talk = combine(assistant.state, voice.state, voice.isMuted) { chat, talk, muted ->
-        chat to CardVoice(chat.hasVoice && voice.hasMicrophone, talk, muted)
+    private val talk = combine(assistant.state, files.state, voice.state, voice.isMuted) { chat, files, talk, muted ->
+        CardState(chat, files = files, voice = CardVoice(chat.hasVoice && voice.hasMicrophone, talk, muted))
     }
 
     internal val state: StateFlow<CardState> = combine(
@@ -58,8 +60,9 @@ public class AssistantViewModel @Inject internal constructor(
         actions.pending
     ) { held, chat, standing, titles, pending ->
         held.copy(
-            chat = chat.first,
-            voice = chat.second,
+            chat = chat.chat,
+            voice = chat.voice,
+            files = chat.files,
             needsSharing = standing.sharing in UNANSWERED,
             library = titles,
             pending = pending

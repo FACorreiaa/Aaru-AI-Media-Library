@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.transformWhile
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * One chat with Aaru (ASK-009; iOS: `ChatThread`): made with the first question, then asked each one
@@ -23,12 +25,13 @@ import kotlinx.coroutines.flow.transformWhile
  * question, and only [reopen] ends it.
  */
 public class ChatThread(
-    private val api: DefaultApi,
+    internal val api: DefaultApi,
     private val turns: ChatTurns,
     private val busyWait: Duration = 1.seconds,
     private val now: () -> Instant = Instant::now
 ) {
     private val lock = Any()
+    private val starting = Mutex()
     private var chat: UUID? = null
     private var lastUsed = now()
 
@@ -131,14 +134,16 @@ public class ChatThread(
         return refused
     }
 
-    private suspend fun chatFor(started: Int): Destination {
+    /** The chat to use, made when there is none. One at a time: a file and a question must not make one each. */
+    internal suspend fun chatFor(started: Int = synchronized(lock) { generation }): Destination = starting.withLock {
+        touch()
         val known = synchronized(lock) { chat.takeIf { started == generation } }
         val found = when {
             known != null -> Destination.Chat(known)
             isStale(started) -> Destination.Nowhere(ChatReply().cancelled())
             else -> api.startChat()
         }
-        return synchronized(lock) {
+        synchronized(lock) {
             when {
                 started != generation -> Destination.Nowhere(ChatReply().cancelled())
                 else -> found.also { if (it is Destination.Chat) chat = it.id }
