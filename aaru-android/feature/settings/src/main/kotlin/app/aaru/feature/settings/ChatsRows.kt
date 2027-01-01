@@ -13,7 +13,7 @@ import app.aaru.design.R as Design
 @Composable
 internal fun ChatsRows(state: DeleteChatsState, onChats: () -> Unit, onDelete: () -> Unit) {
     var asks by rememberSaveable { mutableStateOf(false) }
-    OpensRow(stringResource(R.string.chats), onChats)
+    OpensRow(stringResource(R.string.your_chats), onChats)
     DoesRow(
         stringResource(R.string.chats_delete),
         onClick = { asks = true },

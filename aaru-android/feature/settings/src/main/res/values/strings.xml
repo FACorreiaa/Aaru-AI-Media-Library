@@ -52,7 +52,7 @@
     <string name="ai_sharing_not_read">Your answer could not be read.</string>
     <string name="ai_sharing_not_saved">Your answer was not saved.</string>
 
-    <string name="chats">Chats with Aaru</string>
+    <string name="your_chats">Chats with Aaru</string>
     <string name="chats_delete">Delete my chats with Aaru</string>
     <string name="chats_body">Aaru keeps your chats until you delete them, one at a time or all at once.</string>
     <string name="chats_ask">Delete your chats with Aaru?</string>
