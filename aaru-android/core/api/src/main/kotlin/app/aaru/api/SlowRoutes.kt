@@ -41,6 +41,7 @@ internal object SlowRoutes : Interceptor {
                     path.endsWith("/tree") ||
                     (path.contains("/v1/chats/") && path.endsWith("/turns")) ||
                     path.endsWith("/v1/chats/transcribe") ||
+                    path.endsWith("/attachments") ||
                     path.endsWith("/v1/me/export") ||
                     (method == "DELETE" && path.endsWith("/v1/me")) -> WAIT_MILLIS
 

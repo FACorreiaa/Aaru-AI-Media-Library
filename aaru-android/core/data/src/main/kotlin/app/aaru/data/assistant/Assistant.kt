@@ -10,11 +10,13 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * One question in the card, and the answer as far as it has come.
  *
+ * @property files the names of those it carried.
  * @property decided its plan, once the user answered it.
  */
 public data class Asked(
     val id: UUID,
     val question: String,
+    val files: List<String> = emptyList(),
     val reply: ChatReply = ChatReply(),
     val decided: AgentPlan? = null
 ) {
@@ -53,7 +55,10 @@ public interface Assistant {
     /** The card opens: after 15 minutes the chat before is over, and the card is empty. */
     public fun open()
 
-    /** False when nothing is asked: an answer is on its way, or [question] is blank. */
+    /**
+     * Asks with the files attached by then. False when nothing is asked: an answer is on its way, a file is still
+     * being read, or [question] is blank and there are no files.
+     */
     public fun ask(question: String, hint: ChatHint? = null): Boolean
 
     /** The card closes, and the answer stops. What it has said stays, and so does a change it made. */

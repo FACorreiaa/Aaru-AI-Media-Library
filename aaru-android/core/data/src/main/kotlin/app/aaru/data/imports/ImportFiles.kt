@@ -36,7 +36,7 @@ internal class ContentFiles @Inject constructor(
 ) : ImportFiles {
     /** The file may be another app's, or in the cloud: any of it can fail in any way. */
     override suspend fun read(picked: Uri, mostBytes: Int): PickedFile = withContext(io) {
-        val name = attempt { name(picked) }
+        val name = attempt { context.displayName(picked) }
         val bytes = attempt { context.contentResolver.openInputStream(picked)?.use { it.upTo(mostBytes + 1) } }
         when {
             bytes == null -> PickedFile.Unreadable
@@ -44,12 +44,13 @@ internal class ContentFiles @Inject constructor(
             else -> PickedFile.Read(ImportFile(name, bytes))
         }
     }
-
-    private fun name(picked: Uri): String? =
-        context.contentResolver.query(picked, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-            if (it.moveToFirst()) it.getString(0) else null
-        }
 }
+
+/** What the app that has it calls it. It may fail in any way. */
+internal fun Context.displayName(picked: Uri): String? =
+    contentResolver.query(picked, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+        if (it.moveToFirst()) it.getString(0) else null
+    }
 
 /** `readNBytes` is not on every Android this runs on. */
 private fun InputStream.upTo(most: Int): ByteArray {

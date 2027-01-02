@@ -43,7 +43,7 @@ internal fun AssistantCard(
     toasts: SnackbarHostState = remember { SnackbarHostState() },
     level: () -> Float = { 0f },
     opensTalking: Boolean = false
-) = Box(modifier.fillMaxWidth().imePadding()) {
+) = Box(modifier.fillMaxWidth().imePadding().takesFiles(state.takesFiles, on.composer.files.onDropped)) {
     Column {
         Header(state, on)
         if (state.asksSharing) {
@@ -54,7 +54,7 @@ internal fun AssistantCard(
             if (state.needsSharing) {
                 SharingOff(on.sharing.onReview)
             } else {
-                Composer(state.chat.isAnswering, state.voice, on, level, opensTalking)
+                Composer(state, on.composer, level, opensTalking)
             }
         }
     }
@@ -88,7 +88,7 @@ private fun Header(state: CardState, on: CardCallbacks) = Row(
             Icon(painterResource(Design.drawable.ic_new_chat), stringResource(R.string.assistant_new_chat))
         }
     }
-    if (state.voice.isOn) Mute(state.voice.isMuted, on.voice.onMuted)
+    if (state.voice.isOn) Mute(state.voice.isMuted, on.composer.voice.onMuted)
     IconButton(on.onClose) {
         Icon(painterResource(Design.drawable.ic_close), stringResource(R.string.assistant_close))
     }

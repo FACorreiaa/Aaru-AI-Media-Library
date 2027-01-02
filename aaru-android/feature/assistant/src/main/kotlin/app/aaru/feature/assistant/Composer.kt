@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,22 +34,19 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.R as Design
 
 /**
- * The card's foot: type, or tap the microphone and talk. It opens ready to type in, unless it [opensTalking]. A
- * question that is too long stays, so it can be cut down, and so do words typed before talking.
+ * The card's foot: type, or tap the microphone and talk, or attach a file. It opens ready to type in, unless it
+ * [opensTalking]. What is too long for a question goes as a file; where it cannot, it stays and can be cut down, as do
+ * words typed before talking.
  */
 @Composable
-internal fun Composer(
-    isAnswering: Boolean,
-    voice: CardVoice,
-    on: CardCallbacks,
-    level: () -> Float,
-    opensTalking: Boolean
-) {
+internal fun Composer(state: CardState, on: ComposerCallbacks, level: () -> Float, opensTalking: Boolean) {
     val words = rememberTextFieldState()
+    val voice = state.voice
     val phase = voice.state.phase
     val isTyping = phase in TYPING
     val tooLong = isTooLong(words.text.toString())
     var hadFocus by remember { mutableStateOf(opensTalking || !isTyping) }
+    TakesLongText(words, tooLong && state.takesFiles, on.files.onText)
     Column(
         Modifier
             .fillMaxWidth()
@@ -56,25 +54,41 @@ internal fun Composer(
             .padding(vertical = AaruSpace.small),
         verticalArrangement = Arrangement.spacedBy(AaruSpace.small)
     ) {
-        ComposerProblem(tooLong && isTyping, voice.state.problem, on.voice.onSettings)
+        ComposerProblem(tooLong && isTyping, voice.state.problem, state.files.problem, on.voice.onSettings)
+        if (state.files.files.isNotEmpty()) FileChips(state.files.files, state.isFree, on.files.onRemove)
         Row(
-            horizontalArrangement = Arrangement.spacedBy(AaruSpace.small),
+            horizontalArrangement = Arrangement.spacedBy(AaruSpace.xsmall),
             verticalAlignment = Alignment.Bottom
         ) {
             if (isTyping) {
+                Attach(state.takesFiles, on.files)
                 Field(words, !hadFocus, { hadFocus = true }, Modifier.weight(1f))
             } else {
                 Speaking(phase, level, Modifier.weight(1f))
             }
             if (voice.isOn && phase != Phase.Reading) {
-                Microphone(phase == Phase.Listening, phase != Phase.Opening && !isAnswering, on.voice)
+                val isListening = phase == Phase.Listening
+                Microphone(isListening, isListening || (state.isFree && !state.files.isReading), on.voice)
             }
             if (isTyping) {
-                Send(phase == Phase.Idle && !isAnswering && !tooLong && words.text.isNotBlank()) {
+                Send(state.sends(words.text) && !tooLong) {
                     if (on.onSend(words.text.toString())) words.clearText()
                 }
             }
         }
+    }
+}
+
+/** A file is enough of a question, once it has been read. */
+private fun CardState.sends(words: CharSequence) =
+    isFree && !files.isReading && (words.isNotBlank() || files.files.isNotEmpty())
+
+/** A whole chat or list, pasted: it becomes a file, and the field empties. */
+@Composable
+private fun TakesLongText(words: TextFieldState, isLong: Boolean, onText: (String) -> Boolean) {
+    val take by rememberUpdatedState(onText)
+    LaunchedEffect(words, isLong) {
+        if (isLong && take(words.text.toString())) words.clearText()
     }
 }
 
