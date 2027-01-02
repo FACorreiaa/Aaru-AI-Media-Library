@@ -30,6 +30,8 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Next:**
 
+- [ ] Read this branch's Go CI run. The run for steps 1 to 3 failed only in `TestAShowATeamAndALeagueAreSetApart`, whose test rig had no catalog (fixed since). The tests of steps 4 to 7 and `TestNoGetTellsWhatIsHidden` have no result yet.
+- [ ] `ARCHITECTURE.md` and `CLAUDE.md` still call the shield planned.
 - [ ] Step 8: the Swift and TypeScript clients are generated. The Kotlin one comes from the `kotlin-client` patch of this branch's Android run, since nothing runs Gradle on the Mac for now.
 - [ ] Then the owner's yes to merge, and another to promote. The clients' screens are FLD-006.
 
