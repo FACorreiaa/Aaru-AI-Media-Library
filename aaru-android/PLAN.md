@@ -331,6 +331,12 @@ Appendix A lists every `/v1` operation with its Kotlin function name, by path gr
 lists every Swift file of the Apple app with its line count, by folder. Each milestone's
 "iOS reference" and "Endpoints" lines point into them.
 
+**Changed 2027-01-01 (owner): the Tonight refocus**, `docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`.
+The app gets four tabs (Tonight, Library, Calendar, Explore), no More, and an avatar menu (FLD-004),
+once the open branches for AND-055 to AND-060 are merged. Until then, build on the shell that is there.
+The assistant (M6) goes on as planned: the owl sits beside the avatar. Groups (M8) is built straight in
+the new style, with locked channels, match days and polls (FLD-016 to FLD-018), not as iOS has it today.
+
 ### M0 Rails (mostly done)
 
 | Id | Item | Size | Done when |

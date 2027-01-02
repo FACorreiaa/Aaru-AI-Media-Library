@@ -10,6 +10,11 @@ records an owner's exception (groups, 2026-10-20).
 
 ---
 
+> **Changing (owner, 2027-01-01).** The Tonight refocus (`FLD-001…022`, design in
+> `docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`) replaces the surfaces' places and adds
+> the Slate, Quick Log, the Spoiler-Shield, the match diary and the calendar link.
+> What is below is what is built today. Each item rewrites its part here when it lands.
+
 ## Surface map
 
 Phases are the ones in `BACKLOG.md`: 0 Rails, 1 Basics, 2 Clients + widgets + imports,
