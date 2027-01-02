@@ -13,9 +13,13 @@ import app.aaru.api.ChatProblem
 import app.aaru.api.ChatReply
 import app.aaru.api.ChatReply.State
 import app.aaru.api.generated.models.ChatComponentsFrame
+import app.aaru.data.CallResult
 import app.aaru.data.assistant.AssistantState
 import app.aaru.data.assistant.ChatFileProblem
 import app.aaru.data.assistant.ChatFilesState
+import app.aaru.data.assistant.ChatWork
+import app.aaru.data.assistant.ChatsProblem
+import app.aaru.data.assistant.ChatsState
 import app.aaru.data.voice.VoiceProblem
 import app.aaru.data.voice.VoiceState
 import app.aaru.data.voice.VoiceState.Phase
@@ -167,6 +171,33 @@ class AssistantScreenshotTest {
     @Test
     @Config(qualifiers = SMALL_DARK, fontScale = 2f)
     fun `files on a small phone with text at 200 percent`() = card("files-small-dark-large-text", withFiles)
+
+    private fun chats(name: String, chats: ChatsState = ChatsState(before, next = "c1")) = capture(name) {
+        AssistantCard(CardState(talk), CardCallbacks(), chats = CardChats(isListed = true, chats, now))
+    }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `the chats from before`() = chats("chats-light")
+
+    @Test
+    @Config(qualifiers = SMALL_DARK, fontScale = 2f)
+    fun `a chat that was not deleted, on a small phone with text at 200 percent`() {
+        val problem = ChatsProblem(ChatsProblem.What.Delete, CallResult.Refused(null))
+        chats("chats-small-dark-large-text", ChatsState(before, problem = problem))
+    }
+
+    @Test
+    @Config(qualifiers = TABLET_DARK)
+    fun `the chats in Your data on a tablet, dark`() = capture("chats-page-tablet-dark") {
+        ChatsScreen(ChatsState(before, work = ChatWork.Deleting(before.first().id)), now, {}, ChatsCallbacks())
+    }
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun `a chat to read`() = capture("stored-light") {
+        StoredChatScreen(CallResult.Done(stored), StoredChatCallbacks())
+    }
 
     private companion object {
         const val TABLET_DARK = "w840dp-h1100dp-night-320dpi"

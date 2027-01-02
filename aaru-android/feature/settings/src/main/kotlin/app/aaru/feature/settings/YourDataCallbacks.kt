@@ -6,5 +6,7 @@ import app.aaru.data.account.ExportFormat
 internal class YourDataCallbacks(
     val onBack: () -> Unit = {},
     val onExport: (ExportFormat) -> Unit = {},
-    val onSharing: () -> Unit = {}
+    val onSharing: () -> Unit = {},
+    val onChats: () -> Unit = {},
+    val onDeleteChats: () -> Unit = {}
 )

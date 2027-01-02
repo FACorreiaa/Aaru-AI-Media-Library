@@ -39,9 +39,9 @@ import app.aaru.design.R as Design
 import app.aaru.rules.InlineMarks
 import app.aaru.rules.Marked
 
-/** What was asked, then the answer as far as it has come. */
+/** What was asked, then the answer as far as it has come, with its [parts] under the words. */
 @Composable
-internal fun Turn(asked: Asked, state: CardState, on: PartCallbacks) = Column(
+internal fun Turn(asked: Asked, parts: @Composable () -> Unit) = Column(
     Modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(AaruSpace.small)
 ) {
@@ -53,10 +53,8 @@ internal fun Turn(asked: Asked, state: CardState, on: PartCallbacks) = Column(
         SelectionContainer { Text(words, style = MaterialTheme.typography.bodyLarge) }
     }
     reply.doing()?.let { Note(it) }
-    TurnParts(asked, state, on)
-    // "Aaru is resting" is not a fault.
-    val isFault = reply.state != ChatReply.State.Stopped
-    reply.problem?.let { Note(words(it), isFault) }
+    parts()
+    reply.problem?.let { Note(words(it), isFault = reply.state !in NO_FAULT) }
 }
 
 /** Its words, which there may be none of, and the names of its files. */
@@ -99,9 +97,9 @@ private fun ChatReply.doing(): String? = status
     ?: stringResource(R.string.assistant_thinking).takeIf { state == ChatReply.State.Working && text.isEmpty() }
 
 @Composable
-private fun Note(words: String, isFault: Boolean = false) = Text(
+internal fun Note(words: String, modifier: Modifier = Modifier, isFault: Boolean = false) = Text(
     words,
-    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    modifier.semantics { liveRegion = LiveRegionMode.Polite },
     color = if (isFault) AaruTheme.colors.danger else AaruTheme.colors.muted,
     style = MaterialTheme.typography.bodyMedium
 )
@@ -113,7 +111,12 @@ internal fun words(problem: ChatProblem): String = when (problem) {
     ChatProblem.CutOff -> stringResource(R.string.assistant_cut_off)
     ChatProblem.Busy -> stringResource(R.string.assistant_busy)
     ChatProblem.FilesGone -> stringResource(R.string.assistant_files_gone)
+    ChatProblem.NotFinished -> stringResource(R.string.chat_not_finished)
+    ChatProblem.StoppedEarly -> stringResource(R.string.chat_stopped_early)
 }
+
+/** "Aaru is resting", or an old answer that somebody stopped. */
+private val NO_FAULT = setOf(ChatReply.State.Stopped, ChatReply.State.Cancelled)
 
 private fun styled(markdown: String, tint: Color): AnnotatedString = buildAnnotatedString {
     InlineMarks.read(markdown).forEach { part ->

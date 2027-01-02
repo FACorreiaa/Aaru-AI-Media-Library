@@ -40,6 +40,13 @@ public data class AssistantState(
 
     /** The same assistant with an empty card. */
     internal fun emptied() = copy(turns = emptyList(), undone = emptySet())
+
+    /** An answer that has ended, as one that was closed has, takes nothing more. */
+    internal fun with(id: UUID, reply: ChatReply) = copy(
+        turns = turns.map {
+            if (it.id == id && it.reply.state == ChatReply.State.Working) it.copy(reply = reply) else it
+        }
+    )
 }
 
 /**

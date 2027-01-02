@@ -40,16 +40,25 @@ internal fun AssistantCard(
     state: CardState,
     on: CardCallbacks,
     modifier: Modifier = Modifier,
+    chats: CardChats = CardChats(),
     toasts: SnackbarHostState = remember { SnackbarHostState() },
     level: () -> Float = { 0f },
     opensTalking: Boolean = false
-) = Box(modifier.fillMaxWidth().imePadding().takesFiles(state.takesFiles, on.composer.files.onDropped)) {
+) = Box(
+    modifier.fillMaxWidth().imePadding().takesFiles(
+        !chats.isListed && state.takesFiles,
+        on.composer.files.onDropped
+    )
+) {
     Column {
-        Header(state, on)
-        if (state.asksSharing) {
-            AiSharingAsk(state.asking, on.sharing.onAllow, on.sharing.onNotNow, Modifier.weight(1f, fill = false))
+        val rest = Modifier.weight(1f, fill = false)
+        Header(state, chats.isListed, on)
+        if (chats.isListed) {
+            ChatsPanel(chats, on.chats, rest)
+        } else if (state.asksSharing) {
+            AiSharingAsk(state.asking, on.sharing.onAllow, on.sharing.onNotNow, rest)
         } else {
-            Turns(state, on.parts, Modifier.weight(1f, fill = false))
+            Turns(state, on.parts, rest)
             HorizontalDivider(color = AaruTheme.colors.line)
             if (state.needsSharing) {
                 SharingOff(on.sharing.onReview)
@@ -63,7 +72,7 @@ internal fun AssistantCard(
 }
 
 @Composable
-private fun Header(state: CardState, on: CardCallbacks) = Row(
+private fun Header(state: CardState, isListed: Boolean, on: CardCallbacks) = Row(
     Modifier
         .fillMaxWidth()
         .padding(start = AaruSpace.large, end = AaruSpace.xsmall),
@@ -81,8 +90,15 @@ private fun Header(state: CardState, on: CardCallbacks) = Row(
             .weight(1f)
             .semantics { heading() },
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1
     )
+    IconButton({ on.chats.onList(!isListed) }) {
+        Icon(
+            painterResource(if (isListed) Design.drawable.ic_back else Design.drawable.ic_chats),
+            stringResource(if (isListed) R.string.chats_back else R.string.chats_list)
+        )
+    }
     if (state.chat.turns.isNotEmpty()) {
         IconButton(on.onNewChat) {
             Icon(painterResource(Design.drawable.ic_new_chat), stringResource(R.string.assistant_new_chat))
@@ -113,7 +129,7 @@ private fun Turns(state: CardState, on: PartCallbacks, modifier: Modifier = Modi
     verticalArrangement = Arrangement.spacedBy(AaruSpace.xlarge)
 ) {
     if (state.chat.turns.isEmpty()) Text(stringResource(R.string.assistant_empty), color = AaruTheme.colors.muted)
-    state.chat.turns.forEach { Turn(it, state, on) }
+    state.chat.turns.forEach { Turn(it) { TurnParts(it, state, on) } }
 }
 
 @Composable

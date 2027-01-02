@@ -4,10 +4,12 @@ import android.net.Uri
 import app.aaru.api.generated.models.AgentPlan
 import app.aaru.data.assistant.AssistantState
 import app.aaru.data.assistant.ChatFilesState
+import app.aaru.data.assistant.ChatsState
 import app.aaru.data.voice.VoiceState
 import app.aaru.rules.LibraryIndex
 import app.aaru.shelf.CatalogTaps
 import app.aaru.shelf.SharingAsk
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -43,12 +45,20 @@ internal data class CardVoice(
     val isMuted: Boolean = false
 )
 
+/** What the card shows of the chats from before. [isListed]: they are there in place of its chat. */
+internal data class CardChats(
+    val isListed: Boolean = false,
+    val state: ChatsState = ChatsState(),
+    val now: Instant = Instant.EPOCH
+)
+
 internal class CardCallbacks(
     val composer: ComposerCallbacks = ComposerCallbacks(),
     val onNewChat: () -> Unit = {},
     val onClose: () -> Unit = {},
     val sharing: SharingCallbacks = SharingCallbacks(),
-    val parts: PartCallbacks = PartCallbacks()
+    val parts: PartCallbacks = PartCallbacks(),
+    val chats: ChatsCallbacks = ChatsCallbacks()
 )
 
 internal class ComposerCallbacks(

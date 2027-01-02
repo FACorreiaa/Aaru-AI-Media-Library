@@ -10,6 +10,8 @@ import app.aaru.data.assistant.AssistantKeeper
 import app.aaru.data.assistant.ChatFiles
 import app.aaru.data.assistant.ChatFilesKeeper
 import app.aaru.data.assistant.ChatPicks
+import app.aaru.data.assistant.Chats
+import app.aaru.data.assistant.ChatsKeeper
 import app.aaru.data.assistant.DeviceChatPicks
 import app.aaru.data.session.SessionScoped
 import dagger.Binds
@@ -31,6 +33,13 @@ internal abstract class AssistantModule {
     @Binds
     @IntoSet
     abstract fun forgets(assistant: AssistantKeeper): SessionScoped
+
+    @Binds
+    abstract fun chats(chats: ChatsKeeper): Chats
+
+    @Binds
+    @IntoSet
+    abstract fun chatsHeld(chats: ChatsKeeper): SessionScoped
 
     @Binds
     abstract fun files(files: ChatFilesKeeper): ChatFiles

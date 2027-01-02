@@ -26,6 +26,7 @@ import app.aaru.design.LoadFailed
 import app.aaru.design.Muted
 import app.aaru.design.OutlineButton
 import app.aaru.design.OwlMessage
+import app.aaru.design.PageBar
 import app.aaru.design.Segments
 import app.aaru.design.ToastHost
 import app.aaru.rules.centre

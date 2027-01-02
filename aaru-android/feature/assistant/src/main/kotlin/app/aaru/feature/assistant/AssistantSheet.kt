@@ -26,6 +26,7 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.AskedFrom
 import app.aaru.shelf.CatalogTaps
 import app.aaru.shelf.SaidToasts
+import java.time.Instant
 
 /**
  * The card the owl opens (ASK-009), over whatever is on the screen. A sheet is a window of its own, so Back, a
@@ -36,6 +37,7 @@ import app.aaru.shelf.SaidToasts
 @Composable
 internal fun AssistantSheet(
     model: AssistantViewModel,
+    chats: ChatsViewModel,
     from: AskedFrom,
     places: AssistantPlaces,
     onList: (CatalogHit) -> Unit,
@@ -54,11 +56,13 @@ internal fun AssistantSheet(
     LaunchedEffect(model) {
         if (!opened) {
             model.open()
+            chats.list(inCard = false)
             if (from.aloud) talk()
         }
         opened = true
     }
     val close = {
+        chats.list(inCard = false)
         model.close()
         onClosed()
     }
@@ -75,7 +79,10 @@ internal fun AssistantSheet(
                     },
                     files = picking
                 ),
-                onNewChat = model::startOver,
+                onNewChat = {
+                    chats.list(inCard = false)
+                    model.startOver()
+                },
                 onClose = close,
                 sharing = SharingCallbacks(
                     onAllow = model::allow,
@@ -85,13 +92,34 @@ internal fun AssistantSheet(
                 parts = partCallbacks(model, places, onList, close) { page ->
                     // A phone with no browser has nowhere to open it.
                     runCatching { browser.openUri(page) }
-                }
+                },
+                chats = listCallbacks(model, chats)
             ),
+            chats = listed(chats),
             toasts = toasts,
             level = { level.value },
             opensTalking = from.aloud && state.voice.isOn
         )
     }
+}
+
+private fun listCallbacks(model: AssistantViewModel, chats: ChatsViewModel) = ChatsCallbacks(
+    onList = { inCard ->
+        if (inCard) model.talking.stop()
+        chats.list(inCard)
+    },
+    onRefresh = chats::refresh,
+    onMore = chats::more,
+    onOpen = chats::open,
+    onDelete = chats::delete
+)
+
+@Composable
+private fun listed(chats: ChatsViewModel): CardChats {
+    val isListed by chats.isListed.collectAsStateWithLifecycle()
+    val state by chats.state.collectAsStateWithLifecycle()
+    val now = remember(state.chats) { Instant.now() }
+    return CardChats(isListed, state, now)
 }
 
 private fun appSettings(app: String) =
