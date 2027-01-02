@@ -30,7 +30,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Next:**
 
-- [ ] Every check green. The last server run failed only on a test that expected 200 where a new post answers 201 (fixed since), and the Kotlin client was stale (applied since, from that run's `kotlin-client` patch).
+- [ ] Android's checks. Every other one is green, the server's tests and the one that asks every `GET` included, after a review that found two routes still telling episode names (On air, the assistant's `list_airs`).
 - [ ] Then the owner's yes to merge, and another to promote. The clients' screens are FLD-006.
 
 ## Android
