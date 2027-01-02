@@ -65,6 +65,11 @@ type Match struct {
 	Begun bool
 }
 
+// All hides everything. It is for what goes to people Aaru does not know, as a shared match does.
+func All() *Shield {
+	return New(Settings{Scores: true, Length: true, Episodes: true}, nil, nil, nil)
+}
+
 type target struct {
 	kind Kind
 	ref  string

@@ -815,6 +815,13 @@ paths:
       security: []
       parameters:
         - {name: code, in: path, required: true, schema: {type: string}}
+        - name: reveal
+          in: query
+          required: false
+          schema: {type: boolean}
+          description: >-
+            A match's score is left out for everyone, and marked `hidden`, until this is true
+            (FLD-005).
       responses:
         '200':
           description: The shared content.
@@ -2428,6 +2435,23 @@ paths:
     get:
       operationId: getSportEvent
       summary: One event with its live line and where to watch it (SPT-002, SPT-005).
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: The event.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SportEventDetail'}
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/sports/events/{id}/reveal:
+    post:
+      operationId: revealSportEvent
+      summary: Shows one match or card that Spoiler-Shield hid, on every device (FLD-005). Idempotent.
+      description: >-
+        Answers what the event's own route does, with nothing left out. An event that has not begun
+        has nothing to show, and is not remembered.
       parameters:
         - {name: id, in: path, required: true, schema: {type: string}}
       responses:
@@ -6298,6 +6322,11 @@ components:
         round: {type: string}
         imageUrl: {type: string}
         isFavorite: {type: boolean, description: A followed team or player's team plays in it.}
+        hidden:
+          type: boolean
+          description: >-
+            True when Spoiler-Shield left out the score, the fights or the clock (FLD-005). Absent
+            when nothing was left out.
         isPinned:
           type: boolean
           description: >-
@@ -6440,6 +6469,9 @@ components:
           items: {$ref: '#/components/schemas/SportStandingRow'}
         pending: {type: boolean, description: Still being fetched; ask again in a few seconds.}
         unavailable: {type: boolean}
+        hidden:
+          type: boolean
+          description: True when Spoiler-Shield left the rows out (FLD-005). Absent otherwise.
     SportStandingsList:
       type: object
       required: [items, pending, unavailable]

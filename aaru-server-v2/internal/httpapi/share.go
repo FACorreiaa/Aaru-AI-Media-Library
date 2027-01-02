@@ -6,6 +6,7 @@ import (
 	"aaru-go-api/internal/apperr"
 	"aaru-go-api/internal/reqctx"
 	"aaru-go-api/internal/shares"
+	"aaru-go-api/internal/shield"
 	"context"
 
 	"github.com/google/uuid"
@@ -66,7 +67,13 @@ func (s *Server) GetSharePreview(ctx context.Context, req api.GetSharePreviewReq
 		out.Title = &title
 	}
 	if preview.SportEvent != nil {
-		event := sportEventDTO(*preview.SportEvent, false)
+		// Whoever opens a link may not have seen the match, so its score waits for their tap
+		// (FLD-005), whatever their own shield says.
+		hides := shield.All()
+		if req.Params.Reveal != nil && *req.Params.Reveal {
+			hides = nil
+		}
+		event := sportEventDTO(*preview.SportEvent, false, hides)
 		out.SportEvent = &event
 	}
 	if preview.Concert != nil {

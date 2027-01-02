@@ -130,17 +130,26 @@ func TestASignedInOpenerWhoHasTheTitleGetsTheirItemAndStatus(t *testing.T) {
 	assert.Equal(t, "wishlist", preview["status"])
 }
 
-func TestASharedMatchShowsItsResultToAnyone(t *testing.T) {
+func TestASharedMatchKeepsItsResultUntilItIsAskedFor(t *testing.T) {
 	sp := sportsProvider()
 	sp.events["42"] = sampleMatch("42", "133604", "133615", "", "2026-10-18T14:00:00Z", "", ip(2), ip(1))
 	e := newSocialEnv(t, withSports(sp))
 	code := shareCode(t, e, map[string]any{"target": map[string]any{"kind": "sport_event", "id": "42"}})
-	preview := decode[map[string]any](t, e.send(http.MethodGet, "/v1/shares/"+code, nil, signedOut))
-	assert.Equal(t, "sport_event", preview["kind"])
-	event := preview["sportEvent"].(map[string]any)
-	assert.InDelta(t, 2, event["home"].(map[string]any)["score"], 0)
-	assert.InDelta(t, 1, event["away"].(map[string]any)["score"], 0)
-	assert.Equal(t, false, preview["unavailable"])
+	for _, viewer := range []string{signedOut, e.bearer} {
+		preview := decode[map[string]any](t, e.send(http.MethodGet, "/v1/shares/"+code, nil, viewer))
+		assert.Equal(t, "sport_event", preview["kind"])
+		assert.Equal(t, false, preview["unavailable"])
+		event := preview["sportEvent"].(map[string]any)
+		assert.Equal(t, true, event["hidden"])
+		assert.Equal(t, "Team 133604", event["home"].(map[string]any)["name"])
+		assert.NotContains(t, event["home"], "score")
+		assert.NotContains(t, event["away"], "score")
+
+		shown := decode[map[string]any](t, e.send(http.MethodGet, "/v1/shares/"+code+"?reveal=true", nil, viewer))["sportEvent"].(map[string]any)
+		assert.InDelta(t, 2, shown["home"].(map[string]any)["score"], 0)
+		assert.InDelta(t, 1, shown["away"].(map[string]any)["score"], 0)
+		assert.NotContains(t, shown, "hidden")
+	}
 }
 
 func TestASharedConcertShowsOrSaysUnavailable(t *testing.T) {
