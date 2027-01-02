@@ -3,8 +3,7 @@ import AaruCore
 import SwiftUI
 
 /// Friends (SOC-002 / SOC-003, BOARD-003): the Board first, then Lately (friends' last two weeks,
-/// invites, requests and friends). A friend opens their profile. A sidebar destination on iPad
-/// and Mac; on iPhone, Groups pushes `FriendsContent` (the five tabs are full, §18). Shares
+/// invites, requests and friends). A friend opens their profile. In Explore, beside Groups. Shares
 /// Settings' `SocialModel` and `BoardModel`, so the handle, the sharing switch and the Board read
 /// the same everywhere.
 struct FriendsScreen: View {
@@ -18,15 +17,13 @@ struct FriendsScreen: View {
     }
 }
 
-/// Friends without a stack of its own, for a sidebar's stack or Groups' on iPhone. Without a
-/// handle there is nothing social yet, so it asks for one first. With one, it opens on the Board,
-/// and `Board | Lately` sits in the bar (DESIGN.md "Board (BOARD-002)"). A post's comment count
-/// pushes its post screen, registered here once for both stacks.
+/// Friends without a stack of its own. Without a handle there is nothing social yet, so it asks for
+/// one first. With one, it opens on the Board; `SocialPicker` switches to Lately ("Friends") and to
+/// Groups. A post's comment count pushes its post screen.
 struct FriendsContent: View {
     let model: SocialModel
     let board: BoardModel
-    @SceneStorage("friends.view") private var section = FriendsSection.board
-    @Environment(AppRouter.self) private var router: AppRouter?
+    @Environment(AppRouter.self) private var router
 
     /// Friends didn't load, or there is no handle yet: no composer to take a title.
     private var composerUnreachable: Bool {
@@ -49,29 +46,20 @@ struct FriendsContent: View {
                         .buttonStyle(.borderedProminent)
                 }
             } else {
-                switch section {
+                switch router.friendsSection {
                 case .board:
-                    BoardView(board: board, social: model) { section = .lately }
+                    BoardView(board: board, social: model) { router.friendsSection = .lately }
                 case .lately:
                     FriendsView(model: model)
                 }
             }
         }
-        .navigationTitle("Friends")
+        .navigationTitle(router.friendsSection == .board ? "Board" : "Friends")
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
         #endif
-            .toolbar {
-                if model.handle != nil {
-                    ToolbarItem(placement: .principal) {
-                        Picker("View", selection: $section) {
-                            ForEach(FriendsSection.allCases) { Text($0.label).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
-                        .fixedSize()
-                    }
-                }
-            }
+            .tabBarRow { ExploreBar { SocialPicker() } }
+            .accountButton()
             .assistantButton()
             .background(Color(.paper))
             .navigationDestination(for: PostRoute.self) { route in
@@ -86,37 +74,25 @@ struct FriendsContent: View {
             .task { await model.load() }
             // "Write about this" from a title page opens the Board, where the composer takes it.
             // With no composer to take it, it is dropped, so it can't land in one much later.
-            .onChange(of: router?.pendingBoardTitle, initial: true) { _, pick in
+            .onChange(of: router.pendingBoardTitle, initial: true) { _, pick in
                 guard pick != nil else { return }
                 if composerUnreachable {
-                    router?.pendingBoardTitle = nil
+                    router.pendingBoardTitle = nil
                 } else {
-                    section = .board
+                    router.friendsSection = .board
                 }
             }
             .onChange(of: composerUnreachable) { _, unreachable in
                 if unreachable {
-                    router?.pendingBoardTitle = nil
+                    router.pendingBoardTitle = nil
                 }
             }
     }
 }
 
 /// The two views of Friends: the Board, and Lately.
-enum FriendsSection: String, CaseIterable, Identifiable {
-    case board
-    case lately
-
-    var id: String {
-        rawValue
-    }
-
-    var label: String {
-        switch self {
-        case .board: String(localized: "Board")
-        case .lately: String(localized: "Lately")
-        }
-    }
+enum FriendsSection {
+    case board, lately
 }
 
 /// One friend's day with one title: "Ana watched S1 · E3 Andor", with its poster.

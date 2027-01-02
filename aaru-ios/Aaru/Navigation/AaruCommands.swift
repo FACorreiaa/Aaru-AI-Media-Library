@@ -35,7 +35,7 @@ struct AaruCommands: Commands {
             Button("Search Titles") {
                 // The card is an overlay, so this stays active and Search would cover a live card.
                 router.closeAssistant()
-                router.showsSearch = true
+                router.openSearch()
             }
             .keyboardShortcut("f", modifiers: .command)
             .disabled(!session.isSignedIn)

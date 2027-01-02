@@ -15,7 +15,7 @@ function PlanPage() {
   return (
     <div class="flex-1">
       <div class="w-full min-w-0 px-4 pt-6 pb-16 md:px-8 lg:pt-8 2xl:px-12">
-        <BackLink to="/app" label="Home" class="-ml-1" />
+        <BackLink to="/app" label="Tonight" class="-ml-1" />
         {/* A request reads as one card; it does not stretch across a wide screen. */}
         <div class="mt-4 max-w-2xl">
           <PlanCard plan={plan()} />

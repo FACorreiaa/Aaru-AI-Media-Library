@@ -35,11 +35,11 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 
 | ☐ | Behaviour | iPhone source | Id | Proof |
 |---|---|---|---|---|
-| ☑ | Five tabs on a phone: Home, Discover, Library, Calendar, More | `MainTabs` | AND-004 | `maestro/sign-in.yaml` |
+| ☐ | Four tabs on a phone: Tonight, Library, Calendar, Explore, with Search as a button of its own | `MainTabs`, `AppTab` | FLD-004 | the older five tabs are built (`maestro/sign-in.yaml`) |
 | ☐ | Each tab keeps its own screens; tapping the open tab goes back to its first | `MainTabs`, `AppRouter` | AND-004 | built, unproven |
-| ☐ | More lists Groups, Books, Manga, Music, and Sports while the server has it | `MoreScreen` | AND-051, AND-054, AND-081 | Books, Manga and Music are there (`maestro/kinds.yaml`); Sports is there while the server has it (`MoreViewModelTest`); Groups is not built |
-| ☐ | A wide window has a sidebar that also holds Lists, Friends, Groups, Insights and Settings | `MainTabs` | AND-004 | not built (a rail with the five tabs) |
-| ☐ | The account button opens Settings from every tab | `NavigationHelpers` | AND-093 | not built |
+| ☐ | Explore has Today, On air, Seasons and Groups, and one kind selector that opens Sports, Books, Manga and Music | `ExploreBar`, `KindMenu` | FLD-004 | the pages are built and open from More: Books, Manga and Music (`maestro/kinds.yaml`), Sports while the server has it (`MoreViewModelTest`); Groups is not built |
+| ☐ | A wide window's sidebar also holds your groups and an account row | `SidebarGroups`, `AccountRow` | FLD-004 | not built (a rail with the five tabs) |
+| ☐ | The account button on every tab opens Profile, Insights, Achievements, Recaps, Settings and Sign out | `AccountMenu` | FLD-004, AND-093 | not built |
 | ☐ | `aaru://` links open a title in a sheet, a Settings page, Groups or one channel | `AppRouter`, `GroupLink` | AND-070 | a title and a match open as pages (`LinkActivityTest`, `FromSearchTest`), and Trakt's return works; Settings pages (AND-093), Groups and channels (AND-081) are not built |
 
 ## First run and AI sharing
@@ -85,7 +85,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 | ☑ | Removing asks first; a refusal keeps the title | `LibraryView` | AND-023 | `LibraryScreenTest`: `removing asks first`; `LibraryTest`: `adds a title, removes one, and a refusal changes nothing` |
 | ☐ | An empty library offers Search and "Bring your history"; no match offers "Clear filters" | `LibraryView` | AND-023 | built, unproven |
 | ☑ | Lists are one tap away, and holding a title puts it on one | `LibraryView` | AND-032 | `LibraryScreenTest`: `the lists are one tap away, and so is putting a title on one` |
-| ☐ | The More menu leads to Worlds, Insights, Listens and Recaps | `LibraryView` | AND-053, AND-057, AND-091, AND-092 | Worlds opens from the More tab (`MoreScreen`), which no test asserts yet; Listens opens from Music; Insights and Recaps are not built |
+| ☐ | Library's View menu leads to Titles, Lists, Worlds and History | `LibraryViewMenu` | FLD-004, AND-053 | not built; Worlds opens from the More tab (`MoreScreen`), which no test asserts yet |
 
 ## Title page
 
@@ -297,7 +297,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 
 | ☐ | Behaviour | iPhone source | Id | Proof |
 |---|---|---|---|---|
-| ☐ | Groups list with unread and mention marks, also on More | `GroupsScreen`, `GroupLists` | AND-081 | not built |
+| ☐ | Groups list with unread and mention marks; the mentions also count on Explore | `GroupsScreen`, `GroupLists`, `ExploreBar` | AND-081 | not built |
 | ☐ | Create, rename, delete and leave; an owner hands over first; only friends are invited | `GroupSheets`, `InviteFriendsSheet` | AND-081 | not built |
 | ☐ | Every channel says it is not end-to-end encrypted | `ChannelHeader` | AND-081 | not built |
 | ☐ | A message shows as sending; a failed one offers Retry or Discard; refused text goes back to the field | `ChannelModel` | AND-082 | not built |

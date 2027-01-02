@@ -557,8 +557,7 @@ function TitleRoom() {
       toast('Removed from your library', {
         action: {
           label: 'History',
-          onClick: () =>
-            void navigate({ to: '/app/settings/data', hash: 'history' }),
+          onClick: () => void navigate({ to: '/app/history' }),
         },
       })
       if (window.history.length > 1) router.history.back()

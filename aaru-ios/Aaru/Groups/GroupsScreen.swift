@@ -3,13 +3,9 @@ import SwiftUI
 
 /// GRP-004 / GRP-005: the Groups tab. A stack on iPhone (groups → channels → chat); a split
 /// view on iPad and Mac, with groups and their channels in the sidebar and members in the
-/// inspector. On iPhone it also holds Friends (SOC-003), which has no tab of its own there.
+/// inspector. In Explore, beside Friends and the Board (FLD-002).
 struct GroupsScreen: View {
     let groups: GroupsModel
-    /// Friends, pushed from Groups on iPhone. Nil in previews.
-    var social: SocialModel?
-    /// Friends' Board, beside `social`. Nil in previews.
-    var board: BoardModel?
     #if os(iOS)
         @Environment(\.horizontalSizeClass) private var sizeClass
     #endif
@@ -17,7 +13,7 @@ struct GroupsScreen: View {
     var body: some View {
         #if os(iOS)
             if sizeClass == .compact {
-                GroupsStack(groups: groups, social: social, board: board)
+                GroupsStack(groups: groups)
             } else {
                 GroupsSplit(groups: groups)
             }
@@ -28,57 +24,40 @@ struct GroupsScreen: View {
 }
 
 private enum GroupRoute: Hashable {
-    /// iPhone: Friends, pushed from Groups' toolbar or `AppRouter.showFriends()`.
-    case friends
     case group(String)
     case channel(group: String, channel: String)
 }
 
-/// iPhone: one column, pushed on More's stack (NAV-005), where `AppTab.groups` sits at the bottom.
-/// That path is a `NavigationPath`, so Friends' post screen (`PostRoute`, registered in
-/// `FriendsContent`) can push onto it too.
+/// iPhone: one column. The path is a `NavigationPath`, so a channel's own pages can push onto it.
 private struct GroupsStack: View {
     let groups: GroupsModel
-    let social: SocialModel?
-    let board: BoardModel?
-    @Environment(AppRouter.self) private var router
-    /// The route just above Groups on the stack (Friends or a group): a `NavigationPath` cannot be
-    /// read back.
+    @State private var path = NavigationPath()
+    /// The group just above the list: a `NavigationPath` cannot be read back.
     @State private var root: GroupRoute?
     @State private var sheet: GroupSheet?
     @State private var confirm: GroupConfirm?
 
     var body: some View {
-        GroupsHome(
-            groups: groups,
-            onOpen: { show([.group($0.id)]) },
-            onCreate: { sheet = .create }
-        )
-        #if os(iOS)
-        .toolbar {
-            if social != nil, board != nil {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Friends", systemImage: "person.2") { router.showsFriendsInGroups = true }
-                }
-            }
-        }
-        #endif
-        .assistantButton()
-        .navigationDestination(for: GroupRoute.self) { route in
-            switch route {
-            case .friends:
-                if let social, let board {
-                    FriendsContent(model: social, board: board)
-                }
-            case let .group(groupID):
-                ChannelListView(
-                    groups: groups, groupID: groupID,
-                    present: { sheet = $0 }, confirm: { confirm = $0 },
-                    onOpen: { router.morePath.append(GroupRoute.channel(group: groupID, channel: $0.id)) }
-                )
-            case let .channel(groupID, channelID):
-                ChannelDestination(groups: groups, groupID: groupID, channelID: channelID) {
-                    sheet = .members(groupID)
+        NavigationStack(path: $path) {
+            GroupsHome(
+                groups: groups,
+                onOpen: { show([.group($0.id)]) },
+                onCreate: { sheet = .create }
+            )
+            .accountButton()
+            .assistantButton()
+            .navigationDestination(for: GroupRoute.self) { route in
+                switch route {
+                case let .group(groupID):
+                    ChannelListView(
+                        groups: groups, groupID: groupID,
+                        present: { sheet = $0 }, confirm: { confirm = $0 },
+                        onOpen: { path.append(GroupRoute.channel(group: groupID, channel: $0.id)) }
+                    )
+                case let .channel(groupID, channelID):
+                    ChannelDestination(groups: groups, groupID: groupID, channelID: channelID) {
+                        sheet = .members(groupID)
+                    }
                 }
             }
         }
@@ -90,7 +69,7 @@ private struct GroupsStack: View {
                 show([.group(id), .channel(group: id, channel: detail.group.defaultChannelId)])
             },
             onChannelCreated: { groupID, channel in
-                router.morePath.append(GroupRoute.channel(group: groupID, channel: channel.id))
+                path.append(GroupRoute.channel(group: groupID, channel: channel.id))
             },
             onShowMembers: { sheet = .members($0) }
         ))
@@ -107,33 +86,20 @@ private struct GroupsStack: View {
             show([.group(request.group), .channel(group: request.group, channel: request.channel)])
             groups.openRequest = nil
         }
-        // Friends is shown while the router says so, and the router hears when it is popped.
-        .onChange(of: router.showsFriendsInGroups, initial: true) { _, shows in
-            if shows, root != .friends {
-                show([.friends])
-            } else if !shows, root == .friends {
-                show([])
+        // Back at the list.
+        .onChange(of: path.isEmpty) { _, isEmpty in
+            if isEmpty {
+                root = nil
             }
-        }
-        // Back at Groups' own page, with only Groups left on the stack.
-        .onChange(of: router.morePath.count) { _, count in
-            guard count <= 1 else { return }
-            if root == .friends {
-                router.showsFriendsInGroups = false
-            }
-            root = nil
         }
     }
 
-    /// Replaces everything above Groups, remembering what sits just above it.
+    /// Replaces everything above the list, remembering what sits just above it.
     private func show(_ routes: [GroupRoute]) {
-        var path = NavigationPath([AppTab.groups])
+        var path = NavigationPath()
         routes.forEach { path.append($0) }
-        router.morePath = path
+        self.path = path
         root = routes.first
-        if root != .friends, router.showsFriendsInGroups {
-            router.showsFriendsInGroups = false
-        }
     }
 }
 
@@ -144,6 +110,10 @@ private struct GroupsSplit: View {
     @State private var collapsed: Set<String> = []
     /// Members show beside the channel by default, Discord-style; closing it is remembered.
     @AppStorage("groups.showsMembers") private var showsMembers = true
+    /// An upright iPad has no room beside the channel: there the members lie over the chat, so they
+    /// wait to be asked for.
+    @State private var peeksMembers = false
+    @State private var hasRoomForMembers = false
     @State private var sheet: GroupSheet?
     @State private var confirm: GroupConfirm?
 
@@ -156,8 +126,12 @@ private struct GroupsSplit: View {
         NavigationSplitView {
             sidebar
         } detail: {
+            // Here and not over the list, where iPad's floating tab bar would cover them.
             detail
+                .accountButton()
+                .assistantButton()
         }
+        .onGeometryChange(for: Bool.self) { $0.size.width >= 1000 } action: { hasRoomForMembers = $0 }
         // One banner for the whole split, whichever column caused it (UX-085).
         .safeAreaInset(edge: .bottom) { ProblemBanner(message: groups.problem) { groups.problem = nil } }
         .modifier(GroupPresentation(
@@ -237,13 +211,10 @@ private struct GroupsSplit: View {
             GroupsListOverlay(groups: groups) { sheet = .create }
         }
         .navigationTitle("Groups")
-        .navigationSplitViewColumnWidth(min: 220, ideal: 260)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button("New group", systemImage: "plus") { sheet = .create }.disabled(groups.needsHandle)
-            }
-        }
-        .assistantButton()
+        .navigationSplitViewColumnWidth(min: 260, ideal: 280)
+        // The groups are this page's only way in: nothing folds them away.
+        .toolbar(removing: .sidebarToggle)
+        .tabBarRow { GroupsBar(groups: groups) { sheet = .create } }
         .refreshable {
             await groups.load()
             await groups.loadAllDetails()
@@ -254,10 +225,10 @@ private struct GroupsSplit: View {
     private var detail: some View {
         if let selection {
             ChannelDestination(groups: groups, groupID: selection.group, channelID: selection.channel) {
-                showsMembers.toggle()
+                members.wrappedValue.toggle()
             }
             .id(selection)
-            .inspector(isPresented: $showsMembers) {
+            .inspector(isPresented: members) {
                 MemberList(groups: groups, groupID: selection.group) { sheet = .invite(selection.group) }
                     .inspectorColumnWidth(min: 220, ideal: 260, max: 320)
             }
@@ -278,10 +249,14 @@ private struct GroupsSplit: View {
                 collapsed.remove(groupID)
                 selection = ChannelRef(group: groupID, channel: group.defaultChannelId)
             }
-            showsMembers = true
+            members.wrappedValue = true
         } else {
             sheet = request
         }
+    }
+
+    private var members: Binding<Bool> {
+        hasRoomForMembers ? $showsMembers : $peeksMembers
     }
 
     private func expanded(_ groupID: String) -> Binding<Bool> {

@@ -1,19 +1,14 @@
 import SwiftUI
 
 extension View {
-    /// iPhone and a compact iPad window: the account button (`person.crop.circle`, top
-    /// trailing) that presents Settings as a sheet (§18). Regular width has Settings in the
-    /// sidebar and the Mac has its Settings scene, so it shows nothing there.
+    /// The avatar in a tab's top bar (FLD-002): its menu opens your profile, Insights, Achievements,
+    /// Recaps and Settings, and signs out. Each tab has it beside the owl, and nothing else there.
     func accountButton() -> some View {
-        #if os(iOS)
-            modifier(AccountButtonModifier())
-        #else
-            self
-        #endif
+        modifier(AccountButtonModifier())
     }
 
-    /// The owl in the top bar (ASK-009): opens the Assistant card over this screen. Beside Search,
-    /// on every main screen; shown only while the server has the Assistant on.
+    /// The owl in the top bar (ASK-009): opens the Assistant card over this screen. Beside the
+    /// avatar on every tab; shown only while the server has the Assistant on.
     func assistantButton() -> some View {
         modifier(AssistantButtonModifier(titleID: nil, onTitlePage: false))
     }
@@ -29,22 +24,23 @@ extension View {
     }
 }
 
-#if os(iOS)
-    private struct AccountButtonModifier: ViewModifier {
-        @Environment(AppRouter.self) private var router
-        @Environment(\.horizontalSizeClass) private var sizeClass
+private struct AccountButtonModifier: ViewModifier {
+    @Environment(SocialModel.self) private var social: SocialModel?
 
-        func body(content: Content) -> some View {
-            content.toolbar {
-                if sizeClass == .compact {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Settings", systemImage: "person.crop.circle") { router.openSettings() }
-                    }
+    func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    AccountMenuItems()
+                } label: {
+                    ProfileMedallion(account: social?.account, size: 30)
                 }
+                .menuIndicator(.hidden)
+                .accessibilityLabel("Your account")
             }
         }
     }
-#endif
+}
 
 private struct AssistantButtonModifier: ViewModifier {
     let titleID: String?
@@ -119,7 +115,7 @@ private struct RefreshCommandModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content.onChange(of: router.refreshTick) {
-            guard router.tab == tab else { return }
+            guard router.accountSheet == .insights ? tab == .insights : router.tab == tab else { return }
             Task { await action() }
         }
     }

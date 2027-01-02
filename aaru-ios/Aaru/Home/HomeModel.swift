@@ -211,7 +211,7 @@ final class HomeModel {
             let (upNext, airing) = try await (upNextOutput, calendarOutput)
             guard case let .ok(upNextResponse) = upNext, case let .ok(airingResponse) = airing else {
                 if hasLoaded || !isEmpty {
-                    problem = String(localized: "Home could not be refreshed.")
+                    problem = String(localized: "Tonight could not be refreshed.")
                 } else {
                     loadFailed = true
                 }
@@ -232,7 +232,7 @@ final class HomeModel {
             return true
         } catch {
             if hasLoaded || !isEmpty {
-                problem = String(localized: "Offline. Showing Home from the last load.")
+                problem = String(localized: "Offline. Showing Tonight from the last load.")
             } else {
                 // Nothing to show: the error state says it, not a banner under a spinner.
                 loadFailed = true

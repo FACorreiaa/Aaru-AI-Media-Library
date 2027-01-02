@@ -569,7 +569,7 @@ What the Mac app does today (Apple audit, 2026-10-21, `docs/audit/apple.md`):
   over a 760 × 520 minimum. Settings is the Settings scene, sized to its content.
 - **Menu bar.** File → New List (⌘N). Edit → Search Titles (⌘F, the catalog search sheet over
   any destination). View → Refresh (⌘R, the selected destination reloads), the standard sidebar
-  and toolbar commands. Go → the sidebar rows in order, ⌘1…⌘9 for the first nine. ⌘, opens Settings. A hardware
+  and toolbar commands. Go → every page in order, ⌘1…⌘9 for the first nine. ⌘, opens Settings. A hardware
   keyboard on iPad gets the same shortcuts, with Settings in Go.
 - **Settings scene.** Seven panes (§18), each the same page view iPhone and iPad push, each with
   its own stack for an import job or History.
@@ -790,8 +790,7 @@ distance is in miles where roads are measured in them; the radius is always in k
 The Recap's numbers, browsable instead of played. `StatsPanel`: a 7 days / 30 days / month /
 year / all time switch, totals, bars per bucket, by kind (films, shows, anime, books), the top titles, a
 ratings histogram, and the longest run. "Play as story" hands a month or year to the Recap.
-Since 2026-10-21 (§18) a destination in the sidebar's bottom group on the web, iPad and Mac;
-on iPhone it opens from Library's More menu and the profile, not a tab.
+Since 2027-01-01 (§18) it opens from the account menu on every client.
 
 The rolling windows (GAM-006d) add a line "Oct 15 – Oct 21 · Private to you", and each tile
 shows its change against the window just before as an arrow and an absolute number (`↗ +3`,
@@ -880,8 +879,7 @@ colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-
   Sports once the search sheet closes. Turn on takes the Settings path: the system's permission
   first, and on the web this browser's sign-up. iPhone and web; the Mac takes no push. The first
   run's alerts screen says a followed team's goals can alert too.
-- **Where.** In More (§18) on every client: the More tab on iPhone, the More section of the
-  sidebar on iPad, Mac and the web. Hidden everywhere while the server has no sports provider.
+- **Where.** In Explore's kind selector (§18); on Android, under More until FLD-004. Hidden everywhere while the server has no sports provider.
 
 **Sports on Android (AND-054, 2027-01-01)** is a page over More, and so is everything it leads to: a match, a team and
 the search open over each other, and Back goes one step. A match's page has its league's table folded, and the country
@@ -1108,7 +1106,7 @@ ship before the Phase 2 gate.
   Favorites; follows never show on the profile). On the web it is Settings → Account's profile
   section; on iPhone and Mac a screen pushed from the profile and from Settings → Account.
 - **Avatars** (SOC-001b) — your photo, on the medallion disc, wherever your monogram showed: the
-  web's sidebar account row and top bar, Home's profile button, the profile, a friend's view of
+  web's account row and top bar, the account button on every tab, the profile, a friend's view of
   you, group members and messages, Board posts and comments, Friends, requests and the
   leaderboard. The monogram stays the fallback while it loads, without a photo, and on the public
   invite page, which never shows one.
@@ -1135,10 +1133,9 @@ The feeling to protect: **social is a room you invite people into, not a feed yo
 
 ### Friends and profiles (SOC-001/003, pulled forward 2026-10-21)
 
-Friends is its own page on the web and its own sidebar destination on iPad and Mac, between
-Lists and Groups. On iPhone the five tabs are full (§18), so Groups opens it from a Friends
-button in its toolbar, and Settings → Friends & privacy links to it (Apple audit, 2026-10-22,
-APL-043). It opens on Board; Lately is its second view (BOARD-002, below). Lately is one quiet row
+Friends and Board sit beside Groups in Explore (§18), and Settings → Friends & privacy links to
+Friends. They are two views of one page: Board, and Lately, which the switch calls Friends
+(BOARD-002, below). Lately is one quiet row
 per friend, title and day ("Ana watched 3 episodes, up to S1 · E3 Severance", "Today"), with the
 poster, and Earlier for more. No unread badge and no push: you visit it. Below come Invite,
 requests, friends and blocks.
@@ -1251,9 +1248,7 @@ friends, activity, leaderboard, Invite, requests, friends). No nav rename, Group
   title and "Write about this" (to Friends with the title in the composer). Hidden when there
   are no posts and no friends.
 
-**On Apple (BOARD-003, 2026-10-24).** Board sits inside Friends, as on the web: on iPhone it is
-reached from Groups' Friends button, on iPad and Mac from the Friends sidebar item. `Board | Lately`
-is a segmented control in the navigation bar. A post's comment count pushes the post screen in the
+**On Apple (BOARD-003, 2026-10-24).** Board sits beside Groups and Friends in Explore, as on the web (§18). A post's comment count pushes the post screen in the
 Friends stack. Upvote gives a light haptic. On iPad and Mac the column is capped at about 640pt
 and centred. ⌘R reloads the Board and ⌘↩ posts from the composer on Mac. The Apple composer rates
 with the title page's `RatingSlider`, on its own row above the spoiler choice.
@@ -1415,44 +1410,54 @@ On the web, one component library, then performance:
   cached across navigations): Home 99.1 → 156.7, Title 93.0 → 161.4, Calendar 92.2 → 140.1.
   The per-route table and the follow-ups are in `docs/audit/web.md`.
 
-## 18. Navigation and Settings (owner, 2026-10-21)
+## 18. Navigation and Settings (owner, 2026-10-21; four tabs 2027-01-01)
 
 Same names, same order, on every platform. Findings that led here and the work list for each
 client: `docs/audit/ux.md`.
 
-**Destinations.** Home · Discover · Library · Calendar · Lists · Friends, then **More**: Groups ·
-Books · Manga · Music · Sports (Sports only while the server has it), then, set apart at the
-bottom, Insights and Settings (owner, 2026-10-25).
+**Four tabs** (owner, 2027-01-01; FLD-002 to FLD-004): **Tonight · Library · Calendar · Explore**.
+Every other page belongs to one of them or to the account menu, and nothing is more than one menu
+away. This replaced six destinations and More (2026-10-21, 2026-10-25). Android still has the older
+five tabs until FLD-004.
 
-- **Web.** One shell for every `/app` page. At 1024px and up a persistent left sidebar
-  (collapsible to icons): the wordmark, Search (⌘K; opens in place on every page), the six
-  destinations (Friends is its own page since SOC-003, owner 2026-10-21; it opens on Board, and
-  Lately is its second view), a collapsible More group (open while you are on one of its pages,
-  else as you last left it; flat when the sidebar is icons), a gap, Insights, Settings, and last
-  the account row (avatar, name and @handle, opens Settings → Account). Groups carries the mention count,
-  and a closed More shows a dot when there are mentions. Below 1024px a top bar (wordmark,
-  Search, your avatar to Settings → Account, menu) opens the same sidebar as a sheet. No page draws its own header or nav. Detail
-  pages (a title, a list, an import, a channel) sit inside the shell with a back link that
-  names where you came from. Sign out lives on Account only.
-- **iPad.** The `sidebarAdaptable` sidebar: the six, a More section, then a bottom section with
-  Insights and Settings. The floating tab bar holds Home, Discover, Library and Calendar.
-- **Mac.** The same sidebar without Settings: Settings is the Settings scene (⌘, and the app
-  menu) and nothing else. A Go menu switches the rows in order, ⌘1…⌘9 for the first nine.
-- **iPhone.** The tab bar: Home · Discover · Library · Calendar · More. More lists Groups, Books,
-  Manga, Music and Sports; the Groups mention count shows on its row there and on the tab (owner,
-  2026-10-25, reversing the five-tab call below). More is Aaru's own list with one navigation
-  stack (`MoreScreen`, NAV-005), not iOS's generated More: that one wraps each page in its own
-  navigation controller, so any page with a stack showed two bars and two back buttons. Lists opens from Library (a "Lists" row on
-  top and in the toolbar); Friends from a Friends button in Groups'
-  toolbar and from Settings → Friends & privacy; Insights from the profile and Library's
-  More menu; Settings from an account button (`person.crop.circle`, top trailing on Home and
-  Library), presented as a sheet with Done.
+| Tab | Holds |
+| --- | --- |
+| Tonight | The Field (§1): Now playing, what is waiting for you, the capture box, the rows |
+| Library | A **View** menu: Titles, Lists, Worlds, History. Titles has the kind selector |
+| Calendar | Week, Month, Missed |
+| Explore | Today, On air, Seasons, Groups. Today has the kind selector; Groups holds Groups, Friends and Board |
+
+- **Kind selector.** One menu, the same words in the same order wherever it stands: All media, TV,
+  Films, Anime, Sports, Books, Manga, Music. Books, manga, music and sports are as first-class as TV and
+  films: in Explore, picking one opens its page. Sports is listed only while the server has it, and not
+  in Library until the match diary gives it something to show there (FLD-012, FLD-014).
+- **Owl and you.** The owl (the assistant) and your photo stand side by side on all four tabs, and no
+  tab puts anything else there. The photo opens the **account menu**: Profile, Insights, Achievements,
+  Recap, Settings, Sign out. A tab's own controls go in a row under the bar.
+- **Search** covers the catalog from anywhere: the system's search tab on iPhone and iPad, a toolbar
+  button and ⌘F on the Mac, a rail entry and ⌘K on the web.
+- **Mentions** in Groups count on Explore, and again on its Groups part.
+- **iPhone.** The system tab bar with the four, and Search as its own round button. Settings, Insights
+  and the other account pages are sheets with Done.
+- **iPad and Mac.** The `sidebarAdaptable` tab view: a floating bar on iPad, or the sidebar, which adds
+  "Your groups" and an account row at its foot. On the Mac, Settings is the Settings scene (⌘,) and
+  nothing else, and a Go menu opens every page, ⌘1…⌘9 for the first nine.
+- **Web.** One shell for every `/app` page; no page draws its own header or nav.
+  - From 1024px, a 220px rail the user can fold to icons: the wordmark, Search, Ask Aaru, the four tabs,
+    "Your groups" (folds, and remembers it), and the account row at the foot.
+  - From 640px to that, the same rail as 72px of icons.
+  - Under 640px, a top bar (wordmark, Search, owl, photo) and the four tabs on a bar at the foot.
+  - Detail pages (a title, a list, an import, a channel) have a back link that names where you came from.
+
+Addresses did not change with the names: Explore is still `/app/discover`, Tonight `/app`, and every
+`aaru://` link and push opens what it did. The screen names the apps send the assistant did not change
+either. `/app/history` is new; Settings → Your data keeps the same list.
 
 **Names.** Calendar is the destination; Week, Month and Missed are its modes. The web URL is
-`/app/calendar` (`/app/week` redirects). Home's nav label stays Home and its page heading "The
-Field" (§1). Recap is not a destination: Insights plays it ("Play as story"), Home offers it in
+`/app/calendar` (`/app/week` redirects). Tonight is the tab and "The Field" its page's heading (§1)
+until FLD-011 redraws it. Recap opens from the account menu, Insights plays it ("Play as story"), Tonight offers it in
 its window, Your data keeps the shortcuts. The listen log is **Listens** ("All listens ›" from
-Insights and Library's More menu), never "Music", which is the albums kind. An agent's plan is
+Insights, and Listens beside Albums on Explore's Music page), never "Music", which is the albums kind. An agent's plan is
 "Waiting for you" on Home and "Request" when a push opens one. In groups, a `shelf` channel
 reads **List** and a Room reads **Watch party**, or **Reading session** when its title is a book
 or manga (ROOM-005): UI labels only, the stored kinds and code names stay `shelf` and `watch` /
@@ -1504,7 +1509,7 @@ Where each existing piece goes:
 
 **What changed from the plan, and why.**
 - iPhone kept five tabs on 2026-10-21 so the Groups badge stayed visible; on 2026-10-25 the
-  owner chose a More tab instead (above). Lists still opens from Library.
+  owner chose a More tab instead, and on 2027-01-01 four tabs without one (above).
 - Appearance had no page: it joins Account as "On this device", and the Mac "General" pane goes.
 - "Concerts near" moves from Account to Friends & privacy → Location: it is the only place Aaru
   stores where you are.
@@ -1521,11 +1526,8 @@ Where each existing piece goes:
 
 **Apple, as built (audit, 2026-10-21, `docs/audit/apple.md`).**
 
-- **Shell.** iPhone: Home, Discover, Library, Calendar and More (Groups, Books, Manga,
-  Music, Sports; since 2026-10-25), with Lists inside Library and Friends inside Groups, an account button (`person.crop.circle`, top trailing on
-  Home and Library) that presents Settings as a sheet with Done. iPad and Mac:
-  `.sidebarAdaptable` with every destination, Insights (and Settings on iPad) in a bottom
-  section. One catalog search sheet at the root, opened by each screen's Search button and ⌘F.
+- **Shell.** Replaced on 2027-01-01 by the four tabs above. `AppRouter.select(_:)` is the one way to go
+  anywhere: `AppTab` names every page, `host` says which tab shows it, and each tab remembers its page. One catalog search sheet at the root, opened by each screen's Search button and ⌘F.
 - **States.** A first load that fails shows `LoadFailedView` (the reason and Try again), never an
   empty state; an empty state shows only after a load succeeded. Panels above a group chat use
   the compact `PanelLoadFailed`. Later failures keep what is on screen and show the
@@ -1701,7 +1703,7 @@ Search, Discover's filter and Related hand the card a question as on the iPhone 
 opens, without the keyboard. Before a yes to AI sharing it waits for one, and beside a file left in the card it waits
 in the field, for the user to send.
 
-On the web the owl sits in the top bar and the sidebar has an "Ask Aaru" row; ⌘J (Ctrl+J)
+The owl sits beside your photo on all four tabs (§18); on the web's rail it is the "Ask Aaru" row. ⌘J (Ctrl+J)
 toggles the card, since ⌘K is Search. The card is a bottom drawer, as wide as the reading column.
 Long press on the owl opens it listening; tap the mic again to send early, and silence sends on
 its own. Enter sends, Shift+Enter starts a new line. A reply that made a capture or an

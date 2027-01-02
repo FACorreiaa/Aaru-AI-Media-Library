@@ -1,8 +1,7 @@
 import AaruAPI
 import SwiftUI
 
-/// A kind page in its own stack: a sidebar destination on iPad and Mac. On iPhone `MoreScreen`'s
-/// stack holds `KindContent` instead (NAV-005).
+/// A kind's page in its own stack: Explore's root while that kind is picked (FLD-002).
 struct KindScreen: View {
     let kind: MediaKind
     let api: Client?
@@ -90,25 +89,16 @@ struct KindContent: View {
         }
         .navigationTitle(tab.title)
         #if os(iOS)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if kind == .music {
-                    musicPicker
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 8)
-                        .background(.bar)
-                }
-            }
+            .navigationBarTitleDisplayMode(.inline)
         #endif
-            .toolbar {
-                #if os(macOS)
+            .tabBarRow {
+                ExploreBar {
                     if kind == .music {
-                        ToolbarItem(placement: .principal) { musicPicker.fixedSize() }
+                        musicPicker
                     }
-                #endif
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Search", systemImage: "magnifyingglass") { router.showsSearch = true }
                 }
             }
+            .accountButton()
             .assistantButton()
             .modifier(BooksImportPresenter(
                 imports: kind == .book ? imports : nil, library: library, onOpen: onOpenImport

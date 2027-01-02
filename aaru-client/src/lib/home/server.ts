@@ -29,7 +29,7 @@ export const getDiscover = createServerFn({ method: 'GET' }).handler(
       await api(sessionToken()).GET('/v1/discover')
     if (response.status === 401) sessionRejected()
     if (!data)
-      throw new Error(errorMessage(error, 'Discover could not be loaded.'))
+      throw new Error(errorMessage(error, 'Explore could not be loaded.'))
     return data.rows
   },
 )

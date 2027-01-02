@@ -118,6 +118,7 @@ struct GroupPresentation: ViewModifier {
         case let .members(groupID):
             NavigationStack {
                 MemberList(groups: groups, groupID: groupID) { self.sheet = .invite(groupID) }
+                    .navigationTitle("Members")
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button("Done") { self.sheet = nil }

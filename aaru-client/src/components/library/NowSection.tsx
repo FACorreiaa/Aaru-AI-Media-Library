@@ -69,7 +69,7 @@ export function NowSection(props: {
                 </Show>
               </div>
               <Show when={section.items.length > 0}>
-                <ul class="-mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 xl:grid-cols-3">
+                <ul class="-mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 xl:grid-cols-3">
                   <For each={section.items.slice(0, NOW_CAP)}>
                     {(item) => (
                       <NowCard

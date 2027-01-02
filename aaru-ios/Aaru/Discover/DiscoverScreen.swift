@@ -12,22 +12,6 @@ struct DiscoverScreen: View {
     /// The row kinds Today shows (DISC-004).
     static let todayKinds: Set<DiscoverRowKind> = [.film, .show, .anime]
 
-    enum Section: String, CaseIterable, Identifiable {
-        case today, onAir, seasons
-
-        var id: String {
-            rawValue
-        }
-
-        var label: String {
-            switch self {
-            case .today: String(localized: "Today")
-            case .onAir: String(localized: "On air")
-            case .seasons: String(localized: "Seasons")
-            }
-        }
-    }
-
     let api: Client?
     let library: LibraryModel
     let lists: ListsModel
@@ -35,7 +19,6 @@ struct DiscoverScreen: View {
     @State private var model: DiscoverModel
     @State private var onAir: OnAirModel
     @State private var seasons: SeasonModel
-    @State private var section: Section = .today
     @State private var listTarget: CatalogHit?
     @State private var query = ""
     @State private var shown = Paging.pageSize
@@ -62,13 +45,22 @@ struct DiscoverScreen: View {
         _seasons = State(initialValue: SeasonModel(api: api, library: library))
     }
 
+    private var section: ExploreSection {
+        router.exploreSection
+    }
+
+    /// Today's rows: every kind it has, or the one picked.
+    private var kinds: Set<DiscoverRowKind> {
+        router.exploreKind.map { [$0.discoverKind] } ?? Self.todayKinds
+    }
+
     var body: some View {
         NavigationStack {
             Group {
                 switch section {
-                case .today:
+                case .today, .groups:
                     content
-                        .searchable(text: $query, prompt: "Filter Discover")
+                        .filterField($query, prompt: "Filter Explore")
                         .onChange(of: query) { shown = Paging.pageSize }
                 case .onAir:
                     OnAirView(model: onAir, compact: compact) { listTarget = $0 }
@@ -77,26 +69,13 @@ struct DiscoverScreen: View {
                     SeasonBrowser(model: seasons, compact: compact) { listTarget = $0 }
                 }
             }
-            .navigationTitle("Discover")
+            .navigationTitle("Explore")
             #if os(iOS)
-                // Inline, as Calendar: a large title and the filter drawer land under the picker,
-                // and a `.bar` background runs up behind the navigation bar and covers them.
+                // Inline, as Calendar: a large title and the filter drawer land under the row.
                 .navigationBarTitleDisplayMode(.inline)
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    sectionPicker
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(Color(.paper), ignoresSafeAreaEdges: [])
-                }
             #endif
-                .toolbar {
-                    #if os(macOS)
-                        ToolbarItem(placement: .principal) { sectionPicker.fixedSize() }
-                    #endif
-                    ToolbarItem(placement: .primaryAction) {
-                        Button("Search", systemImage: "magnifyingglass") { router.showsSearch = true }
-                    }
-                }
+                .tabBarRow { ExploreBar() }
+                .accountButton()
                 .assistantButton()
                 .task { await model.loadIfNeeded() }
                 // View → Refresh (⌘R) reloads the section on screen.
@@ -116,7 +95,7 @@ struct DiscoverScreen: View {
                 }
                 .safeAreaInset(edge: .bottom) {
                     switch section {
-                    case .today: ProblemBanner(message: model.problem) { model.problem = nil }
+                    case .today, .groups: ProblemBanner(message: model.problem) { model.problem = nil }
                     case .onAir: ProblemBanner(message: onAir.problem) { onAir.problem = nil }
                     case .seasons: ProblemBanner(message: seasons.problem) { seasons.problem = nil }
                     }
@@ -127,7 +106,7 @@ struct DiscoverScreen: View {
 
     private func reload() async {
         switch section {
-        case .today: await model.load()
+        case .today, .groups: await model.load()
         case .onAir: await onAir.load()
         case .seasons: await seasons.reload()
         }
@@ -137,34 +116,24 @@ struct DiscoverScreen: View {
     private func trailing(for row: String) -> (label: String, action: () -> Void)? {
         switch row {
         case "anime_season": (String(localized: "All seasons"), { showSeasons(.anime) })
-        case "tv_on_air": (String(localized: "By channel"), { section = .onAir })
+        case "tv_on_air": (String(localized: "By channel"), { router.showExplore(.onAir) })
         default: nil
         }
     }
 
     private func showSeasons(_ kind: SeasonKind) {
         seasons.kind = kind
-        section = .seasons
-    }
-
-    private var sectionPicker: some View {
-        Picker("Discover", selection: $section) {
-            ForEach(Section.allCases) { section in
-                Text(section.label).tag(section)
-            }
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
+        router.showExplore(.seasons)
     }
 
     @ViewBuilder private var content: some View {
-        let rows = model.visibleRows(of: Self.todayKinds)
+        let rows = model.visibleRows(of: kinds)
         if rows.isEmpty, model.isLoading || !model.hasLoaded, model.problem == nil {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if rows.isEmpty, model.problem != nil {
             // A failed first load is an error, not an empty catalog (UX-063).
             LoadFailedView(
-                title: String(localized: "Couldn't load Discover"),
+                title: String(localized: "Couldn't load Explore"),
                 message: String(localized: "The catalog rows didn't load. Search still works.")
             ) { await model.load() }
         } else if rows.isEmpty {
@@ -173,11 +142,11 @@ struct DiscoverScreen: View {
             } description: {
                 Text("The catalog rows are empty for now. Search still works.")
             } actions: {
-                Button("Search") { router.showsSearch = true }
+                Button("Search") { router.openSearch() }
                     .buttonStyle(.borderedProminent)
             }
         } else if !query.isEmpty {
-            found(model.matches(query, in: Self.todayKinds))
+            found(model.matches(query, in: kinds))
         } else {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: AaruSpace.section) {
@@ -215,11 +184,11 @@ extension DiscoverScreen {
     @ViewBuilder func found(_ matches: [DiscoverMatch]) -> some View {
         if matches.isEmpty {
             ContentUnavailableView {
-                Label("Nothing on Discover matches “\(query)”", systemImage: "magnifyingglass")
+                Label("Nothing in Explore matches “\(query)”", systemImage: "magnifyingglass")
             } description: {
                 Text("Search finds every title.")
             } actions: {
-                Button("Search") { router.showsSearch = true }
+                Button("Search") { router.openSearch() }
                     .buttonStyle(.bordered)
                 // ASK-012: the filter's words go to the owl as they are.
                 let asked = query.trimmingCharacters(in: .whitespacesAndNewlines)

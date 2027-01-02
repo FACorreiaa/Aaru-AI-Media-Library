@@ -6,17 +6,23 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## The Tonight refocus
 
-*Updated 2027-01-01 on `feat/tokens-v2`, with `main` = `aca492a9` merged in. The shells are on `feat/four-tab-shell`, draft #440, whose copy of this section is newer.*
+*Updated 2027-01-02 on `feat/four-tab-shell`, from `main`.*
 
 **Goal:** four tabs (Tonight, Library, Calendar, Explore), a Spoiler-Shield, one evening slate, a match diary, and Groups in the same style. Nothing live is removed. The design is `docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`; the items are `FLD-001` to `FLD-022` in `BACKLOG.md`.
 
-**Where it stopped:** the tokens, in review.
+**Where it is:** the documents (#437) and the colours (#438) are merged. The Apple and web shells are on this branch, draft #440. The Android shell is stacked on it, draft #442. The Spoiler-Shield server is merged too (#444).
 
 **Next:**
 
-- [ ] FLD-001, the tokens, on `feat/tokens-v2`, draft #438, with `main` merged in after the Android stack (#431, #434, #435, #436). Web, Apple and Android are done. Android's stored pictures are the ones GitHub drew, all looked at: a run that fails on them keeps what it drew in its `screenshot-differences` artifact. Take them from there, because a busy Mac kills the build and draws four sheets wrong.
-- [ ] FLD-002 and FLD-003, the Apple and web shells.
-- [ ] FLD-004, the Android shell, only after #431, #434, #435 and #436 are merged: they edit the same files.
+- [ ] FLD-002 and FLD-003, the Apple and web shells: built, draft #440. What was checked, and what was not, is in the pull request.
+- [ ] FLD-004, the Android shell: built, draft #442. Left: the emulator walk and the Maestro flows, once the owner allows testing on the Mac again.
+- [ ] FLD-006, the Shield's screens, after FLD-005 is live. Ask for its mockup sheet first.
+
+**Good to know:**
+
+- Android's stored pictures come from the `screenshot-differences` artifact of a failed run, each one looked at. A busy Mac kills the build and draws four sheets wrong.
+- Tonight still shows the old Home under its new name until FLD-011, and Explore's For You and Coming wait for FLD-013.
+- On the web, a route's `loader` ships in the entry chunk, which every page loads. Import it from a file with no UI in it (`lib/history/load.ts` is why).
 
 **Blocked on the owner:** the end of the brief (it stops in the paywall part), and six of its eight mockup sheets: Design System, iOS onboarding, two for Android, two for the web. Each is asked for when its phase starts.
 
@@ -30,8 +36,8 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Next:**
 
-- [ ] Android's checks. Every other one is green, the server's tests and the one that asks every `GET` included, after a review that found two routes still telling episode names (On air, the assistant's `list_airs`).
-- [ ] Then the owner's yes to merge, and another to promote. The clients' screens are FLD-006.
+- [ ] Merged (#444), not live. The promote pull request in the infra repo waits for the owner's yes; it runs migration `00029`, which only adds.
+- [ ] Then the clients' screens, FLD-006. Until an app sends `X-Aaru-Features`, it is answered as before.
 
 ## Android
 

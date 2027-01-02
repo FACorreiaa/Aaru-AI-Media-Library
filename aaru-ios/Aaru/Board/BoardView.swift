@@ -124,9 +124,9 @@ struct BoardView: View {
         case .noFriends:
             OwlUnavailableView(
                 title: "Posts from your friends show here",
-                message: "Invite someone from Lately."
+                message: "Invite someone from Friends."
             ) {
-                Button("Open Lately", action: onShowLately)
+                Button("Open Friends", action: onShowLately)
                     .buttonStyle(.bordered)
             }
         case .quiet:

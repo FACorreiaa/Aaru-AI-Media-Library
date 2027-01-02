@@ -146,6 +146,7 @@ struct NewChannelSheet: View {
 /// A channel's mark on a list: `#` for text, the poster for a title, a symbol for the others.
 struct ChannelKindMark: View {
     let channel: GroupChannel
+    @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
         if channel.kind == .title, let title = channel.title {
@@ -153,7 +154,7 @@ struct ChannelKindMark: View {
                 .frame(width: 14)
         } else {
             Image(systemName: channel.kind.symbol)
-                .foregroundStyle(Color(.muted))
+                .foregroundStyle(prominence == .increased ? Color(.onAccent) : Color(.muted))
                 .accessibilityHidden(true)
         }
     }

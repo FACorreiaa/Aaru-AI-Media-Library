@@ -1,90 +1,154 @@
-// The shell's destinations (DESIGN.md §18, NAV-001): the pure part, with no icons, so which row
-// is active and when More opens can be tested without a DOM.
+// The shell's destinations (DESIGN.md §18, FLD-003): the pure part, with no icons, so which tab is
+// lit and what each bar offers can be tested without a DOM. Four tabs, the same four on a rail and
+// on a phone's bar; every other page belongs to one of them or to the account menu.
 
-export type NavPath =
-  | '/app'
-  | '/app/discover'
-  | '/app/library'
-  | '/app/calendar'
-  | '/app/lists'
-  | '/app/friends'
-  | '/app/groups'
-  | '/app/books'
-  | '/app/manga'
-  | '/app/music'
-  | '/app/sports'
-  | '/app/insights'
-  | '/app/settings'
+import type { MediaKind } from '../library/model'
+
+export type TabPath =
+  '/app' | '/app/library' | '/app/calendar' | '/app/discover'
 
 export type NavTarget = {
-  to: NavPath
+  to: TabPath
   label: string
-  /** Other paths that belong to this destination. */
-  also?: string[]
+  /** Other paths that belong to this tab. */
+  also: string[]
 }
 
-/** The six top rows, always shown. */
-export const TOP: NavTarget[] = [
-  { to: '/app', label: 'Home', also: ['/app/plans'] },
-  { to: '/app/discover', label: 'Discover' },
-  { to: '/app/library', label: 'Library', also: ['/app/title'] },
-  { to: '/app/calendar', label: 'Calendar' },
-  { to: '/app/lists', label: 'Lists' },
-  // SOC-003 (owner, 2026-10-21): Friends is its own page, between Lists and Groups.
-  { to: '/app/friends', label: 'Friends' },
+// The addresses did not change with the names (2027-01-01): links, pushes and bookmarks still work.
+export const TABS: NavTarget[] = [
+  { to: '/app', label: 'Tonight', also: ['/app/plans'] },
+  {
+    to: '/app/library',
+    label: 'Library',
+    also: [
+      '/app/title',
+      '/app/graph',
+      '/app/lists',
+      '/app/worlds',
+      '/app/world',
+      '/app/history',
+    ],
+  },
+  { to: '/app/calendar', label: 'Calendar', also: ['/app/week'] },
+  {
+    to: '/app/discover',
+    label: 'Explore',
+    also: [
+      '/app/catalog',
+      '/app/groups',
+      '/app/friends',
+      '/app/books',
+      '/app/manga',
+      '/app/music',
+      '/app/sports',
+    ],
+  },
 ]
 
-// SPT-003 (owner, 2026-10-24): Sports is its own destination, listed only while the server has
-// a sports provider (`/v1/me/sport-settings` says `available`).
-const SPORTS: NavTarget = { to: '/app/sports', label: 'Sports' }
-
-/** NAV-001 (owner, 2026-10-25): the collapsible More group, in this order. */
-export const MORE: NavTarget[] = [
-  { to: '/app/groups', label: 'Groups' },
-  { to: '/app/books', label: 'Books' },
-  { to: '/app/manga', label: 'Manga' },
-  { to: '/app/music', label: 'Music' },
-  SPORTS,
-]
-
-/** Set apart at the bottom. Music is its own row in More, so Insights no longer claims it. */
-export const BOTTOM: NavTarget[] = [
-  { to: '/app/insights', label: 'Insights', also: ['/app/recap'] },
-  { to: '/app/settings', label: 'Settings', also: ['/app/imports'] },
-]
-
-/** More's rows: Sports only while the server has it on. */
-export function moreRows(sportsOn: boolean): NavTarget[] {
-  return sportsOn ? MORE : MORE.filter((d) => d !== SPORTS)
-}
-
-export function isAt(path: string, d: Pick<NavTarget, 'to' | 'also'>): boolean {
+export function isAt(
+  path: string,
+  tab: Pick<NavTarget, 'to' | 'also'>,
+): boolean {
   const under = (base: string) => path === base || path.startsWith(`${base}/`)
-  if (d.to === '/app')
-    return path === '/app' || path === '/app/' || (d.also ?? []).some(under)
-  return under(d.to) || (d.also ?? []).some(under)
+  // Every page is under /app, so Tonight is that address alone.
+  const own =
+    tab.to === '/app' ? path === '/app' || path === '/app/' : under(tab.to)
+  return own || tab.also.some(under)
 }
 
-/** Whether the page is one of More's rows: the group is then open whatever was remembered. */
-export function inMore(path: string): boolean {
-  return MORE.some((d) => isAt(path, d))
+/** The account menu, in order. Sign out follows it. */
+export const ACCOUNT = [
+  { to: '/app/profile', label: 'Profile' },
+  { to: '/app/insights', label: 'Insights' },
+  { to: '/app/achievements', label: 'Achievements' },
+  { to: '/app/recap', label: 'Recap' },
+  { to: '/app/settings', label: 'Settings' },
+] as const
+
+/** Library's views, each a page of its own. */
+export const LIBRARY_VIEWS = [
+  { to: '/app/library', label: 'Titles' },
+  { to: '/app/lists', label: 'Lists' },
+  { to: '/app/worlds', label: 'Worlds' },
+  { to: '/app/history', label: 'History' },
+] as const
+
+/** Explore's parts. */
+export const EXPLORE_SECTIONS = [
+  'today',
+  'on-air',
+  'seasons',
+  'groups',
+] as const
+export type ExploreSection = (typeof EXPLORE_SECTIONS)[number]
+
+/** What Library and Explore can be narrowed to, in one order everywhere. Sports is not a
+ * `MediaKind`: a match is never a title. */
+export const MEDIA = [
+  { value: 'all', label: 'All media' },
+  { value: 'show', label: 'TV' },
+  { value: 'film', label: 'Films' },
+  { value: 'anime', label: 'Anime' },
+  { value: 'sports', label: 'Sports' },
+  { value: 'book', label: 'Books' },
+  { value: 'manga', label: 'Manga' },
+  { value: 'album', label: 'Music' },
+] as const
+export type Media = (typeof MEDIA)[number]['value']
+
+/** The choices that are a title's kind: not "All media", not Sports. */
+export const isMediaKind = (media: Media): media is MediaKind =>
+  media !== 'all' && media !== 'sports'
+
+/** The kinds with a page of their own in Explore; the others narrow its Today. */
+export const KIND_PAGES: Partial<
+  Record<Media, '/app/sports' | '/app/books' | '/app/manga' | '/app/music'>
+> = {
+  sports: '/app/sports',
+  book: '/app/books',
+  manga: '/app/manga',
+  album: '/app/music',
 }
 
-const MORE_KEY = 'nav.more.open'
+export type Bar =
+  { tab: 'library' } | { tab: 'explore'; section: ExploreSection; media: Media }
 
-/** The group's last open state. Closed when storage refuses (a private window) or is empty. */
-export function readMoreOpen(): boolean {
+const GROUPS_KEY = 'shell.groups.open'
+
+/** Whether "Your groups" was left open in the rail, in this browser only. Open until folded. */
+export function readGroupsOpen(): boolean {
   try {
-    return localStorage.getItem(MORE_KEY) === 'true'
+    return localStorage.getItem(GROUPS_KEY) !== 'false'
   } catch {
-    return false
+    return true
   }
 }
 
-export function writeMoreOpen(open: boolean): void {
+export function writeGroupsOpen(open: boolean) {
   try {
-    localStorage.setItem(MORE_KEY, String(open))
+    localStorage.setItem(GROUPS_KEY, String(open))
   } catch {
-    // Storage refused: the group just does not remember.
+    // Private windows may refuse storage; the choice just does not stick.
+  }
+}
+
+type BarSearch = { view?: unknown; media?: unknown }
+
+/** The row under the top of a tab's own pages. Nothing on a page opened from one of them, which has
+ * its own way back. */
+export function barFor(path: string, search: BarSearch): Bar | null {
+  const at = path.replace(/\/+$/, '')
+  if (LIBRARY_VIEWS.some((v) => v.to === at)) return { tab: 'library' }
+  if (at === '/app/groups' || at === '/app/friends')
+    return { tab: 'explore', section: 'groups', media: 'all' }
+  const page = MEDIA.find((m) => KIND_PAGES[m.value] === at)
+  if (page) return { tab: 'explore', section: 'today', media: page.value }
+  if (at !== '/app/discover') return null
+  const section = EXPLORE_SECTIONS.find((s) => s === search.view) ?? 'today'
+  const media = MEDIA.find((m) => m.value === search.media)?.value ?? 'all'
+  return {
+    tab: 'explore',
+    section,
+    media: section === 'today' ? media : 'all',
   }
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Settings → Your data → History (UX-060): every journaled action, newest first, who made it
+/// History (UX-060), one of Library's views and under Settings → Your data: every journaled action, newest first, who
+/// made it
 /// (you, an import, a connection), and Undo. An undo is journaled too and shows here.
 struct HistoryView: View {
     let model: HistoryModel
@@ -18,7 +19,7 @@ struct HistoryView: View {
                 ProblemBanner(message: model.problem) { model.problem = nil }
             }
             .refreshable { await model.load() }
-            .refreshesOnCommand(.settings) { await model.load() }
+            .refreshesOnCommand(.history) { await model.load() }
             .task { await model.load() }
             .confirmationDialog(
                 "Undo “\(confirming?.summary ?? "")”?",

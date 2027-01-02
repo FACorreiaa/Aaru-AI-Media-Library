@@ -26,6 +26,18 @@
   }
 }
 
+/* `rail:` is the signed-in sidebar drawn as icons: folded by the user, or narrower than 1024px. */
+@custom-variant rail {
+  &:is([data-slot='sidebar'][data-collapsible='icon'] *) {
+    @slot;
+  }
+  @media (width < 64rem) {
+    &:is([data-slot='sidebar'] *) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);

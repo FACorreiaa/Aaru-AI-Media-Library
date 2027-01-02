@@ -1,11 +1,13 @@
 import SwiftUI
 
-// Library's pieces (`LibraryView`): the filter bar, the poster grid and its cards, the row, the
-// iPhone "Lists" entry and the ribbon after a removal.
+// Library's pieces (`LibraryView`): the filter bar, the poster grid and its cards, the row
+// and the ribbon after a removal.
 
-/// Kind chips, then the status tabs with their counts (LIB-007), with the offline line under them.
+/// The View menu and the kind selector, then the status tabs with their counts (LIB-007), with the
+/// offline line under them.
 struct LibraryFilterBar: View {
     @Binding var filter: LibraryFilter
+    @Binding var layout: LibraryLayout
     /// Titles of the chosen kind in each status, from `LibraryModel.statusCounts(kind:)`.
     let counts: [LibraryStatus: Int]
     /// "Offline. Showing your library from the last sync." A first failure is the main error.
@@ -13,17 +15,16 @@ struct LibraryFilterBar: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    FilterChip(title: String(localized: "All"), isOn: filter.kind == nil) { filter.kind = nil }
-                    ForEach(MediaKind.allCases) { option in
-                        FilterChip(title: option.label, isOn: filter.kind == option) { filter.kind = option }
-                    }
-                }
-                .padding(.horizontal, 16)
+            BarControls {
+                LibraryViewMenu(layout: $layout)
+                KindMenu(
+                    selection: Binding { MediaChoice(filter.kind) } set: { filter.kind = $0.kind },
+                    // Follows, stars and the match diary join here as Sports with FLD-012.
+                    choices: MediaChoice.allCases.filter { $0 != .sports }
+                )
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Kind")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
             StatusTabs(filter: $filter, counts: counts)
             if let syncProblem {
                 Label(syncProblem, systemImage: "wifi.slash")
@@ -187,38 +188,6 @@ struct LibraryListRow: View {
             ? [row.byline, row.year.map(String.init)]
             : [row.year.map(String.init), row.kind.noun]
         return parts.compactMap(\.self).joined(separator: " · ")
-    }
-}
-
-/// iPhone: "Lists ›" at the top of Library, since Lists has no tab there (§18).
-struct ListsEntryRow: View {
-    /// Nil until the lists have loaded.
-    let count: Int?
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Label("Lists", systemImage: "list.bullet.rectangle")
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(Color(.ink))
-                Spacer(minLength: 8)
-                if let count {
-                    Text(count, format: .number)
-                        .foregroundStyle(Color(.muted))
-                }
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color(.muted))
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, AaruSpace.large)
-            .frame(minHeight: 44)
-            .background(Color(.surface), in: .rect(cornerRadius: AaruRadius.panel, style: .continuous))
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint("Opens your lists")
     }
 }
 

@@ -1408,11 +1408,11 @@ account or a stranger that has not happened yet.
 | AND-070 | In progress | #446; `SiteLink`, `AppLink`, `InviteLinkCode` and `Handle` in `core/rules`, `OpenedLinks` in `core/data/links`, `feature/share`, `LinkActivity`, `LinkInbox` and `LinkDoor` in `app` | Links open invites and shares signed in or out, and titles and matches. Left: `assetlinks.json` (S3) needs the signing certificates' fingerprints, so Android 12 and later still open the https links in the browser. Never tried on an emulator or a phone |
 | AND-042, AND-043 | Built, unverified | `aaru-android/widgets`, `core/data/widgets`, `WidgetUpdatesTest`, `MarkWorkerTest`, `WidgetRepositoryTest`, `WidgetScreenshotTest` | All five checked on Android 10 and 14 emulators, never on a phone. Left: a phone that sleeps through midnight and the hourly read, its own launcher, and a pass with TalkBack |
 | The rest from AND-040 | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
-| FLD-001 | In progress | #438 | Web, Apple and Android done, pictures recorded from GitHub and looked at. Not checked on a phone |
-| FLD-002 | Open | none | |
-| FLD-003 | Open | none | |
-| FLD-004 | Open | none | |
-| FLD-005 | In progress | #444 | Server written. Not merged, not promoted |
+| FLD-001 | Built, unverified | #438, merged 2027-01-02 | a real phone, VoiceOver |
+| FLD-002 | Built, unverified | #440: `AppTab`, `AppRouter.select`, `ExploreBar`, `LibraryViewMenu`, `AccountMenu`; `DestinationTests` | on a device: a group push, VoiceOver, the Mac by hand |
+| FLD-003 | Built, unverified | #440: `lib/shell/nav.ts`, `AppShell`, `SectionBar`, `BarMenu`, `/app/history`; `nav.test.ts` | beta web on a phone and a tablet |
+| FLD-004 | In progress | #442 | the emulator walk and Maestro |
+| FLD-005 | Built, unverified | #444, merged 2027-01-02: `internal/shield`, `TestNoGetTellsWhatIsHidden` | not promoted; then a real push and Live Activity |
 | FLD-006 | Open | none | |
 | FLD-007 | Open | none | |
 | FLD-008 | Open | none | |

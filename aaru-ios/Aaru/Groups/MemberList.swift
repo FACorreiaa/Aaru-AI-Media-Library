@@ -47,7 +47,6 @@ struct MemberList: View {
         }
         .scrollContentBackground(.hidden)
         .background(Color(.paper))
-        .navigationTitle("Members")
         .task { await groups.loadDetail(groupID) }
         .confirmationDialog(
             "Remove @\(removing?.user.handle ?? "")?",

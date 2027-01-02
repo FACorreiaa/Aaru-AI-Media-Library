@@ -1,7 +1,8 @@
 import AaruAPI
 import SwiftUI
 
-/// The signed-in app: a sidebar on Mac and iPad, four tabs and More on iPhone (DESIGN.md §18).
+/// The signed-in app: four tabs and Search, as a bar on iPhone and a sidebar on iPad and Mac
+/// (DESIGN.md §18, FLD-002). Every other destination is the root page of one of the four.
 struct MainTabs: View {
     let api: Client?
     let library: LibraryModel
@@ -19,9 +20,7 @@ struct MainTabs: View {
     @Environment(PlusModel.self) private var plus: PlusModel?
     @Environment(AssistantModel.self) private var assistant: AssistantModel?
     @Environment(\.scenePhase) private var scenePhase
-    #if os(iOS)
-        @Environment(\.horizontalSizeClass) private var sizeClass
-    #else
+    #if os(macOS)
         @Environment(\.openSettings) private var openSettings
     #endif
     /// A title a widget or an alert asked to open (`aaru://title/{id}`).
@@ -45,47 +44,23 @@ struct MainTabs: View {
         _discover = State(initialValue: DiscoverModel(api: api, library: library))
     }
 
-    /// iPhone and a compact iPad window: no sidebar, and only the compact tabs (NAV-002). The
-    /// fifth is `MoreScreen`, not iOS's generated More: that one holds each destination in its own
-    /// navigation controller, so a stack inside it stacks two bars (NAV-005).
-    private var compactTabBar: Bool {
-        #if os(iOS)
-            sizeClass == .compact
-        #else
-            false
-        #endif
-    }
-
-    /// Sports only while this server has it on (SPT-004).
-    private func isAvailable(_ destination: AppTab) -> Bool {
-        destination != .sports || router.sportsAvailable
-    }
-
     var body: some View {
         @Bindable var router = router
-        TabView(selection: tabSelection) {
-            if compactTabBar {
-                ForEach(AppTab.compact) { destination in
-                    tab(for: destination, placement: .automatic)
+        TabView(selection: Binding { router.selectedTab } set: { router.selectTab($0) }) {
+            ForEach(AppTab.bar) { item in
+                Tab(item.title, systemImage: item.symbol, value: item) {
+                    screen(for: router.page(in: item))
                 }
-            } else {
-                // Lists and Friends stay out of iPad's floating tab bar, as before (§18).
-                ForEach(AppTab.primary) { destination in
-                    tab(for: destination, placement: destination.isInCompactTabBar ? .automatic : .sidebarOnly)
-                }
-                TabSection("More") {
-                    ForEach(AppTab.more.filter(isAvailable)) { destination in
-                        tab(for: destination, placement: .sidebarOnly)
-                    }
-                }
-                TabSection {
-                    ForEach(AppTab.secondary) { destination in
-                        tab(for: destination, placement: .sidebarOnly)
-                    }
-                }
+                // Groups' mentions, on the tab that holds it.
+                .badge(item == .discover ? groups.mentionTotal : 0)
+            }
+            Tab(value: AppTab.search, role: .search) {
+                SearchView(api: api, library: library, lists: lists, isTab: true)
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        .tabViewSidebarFooter { SidebarGroups(groups: groups) }
+        .tabViewSidebarBottomBar { AccountRow() }
         #if os(macOS)
             .frame(minWidth: 760, minHeight: 520)
         #endif
@@ -122,10 +97,9 @@ struct MainTabs: View {
                 }
                 .assistantHost(api: api, library: library, lists: lists, isSheet: true)
             }
-            .sheet(isPresented: $router.showsSearch) {
-                SearchView(api: api, library: library, lists: lists)
-                    .assistantHost(api: api, library: library, lists: lists, isSheet: true)
-            }
+            .modifier(AccountPresentation(
+                api: api, library: library, lists: lists, onSignOut: settings.onSignOut
+            ))
             .onChange(of: router.closeSheetsRequest) {
                 linkedPlan = nil
                 linkedImport = nil
@@ -134,13 +108,6 @@ struct MainTabs: View {
         #if os(iOS)
             .sheet(isPresented: $router.showsSettingsSheet) {
                 settingsScreen(showsDone: true)
-            }
-            .onChange(of: sizeClass, initial: true) { _, size in
-                router.isCompact = size == .compact
-                // A sidebar-only destination has no tab once the window turns compact.
-                if size == .compact, !router.tab.isInCompactTabBar {
-                    router.select(router.tab)
-                }
             }
         #else
             .onChange(of: router.settingsWindowRequest) { openSettings() }
@@ -151,7 +118,13 @@ struct MainTabs: View {
             .environment(settings.models.social)
             .onChange(of: groups.openRequest) { _, request in
                 if request != nil {
-                    router.tab = .groups
+                    router.select(.groups)
+                }
+            }
+            // The avatar's photo and name.
+            .task {
+                if settings.models.social.account == nil {
+                    await settings.models.social.load()
                 }
             }
             // The tab's mention badge needs the counts before the tab is opened.
@@ -224,63 +197,72 @@ struct MainTabs: View {
             .onOpenURL(perform: open)
     }
 
-    /// One destination's tab. The Groups mention badge rides on its tab in the sidebar, and on
-    /// More on iPhone (with its row in the list).
-    private func tab(for destination: AppTab, placement: TabPlacement) -> some TabContent<AppTab> {
-        Tab(destination.title, systemImage: destination.symbol, value: destination) {
-            screen(for: destination)
-        }
-        .badge(destination == .groups || destination == .moreMenu ? groups.mentionTotal : 0)
-        .tabPlacement(placement)
-    }
-
+    /// One destination, as the root page of its tab.
     @ViewBuilder
     private func screen(for destination: AppTab) -> some View {
         switch destination {
-        case .home:
+        case .library, .lists, .worlds, .history:
+            libraryScreen(for: destination)
+        case .calendar:
+            CalendarScreen(api: api, library: library, lists: lists)
+        case .discover, .groups, .friends, .books, .manga, .music, .sports:
+            exploreScreen(for: destination)
+        case .home, .search, .insights, .settings:
             HomeScreen(
                 api: api, library: library, lists: lists, imports: imports,
                 onSelectTab: { router.select($0) },
                 onShowLibrary: { router.showLibrary($0) }
             )
-        case .discover:
-            DiscoverScreen(api: api, library: library, lists: lists, model: discover)
-        case .library:
-            @Bindable var router = router
-            LibraryView(api: api, library: library, lists: lists, filter: $router.libraryFilter)
-        case .calendar:
-            CalendarScreen(api: api, library: library, lists: lists)
-        case .lists:
-            ListsScreen(lists: lists, library: library, api: api)
-        case .friends:
-            FriendsScreen(social: settings.models.social, board: settings.models.board)
-        case .moreMenu:
-            MoreScreen(destinations: AppTab.more.filter(isAvailable), mentions: groups.mentionTotal) { destination in
-                onMoreStack(destination)
-            }
-        default:
-            moreScreen(for: destination)
         }
     }
 
-    /// The More group's destinations (NAV-002), and the ones set apart below it.
     @ViewBuilder
-    private func moreScreen(for destination: AppTab) -> some View {
+    private func libraryScreen(for destination: AppTab) -> some View {
         switch destination {
-        case .groups:
-            GroupsScreen(groups: groups, social: settings.models.social, board: settings.models.board)
-        case .books, .manga, .music:
-            if let kind = destination.kind {
-                KindScreen(kind: kind, api: api, library: library, lists: lists, discover: discover, imports: imports)
-            }
-        case .sports:
-            SportsScreen(api: api)
-        case .insights:
-            NavigationStack {
-                InsightsView(api: api, library: library)
+        case .lists:
+            ListsScreen(lists: lists, library: library, api: api)
+        case .worlds:
+            libraryView { WorldsView(api: api) }
+        case .history:
+            libraryView {
+                HistoryView(model: settings.models.history) { await settings.refreshLibrary() }
             }
         default:
-            settingsScreen(showsDone: false)
+            @Bindable var router = router
+            LibraryView(api: api, library: library, lists: lists, filter: $router.libraryFilter)
+        }
+    }
+
+    /// Worlds and History: pages that are also pushed elsewhere, here with the View menu over them.
+    private func libraryView(@ViewBuilder _ page: () -> some View) -> some View {
+        NavigationStack {
+            page()
+            #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+            #endif
+                .tabBarRow { LibraryViewMenu() }
+                .accountButton()
+                .assistantButton()
+        }
+    }
+
+    @ViewBuilder
+    private func exploreScreen(for destination: AppTab) -> some View {
+        switch destination {
+        case .groups:
+            GroupsScreen(groups: groups)
+        case .friends:
+            FriendsScreen(social: settings.models.social, board: settings.models.board)
+        case .sports:
+            SportsScreen(api: api)
+        default:
+            if let kind = destination.kind {
+                KindScreen(kind: kind, api: api, library: library, lists: lists, discover: discover, imports: imports)
+                    // Books, Manga and Music are the same view: each keeps its own state.
+                    .id(kind)
+            } else {
+                DiscoverScreen(api: api, library: library, lists: lists, model: discover)
+            }
         }
     }
 
@@ -310,11 +292,11 @@ private extension MainTabs {
         }
     }
 
-    /// A group alert or link: the channel it names, or the Groups tab (GRP-012).
+    /// A group alert or link: the channel it names, or Groups (GRP-012).
     func openGroup(_ url: URL) {
         switch GroupLink(url) {
-        case .groups?: router.tab = .groups
-        // The Groups tab opens itself for a channel request.
+        case .groups?: router.select(.groups)
+        // Groups opens itself for a channel request.
         case let .channel(request)?: groups.openRequest = request
         case nil: break
         }
@@ -331,44 +313,6 @@ private struct OptionalUnlockToast: ViewModifier {
             content.unlockToast(model)
         } else {
             content
-        }
-    }
-}
-
-// MARK: iPhone's More (NAV-005)
-
-private extension MainTabs {
-    /// The TabView's selection: on iPhone a `more` destination selects More.
-    var tabSelection: Binding<AppTab> {
-        Binding(
-            get: { compactTabBar ? router.tabBarSelection : router.tab },
-            set: { selection in
-                if compactTabBar {
-                    router.selectInTabBar(selection)
-                } else {
-                    router.tab = selection
-                }
-            }
-        )
-    }
-
-    /// A `more` destination on More's one stack (NAV-005): the same pages without a stack of their
-    /// own. Groups' iPhone layout is already that.
-    @ViewBuilder
-    func onMoreStack(_ destination: AppTab) -> some View {
-        switch destination {
-        case .groups:
-            GroupsScreen(groups: groups, social: settings.models.social, board: settings.models.board)
-        case .books, .manga, .music:
-            if let kind = destination.kind {
-                KindContent(
-                    kind: kind, api: api, library: library, lists: lists, discover: discover, imports: imports
-                ) { router.morePath.append($0) }
-            }
-        case .sports:
-            SportsView(api: api)
-        default:
-            EmptyView()
         }
     }
 }

@@ -7,7 +7,8 @@ import type { DiscoverRow } from '../home/model'
 export type RowKind = DiscoverRow['kind']
 
 /** The kinds Discover's Today shows. Books, manga and albums live on their own pages. */
-export const TODAY_KINDS: readonly RowKind[] = ['film', 'show', 'anime']
+export const TODAY_KINDS = ['film', 'show', 'anime'] as const
+export type TodayKind = (typeof TODAY_KINDS)[number]
 
 /** The rows of these kinds, in the server's order. */
 export function rowsOfKinds(

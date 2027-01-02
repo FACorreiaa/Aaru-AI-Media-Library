@@ -1,8 +1,7 @@
 import AaruAPI
 import SwiftUI
 
-/// The Sports destination (SPT-004): a sidebar tab on iPad and Mac. On iPhone it sits under
-/// More (NAV-002), whose navigation controller already holds `SportsView`, so it skips this stack.
+/// Sports (SPT-004) in its own stack: Explore's root while Sports is picked (FLD-002).
 struct SportsScreen: View {
     let api: Client?
 
@@ -73,24 +72,18 @@ struct SportsView: View {
         }
         .navigationTitle("Sports")
         #if os(iOS)
-            // Inline, as Calendar: a large title lands under the picker, and a `.bar` background
-            // runs up behind the navigation bar and covers it.
             .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                sectionPicker
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(Color(.paper), ignoresSafeAreaEdges: [])
-            }
         #endif
-            .toolbar {
-                #if os(macOS)
-                    ToolbarItem(placement: .principal) { sectionPicker.fixedSize() }
-                #endif
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Find leagues and teams", systemImage: "magnifyingglass") { showsSearch = true }
+            .tabBarRow {
+                ExploreBar {
+                    sectionPicker
+                    Button { showsSearch = true } label: { BarIcon(symbol: "magnifyingglass") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Find leagues and teams")
+                        .help("Find leagues and teams")
                 }
             }
+            .accountButton()
             .assistantButton()
             .task(id: refreshKey) {
                 guard refreshKey.active else { return }

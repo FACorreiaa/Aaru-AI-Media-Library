@@ -32,16 +32,8 @@ struct WeekView: View {
 
     var body: some View {
         content
-            .toolbar { toolbar }
-        #if os(iOS)
-            // iPad's bar shares its width with the tab bar and would fold the arrows into its
-            // More menu, so a wide window steps from a row over the grid instead.
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if isWide {
-                    stepperRow
-                }
-            }
-        #endif
+            // The bar above holds only the owl and the avatar, so the days step from a row here.
+            .safeAreaInset(edge: .top, spacing: 0) { stepperRow }
     }
 
     @ViewBuilder private var content: some View {
@@ -69,43 +61,27 @@ struct WeekView: View {
 
     /// Wide: a day or a week at a time. Compact: Today and the week arrows; days by swipe
     /// (UX-091). Arrows carry ⌘ so they never take a plain arrow key from a list or a field.
-    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+    private var stepperRow: some View {
+        HStack(spacing: 4) {
+            previousWeek
+            if isWide {
+                previousDay
+            }
+            today
+            if isWide {
+                nextDay
+            }
+            nextWeek
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.bordered)
         #if os(iOS)
-            if !isWide {
-                ToolbarItemGroup(placement: .primaryAction) {
-                    previousWeek
-                    today
-                    nextWeek
-                }
-            }
-        #else
-            ToolbarItemGroup(placement: .primaryAction) {
-                previousWeek
-                previousDay
-                today
-                nextDay
-                nextWeek
-            }
+            .controlSize(isWide ? .large : .regular)
         #endif
-    }
-
-    #if os(iOS)
-        private var stepperRow: some View {
-            HStack(spacing: 4) {
-                previousWeek
-                previousDay
-                today
-                nextDay
-                nextWeek
-            }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.bordered)
-            .controlSize(.large)
             .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.horizontal, 16)
             .padding(.vertical, 4)
-        }
-    #endif
+    }
 
     private var previousWeek: some View {
         Button("Previous week", systemImage: "chevron.left.2") { step(-7) }

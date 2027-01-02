@@ -202,7 +202,7 @@ function SportsPage() {
   return (
     <div class="flex-1">
       <div class="w-full min-w-0 px-4 pt-6 pb-16 md:px-8 lg:pt-8 2xl:px-12">
-        <div class="mt-6 flex flex-wrap items-end justify-between gap-4">
+        <div class="flex flex-wrap items-end justify-between gap-4">
           <h1 class="font-display text-4xl font-medium tracking-tight">
             Sports
           </h1>

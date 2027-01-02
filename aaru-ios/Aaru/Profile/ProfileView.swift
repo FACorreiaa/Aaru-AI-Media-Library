@@ -2,7 +2,7 @@ import AaruAPI
 import SwiftUI
 
 /// The profile (GAM-006b, pulled forward 2026-10-22): who you are and everything the library adds
-/// up to, all time. Opens as a sheet from the medallion in Home's toolbar. Top to bottom: the
+/// up to, all time. Opens as a sheet from the avatar's menu. Top to bottom: the
 /// header, the time watched, four count tiles that open Library, where the time went, genres,
 /// most watched, where you watch, ratings, favorites, and the way to Insights and the Recap. Static,
 /// like Insights (DESIGN.md §13b): numbers and bars appear at their final value.
@@ -175,78 +175,6 @@ struct ProfileMedallion: View {
             .background(Color(.medallion).opacity(AaruAlpha.ghost), in: .circle)
         }
         .overlay { Circle().strokeBorder(Color(.medallion).opacity(AaruAlpha.half), lineWidth: 1) }
-    }
-}
-
-/// Home's way to the profile: the medallion with the user's photo or initials. "Your profile" to
-/// VoiceOver. It reads the app's one account, so an edit shows here at once; until that has
-/// loaded, its own read of `/v1/me`.
-struct ProfileButton: View {
-    let api: Client?
-    let action: () -> Void
-
-    @Environment(SocialModel.self) private var social: SocialModel?
-    @State private var account: Components.Schemas.Me?
-
-    var body: some View {
-        Button(action: action) {
-            ProfileMedallion(account: social?.account ?? account, size: 30)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Your profile")
-        .task {
-            guard social?.account == nil, let api, case let .ok(response)? = try? await api.getMe() else { return }
-            account = (try? response.body.json) ?? account
-        }
-    }
-}
-
-extension View {
-    /// Home's profile: the medallion as a leading toolbar item, opening the profile as a large
-    /// sheet. `onShowKind` runs after the sheet closes for a count tile.
-    func profileEntry(
-        api: Client?, library: LibraryModel, lists: ListsModel, onShowKind: @escaping (MediaKind) -> Void
-    ) -> some View {
-        modifier(ProfileEntry(api: api, library: library, lists: lists, onShowKind: onShowKind))
-    }
-}
-
-private struct ProfileEntry: ViewModifier {
-    let api: Client?
-    let library: LibraryModel
-    let lists: ListsModel
-    let onShowKind: (MediaKind) -> Void
-
-    @State private var showsProfile = false
-    @Environment(AppRouter.self) private var router: AppRouter?
-
-    func body(content: Content) -> some View {
-        content
-            // Edit profile's "Sports you follow" changes the destination: the sheet makes way.
-            .onChange(of: router?.tab) { showsProfile = false }
-            .toolbar {
-                ToolbarItem(placement: .profile) {
-                    ProfileButton(api: api) { showsProfile = true }
-                }
-            }
-            .sheet(isPresented: $showsProfile) {
-                ProfileView(api: api, library: library, lists: lists) { kind in
-                    showsProfile = false
-                    onShowKind(kind)
-                }
-                .presentationDetents([.large])
-            }
-    }
-}
-
-extension ToolbarItemPlacement {
-    /// Leading on iPhone and iPad. The Mac's toolbar has no leading bar item: the navigation spot.
-    static var profile: ToolbarItemPlacement {
-        #if os(iOS)
-            .topBarLeading
-        #else
-            .navigation
-        #endif
     }
 }
 

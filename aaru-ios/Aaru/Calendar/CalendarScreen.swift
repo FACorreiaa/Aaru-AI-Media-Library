@@ -36,19 +36,6 @@ struct CalendarScreen: View {
     @State private var week: WeekModel
     @State private var month: MonthModel
     @Environment(AppRouter.self) private var router
-    #if os(iOS)
-        @Environment(\.horizontalSizeClass) private var sizeClass
-    #endif
-
-    /// A phone's bar has no room for the switch beside Week's arrows and the filter menu, so it
-    /// sits under the bar there; wider windows keep it in the bar's centre.
-    private var switchUnderBar: Bool {
-        #if os(iOS)
-            sizeClass == .compact
-        #else
-            false
-        #endif
-    }
 
     init(api: Client?, library: LibraryModel, lists: ListsModel, feed: CalendarFeed? = nil, today: Date = .now) {
         self.api = api
@@ -78,20 +65,17 @@ struct CalendarScreen: View {
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
-                .toolbar {
-                    if !switchUnderBar {
-                        ToolbarItem(placement: .principal) { modePicker.fixedSize() }
-                    }
-                    ToolbarItem(placement: .secondaryAction) { filterMenu }
-                }
+                .accountButton()
                 .assistantButton()
                 .safeAreaInset(edge: .top, spacing: 0) {
                     VStack(spacing: 0) {
-                        if switchUnderBar {
-                            modePicker
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 8)
+                        HStack(spacing: AaruSpace.small) {
+                            modePicker.frame(maxWidth: 420)
+                            Spacer(minLength: 0)
+                            filterMenu
                         }
+                        .padding(.horizontal, AaruSpace.large)
+                        .padding(.vertical, AaruSpace.xsmall)
                         if feed.pendingShows > 0 {
                             pendingCaption
                         }
@@ -145,6 +129,7 @@ struct CalendarScreen: View {
             ForEach(Mode.allCases) { Text($0.label).tag($0) }
         }
         .pickerStyle(.segmented)
+        .labelsHidden()
     }
 
     private var currentFilter: CalendarFilter {
@@ -175,16 +160,17 @@ struct CalendarScreen: View {
                 }
             }
         } label: {
-            Label(
-                "Filters",
-                systemImage: currentFilter.isActive
+            BarIcon(
+                symbol: currentFilter.isActive
                     ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle"
             )
         }
+        .barMenu()
+        .accessibilityLabel("Filters")
     }
 
     private func search() {
-        router.showsSearch = true
+        router.openSearch()
     }
 
     /// Empty states offer it only while a filter hides something (UX-067).

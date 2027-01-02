@@ -142,7 +142,7 @@ export function DiscoverRows(props: {
             fallback={
               <div class="mt-12 flex flex-col items-start gap-3">
                 <p class="text-muted">
-                  Nothing on Discover matches “{query()}”. Search finds every
+                  Nothing in Explore matches “{query()}”. Search finds every
                   title.
                 </p>
                 {/* ASK-012: the filter's words go to the owl as they are. */}
@@ -181,7 +181,7 @@ export function DiscoverRows(props: {
             <PageControls
               page={page()}
               total={found().length}
-              label="Discover pages"
+              label="Explore pages"
               onPage={(next) => props.onPage?.(next)}
             />
           </Show>

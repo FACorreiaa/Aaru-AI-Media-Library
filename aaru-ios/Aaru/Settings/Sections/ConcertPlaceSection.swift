@@ -27,7 +27,7 @@ struct ConcertPlaceSection: View {
                     Text(
                         """
                         The only place Aaru stores where you are, to find concerts. “Use my location” in \
-                        Discover is used once and never saved.
+                        Explore is used once and never saved.
                         """
                     )
                 }

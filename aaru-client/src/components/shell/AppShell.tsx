@@ -3,11 +3,8 @@ import {
   For,
   Show,
   Suspense,
-  createEffect,
-  createMemo,
   createSignal,
   lazy,
-  on,
   onCleanup,
   onMount,
 } from 'solid-js'
@@ -38,13 +35,13 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
   Toaster,
+  toast,
   useSidebar,
 } from '~/components/ui'
 import { createFocusReturn, focusFieldOnOpen } from '../../lib/dialog-focus'
@@ -57,33 +54,22 @@ import { getLibrary } from '../../lib/library/server'
 import { ShellContext } from './context'
 import type { AppShellContext, Previous, SearchHost } from './context'
 import {
-  BOTTOM,
-  TOP,
-  inMore,
+  ACCOUNT,
+  TABS,
   isAt,
-  moreRows,
-  readMoreOpen,
-  writeMoreOpen,
+  readGroupsOpen,
+  writeGroupsOpen,
 } from '../../lib/shell/nav'
-import type { NavPath, NavTarget } from '../../lib/shell/nav'
+import type { NavTarget, TabPath } from '../../lib/shell/nav'
+import { BarMenu } from './BarMenu'
+import { SectionBar } from './SectionBar'
 import {
-  BooksIcon,
   CalendarIcon,
   ChevronDownIcon,
   DiscoverIcon,
-  FriendsIcon,
-  GroupsIcon,
   HomeIcon,
-  InsightsIcon,
   LibraryIcon,
-  ListsIcon,
-  MangaIcon,
-  MenuIcon,
-  MoreIcon,
-  MusicIcon,
   SearchIcon,
-  SettingsIcon,
-  SportsIcon,
 } from './icons'
 
 const SearchPanel = lazy(() =>
@@ -110,26 +96,25 @@ const UnlockWatcher = lazy(() =>
 
 type Icon = (p: { class?: string }) => JSX.Element
 
-const ICONS: Record<NavPath, Icon> = {
+const ICONS: Record<TabPath, Icon> = {
   '/app': HomeIcon,
-  '/app/discover': DiscoverIcon,
   '/app/library': LibraryIcon,
   '/app/calendar': CalendarIcon,
-  '/app/lists': ListsIcon,
-  '/app/friends': FriendsIcon,
-  '/app/groups': GroupsIcon,
-  '/app/books': BooksIcon,
-  '/app/manga': MangaIcon,
-  '/app/music': MusicIcon,
-  '/app/sports': SportsIcon,
-  '/app/insights': InsightsIcon,
-  '/app/settings': SettingsIcon,
+  '/app/discover': DiscoverIcon,
 }
 
 /** "Andor · Aaru" → "Andor"; "Account · Settings · Aaru" → "Account". */
 function labelOf(title: string): string {
   const first = title.split(' · ')[0]?.trim()
   return first && first !== 'Aaru' ? first : 'Back'
+}
+
+/** A group in the rail. */
+type GroupRow = {
+  id: string
+  name: string
+  mentions: number
+  defaultChannelId: string
 }
 
 export type ShellSession = {
@@ -140,9 +125,9 @@ export type ShellSession = {
 }
 
 /**
- * The signed-in web app's one shell (DESIGN.md §18, UX-002): the sidebar, persistent and
- * collapsible to icons from 1024px, a sheet behind a top bar below that; one Search that opens
- * in place on every page (⌘K); and a fluid `main` every `/app` page renders into.
+ * The signed-in web app's one shell (DESIGN.md §18, UX-002): four tabs on a rail,
+ * 220px wide from 1024px and icons below that, or on a bar at the foot of a phone; one Search that
+ * opens in place on every page (⌘K); and a fluid `main` every `/app` page renders into.
  */
 export function AppShell(props: {
   session: ShellSession
@@ -159,6 +144,7 @@ export function AppShell(props: {
   const [ownEntries, setOwnEntries] = createSignal<LibraryEntry[]>([])
   const [previous, setPrevious] = createSignal<Previous | null>(null)
   const [mentions, setMentions] = createSignal(0)
+  const [groups, setGroups] = createSignal<GroupRow[]>([])
   const [sportsOn, setSportsOn] = createSignal(false)
   // ASK-009: the owl shows while the server has the assistant on; the mic while voice is.
   const [assistant, setAssistant] = createSignal({
@@ -266,6 +252,7 @@ export function AppShell(props: {
     void save()
   }
 
+  const inGroups = () => location().pathname.startsWith('/app/groups')
   const entries = () => host()?.entries() ?? ownEntries()
   function added(entry: LibraryEntry) {
     setOwnEntries((list) => upsert(list, entry))
@@ -274,8 +261,9 @@ export function AppShell(props: {
 
   async function refreshMentions() {
     try {
-      const groups = await listGroups()
-      setMentions(groups.reduce((sum, g) => sum + g.mentions, 0))
+      const mine = await listGroups()
+      setGroups(mine)
+      setMentions(mine.reduce((sum, g) => sum + g.mentions, 0))
     } catch {
       // The badge is a nicety; Groups itself shows the counts.
     }
@@ -298,7 +286,7 @@ export function AppShell(props: {
     // MyAnimeList changes come back on each open (SCR-010); the server ignores asks too close
     // together and accounts without MAL.
     const askMAL = () => void requestMALPull().catch(() => undefined)
-    // Without an answer the Sports row stays hidden, as Concerts do on Music. Asked again each
+    // Without an answer Sports stays out of the kinds, as Concerts do on Music. Asked again each
     // time the tab comes back, so a server that turned Sports on shows it without a reload.
     const checkSports = (fresh: boolean) =>
       void browserQueryClient()
@@ -362,11 +350,12 @@ export function AppShell(props: {
         <AppSidebar
           session={props.session}
           mentions={mentions()}
-          sports={sportsOn()}
+          groups={groups()}
           onSearch={(from) => openSearch(undefined, from)}
           onAsk={assistant().assistant ? openAssistant : undefined}
         />
-        <SidebarInset class="min-w-0">
+        {/* A group fills the window and scrolls inside; every other page scrolls itself. */}
+        <SidebarInset class={inGroups() ? 'h-dvh min-w-0' : 'min-w-0'}>
           <TopBar
             session={props.session}
             onSearch={(from) => openSearch(undefined, from)}
@@ -375,10 +364,12 @@ export function AppShell(props: {
           <div
             id="content"
             tabIndex={-1}
-            class="flex min-w-0 flex-1 flex-col outline-none"
+            class="flex min-h-0 min-w-0 flex-1 flex-col outline-none"
           >
+            <SectionBar sports={sportsOn()} mentions={mentions()} />
             {props.children}
           </div>
+          <TabBar mentions={mentions()} />
         </SidebarInset>
       </SidebarProvider>
 
@@ -449,11 +440,17 @@ export function AppShell(props: {
   )
 }
 
+/** What a tab is called aloud: the mentions wait behind Explore. */
+const spoken = (tab: NavTarget, mentions?: number) =>
+  mentions ? `${tab.label}, ${mentions} mentions` : tab.label
+
+/** One row of the rail; an icon while it is folded or narrow. */
+const railRow =
+  'h-10 gap-3 rounded-field px-3 text-md text-muted hover:bg-stone/70 hover:text-ink rail:mx-auto rail:size-11! rail:justify-center rail:p-0! rail:[&>span:not(:first-child)]:sr-only'
+
 function NavRow(props: { d: NavTarget; badge?: number }) {
   const location = useLocation()
   const active = () => isAt(location().pathname, props.d)
-  const label = () =>
-    props.badge ? `${props.d.label}, ${props.badge} mentions` : props.d.label
   const RowIcon = () => {
     const Glyph = ICONS[props.d.to]
     return <Glyph class="size-[1.15rem]! shrink-0" />
@@ -463,120 +460,108 @@ function NavRow(props: { d: NavTarget; badge?: number }) {
       <SidebarMenuButton
         as={Link}
         to={props.d.to}
+        // The router would call Tonight (`/app`) current on every page under it; `isAt` decides.
+        activeOptions={{ exact: true }}
         isActive={active()}
         aria-current={active() ? 'page' : undefined}
-        aria-label={label()}
+        aria-label={spoken(props.d, props.badge)}
         tooltip={props.d.label}
         size="lg"
-        class="h-10 gap-3 rounded-full px-3 text-md text-muted hover:bg-stone/70 hover:text-ink data-[active=true]:bg-stone data-[active=true]:font-semibold data-[active=true]:text-ink group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-3!"
+        class={`${railRow} data-[active=true]:bg-stone data-[active=true]:font-semibold data-[active=true]:text-ink`}
       >
         <RowIcon />
         <span>{props.d.label}</span>
       </SidebarMenuButton>
       <Show when={props.badge}>
         {(count) => (
-          <SidebarMenuBadge class="top-2.5! right-2 rounded-full bg-accent px-1.5 text-on-accent">
+          <span class="pointer-events-none absolute top-2.5 right-2 min-w-5 rounded-full bg-accent px-1.5 text-center text-xs leading-5 font-medium text-on-accent tabular-nums rail:top-0 rail:right-1">
             {count() > 99 ? '99+' : count()}
-          </SidebarMenuBadge>
+          </span>
         )}
       </Show>
     </SidebarMenuItem>
   )
 }
 
-/**
- * NAV-001: More (Groups, Books, Manga, Music, Sports) folds under one header. It is open on its
- * own pages; elsewhere it keeps the state it was last left in (this browser only). Closed, the
- * header carries a dot while Groups has mentions.
- */
-function MoreGroup(props: {
-  rows: NavTarget[]
-  mentions: number
-  badgeFor: (d: NavTarget) => number | undefined
-}) {
+/** Your groups, one tap away on a wide rail (FLD-003). Explore → Groups has them all at any size. */
+function GroupRows(props: { groups: GroupRow[] }) {
   const location = useLocation()
-  const inside = createMemo(() => inMore(location().pathname))
-  // What the user last chose. Read after mount: the server has no storage, so it renders the
-  // group closed unless the page is one of its rows.
-  let chosen = false
-  const [open, setOpen] = createSignal(inside())
-  onMount(() => {
-    chosen = readMoreOpen()
-    if (!inside()) setOpen(chosen)
-  })
-  // Arriving on a More page opens it; leaving goes back to the user's own choice.
-  createEffect(on(inside, (now) => setOpen(now || chosen), { defer: true }))
+  // Read after mount: the server has no storage, so it renders the group open.
+  const [open, setOpen] = createSignal(true)
+  onMount(() => setOpen(readGroupsOpen()))
   function toggle(next: boolean) {
-    chosen = next
     setOpen(next)
-    writeMoreOpen(next)
+    writeGroupsOpen(next)
   }
-  const dot = () => !open() && props.mentions > 0
-
   return (
-    <Collapsible open={open()} onOpenChange={toggle} class="group/more mt-0.5">
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <CollapsibleTrigger
-            as={SidebarMenuButton}
-            size="lg"
-            class="h-10 gap-3 rounded-full px-3 text-md text-muted hover:bg-stone/70 hover:text-ink"
-          >
-            <MoreIcon class="size-[1.15rem]! shrink-0" />
-            <span class="flex-1">More</span>
-            <Show when={dot()}>
-              <span
-                aria-hidden="true"
-                class="size-2 shrink-0 rounded-full bg-accent"
-              />
-              <span class="sr-only">, new mentions in Groups</span>
-            </Show>
-            <ChevronDownIcon class="size-4! shrink-0 transition-transform group-data-[expanded]/more:rotate-180 motion-reduce:transition-none" />
-          </CollapsibleTrigger>
-        </SidebarMenuItem>
-      </SidebarMenu>
-      <CollapsibleContent>
-        <SidebarMenu class="mt-0.5 gap-0.5 pl-3">
-          <For each={props.rows}>
-            {(d) => <NavRow d={d} badge={props.badgeFor(d)} />}
-          </For>
-        </SidebarMenu>
-      </CollapsibleContent>
-    </Collapsible>
+    <Show when={props.groups.length > 0}>
+      <Collapsible
+        open={open()}
+        onOpenChange={toggle}
+        class="group/groups mt-6 rail:hidden"
+      >
+        <CollapsibleTrigger
+          as={Button}
+          variant="ghost"
+          size="bare"
+          class="flex h-8 w-full items-center justify-between rounded-field px-3 text-xs font-semibold text-muted hover:text-ink"
+        >
+          Your groups
+          <ChevronDownIcon class="size-4! shrink-0 transition-transform group-data-[expanded]/groups:rotate-180 motion-reduce:transition-none" />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <SidebarMenu class="gap-0.5">
+            <For each={props.groups}>
+              {(group) => {
+                const active = () =>
+                  location().pathname.startsWith(`/app/groups/${group.id}`)
+                return (
+                  <SidebarMenuItem>
+                    <Link
+                      to="/app/groups/$groupId/$channelId"
+                      params={{
+                        groupId: group.id,
+                        channelId: group.defaultChannelId,
+                      }}
+                      aria-current={active() ? 'page' : undefined}
+                      class="flex h-9 items-center gap-2 rounded-field px-3 text-sm hover:bg-stone/70 hover:text-ink focus-visible:outline-2 focus-visible:outline-ring"
+                      classList={{
+                        'bg-stone font-medium text-ink': active(),
+                        'text-muted': !active(),
+                      }}
+                    >
+                      <span class="min-w-0 flex-1 truncate">{group.name}</span>
+                      <Show when={group.mentions > 0}>
+                        <span class="shrink-0 text-xs font-semibold text-accent tabular-nums">
+                          {group.mentions}
+                          <span class="sr-only"> mentions</span>
+                        </span>
+                      </Show>
+                    </Link>
+                  </SidebarMenuItem>
+                )
+              }}
+            </For>
+          </SidebarMenu>
+        </CollapsibleContent>
+      </Collapsible>
+    </Show>
   )
 }
 
 function AppSidebar(props: {
   session: ShellSession
   mentions: number
-  sports: boolean
+  groups: GroupRow[]
   onSearch: (from: Element) => void
   onAsk?: (listen: boolean) => void
 }) {
   const sidebar = useSidebar()
-  const location = useLocation()
-  // A link in the sheet takes you there and closes it.
-  createEffect(
-    on(
-      () => location().pathname,
-      () => sidebar.setOpenMobile(false),
-      { defer: true },
-    ),
-  )
-  // The persistent sidebar folded to icons; the phone sheet is never a rail.
-  const rail = () => sidebar.state() === 'collapsed' && !sidebar.isMobile()
-  const more = () => moreRows(props.sports)
-  const badgeFor = (d: NavTarget) =>
-    d.to === '/app/groups' ? props.mentions : undefined
-  const name = () =>
-    props.session.displayName ??
-    (props.session.handle ? `@${props.session.handle}` : 'Your account')
-
   return (
     <Sidebar collapsible="icon" aria-label="Aaru">
       <SidebarHeader class="gap-3 px-3 pt-4">
-        <div class="flex items-center justify-between gap-2 group-data-[collapsible=icon]:justify-center">
-          <div class="pl-1 group-data-[collapsible=icon]:hidden">
+        <div class="flex min-h-9 items-center justify-between gap-2 rail:justify-center">
+          <div class="pl-1 rail:hidden">
             <Wordmark to="/app" class="h-7 w-auto" />
           </div>
           <SidebarTrigger
@@ -591,28 +576,25 @@ function AppSidebar(props: {
                 props.onSearch(event.currentTarget)
               }
               tooltip="Search (⌘K)"
+              aria-label="Search"
               aria-keyshortcuts="Meta+K Control+K"
               size="lg"
-              class="h-10 gap-3 rounded-full border border-line bg-paper px-3 text-muted hover:bg-paper hover:text-ink group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:p-3!"
+              class={`${railRow} border border-line bg-paper rail:border-0 rail:bg-transparent`}
             >
               <SearchIcon class="size-[1.15rem]! shrink-0" />
               <span class="flex-1">Search</span>
-              <Kbd class="bg-surface group-data-[collapsible=icon]:hidden">
-                ⌘K
-              </Kbd>
+              <Kbd class="bg-surface rail:hidden">⌘K</Kbd>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <Show when={props.onAsk}>
             {(ask) => (
               <SidebarMenuItem>
                 <OwlButton
-                  label={!rail()}
+                  label
                   onAsk={ask()}
-                  class="h-10 w-full justify-start gap-3 rounded-full px-1.5 text-md text-muted hover:bg-stone/70 hover:text-ink group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-1.5!"
+                  class={`${railRow} w-full justify-start px-1.5`}
                 >
-                  <Show when={!rail()}>
-                    <Kbd class="bg-surface">⌘J</Kbd>
-                  </Show>
+                  <Kbd class="bg-surface rail:hidden">⌘J</Kbd>
                 </OwlButton>
               </SidebarMenuItem>
             )}
@@ -622,109 +604,153 @@ function AppSidebar(props: {
 
       <SidebarContent class="px-1">
         <SidebarGroup>
-          <SidebarMenu class="gap-0.5">
-            <For each={TOP}>{(d) => <NavRow d={d} />}</For>
-            {/* In the icon rail a header would be one more unlabeled icon: More's rows stand
- in the list as they are. */}
-            <Show when={rail()}>
-              <For each={more()}>
-                {(d) => <NavRow d={d} badge={badgeFor(d)} />}
+          <nav aria-label="Main">
+            <SidebarMenu class="gap-0.5">
+              <For each={TABS}>
+                {(d) => (
+                  <NavRow
+                    d={d}
+                    badge={
+                      d.to === '/app/discover' ? props.mentions : undefined
+                    }
+                  />
+                )}
               </For>
-            </Show>
-          </SidebarMenu>
-          <Show when={!rail()}>
-            <MoreGroup
-              rows={more()}
-              mentions={props.mentions}
-              badgeFor={badgeFor}
-            />
-          </Show>
-        </SidebarGroup>
-        <SidebarGroup class="mt-auto">
-          <SidebarMenu class="gap-0.5">
-            <For each={BOTTOM}>{(d) => <NavRow d={d} />}</For>
-          </SidebarMenu>
+            </SidebarMenu>
+          </nav>
+          <GroupRows groups={props.groups} />
         </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter class="border-t border-line px-3 py-3">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              as={Link}
-              to="/app/settings/account"
-              tooltip={name()}
-              size="lg"
-              class="h-12 gap-3 rounded-full px-1.5 hover:bg-stone/70 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-1!"
-            >
-              <AccountAvatar session={props.session} />
-              <span class="flex min-w-0 flex-col leading-tight">
-                <span class="truncate text-sm font-semibold text-ink">
-                  {name()}
-                </span>
-                <Show when={props.session.handle && props.session.displayName}>
-                  <span class="truncate text-xs text-muted">
-                    @{props.session.handle}
-                  </span>
-                </Show>
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <AccountMenu
+          session={props.session}
+          placement="top-start"
+          class="flex h-12 w-full items-center justify-start gap-3 rounded-field px-1.5 text-left hover:bg-stone/70 rail:mx-auto rail:size-11 rail:justify-center rail:p-0"
+          named
+        />
       </SidebarFooter>
-      <SidebarRail />
+      <SidebarRail class="max-lg:hidden" />
     </Sidebar>
   )
 }
 
-/** You on the account row and the top bar: the same medallion Home and the profile show
- * (SOC-001b), your photo or your initials. */
-function AccountAvatar(props: { session: ShellSession }) {
-  return <Medallion person={props.session} class="size-8 text-sm" />
+/** Your photo or initials, and behind it your pages, Settings and Sign out. */
+function AccountMenu(props: {
+  session: ShellSession
+  placement: 'top-start' | 'bottom-end'
+  class?: string
+  /** Your name beside the photo, as the rail has room for. */
+  named?: boolean
+}) {
+  const router = useRouter()
+  const name = () =>
+    props.session.displayName ??
+    (props.session.handle ? `@${props.session.handle}` : 'Your account')
+  const signOut = () =>
+    void import('../../lib/session/leave')
+      .then((m) => m.leave(router))
+      .catch(() => toast.error('You were not signed out. Try again.'))
+
+  return (
+    <BarMenu
+      label={`Account: ${name()}`}
+      placement={props.placement}
+      class={props.class}
+      items={[
+        ...ACCOUNT.map((page) => ({
+          value: page.to,
+          label: page.label,
+          separated: page.to === '/app/settings',
+          onSelect: () => void router.navigate({ to: page.to }),
+        })),
+        { value: 'sign-out', label: 'Sign out', onSelect: signOut },
+      ]}
+    >
+      <Medallion person={props.session} class="size-8 shrink-0 text-sm" />
+      <Show when={props.named}>
+        <span class="flex min-w-0 flex-1 flex-col leading-tight rail:hidden">
+          <span class="truncate text-sm font-semibold text-ink">{name()}</span>
+          <Show when={props.session.handle && props.session.displayName}>
+            <span class="truncate text-xs font-normal text-muted">
+              @{props.session.handle}
+            </span>
+          </Show>
+        </span>
+      </Show>
+    </BarMenu>
+  )
 }
 
-/** Below 1024px: the wordmark, Search, your avatar to Account, and the menu that opens the
- * sidebar as a sheet. */
+/** The top of a phone: the wordmark, Search, then the owl and you, as on every tab. */
 function TopBar(props: {
   session: ShellSession
   onSearch: (from: Element) => void
   onAsk?: (listen: boolean) => void
 }) {
-  const sidebar = useSidebar()
   return (
-    <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-paper/95 px-4 backdrop-blur-sm lg:hidden">
+    <header class="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-paper/95 px-4 backdrop-blur-sm sm:hidden">
       <Wordmark to="/app" class="h-7 w-auto" />
       <div class="ml-auto flex items-center gap-1">
-        <Show when={props.onAsk}>
-          {(ask) => <OwlButton onAsk={ask()} class="size-10 rounded-full" />}
-        </Show>
         <Button
           variant="ghost"
           size="icon"
           aria-label="Search"
           onClick={(event) => props.onSearch(event.currentTarget)}
-          class="text-ink"
+          class="size-10 text-ink"
         >
           <SearchIcon class="size-5" />
         </Button>
-        <Link
-          to="/app/settings/account"
-          aria-label="Account"
-          class="grid size-10 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <AccountAvatar session={props.session} />
-        </Link>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Menu"
-          aria-expanded={sidebar.openMobile()}
-          onClick={() => sidebar.setOpenMobile(true)}
-          class="text-ink"
-        >
-          <MenuIcon class="size-5" />
-        </Button>
+        <Show when={props.onAsk}>
+          {(ask) => <OwlButton onAsk={ask()} class="size-10 rounded-full" />}
+        </Show>
+        <AccountMenu
+          session={props.session}
+          placement="bottom-end"
+          class="grid size-10 place-items-center rounded-full"
+        />
       </div>
     </header>
+  )
+}
+
+/** The foot of a phone: the four tabs, under the thumb. */
+function TabBar(props: { mentions: number }) {
+  const location = useLocation()
+  return (
+    <nav
+      aria-label="Main"
+      class="sticky bottom-0 z-30 flex shrink-0 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:hidden"
+    >
+      <For each={TABS}>
+        {(tab) => {
+          const Glyph = ICONS[tab.to]
+          const active = () => isAt(location().pathname, tab)
+          const badge = () => (tab.to === '/app/discover' ? props.mentions : 0)
+          return (
+            <Link
+              to={tab.to}
+              activeOptions={{ exact: true }}
+              aria-label={spoken(tab, badge())}
+              aria-current={active() ? 'page' : undefined}
+              class="relative flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+              classList={{
+                'font-semibold text-accent': active(),
+                'font-medium text-muted': !active(),
+              }}
+            >
+              <Glyph class="size-5.5" />
+              <span>{tab.label}</span>
+              <Show when={badge() > 0}>
+                <span
+                  aria-hidden="true"
+                  class="absolute top-2 left-1/2 ml-3 size-2 rounded-full bg-accent"
+                />
+              </Show>
+            </Link>
+          )
+        }}
+      </For>
+    </nav>
   )
 }
