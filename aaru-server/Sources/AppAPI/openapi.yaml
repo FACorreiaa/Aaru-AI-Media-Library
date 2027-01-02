@@ -815,6 +815,14 @@ paths:
       security: []
       parameters:
         - {name: code, in: path, required: true, schema: {type: string}}
+        - name: reveal
+          in: query
+          required: false
+          schema: {type: boolean}
+          description: >-
+            A match's score is left out, and marked `hidden`, until this is true (FLD-005): for
+            everyone when the client sends `shield` in `X-Aaru-Features`, else only for someone signed
+            in whose own shield hides it.
       responses:
         '200':
           description: The shared content.
@@ -1155,6 +1163,25 @@ paths:
           description: Deleted.
         default:
           $ref: '#/components/responses/Error'
+  /v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal:
+    post:
+      operationId: revealMessage
+      summary: One veiled message with its text (FLD-005).
+      description: >-
+        A client that sends `veil` in `X-Aaru-Features` gets a veiled message without its text, and asks
+        for it here when the reader taps it. Nothing is remembered.
+      parameters:
+        - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: channelId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: messageId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: The message.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GroupMessage'}
+        default:
+          $ref: '#/components/responses/Error'
   /v1/board:
     get:
       operationId: listBoard
@@ -1232,6 +1259,23 @@ paths:
       responses:
         '204':
           description: Deleted.
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/board/posts/{postId}/reveal:
+    post:
+      operationId: revealBoardPost
+      summary: One veiled post with its text (FLD-005). 404 unless it is yours or a friend's.
+      description: >-
+        A client that sends `veil` in `X-Aaru-Features` gets a veiled post without its text, and asks
+        for it here when the reader taps it. Nothing is remembered.
+      parameters:
+        - {name: postId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: The post.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BoardPost'}
         default:
           $ref: '#/components/responses/Error'
   /v1/board/posts/{postId}/upvote:
@@ -2438,6 +2482,23 @@ paths:
               schema: {$ref: '#/components/schemas/SportEventDetail'}
         default:
           $ref: '#/components/responses/Error'
+  /v1/sports/events/{id}/reveal:
+    post:
+      operationId: revealSportEvent
+      summary: Shows one match or card that Spoiler-Shield hid, on every device (FLD-005). Idempotent.
+      description: >-
+        Answers what the event's own route does, with nothing left out. An event that has not begun
+        has nothing to show, and is not remembered.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: The event.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SportEventDetail'}
+        default:
+          $ref: '#/components/responses/Error'
   /v1/sports/entities/{kind}/{id}:
     get:
       operationId: getSportEntity
@@ -2567,6 +2628,73 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/SportSettings'}
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/me/spoiler-shield:
+    get:
+      operationId: getSpoilerShield
+      summary: What the user asked not to be told (FLD-005), all off until they turn it on.
+      responses:
+        '200':
+          description: The switches, and what is set apart from them.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SpoilerShield'}
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveSpoilerShield
+      summary: Saves the three switches. What is set apart, and what was revealed, stay.
+      description: >-
+        While something is hidden the server leaves it out of every answer, push and Live Activity,
+        and marks what it left out with `hidden`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SpoilerShieldInput'}
+      responses:
+        '200':
+          description: The shield as it is now.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SpoilerShield'}
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/me/spoiler-shield/overrides/{kind}/{ref}:
+    parameters:
+      - {name: kind, in: path, required: true, schema: {$ref: '#/components/schemas/SpoilerShieldKind'}}
+      - {name: ref, in: path, required: true, schema: {type: string}, description: 'A show by its title id, a team or league by the sports provider''s id.'}
+    put:
+      operationId: saveSpoilerShieldOverride
+      summary: Hides or shows one show, team or league, whatever the switches say. Idempotent.
+      description: >-
+        For a match a team beats its league, and when its two teams disagree it is hidden. 404 when
+        there is no such show, team or league, 409 `too_many_overrides` past 500, 503 for a team or
+        league while Sports are off.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hide]
+              properties:
+                hide: {type: boolean}
+      responses:
+        '200':
+          description: Saved.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SpoilerShieldOverride'}
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteSpoilerShieldOverride
+      summary: Puts it back under the switches. Idempotent.
+      responses:
+        '204':
+          description: Not set apart any more, or never was.
         default:
           $ref: '#/components/responses/Error'
   /v1/titles/resolve:
@@ -2746,6 +2874,22 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/TitleTree'}
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/titles/{id}/episodes/{season}/{number}/reveal:
+    post:
+      operationId: revealEpisode
+      summary: Shows one episode that Spoiler-Shield hid, on every device (FLD-005). Idempotent.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: season, in: path, required: true, schema: {type: integer}}
+        - {name: number, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200':
+          description: The episode, with nothing left out.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Episode'}
         default:
           $ref: '#/components/responses/Error'
   /v1/titles/{id}/watch:
@@ -5667,7 +5811,11 @@ components:
         editedAt: {type: string, format: date-time}
         clientNonce: {type: string, description: 'Only on your own messages: the clientNonce you posted with, to match a pending send to its echo.'}
         spoiler: {$ref: '#/components/schemas/SpoilerStamp', description: 'Only on your own messages: it says where you are in the title.'}
-        veiled: {type: boolean, description: "It may spoil what you have not watched yet: show it veiled until you tap."}
+        veiled:
+          type: boolean
+          description: >-
+            It may spoil what you have not watched yet: show it veiled until you tap. Its `body` is
+            empty for a client that sends `veil` in `X-Aaru-Features`.
         fromAgent: {type: boolean, description: Written by @aaru. It has no author.}
         replyTo: {type: string, format: uuid, description: The mention an @aaru reply answers.}
         replyToChannelId: {type: string, format: uuid, description: 'The channel replyTo is in. An @aaru answer lands in #ai-reply, so it is usually another channel: show "in #channel" and open it on a tap.'}
@@ -5749,7 +5897,11 @@ components:
         upvotes: {type: integer}
         upvotedByMe: {type: boolean}
         commentCount: {type: integer}
-        veiled: {type: boolean, description: "It may spoil what you have not watched yet: show it veiled until you tap."}
+        veiled:
+          type: boolean
+          description: >-
+            It may spoil what you have not watched yet: show it veiled until you tap. Its `body` is
+            empty for a client that sends `veil` in `X-Aaru-Features`.
         mine: {type: boolean}
     BoardPostPage:
       type: object
@@ -6064,6 +6216,7 @@ components:
         season: {type: integer}
         number: {type: integer}
         name: {type: string}
+        hidden: {type: boolean, description: "The user's shield left the name out (FLD-005). Absent when nothing is hidden."}
         airsAt: {type: string, format: date-time}
         airTimeKnown:
           type: boolean
@@ -6231,6 +6384,11 @@ components:
         round: {type: string}
         imageUrl: {type: string}
         isFavorite: {type: boolean, description: A followed team or player's team plays in it.}
+        hidden:
+          type: boolean
+          description: >-
+            True when Spoiler-Shield left out the score, the fights or the clock (FLD-005). Absent
+            when nothing was left out.
         isPinned:
           type: boolean
           description: >-
@@ -6373,6 +6531,9 @@ components:
           items: {$ref: '#/components/schemas/SportStandingRow'}
         pending: {type: boolean, description: Still being fetched; ask again in a few seconds.}
         unavailable: {type: boolean}
+        hidden:
+          type: boolean
+          description: True when Spoiler-Shield left the rows out (FLD-005). Absent otherwise.
     SportStandingsList:
       type: object
       required: [items, pending, unavailable]
@@ -6409,6 +6570,59 @@ components:
         startsAt: {type: string, format: date-time}
         day: {type: string, format: date, description: The event's UTC day.}
         createdAt: {type: string, format: date-time}
+    SpoilerShieldKind:
+      type: string
+      enum: [show, team, league]
+    SpoilerShieldInput:
+      type: object
+      required: [hideScores, hideLength, hideEpisodes]
+      properties:
+        hideScores:
+          type: boolean
+          description: Scores, fights' results and league tables. No alert tells of a goal or a result.
+        hideLength:
+          type: boolean
+          description: A match's clock, which tells how close or how long it was.
+        hideEpisodes:
+          type: boolean
+          description: The name, synopsis and still of an episode that is not watched.
+    SpoilerShield:
+      type: object
+      required: [hideScores, hideLength, hideEpisodes, overrides]
+      properties:
+        hideScores: {type: boolean}
+        hideLength: {type: boolean}
+        hideEpisodes: {type: boolean}
+        overrides:
+          type: array
+          description: What is set apart from the switches, by kind and then name.
+          items: {$ref: '#/components/schemas/SpoilerShieldOverride'}
+    SpoilerShieldOverride:
+      type: object
+      required: [kind, ref, name, hide]
+      properties:
+        kind: {$ref: '#/components/schemas/SpoilerShieldKind'}
+        ref: {type: string}
+        name: {type: string, description: Its name when it was set apart.}
+        hide: {type: boolean}
+    SpoilerReveal:
+      type: object
+      description: One match or card, or one episode, the user asked to see.
+      required: [revealedAt]
+      properties:
+        sportEventId: {type: string}
+        titleId: {type: string, format: uuid}
+        season: {type: integer}
+        episode: {type: integer}
+        revealedAt: {type: string, format: date-time}
+    SpoilerShieldExport:
+      type: object
+      required: [shield, reveals]
+      properties:
+        shield: {$ref: '#/components/schemas/SpoilerShield'}
+        reveals:
+          type: array
+          items: {$ref: '#/components/schemas/SpoilerReveal'}
     SportsExport:
       type: object
       required: [follows]
@@ -6573,6 +6787,10 @@ components:
       properties:
         season: {type: integer}
         number: {type: integer}
+        hidden:
+          type: boolean
+          description: >-
+            True when Spoiler-Shield left out the name, synopsis and still (FLD-005). Absent otherwise.
         name: {type: string}
         overview:
           type: string
@@ -7309,6 +7527,7 @@ components:
           items: {$ref: '#/components/schemas/Listen'}
         favorites: {$ref: '#/components/schemas/Favorites'}
         sports: {$ref: '#/components/schemas/SportsExport'}
+        spoilerShield: {$ref: '#/components/schemas/SpoilerShieldExport'}
         chats:
           type: array
           description: Your chats with Aaru, oldest first, with their turns.
@@ -7459,6 +7678,9 @@ components:
           enum: [upcoming, returning, ended, canceled]
         nextAiring: {$ref: '#/components/schemas/UpcomingEpisode'}
         nextName: {type: string}
+        nextHidden:
+          type: boolean
+          description: True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise.
         nextRuntimeMinutes: {type: integer}
         remainingCount: {type: integer}
         remainingMinutes: {type: integer}
@@ -7470,6 +7692,10 @@ components:
         season: {type: integer}
         number: {type: integer}
         episodeName: {type: string}
+        hidden:
+          type: boolean
+          description: >-
+            True when Spoiler-Shield left out the name (FLD-005). Absent otherwise.
         airsAt: {type: string, format: date-time}
         airTimeKnown:
           type: boolean
@@ -7542,6 +7768,10 @@ components:
         season: {type: integer}
         number: {type: integer}
         episodeName: {type: string}
+        hidden:
+          type: boolean
+          description: >-
+            True when Spoiler-Shield left out the name, synopsis and still (FLD-005). Absent otherwise.
         episodeOverview:
           type: string
           description: The episode's synopsis, when the catalog has one (TMDB; AniList has none).
@@ -7579,6 +7809,9 @@ components:
         title: {$ref: '#/components/schemas/TitleSummary'}
         next: {$ref: '#/components/schemas/EpisodeRef'}
         nextName: {type: string}
+        nextHidden:
+          type: boolean
+          description: True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise.
         nextRuntimeMinutes: {type: integer}
         remainingCount:
           type: integer
@@ -7608,6 +7841,9 @@ components:
             today. reading: a book in progress. start: a wishlist film.
         episode: {$ref: '#/components/schemas/EpisodeRef'}
         episodeName: {type: string}
+        episodeHidden:
+          type: boolean
+          description: True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise.
         minutes: {type: integer}
         airsAt: {type: string, format: date-time}
         airTimeKnown: {type: boolean}

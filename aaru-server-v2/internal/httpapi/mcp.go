@@ -145,7 +145,11 @@ func (m mcpTools) searchTitles(ctx context.Context, args json.RawMessage, caller
 		return nil, err
 	}
 	if result.Detail != nil {
-		return TitleDetailDTO(*result.Detail), nil
+		hides, err := m.s.Shield.Episodes(ctx, caller.UserID, result.Detail.Title.ID)
+		if err != nil {
+			return nil, err
+		}
+		return TitleDetailDTO(*result.Detail, hides), nil
 	}
 	return searchResultDTO{Items: catalogHits(result.Hits), Incomplete: result.Incomplete}, nil
 }
@@ -216,10 +220,14 @@ func (m mcpTools) listAirs(ctx context.Context, args json.RawMessage, caller aut
 	if err != nil {
 		return nil, err
 	}
-	if result.UpNext != nil {
-		return UpNextDTO(*result.UpNext), nil
+	mine, err := m.s.Shield.For(ctx, caller.UserID)
+	if err != nil {
+		return nil, err
 	}
-	return calendarDTO{Items: CalendarEntriesDTO(result.Calendar)}, nil
+	if result.UpNext != nil {
+		return UpNextDTO(*result.UpNext, mine), nil
+	}
+	return calendarDTO{Items: CalendarEntriesDTO(result.Calendar, mine)}, nil
 }
 
 // MARK: apply_library_patch

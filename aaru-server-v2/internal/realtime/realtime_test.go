@@ -23,7 +23,7 @@ import (
 
 func quiet() *slog.Logger { return slog.New(slog.NewTextHandler(io.Discard, nil)) }
 
-func plainFrame(e groups.Event, _ uuid.UUID) ([]byte, bool) {
+func plainFrame(e groups.Event, _ Caller) ([]byte, bool) {
 	return []byte(`{"type":"` + string(e.Type) + `"}`), true
 }
 
@@ -60,7 +60,7 @@ func TestPublishDoesNotWaitOnASlowSocketAndDropsItWhenItFallsBehind(t *testing.T
 		return ctx.Err()
 	}
 	var dropped atomic.Int32
-	_, ok := hub.Attach(user, blocked, func(r DropReason) {
+	_, ok := hub.Attach(Caller{User: user}, blocked, func(r DropReason) {
 		if r == DropSlow {
 			dropped.Add(1)
 		}
@@ -103,12 +103,12 @@ func TestSocketsPerUserAreCappedAndTicketsRateLimited(t *testing.T) {
 	hub := newHub(t)
 	user := uuid.New()
 	for range MaxSocketsPerUser {
-		_, ok := hub.Attach(user, (&counter{}).sink, nil)
+		_, ok := hub.Attach(Caller{User: user}, (&counter{}).sink, nil)
 		require.True(t, ok)
 	}
-	_, ok := hub.Attach(user, (&counter{}).sink, nil)
+	_, ok := hub.Attach(Caller{User: user}, (&counter{}).sink, nil)
 	assert.False(t, ok)
-	_, ok = hub.Attach(uuid.New(), (&counter{}).sink, nil)
+	_, ok = hub.Attach(Caller{User: uuid.New()}, (&counter{}).sink, nil)
 	assert.True(t, ok, "the cap is per user")
 
 	now := time.Now()
@@ -124,7 +124,7 @@ func TestCloseAllDropsEverySocketForShutdownAndRefusesNewOnes(t *testing.T) {
 	var reasons sync.Map
 	for range 3 {
 		user := uuid.New()
-		_, ok := hub.Attach(user, (&counter{}).sink, func(r DropReason) { reasons.Store(user, r) })
+		_, ok := hub.Attach(Caller{User: user}, (&counter{}).sink, func(r DropReason) { reasons.Store(user, r) })
 		require.True(t, ok)
 	}
 	hub.CloseAll(context.Background())
@@ -135,7 +135,7 @@ func TestCloseAllDropsEverySocketForShutdownAndRefusesNewOnes(t *testing.T) {
 		return true
 	})
 	assert.Equal(t, 3, n)
-	_, ok := hub.Attach(uuid.New(), (&counter{}).sink, nil)
+	_, ok := hub.Attach(Caller{User: uuid.New()}, (&counter{}).sink, nil)
 	assert.False(t, ok)
 }
 
@@ -286,7 +286,7 @@ func TestPublishDoesNotWaitForASlowSocketToClose(t *testing.T) {
 	defer close(release)
 	closing := make(chan struct{})
 	var once sync.Once
-	_, ok := hub.Attach(user, func(ctx context.Context, _ []byte) error {
+	_, ok := hub.Attach(Caller{User: user}, func(ctx context.Context, _ []byte) error {
 		select {
 		case writing <- struct{}{}:
 		default:

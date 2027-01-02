@@ -34,7 +34,7 @@ import kotlinx.serialization.Contextual
  * @param fromBlocked You blocked the author. Show it collapsed.
  * @param deleted 
  * @param createdAt 
- * @param veiled It may spoil what you have not watched yet: show it veiled until you tap.
+ * @param veiled It may spoil what you have not watched yet: show it veiled until you tap. Its `body` is empty for a client that sends `veil` in `X-Aaru-Features`.
  * @param fromAgent Written by @aaru. It has no author.
  * @param author Absent once the author deleted their account.
  * @param editedAt 
@@ -77,7 +77,7 @@ public data class GroupMessage (
     @Contextual @SerialName(value = "createdAt")
     val createdAt: java.time.OffsetDateTime,
 
-    /* It may spoil what you have not watched yet: show it veiled until you tap. */
+    /* It may spoil what you have not watched yet: show it veiled until you tap. Its `body` is empty for a client that sends `veil` in `X-Aaru-Features`. */
     @SerialName(value = "veiled")
     val veiled: kotlin.Boolean,
 

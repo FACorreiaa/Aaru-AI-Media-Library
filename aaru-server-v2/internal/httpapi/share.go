@@ -6,6 +6,7 @@ import (
 	"aaru-go-api/internal/apperr"
 	"aaru-go-api/internal/reqctx"
 	"aaru-go-api/internal/shares"
+	"aaru-go-api/internal/shield"
 	"context"
 
 	"github.com/google/uuid"
@@ -62,11 +63,30 @@ func (s *Server) GetSharePreview(ctx context.Context, req api.GetSharePreviewReq
 	}
 	out := api.SharePreview{Kind: api.ShareKind(preview.Share.Target.Kind), Unavailable: preview.Unavailable}
 	if preview.Title != nil {
-		title := TitleDetailDTO(*preview.Title)
+		var hides shield.Hides
+		if viewer != nil {
+			if hides, err = s.Shield.Episodes(ctx, *viewer, preview.Title.Title.ID); err != nil {
+				return nil, err
+			}
+		}
+		title := TitleDetailDTO(*preview.Title, hides)
 		out.Title = &title
 	}
 	if preview.SportEvent != nil {
-		event := sportEventDTO(*preview.SportEvent, false)
+		// Whoever opens a link may not have seen the match, so its score waits for their tap
+		// (FLD-005). A client that cannot offer that tap is answered as before, or the score would be
+		// gone for good, except to someone whose own shield hides it.
+		var hides *shield.Shield
+		switch {
+		case req.Params.Reveal != nil && *req.Params.Reveal:
+		case reqctx.Supports(ctx, reqctx.FeatureShield):
+			hides = shield.All()
+		case viewer != nil:
+			if hides, err = s.Shield.For(ctx, *viewer); err != nil {
+				return nil, err
+			}
+		}
+		event := sportEventDTO(*preview.SportEvent, false, hides)
 		out.SportEvent = &event
 	}
 	if preview.Concert != nil {

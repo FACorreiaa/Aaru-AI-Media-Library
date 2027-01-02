@@ -20,6 +20,19 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Blocked on the owner:** the end of the brief (it stops in the paywall part), and six of its eight mockup sheets: Design System, iOS onboarding, two for Android, two for the web. Each is asked for when its phase starts.
 
+## Spoiler-Shield on the server
+
+*Written 2027-01-02 on `feat/shield-server`, from `main`.*
+
+**Goal:** FLD-005. What a user hides never leaves the server. The plan, with its eight steps, is `docs/superpowers/plans/2027-01-02-spoiler-shield-server.md`.
+
+**Where it stopped:** all eight steps are written. The rules are `internal/shield`, the settings are `internal/httpapi/shield.go`, and `sportEventDTO` and `sportStandingsDTO` take the viewer's shield, so no caller can forget it. GitHub runs the tests; none ran on the Mac, because the owner asked every session to stop testing there.
+
+**Next:**
+
+- [ ] Android's checks. Every other one is green, the server's tests and the one that asks every `GET` included, after a review that found two routes still telling episode names (On air, the assistant's `list_airs`).
+- [ ] Then the owner's yes to merge, and another to promote. The clients' screens are FLD-006.
+
 ## Android
 
 *Written 2027-01-01 on `feat/android-voice`, from `feat/android-assistant`.*

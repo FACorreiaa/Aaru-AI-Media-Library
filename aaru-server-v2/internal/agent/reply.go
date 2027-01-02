@@ -12,6 +12,7 @@ import (
 	"aaru-go-api/internal/library"
 	"aaru-go-api/internal/model"
 	"aaru-go-api/internal/safe"
+	"aaru-go-api/internal/shield"
 	"context"
 	"encoding/json"
 	"errors"
@@ -244,12 +245,16 @@ func (s *ReplyService) Answer(ctx context.Context, job Job) error {
 	if err != nil {
 		return err
 	}
-	tools := &GroupTools{titleReads: newTitleReads(s.Catalog, s.Library, job.Tagger, s.now)}
+	mine, err := (&shield.Store{Q: s.q()}).For(ctx, job.Tagger)
+	if err != nil {
+		return fmt.Errorf("reply shield: %w", err)
+	}
+	tools := &GroupTools{titleReads: newTitleReads(s.Catalog, s.Library, s.q(), job.Tagger, s.now)}
 	turns := []model.Turn{model.UserText(Prompt(summary.Name, *channel, about.Text, append(earlier, *mention), *tagger))}
 	reply := ""
 	for range MaxRounds {
 		response, err := s.Model.Complete(ctx, model.Request{
-			System: System(*tagger, about.SpoilerLine),
+			System: System(*tagger, about.SpoilerLine) + shieldPrompt(mine),
 			Turns:  turns,
 			// Always the full set: a transcript with tool calls needs their definitions.
 			Tools:     GroupToolDefinitions,

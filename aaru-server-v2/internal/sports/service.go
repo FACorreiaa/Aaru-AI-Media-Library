@@ -219,6 +219,18 @@ func (s *Service) Follows(ctx context.Context, userID uuid.UUID) ([]Entity, erro
 	return out, nil
 }
 
+// Entity is one league, team or player by the provider's id, or ErrUnknownEntity.
+func (s *Service) Entity(ctx context.Context, kind EntityKind, id string) (Entity, error) {
+	if s.Listing == nil {
+		return Entity{}, ErrSportsOff
+	}
+	found := s.lookup(ctx, kind, id, s.now())
+	if found == nil {
+		return Entity{}, ErrUnknownEntity
+	}
+	return *found, nil
+}
+
 // Follow follows by the provider's id, after looking it up: the name, sport, badge and (for a
 // team or player) league are kept so the list renders while the provider is down.
 func (s *Service) Follow(ctx context.Context, kind EntityKind, id string, userID uuid.UUID) (Entity, error) {

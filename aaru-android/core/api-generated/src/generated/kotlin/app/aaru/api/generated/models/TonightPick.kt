@@ -32,6 +32,7 @@ import kotlinx.serialization.Contextual
  * @param reason Why it is here, e.g. \"52 min · 3 left\" or \"Airs 21:00 · 44 min\".
  * @param episode 
  * @param episodeName 
+ * @param episodeHidden True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise.
  * @param minutes 
  * @param airsAt 
  */
@@ -61,6 +62,10 @@ public data class TonightPick (
 
     @SerialName(value = "episodeName")
     val episodeName: kotlin.String? = null,
+
+    /* True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise. */
+    @SerialName(value = "episodeHidden")
+    val episodeHidden: kotlin.Boolean? = null,
 
     @SerialName(value = "minutes")
     val minutes: kotlin.Int? = null,

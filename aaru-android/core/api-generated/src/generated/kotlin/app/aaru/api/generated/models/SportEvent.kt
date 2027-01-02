@@ -41,6 +41,7 @@ import kotlinx.serialization.Contextual
  * @param venue 
  * @param round 
  * @param imageUrl 
+ * @param hidden True when Spoiler-Shield left out the score, the fights or the clock (FLD-005). Absent when nothing was left out.
  * @param isPinned The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public.
  */
 @Serializable
@@ -98,6 +99,10 @@ public data class SportEvent (
 
     @SerialName(value = "imageUrl")
     val imageUrl: kotlin.String? = null,
+
+    /* True when Spoiler-Shield left out the score, the fights or the clock (FLD-005). Absent when nothing was left out. */
+    @SerialName(value = "hidden")
+    val hidden: kotlin.Boolean? = null,
 
     /* The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public. */
     @SerialName(value = "isPinned")
