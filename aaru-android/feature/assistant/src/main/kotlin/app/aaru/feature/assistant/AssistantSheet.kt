@@ -55,7 +55,7 @@ internal fun AssistantSheet(
     val picking = rememberFilePicking(state.files.room, model.files)
     LaunchedEffect(model) {
         if (!opened) {
-            model.open()
+            model.open(from)
             chats.list(inCard = false)
             if (from.aloud) talk()
         }
@@ -98,7 +98,7 @@ internal fun AssistantSheet(
             chats = listed(chats),
             toasts = toasts,
             level = { level.value },
-            opensTalking = from.aloud && state.voice.isOn
+            opensTyping = from.question == null && !(from.aloud && state.voice.isOn)
         )
     }
 }

@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -172,5 +173,52 @@ class AssistantViewModelTest {
         assistant.state.value = assistant.state.value.copy(turns = listOf(asked("hi", ChatReply())))
         assertFalse(model.state.value.takesFiles)
         assertFalse(model(FakeAssistant(), FakeSharing(State.declined)).state.value.takesFiles)
+    }
+
+    private val fromSearch = AskedFrom("search", question = "the roadmap to watch Dune")
+
+    @Test
+    fun `a question a screen hands over is asked as the card opens, and only that once`() = runTest(main.dispatcher) {
+        val model = model(assistant)
+        model.open(fromSearch)
+        assertEquals(listOf("open", "ask the roadmap to watch Dune"), assistant.did)
+        assertEquals(listOf<ChatHint?>(ChatHint("search")), assistant.hints)
+        assertNull("the field is for the next one", model.state.value.draft)
+        model.open(home)
+        assertEquals("open", assistant.did.last())
+    }
+
+    @Test
+    fun `without AI sharing it waits for the yes, and a no drops it`() = runTest(main.dispatcher) {
+        val sharing = FakeSharing(State.unanswered)
+        assistant.state.value = AssistantState(true, listOf(asked("hi", ChatReply(state = ChatReply.State.Answered))))
+        val model = model(assistant, sharing)
+        model.open(fromSearch)
+        assertTrue("asked over the old chat too, or nothing would say why", model.state.value.asksSharing)
+        model.review(false)
+        model.allow()
+        assertEquals(listOf("open"), assistant.did)
+
+        sharing.standing.value = sharing.standing.value.copy(sharing = State.unanswered)
+        model.open(fromSearch)
+        sharing.failure = CallResult.Offline
+        model.allow()
+        assertEquals("not without a yes", listOf("open", "open"), assistant.did)
+        sharing.failure = null
+        model.allow()
+        assertEquals(listOf("open", "open", "ask the roadmap to watch Dune"), assistant.did)
+        assertNull(model.state.value.draft)
+    }
+
+    @Test
+    fun `beside a file left in the card it waits in the field, for the user to send`() = runTest(main.dispatcher) {
+        val files = FakeFiles()
+        files.state.value = ChatFilesState(listOf(file("ratings.csv", "a Letterboxd export")))
+        val model = model(assistant, files = files)
+        model.open(fromSearch)
+        assertEquals(listOf("open"), assistant.did)
+        assertEquals("the roadmap to watch Dune", model.state.value.draft)
+        assertTrue(model.send("the roadmap to watch Dune", home))
+        assertNull(model.state.value.draft)
     }
 }

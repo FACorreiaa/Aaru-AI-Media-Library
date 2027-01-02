@@ -90,6 +90,8 @@
 
     <string name="related">Related</string>
     <string name="related_graph">Graph</string>
+    <string name="related_ask">Ask Aaru for more</string>
+    <string name="related_question">What else is set in the same world as “%1$s”? Spin-offs, prequels and sequels in any medium that are not already related here.</string>
     <string name="related_start">Start here</string>
     <string name="related_failed">Related titles didn\'t load.</string>
     <string name="related_before">Before</string>
