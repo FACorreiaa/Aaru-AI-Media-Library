@@ -77,7 +77,7 @@ struct RatingSlider: View {
             }
         }
         .labelsHidden()
-        .tint(Color(shown == nil ? .line : .gold))
+        .tint(Color(shown == nil ? .line : .accent))
         .opacity(shown == nil ? 0.6 : 1)
         .frame(minHeight: 44)
         .sensoryFeedback(.selection, trigger: shown)

@@ -43,7 +43,7 @@ struct KindsStep: View {
             .padding(.horizontal, 20)
         } footer: {
             Button("Bring your history instead", action: onImport)
-                .buttonStyle(OutlineCapsuleButtonStyle())
+                .buttonStyle(OutlineButtonStyle())
             Text("From Trakt, Letterboxd, Goodreads, MyAnimeList and more")
                 .font(.footnote)
                 .foregroundStyle(Color(.muted))

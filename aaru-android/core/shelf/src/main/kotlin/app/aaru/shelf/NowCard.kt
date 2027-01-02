@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +31,8 @@ import app.aaru.data.library.NowWrite
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Backdrop
+import app.aaru.design.CompactButton
+import app.aaru.design.CompactOutlineButton
 import app.aaru.design.Muted
 import app.aaru.design.Poster
 import app.aaru.design.card
@@ -160,9 +160,9 @@ private fun NowSteps(item: NowItem, pending: Boolean, onStep: (NowWrite) -> Unit
         item.steps.forEachIndexed { index, step ->
             val words = stepWords(step, item.kind)
             if (index == 0 && step != NowStep.Finish) {
-                Button({ take(step) }, enabled = !pending) { Text(words) }
+                CompactButton({ take(step) }, enabled = !pending) { Text(words) }
             } else {
-                OutlinedButton({ take(step) }, enabled = !pending) { Text(words) }
+                CompactOutlineButton({ take(step) }, enabled = !pending) { Text(words) }
             }
         }
     }

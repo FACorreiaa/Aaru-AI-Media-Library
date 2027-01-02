@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -134,7 +133,7 @@ private fun ListButton(hit: Hit, into: Into, onAdd: () -> Unit) {
     val says = stringResource(R.string.search_add_to_list, hit.title.title, into.words)
     Box(
         Modifier
-            .clip(CircleShape)
+            .clip(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClick = onAdd)
             .semantics { contentDescription = says }
             .defaultMinSize(48.dp, 48.dp),
@@ -150,7 +149,7 @@ internal val Into.words: String
 private fun AddWord() {
     Surface(
         Modifier.clearAndSetSemantics { },
-        shape = CircleShape,
+        shape = MaterialTheme.shapes.medium,
         color = Color.Transparent,
         border = BorderStroke(1.dp, AaruTheme.colors.lineStrong)
     ) {

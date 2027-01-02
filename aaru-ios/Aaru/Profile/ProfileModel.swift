@@ -69,7 +69,7 @@ final class ProfileModel {
         let days = minutes / (24 * 60)
         let hours = minutes % (24 * 60) / 60
         func unit(_ count: Int, _ one: String) -> String {
-            "\(count.formatted()) \(count == 1 ? one : one + "s")"
+            "\(count.numeral) \(count == 1 ? one : one + "s")"
         }
         switch (days, hours) {
         case (0, 0): return unit(minutes, String(localized: "minute"))
@@ -85,8 +85,8 @@ final class ProfileModel {
         let hourWord = hours == 1 ? String(localized: "hour") : String(localized: "hours")
         let episodeWord = episodes == 1 ? String(localized: "episode") : String(localized: "episodes")
         return [
-            hours > 0 ? "\(hours.formatted()) \(hourWord)" : nil,
-            episodes > 0 ? "\(episodes.formatted()) \(episodeWord)" : nil,
+            hours > 0 ? "\(hours.numeral) \(hourWord)" : nil,
+            episodes > 0 ? "\(episodes.numeral) \(episodeWord)" : nil,
         ].compactMap(\.self).joined(separator: " · ")
     }
 

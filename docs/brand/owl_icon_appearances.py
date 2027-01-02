@@ -19,7 +19,7 @@ import subprocess
 
 from PIL import Image, ImageDraw, ImageFont
 
-NAVY = "#0e141e"  # tokens.json paper (dark)
+NAVY = "#0e141e"  # the icon's own navy; the page moved on with FLD-001
 MARK = "source/a-mark.svg"
 OUT = "out/owl"
 CATALOG = "../../aaru-ios/Aaru/Assets.xcassets"

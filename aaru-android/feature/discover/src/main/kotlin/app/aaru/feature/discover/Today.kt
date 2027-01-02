@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -24,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import app.aaru.api.generated.models.DiscoverRow
 import app.aaru.design.AaruSpace
 import app.aaru.design.AskAaruAbout
+import app.aaru.design.CompactButton
 import app.aaru.design.Filling
 import app.aaru.design.FilterField
 import app.aaru.design.LoadFailed
@@ -68,7 +68,7 @@ internal fun Today(state: RowsState, known: Known, words: TextFieldState, on: Di
 
             else -> Filling {
                 OwlMessage(stringResource(R.string.today_empty_title), stringResource(R.string.today_empty_body)) {
-                    Button(on.onSearch) { Text(stringResource(R.string.discover_search)) }
+                    CompactButton(on.onSearch) { Text(stringResource(R.string.discover_search)) }
                 }
             }
         }
@@ -109,7 +109,7 @@ private fun Found(rows: List<DiscoverRow>, typed: String, known: Known, on: Disc
                 stringResource(R.string.today_nothing_title, typed),
                 stringResource(R.string.today_nothing_body)
             ) {
-                Button(on.onSearch) { Text(stringResource(R.string.discover_search)) }
+                CompactButton(on.onSearch) { Text(stringResource(R.string.discover_search)) }
                 AskAaruAbout(typed, "discover")
             }
         }

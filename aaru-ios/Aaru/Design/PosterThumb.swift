@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A small poster for a cell or a list mark: the catalog image, else the title's initials on a
-/// blue-to-amber tile (when given) or the kind's symbol. Decorative: the row it sits in names the
+/// blue tile (when given) or the kind's symbol. Decorative: the row it sits in names the
 /// title. Calendar's month cells and group channel marks share it.
 struct PosterThumb: View {
     let url: URL?
@@ -30,7 +30,7 @@ struct PosterThumb: View {
         if let initials {
             ZStack {
                 LinearGradient(
-                    colors: [Color(.accent).opacity(AaruAlpha.half), Color(.gold).opacity(AaruAlpha.half)],
+                    colors: [Color(.accent).opacity(AaruAlpha.half), Color(.medallion).opacity(AaruAlpha.half)],
                     startPoint: .topLeading, endPoint: .bottomTrailing
                 )
                 Text(initials)

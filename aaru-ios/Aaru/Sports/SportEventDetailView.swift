@@ -197,7 +197,7 @@ struct EventHeader: View {
         .overlay(alignment: .top) {
             if event.isFavorite {
                 Capsule()
-                    .fill(Color(.gold))
+                    .fill(Color(.accent))
                     .frame(width: 48, height: 3)
                     .accessibilityHidden(true)
             }

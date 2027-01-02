@@ -6,15 +6,15 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 ## The Tonight refocus
 
-*Written 2027-01-01 on `docs/tonight-refocus`, from `main` = `4d4358f3`.*
+*Updated 2027-01-01 on `feat/tokens-v2`, with `main` = `aca492a9` merged in. The shells are on `feat/four-tab-shell`, draft #440, whose copy of this section is newer.*
 
 **Goal:** four tabs (Tonight, Library, Calendar, Explore), a Spoiler-Shield, one evening slate, a match diary, and Groups in the same style. Nothing live is removed. The design is `docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`; the items are `FLD-001` to `FLD-022` in `BACKLOG.md`.
 
-**Where it stopped:** the documents only. No code yet.
+**Where it stopped:** the tokens, in review.
 
 **Next:**
 
-- [ ] FLD-001, the tokens, on a branch of its own.
+- [ ] FLD-001, the tokens, on `feat/tokens-v2`, draft #438, with `main` merged in after the Android stack (#431, #434, #435, #436). Web, Apple and Android are done. Android's stored pictures are the ones GitHub drew, all looked at: a run that fails on them keeps what it drew in its `screenshot-differences` artifact. Take them from there, because a busy Mac kills the build and draws four sheets wrong.
 - [ ] FLD-002 and FLD-003, the Apple and web shells.
 - [ ] FLD-004, the Android shell, only after #431, #434, #435 and #436 are merged: they edit the same files.
 

@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,6 +25,7 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
+import app.aaru.design.CompactOutlineButton
 import app.aaru.design.LoadFailed
 import app.aaru.design.Muted
 import app.aaru.design.OwlMessage
@@ -153,7 +153,7 @@ private fun More(recent: RecentState, onMore: () -> Unit) =
                 lines = Int.MAX_VALUE
             )
         }
-        OutlinedButton(onMore, enabled = !recent.loadingMore && !recent.loading) {
+        CompactOutlineButton(onMore, enabled = !recent.loadingMore && !recent.loading) {
             Text(stringResource(if (recent.loadingMore) R.string.season_loading_more else R.string.season_more))
         }
     }

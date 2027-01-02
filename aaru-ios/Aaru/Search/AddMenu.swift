@@ -19,8 +19,11 @@ struct AddMenu: View {
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, AaruSpace.large)
                 .padding(.vertical, 6)
-                .overlay(Capsule().strokeBorder(Color(.lineStrong)))
-                // The capsule stays slim; the tap target is 44pt.
+                .overlay {
+                    RoundedRectangle(cornerRadius: AaruRadius.field, style: .continuous)
+                        .strokeBorder(Color(.lineStrong))
+                }
+                // The button stays slim; the tap target is 44pt.
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         } primaryAction: {

@@ -82,8 +82,8 @@ struct OnboardingPage<Content: View, Footer: View>: View {
     }
 }
 
-/// The step's main pill: Accent, full width. Its quiet partner is `OutlineCapsuleButtonStyle`.
-struct FilledCapsuleButtonStyle: ButtonStyle {
+/// The step's main button: Accent, full width. Its quiet partner is `OutlineButtonStyle`.
+struct FilledButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -92,15 +92,15 @@ struct FilledCapsuleButtonStyle: ButtonStyle {
             .font(.body.weight(.semibold))
             .frame(maxWidth: .infinity, minHeight: 52)
             .foregroundStyle(Color(.onAccent))
-            .background(Color(.accent), in: Capsule())
-            .contentShape(Capsule())
+            .background(Color(.accent), in: .rect(cornerRadius: AaruRadius.field, style: .continuous))
+            .contentShape(.rect(cornerRadius: AaruRadius.field, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : AaruAlpha.half)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
 
-/// The pill, with a spinner in place of its words while the step saves.
+/// The main button, with a spinner in place of its words while the step saves.
 struct OnboardingPill: View {
     let label: String
     var isBusy = false
@@ -114,7 +114,7 @@ struct OnboardingPill: View {
                 Text(label)
             }
         }
-        .buttonStyle(FilledCapsuleButtonStyle())
+        .buttonStyle(FilledButtonStyle())
         .disabled(isBusy)
         .accessibilityLabel(label)
     }

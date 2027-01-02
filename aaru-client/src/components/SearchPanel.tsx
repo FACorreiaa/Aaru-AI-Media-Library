@@ -234,7 +234,7 @@ export function SearchPanel(props: {
             {(option) => (
               <TabsTrigger
                 value={option.kind}
-                class="h-auto flex-none shrink-0 rounded-full border border-line px-4 py-1.5 text-ink transition-colors hover:bg-surface data-[selected]:border-transparent data-[selected]:bg-ink data-[selected]:text-paper"
+                class="h-auto flex-none shrink-0 rounded-full border border-line px-4 py-1.5 text-ink transition-colors hover:bg-stone data-[selected]:border-transparent data-[selected]:bg-ink data-[selected]:text-paper"
               >
                 {option.label}
               </TabsTrigger>

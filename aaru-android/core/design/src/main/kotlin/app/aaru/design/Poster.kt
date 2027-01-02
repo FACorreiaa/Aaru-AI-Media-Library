@@ -40,8 +40,8 @@ public fun Poster(
         modifier
             .aspectRatio(kind.posterAspect)
             .clip(shape)
-            .background(AaruTheme.colors.surface)
-            // Still seen on a card, which is the same surface.
+            // Seen on the page and on a card alike.
+            .background(AaruTheme.colors.stone)
             .background(AaruTheme.colors.accent.copy(alpha = AaruAlpha.tint)),
         contentAlignment = Alignment.Center
     ) {

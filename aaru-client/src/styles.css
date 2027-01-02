@@ -39,6 +39,7 @@
   --color-danger: var(--danger);
   --color-stone: var(--stone);
   --color-gold: var(--gold);
+  --color-live: var(--live);
   --color-line-strong: var(--line-strong);
   --color-scrim: var(--scrim);
   --color-on-scrim: var(--on-scrim);
@@ -131,7 +132,7 @@
   --sidebar-border: var(--line);
   --sidebar-ring: var(--accent);
   --chart-1: var(--accent);
-  --chart-2: var(--gold);
+  --chart-2: var(--medallion);
   --chart-3: var(--ink);
   --chart-4: var(--danger);
   --chart-5: var(--muted);
@@ -455,14 +456,14 @@ body {
 :root[data-daypart='dawn'] {
   --atmos-wash: radial-gradient(
     120% 70% at 30% 0%,
-    color-mix(in srgb, var(--gold) 12%, transparent),
+    color-mix(in srgb, var(--accent) 6%, transparent),
     transparent 70%
   );
 }
 :root[data-daypart='dusk'] {
   --atmos-wash: radial-gradient(
     120% 70% at 70% 0%,
-    color-mix(in srgb, var(--gold) 16%, transparent),
+    color-mix(in srgb, var(--accent) 8%, transparent),
     transparent 72%
   );
 }
@@ -502,40 +503,11 @@ body {
     auto 200px;
 }
 
-/* A hairline ring, lit gold along the top edge: the one or two focal pieces on a page. */
-.edge-lit {
+/* A hairline inside the box: the edge of a card whose art runs to its border, where a real border
+   would leave a gap. */
+.hairline {
   position: relative;
   box-shadow: inset 0 0 0 1px var(--line);
-}
-.edge-lit::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--gold) 75%, transparent),
-    transparent 55%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-
-/* A soft chromatic edge, blue on one side and amber on the other, and a long low shadow. For
-   the single focal piece (Tonight, the Title room's poster), never a list of cards. */
-.fringe {
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    -1px 0 0 0 color-mix(in srgb, var(--accent) 30%, transparent),
-    1px 0 0 0 color-mix(in srgb, var(--gold) 35%, transparent),
-    0 28px 48px -30px rgb(0 0 0 / 0.45);
 }
 
 /* Art fades into the paper under it (Title room hero, Tonight). */
@@ -564,11 +536,7 @@ body {
   .atmos {
     background-image: none;
   }
-  .edge-lit::after {
-    display: none;
-  }
-  .edge-lit,
-  .fringe {
+  .hairline {
     box-shadow: inset 0 0 0 1px var(--ink);
   }
 }

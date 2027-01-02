@@ -22,7 +22,7 @@ function Choice(props: { onSelect: () => void; children: JSX.Element }) {
       variant="ghost"
       size="bare"
       onClick={() => props.onSelect()}
-      class="block w-full rounded-none px-4 py-2 text-left font-normal text-ink hover:bg-surface hover:text-ink"
+      class="block w-full rounded-none px-4 py-2 text-left font-normal text-ink hover:bg-stone hover:text-ink"
     >
       {props.children}
     </Button>

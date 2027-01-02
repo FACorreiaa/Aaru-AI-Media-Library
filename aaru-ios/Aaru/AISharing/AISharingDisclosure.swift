@@ -128,7 +128,7 @@ struct AISharingChoices: View {
                     Text(decline == .dontAllow ? String(localized: "Don't allow") : String(localized: "Not now"))
                 }
             }
-            .buttonStyle(OutlineCapsuleButtonStyle())
+            .buttonStyle(OutlineButtonStyle())
             .disabled(sending != nil)
             .accessibilityIdentifier("ai-sharing-decline")
             OnboardingPill(label: String(localized: "Allow"), isBusy: sending == true) { answer(true) }

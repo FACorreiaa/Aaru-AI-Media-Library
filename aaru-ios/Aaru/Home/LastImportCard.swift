@@ -20,7 +20,7 @@ struct LastImportCard: View {
                     .foregroundStyle(Color(.muted))
                 if job.isWorking, job.rowsTotal > 0 {
                     ProgressView(value: Double(min(job.rowsMatched, job.rowsTotal)), total: Double(job.rowsTotal))
-                        .tint(Color(.gold))
+                        .tint(Color(.accent))
                         .padding(.top, AaruSpace.xsmall)
                         .accessibilityHidden(true)
                 }

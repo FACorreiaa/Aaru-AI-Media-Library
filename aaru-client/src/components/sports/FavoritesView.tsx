@@ -285,12 +285,12 @@ function LiveGame(props: {
           : ''
       }`}
       class={cn(
-        'flex w-full flex-col gap-2 rounded-panel border-l-2 px-3 py-2 text-left font-normal text-ink hover:bg-surface hover:text-ink',
-        props.event.isFavorite ? 'border-gold' : 'border-transparent',
+        'flex w-full flex-col gap-2 rounded-panel border-l-2 px-3 py-2 text-left font-normal text-ink hover:bg-stone hover:text-ink',
+        props.event.isFavorite ? 'border-accent' : 'border-transparent',
       )}
     >
       <span class="flex items-center gap-1.5 text-xs font-semibold text-accent tabular-nums">
-        <span aria-hidden="true" class="size-1.5 rounded-full bg-accent" />
+        <span aria-hidden="true" class="size-1.5 rounded-full bg-live" />
         Live
         <Show when={clock()}>{(c) => <span>· {c()}</span>}</Show>
       </span>

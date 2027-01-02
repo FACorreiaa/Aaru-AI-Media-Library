@@ -127,7 +127,7 @@ extension ShowWatched {
     var toastMessage: String {
         guard action != nil else { return String(localized: "Already caught up") }
         let title = entry.title.title
-        let count = episodes.formatted()
+        let count = episodes.numeral
         if entry.status == .finished {
             if episodes == 0 {
                 return String(localized: "Marked \(title) watched")

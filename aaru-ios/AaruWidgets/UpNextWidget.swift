@@ -134,7 +134,7 @@ private struct UpNextSmall: View {
             HStack {
                 Text(row.isFinale ? "Finale" : "\(row.remainingCount) left")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(row.isFinale ? Color(.gold) : Color(.muted))
+                    .foregroundStyle(row.isFinale ? Color(.ink) : Color(.muted))
                 Spacer()
                 WatchedCheck(row: row)
             }
@@ -167,7 +167,7 @@ private struct UpNextRow: View {
                         if showsDetail {
                             Text(remaining)
                                 .font(.caption2.weight(.semibold))
-                                .foregroundStyle(row.isFinale ? Color(.gold) : Color(.accent))
+                                .foregroundStyle(row.isFinale ? Color(.ink) : Color(.accent))
                         }
                     }
                 }

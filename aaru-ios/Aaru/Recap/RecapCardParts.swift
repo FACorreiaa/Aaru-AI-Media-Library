@@ -123,7 +123,7 @@ struct RecapCountUp: View {
     @State private var shown = 0
 
     var body: some View {
-        Text(shown.formatted())
+        Text(shown.numeral)
             .contentTransition(.numericText(value: Double(shown)))
             .onAppear {
                 guard !reduceMotion else {
@@ -132,7 +132,7 @@ struct RecapCountUp: View {
                 }
                 withAnimation(.smooth(duration: 1.2).delay(0.15)) { shown = value }
             }
-            .accessibilityLabel(value.formatted())
+            .accessibilityLabel(value.numeral)
     }
 }
 

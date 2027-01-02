@@ -120,7 +120,7 @@ private fun OneShow(card: ContinueEntry, art: Bitmap?) {
             Words(
                 if (card.isFinale) context.getString(R.string.widget_finale) else context.left(card.remainingCount),
                 Type.small,
-                if (card.isFinale) Tint.gold else Tint.muted,
+                if (card.isFinale) Tint.ink else Tint.muted,
                 strong = true,
                 modifier = GlanceModifier.defaultWeight()
             )
@@ -150,7 +150,7 @@ private fun ShowRow(card: ContinueEntry, art: Bitmap?, fit: UpNextFit) {
                     Words(
                         if (card.isFinale) context.parts(finale, time) else time,
                         Type.small,
-                        if (card.isFinale) Tint.gold else Tint.accent,
+                        if (card.isFinale) Tint.ink else Tint.accent,
                         strong = true
                     )
                 } else {

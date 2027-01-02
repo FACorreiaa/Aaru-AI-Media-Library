@@ -67,8 +67,8 @@ export const sliderFillVariants = cva({
   variants: {
     variant: {
       default: '',
-      /** Aaru: gold, and nothing while there is no value (`data-empty`). */
-      rating: 'bg-gold data-[empty=true]:invisible',
+      /** Aaru: nothing while there is no value (`data-empty`). */
+      rating: 'data-[empty=true]:invisible',
     },
   },
   defaultVariants: { variant: 'default' },
@@ -98,9 +98,9 @@ export const sliderThumbVariants = cva({
   variants: {
     variant: {
       default: '',
-      /** Aaru: a gold knob, hollow and quiet while there is no value (`data-empty`). */
+      /** Aaru: a filled knob, hollow and quiet while there is no value (`data-empty`). */
       rating:
-        'size-6 cursor-grab border-2 border-gold bg-gold hover:ring-gold/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:cursor-grabbing data-[empty=true]:border-muted data-[empty=true]:bg-paper data-[orientation=horizontal]:-top-[9px]',
+        'size-6 cursor-grab border-2 border-accent bg-accent hover:ring-accent/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:cursor-grabbing data-[empty=true]:border-muted data-[empty=true]:bg-paper data-[orientation=horizontal]:-top-[9px]',
     },
   },
   defaultVariants: { variant: 'default' },

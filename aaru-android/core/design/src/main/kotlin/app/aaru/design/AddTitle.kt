@@ -4,10 +4,10 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,7 +48,7 @@ public fun AddTitle(
     val says = stringResource(R.string.add_title, title, planned)
     Box(
         modifier
-            .clip(CircleShape)
+            .clip(MaterialTheme.shapes.medium)
             .combinedClickable(
                 role = Role.Button,
                 onLongClickLabel = stringResource(R.string.add_other),

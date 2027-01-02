@@ -124,9 +124,7 @@ struct RelatedCard: View {
                     if startHere {
                         Text("Start here")
                             .font(.caption2.weight(.semibold))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color(.ink), in: Capsule())
+                            .pill(Color(.ink), size: .tag)
                             .foregroundStyle(Color(.paper))
                             .padding(4)
                     }
@@ -142,9 +140,7 @@ struct RelatedCard: View {
             if let status = node.status {
                 Text(status.label(for: node.kind))
                     .font(.caption2.weight(.medium))
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Color(.ink).opacity(AaruAlpha.tint), in: Capsule())
+                    .pill(Color(.ink).opacity(AaruAlpha.tint), size: .tag)
             }
         }
         .frame(width: Self.width, alignment: .leading)

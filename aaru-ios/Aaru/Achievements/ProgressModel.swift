@@ -190,16 +190,16 @@ extension ProgressModel.Unlock {
         case let .one(award):
             String(localized: "\(award.name) · earned")
         case let .several(count, _):
-            String(localized: "\(String(count)) badges earned")
+            String(localized: "\(count.numeral) badges earned")
         case let .summary(count, origin):
             switch origin {
             case .backfill:
-                String(localized: "Aaru gives badges now. You've already earned \(String(count)).")
+                String(localized: "Aaru gives badges now. You've already earned \(count.numeral).")
             default:
                 if count == 1 {
                     String(localized: "Your history earned you a badge")
                 } else {
-                    String(localized: "Your history earned you \(String(count)) badges")
+                    String(localized: "Your history earned you \(count.numeral) badges")
                 }
             }
         }

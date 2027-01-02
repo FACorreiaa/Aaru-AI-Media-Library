@@ -56,7 +56,7 @@ function LockScreen() {
                   2–1
                 </p>
                 <p class="mt-1 text-xs opacity-75">
-                  <span class="mr-1 inline-block size-1.5 rounded-full bg-gold align-middle" />
+                  <span class="mr-1 inline-block size-1.5 rounded-full bg-live align-middle" />
                   67′
                 </p>
               </div>
@@ -101,7 +101,7 @@ export function SportsLive() {
       <div class="mx-auto grid max-w-6xl items-center gap-14 px-5 py-20 md:grid-cols-[1.1fr_1fr] md:px-8 md:py-24">
         <div>
           <p class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs font-medium text-muted">
-            <span class="size-1.5 rounded-full bg-gold" />
+            <span class="size-1.5 rounded-full bg-live" />
             New in Aaru
           </p>
           <h2 class="mt-5 max-w-[22ch] font-display text-3xl leading-tight font-medium tracking-tight md:text-5xl">

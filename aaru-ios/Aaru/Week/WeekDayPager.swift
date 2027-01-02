@@ -59,7 +59,7 @@ struct WeekDayPager: View {
             day.formatted(date: .complete, time: .omitted),
             model.isToday(day) ? String(localized: "today") : nil,
             count == 0 ? nil : count == 1 ? String(localized: "1 episode") :
-                String(localized: "\(String(count)) episodes"),
+                String(localized: "\(count.numeral) episodes"),
         ]
         return parts.compactMap(\.self).joined(separator: ", ")
     }

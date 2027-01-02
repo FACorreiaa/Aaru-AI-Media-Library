@@ -3,11 +3,11 @@ import SwiftUI
 
 /// Corner radii (DESIGN.md "Mindspace"). Always `.rect(cornerRadius:style: .continuous)`.
 enum AaruRadius {
-    static let card: CGFloat = 20
+    static let card: CGFloat = 14
     static let panel: CGFloat = 14
     static let field: CGFloat = 10
     static let row: CGFloat = 8
-    static let thumb: CGFloat = 6
+    static let thumb: CGFloat = 8
     static let pill: CGFloat = 999
 }
 

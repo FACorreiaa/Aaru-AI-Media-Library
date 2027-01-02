@@ -41,9 +41,7 @@ struct ChannelHeader: View {
             } label: {
                 Label("Not end-to-end", systemImage: "lock.open")
                     .font(.caption.weight(.medium))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Color(.muted).opacity(AaruAlpha.tint), in: .capsule)
+                    .pill(Color(.muted).opacity(AaruAlpha.tint), size: .tag)
                     .frame(minHeight: 44)
                     .contentShape(.rect)
             }

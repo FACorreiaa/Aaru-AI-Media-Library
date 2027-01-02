@@ -24,7 +24,7 @@ SCALE = 8  # trace at 8x the poster's pixels; potrace smooths what bicubic leave
 
 SILVER = "#e7ebf1"  # tokens.json ink (dark)
 AMBER = "#f2a65a"  # the star, a touch brighter than the gold token so it glows on navy
-NAVY = "#0e141e"  # tokens.json paper (dark)
+NAVY = "#0e141e"  # the icon's own navy; the page moved on with FLD-001
 
 A_BOX = (190, 160, 500, 410)  # the A-mark in the poster
 WORDMARK_BOX = (130, 440, 550, 545)  # "Aaru" under it
