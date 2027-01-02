@@ -7,6 +7,7 @@ import (
 	"aaru-go-api/internal/apperr"
 	"aaru-go-api/internal/core"
 	"aaru-go-api/internal/push"
+	"aaru-go-api/internal/reqctx"
 	"aaru-go-api/internal/scrobble"
 	"bytes"
 	"context"
@@ -105,6 +106,7 @@ func (s *Server) RegisterLiveActivityToken(ctx context.Context, req api.Register
 	if body.Activity != nil && *body.Activity == api.LiveActivityRegistrationActivityMatch {
 		// A match activity (SPT-008): its own token names the match.
 		registration.Activity = push.MatchActivity
+		registration.Shield = reqctx.Supports(ctx, reqctx.FeatureShield)
 		if kind == push.LiveActivityTokenUpdate {
 			if body.EventId == nil || !isSportsProviderID(*body.EventId) {
 				return nil, liveActivityInvalid("eventId", "The match's sport event id.")

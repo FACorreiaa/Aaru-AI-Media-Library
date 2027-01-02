@@ -6,10 +6,13 @@ import (
 	"aaru-go-api/internal/provider"
 	"aaru-go-api/internal/push"
 	"aaru-go-api/internal/safe"
+	"aaru-go-api/internal/shield"
 	"context"
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -99,6 +102,8 @@ type watching struct {
 	cards map[string][]cardWatcher
 	// matchPins is a starred match's event id → the users who starred it (SPT-015).
 	matchPins map[string][]uuid.UUID
+	// shields is what each of them asked not to be told (FLD-005).
+	shields map[uuid.UUID]*shield.Shield
 	// cardPins is a starred card's event id → its snapshot and the users who starred it.
 	cardPins map[string]*pinnedCard
 }
@@ -124,6 +129,29 @@ func (w *watching) addPins(rows []sqlc.SportAlertPinsRow) {
 		}
 		card.users = append(card.users, r.UserID)
 	}
+}
+
+// users is everyone who watches something, once.
+func (w *watching) users() []uuid.UUID {
+	seen := map[uuid.UUID]bool{}
+	for _, lists := range []map[string][]uuid.UUID{w.teams, w.matchPins} {
+		for _, users := range lists {
+			for _, u := range users {
+				seen[u] = true
+			}
+		}
+	}
+	for _, watchers := range w.cards {
+		for _, c := range watchers {
+			seen[c.user] = true
+		}
+	}
+	for _, card := range w.cardPins {
+		for _, u := range card.users {
+			seen[u] = true
+		}
+	}
+	return slices.Collect(maps.Keys(seen))
 }
 
 func watchingOf(rows []sqlc.SportAlertFollowsRow) watching {
@@ -185,17 +213,21 @@ func (a *Alerts) RunOnce(ctx context.Context) (int, error) {
 		return 0, fmt.Errorf("sport alert pins: %w", err)
 	}
 	w.addPins(pins)
+	// Without the shields nothing goes out: a score sent to someone who hid it cannot be taken back.
+	if w.shields, err = (&shield.Store{Q: a.Q}).ForAll(ctx, w.users()); err != nil {
+		return 0, fmt.Errorf("sport alert shields: %w", err)
+	}
 	sent := 0
 	var failed []error
 	if len(w.teams) > 0 || len(w.matchPins) > 0 {
-		n, err := a.matches(ctx, w.teams, w.matchPins, now)
+		n, err := a.matches(ctx, w, now)
 		sent += n
 		if err != nil {
 			failed = append(failed, err)
 		}
 	}
 	if len(w.cards) > 0 || len(w.cardPins) > 0 {
-		n, err := a.cards(ctx, w.cards, w.cardPins, now)
+		n, err := a.cards(ctx, w, now)
 		sent += n
 		if err != nil {
 			failed = append(failed, err)
@@ -213,7 +245,7 @@ type matchState struct {
 	seenAt     time.Time
 }
 
-func (a *Alerts) matches(ctx context.Context, teams, pins map[string][]uuid.UUID, now time.Time) (int, error) {
+func (a *Alerts) matches(ctx context.Context, w watching, now time.Time) (int, error) {
 	s := a.Service
 	feed, ok := Value(ctx, s.cache, liveKey, ttlLive, now, s.Listing.Live)
 	if !ok {
@@ -243,10 +275,10 @@ func (a *Alerts) matches(ctx context.Context, teams, pins map[string][]uuid.UUID
 		}
 		for _, side := range []*Side{e.Home, e.Away} {
 			if side != nil && side.ID != nil {
-				add(teams[*side.ID])
+				add(w.teams[*side.ID])
 			}
 		}
-		add(pins[e.ID]) // SPT-015: who starred it
+		add(w.matchPins[e.ID]) // SPT-015: who starred it
 		return out
 	}
 	sent := 0
@@ -265,7 +297,7 @@ func (a *Alerts) matches(ctx context.Context, teams, pins map[string][]uuid.UUID
 		if p, ok := states[e.ID]; ok {
 			prev = &p
 		}
-		n, err := a.match(ctx, e, prev, users, now)
+		n, err := a.match(ctx, e, prev, users, w.shields, now)
 		sent += n
 		if err != nil {
 			failed = append(failed, err)
@@ -281,7 +313,7 @@ func (a *Alerts) matches(ctx context.Context, teams, pins map[string][]uuid.UUID
 		})
 		switch {
 		case found != nil && found.Status == StatusFinished:
-			n, err := a.match(ctx, *found, &prev, watchers(*found), now)
+			n, err := a.match(ctx, *found, &prev, watchers(*found), w.shields, now)
 			sent += n
 			if err != nil {
 				failed = append(failed, err)
@@ -296,7 +328,7 @@ func (a *Alerts) matches(ctx context.Context, teams, pins map[string][]uuid.UUID
 }
 
 // match compares one watched match with what the last pass saw, saves it, and sends what changed.
-func (a *Alerts) match(ctx context.Context, e Event, prev *matchState, users []uuid.UUID, now time.Time) (int, error) {
+func (a *Alerts) match(ctx context.Context, e Event, prev *matchState, users []uuid.UUID, shields map[uuid.UUID]*shield.Shield, now time.Time) (int, error) {
 	home, away := e.Home.Score, e.Away.Score
 	if err := a.Q.SaveSportEventState(ctx, sqlc.SaveSportEventStateParams{
 		EventID: e.ID, HomeScore: int32ptr(home), AwayScore: int32ptr(away), Status: string(e.Status),
@@ -304,13 +336,13 @@ func (a *Alerts) match(ctx context.Context, e Event, prev *matchState, users []u
 	}); err != nil {
 		return 0, fmt.Errorf("save sport state: %w", err)
 	}
-	var alerts []sportAlert
+	var news matchNews
 	changed := false
 	if prev == nil {
 		// First sight. A match already under way when first seen (a restart, a new follow)
 		// announces nothing; its later goals do.
 		if e.Status == StatusLive && orZero(home)+orZero(away) == 0 && justStarted(e) {
-			alerts = append(alerts, kickoffAlert(e))
+			news.kickoff = true
 		}
 		changed = e.Status == StatusLive
 	} else {
@@ -318,15 +350,18 @@ func (a *Alerts) match(ctx context.Context, e Event, prev *matchState, users []u
 			prev.status != e.Status
 		if scoreAlerts[e.Sport] && prev.home != nil && prev.away != nil && home != nil && away != nil &&
 			*home+*away > *prev.home+*prev.away {
-			alerts = append(alerts, scoreAlert(e, *home > *prev.home, *away > *prev.away))
+			news.homeScored, news.awayScored = *home > *prev.home, *away > *prev.away
 		}
 		if prev.status != StatusFinished && e.Status == StatusFinished {
-			alerts = append(alerts, finalAlert(e))
+			news.final = true
 		}
 	}
 	sent := 0
 	var failed []error
+	m := e.Shielded()
 	for _, user := range users {
+		hides := hidden{score: shields[user].HidesScore(m), length: shields[user].HidesLength(m)}
+		alerts := news.alerts(e, hides)
 		for _, alert := range alerts {
 			n, err := a.send(ctx, user, e.ID, alert)
 			sent += n
@@ -335,7 +370,7 @@ func (a *Alerts) match(ctx context.Context, e Event, prev *matchState, users []u
 			}
 		}
 		if a.Activities != nil && (changed || e.Status == StatusFinished) {
-			n, err := a.activity(ctx, user, e, now, len(alerts) > 0)
+			n, err := a.activity(ctx, user, e, hides, now, len(alerts) > 0)
 			sent += n
 			if err != nil {
 				failed = append(failed, err)
@@ -347,12 +382,12 @@ func (a *Alerts) match(ctx context.Context, e Event, prev *matchState, users []u
 
 // MARK: Cards
 
-func (a *Alerts) cards(ctx context.Context, cards map[string][]cardWatcher, pins map[string]*pinnedCard, now time.Time) (int, error) {
+func (a *Alerts) cards(ctx context.Context, w watching, now time.Time) (int, error) {
 	s := a.Service
 	sent := 0
 	var failed []error
 	days := []string{now.UTC().Add(-24 * time.Hour).Format(time.DateOnly), now.UTC().Format(time.DateOnly)}
-	for league, watchers := range cards {
+	for league, watchers := range w.cards {
 		for _, day := range days {
 			events, _ := Value(ctx, s.cache, "day:"+league+":"+day, ttlDay, now, func(ctx context.Context) ([]Event, error) {
 				return s.Listing.Events(ctx, day, league)
@@ -369,11 +404,11 @@ func (a *Alerts) cards(ctx context.Context, cards map[string][]cardWatcher, pins
 					continue
 				}
 				for _, bout := range Bouts(card.Result) {
-					for _, w := range watchers {
-						if w.fighter != nil && !bout.Involves(*w.fighter) {
+					for _, c := range watchers {
+						if c.fighter != nil && !bout.Involves(*c.fighter) {
 							continue
 						}
-						n, err := a.send(ctx, w.user, id, boutAlert(*card, bout))
+						n, err := a.sendBout(ctx, c.user, w.shields[c.user], *card, bout)
 						sent += n
 						if err != nil {
 							failed = append(failed, err)
@@ -385,7 +420,7 @@ func (a *Alerts) cards(ctx context.Context, cards map[string][]cardWatcher, pins
 	}
 	// SPT-015: a starred card sends every fight's result to who starred it, read by its id, so
 	// its promotion need not be followed. The claim keeps a fight already sent from going twice.
-	for id, pinned := range pins {
+	for id, pinned := range w.cardPins {
 		if !cardRunning(pinned.event, now) {
 			continue
 		}
@@ -397,7 +432,7 @@ func (a *Alerts) cards(ctx context.Context, cards map[string][]cardWatcher, pins
 		}
 		for _, bout := range Bouts(card.Result) {
 			for _, user := range pinned.users {
-				n, err := a.send(ctx, user, id, boutAlert(*card, bout))
+				n, err := a.sendBout(ctx, user, w.shields[user], *card, bout)
 				sent += n
 				if err != nil {
 					failed = append(failed, err)
@@ -430,6 +465,44 @@ func cardRunning(e Event, now time.Time) bool {
 type sportAlert struct {
 	key     string
 	message push.Message
+}
+
+// hidden is what one user's shield hides of one match.
+type hidden struct{ score, length bool }
+
+func (h hidden) any() bool { return h.score || h.length }
+
+// matchNews is what one pass saw happen in a match.
+type matchNews struct{ kickoff, homeScored, awayScored, final bool }
+
+// alerts is what one user is told of it. Nobody who hid the score hears that there was a goal.
+func (n matchNews) alerts(e Event, h hidden) []sportAlert {
+	var out []sportAlert
+	if n.kickoff {
+		out = append(out, kickoffAlert(e))
+	}
+	if (n.homeScored || n.awayScored) && !h.score {
+		out = append(out, scoreAlert(e, n.homeScored, n.awayScored, h.length))
+	}
+	if n.final {
+		out = append(out, finalAlert(e, h.score))
+	}
+	return out
+}
+
+// sendBout tells one user of one fight. One whose shield hides the card is told nothing, and the
+// fight is claimed all the same: a card lists every fight so far, so revealing it would otherwise
+// send them all at once.
+func (a *Alerts) sendBout(ctx context.Context, user uuid.UUID, mine *shield.Shield, card Event, b Bout) (int, error) {
+	if mine.HidesLength(card.Shielded()) {
+		b = b.WithoutLength()
+	}
+	alert := boutAlert(card, b)
+	if !mine.HidesScore(card.Shielded()) {
+		return a.send(ctx, user, card.ID, alert)
+	}
+	_, err := a.Q.ClaimSportAlert(ctx, sqlc.ClaimSportAlertParams{UserID: user, EventID: card.ID, Alert: alert.key, SentAt: a.now()})
+	return 0, wrapErr("claim hidden fight", err)
 }
 
 // send claims one alert for one user and delivers it; 0 when it went out before.
@@ -494,17 +567,19 @@ func withLeague(text string, e Event) string {
 	return text
 }
 
+func sides(e Event) string { return e.Home.Name + " v " + e.Away.Name }
+
 func kickoffAlert(e Event) sportAlert {
 	word := "Under way"
 	if e.Sport == "Soccer" {
 		word = "Kick-off"
 	}
 	return sportAlert{key: "kickoff", message: push.Message{
-		Title: e.Home.Name + " v " + e.Away.Name, Body: withLeague(word, e), Payload: payload(e.ID),
+		Title: sides(e), Body: withLeague(word, e), Payload: payload(e.ID),
 	}}
 }
 
-func scoreAlert(e Event, homeScored, awayScored bool) sportAlert {
+func scoreAlert(e Event, homeScored, awayScored, hidesClock bool) sportAlert {
 	word := "Score"
 	if goalSports[e.Sport] {
 		word = "Goal"
@@ -516,7 +591,7 @@ func scoreAlert(e Event, homeScored, awayScored bool) sportAlert {
 	case awayScored && !homeScored:
 		body = word + " for " + e.Away.Name
 	}
-	if c := clock(e); c != "" {
+	if c := clock(e); c != "" && !hidesClock {
 		body += " · " + c
 	}
 	return sportAlert{
@@ -526,12 +601,16 @@ func scoreAlert(e Event, homeScored, awayScored bool) sportAlert {
 	}
 }
 
-func finalAlert(e Event) sportAlert {
+func finalAlert(e Event, hidesScore bool) sportAlert {
 	word := "Final"
 	if e.Sport == "Soccer" {
 		word = "Full time"
 	}
-	return sportAlert{key: "final", message: push.Message{Title: scoreLine(e), Body: withLeague(word, e), Payload: payload(e.ID)}}
+	title := scoreLine(e)
+	if hidesScore {
+		title = sides(e)
+	}
+	return sportAlert{key: "final", message: push.Message{Title: title, Body: withLeague(word, e), Payload: payload(e.ID)}}
 }
 
 func boutAlert(card Event, b Bout) sportAlert {
@@ -547,6 +626,8 @@ type MatchActivityContent struct {
 	Progress  *string `json:"progress,omitempty"`
 	// Status is `live` or `finished`.
 	Status string `json:"status"`
+	// Hidden is true when the user's shield left out the score or the clock (FLD-005).
+	Hidden bool `json:"hidden,omitempty"`
 }
 
 // MatchActivityAttributes are a match activity's fixed attributes, as the app decodes them.
@@ -560,47 +641,52 @@ type MatchActivityAttributes struct {
 	AwayBadgeURL *string `json:"awayBadgeUrl,omitempty"`
 }
 
-func matchContent(e Event) MatchActivityContent {
+func matchContent(e Event, h hidden) MatchActivityContent {
 	status := "live"
 	if e.Status == StatusFinished {
 		status = "finished"
 	}
+	home, away := e.Home.Score, e.Away.Score
+	if h.score {
+		home, away, e.Progress = nil, nil, e.PlainClock()
+	}
 	var progress *string
-	if c := clock(e); c != "" && e.Status == StatusLive {
+	if c := clock(e); c != "" && e.Status == StatusLive && !h.length {
 		progress = &c
 	}
-	return MatchActivityContent{HomeScore: e.Home.Score, AwayScore: e.Away.Score, Progress: progress, Status: status}
+	return MatchActivityContent{HomeScore: home, AwayScore: away, Progress: progress, Status: status, Hidden: h.any()}
 }
 
 // activity starts, updates or ends one user's Live Activity for a match. An update that only
-// moves the clock goes at low priority, which Apple does not count against the app's budget.
-func (a *Alerts) activity(ctx context.Context, user uuid.UUID, e Event, now time.Time, scored bool) (int, error) {
+// moves the clock goes at low priority, which Apple does not count against the app's budget. So
+// does every one while something is hidden, or the phone lighting up would tell of a goal.
+func (a *Alerts) activity(ctx context.Context, user uuid.UUID, e Event, h hidden, now time.Time, scored bool) (int, error) {
 	started, err := a.Q.SportAlertSent(ctx, sqlc.SportAlertSentParams{UserID: user, EventID: e.ID, Alert: alertActivityStart})
 	if err != nil {
 		return 0, fmt.Errorf("match activity: %w", err)
 	}
 	switch {
 	case !started && e.Status == StatusLive:
-		return a.startActivity(ctx, user, e, now)
+		return a.startActivity(ctx, user, e, h, now)
 	case started && e.Status == StatusFinished:
 		claimed, err := a.Q.ClaimSportAlert(ctx, sqlc.ClaimSportAlertParams{UserID: user, EventID: e.ID, Alert: alertActivityEnd, SentAt: now})
 		if err != nil || len(claimed) == 0 {
 			return 0, wrapErr("claim match activity end", err)
 		}
-		return a.pushActivity(ctx, user, e.ID, push.LiveActivityTokenUpdate, push.LiveActivityPush{
-			Event: push.LiveActivityEnd, Content: matchContent(e), Dismissal: now.Add(matchLinger), Timestamp: now,
+		return a.pushActivity(ctx, user, e.ID, push.LiveActivityTokenUpdate, h, push.LiveActivityPush{
+			Event: push.LiveActivityEnd, Content: matchContent(e, h), Dismissal: now.Add(matchLinger), Timestamp: now,
 		})
 	case started:
 		stale := now.Add(matchStale)
-		return a.pushActivity(ctx, user, e.ID, push.LiveActivityTokenUpdate, push.LiveActivityPush{
-			Event: push.LiveActivityUpdate, Content: matchContent(e), StaleDate: &stale, Timestamp: now,
-			Considerate: !scored,
+		return a.pushActivity(ctx, user, e.ID, push.LiveActivityTokenUpdate, h, push.LiveActivityPush{
+			Event: push.LiveActivityUpdate, Content: matchContent(e, h), StaleDate: &stale, Timestamp: now,
+			Considerate: !scored || h.score,
 		})
 	}
 	return 0, nil
 }
 
-func (a *Alerts) startActivity(ctx context.Context, user uuid.UUID, e Event, now time.Time) (int, error) {
+func (a *Alerts) startActivity(ctx context.Context, user uuid.UUID, e Event, h hidden, now time.Time) (int, error) {
 	running, err := a.Q.RunningMatchActivities(ctx, user)
 	if err != nil {
 		return 0, fmt.Errorf("running match activities: %w", err)
@@ -609,7 +695,8 @@ func (a *Alerts) startActivity(ctx context.Context, user uuid.UUID, e Event, now
 		return 0, nil
 	}
 	tokens, err := a.Q.MatchActivityTokens(ctx, sqlc.MatchActivityTokensParams{UserID: user, Kind: string(push.LiveActivityTokenStart)})
-	if err != nil || len(tokens) == 0 {
+	able := slices.ContainsFunc(tokens, func(t sqlc.MatchActivityTokensRow) bool { return t.Shield || !h.score })
+	if err != nil || !able {
 		return 0, wrapErr("match activity tokens", err)
 	}
 	claimed, err := a.Q.ClaimSportAlert(ctx, sqlc.ClaimSportAlertParams{UserID: user, EventID: e.ID, Alert: alertActivityStart, SentAt: now})
@@ -617,9 +704,9 @@ func (a *Alerts) startActivity(ctx context.Context, user uuid.UUID, e Event, now
 		return 0, wrapErr("claim match activity start", err)
 	}
 	stale := now.Add(matchStale)
-	return a.pushActivity(ctx, user, e.ID, push.LiveActivityTokenStart, push.LiveActivityPush{
-		Event: push.LiveActivityStart, AlertTitle: e.Home.Name + " v " + e.Away.Name, AlertBody: withLeague("Live", e),
-		Content: matchContent(e), StaleDate: &stale, Timestamp: now, AttributesType: matchAttributesType,
+	return a.pushActivity(ctx, user, e.ID, push.LiveActivityTokenStart, h, push.LiveActivityPush{
+		Event: push.LiveActivityStart, AlertTitle: sides(e), AlertBody: withLeague("Live", e),
+		Content: matchContent(e, h), StaleDate: &stale, Timestamp: now, AttributesType: matchAttributesType,
 		Attributes: MatchActivityAttributes{
 			EventID: e.ID, Sport: e.Sport, League: e.League, HomeName: e.Home.Name, AwayName: e.Away.Name,
 			HomeBadgeURL: e.Home.BadgeURL, AwayBadgeURL: e.Away.BadgeURL,
@@ -627,14 +714,25 @@ func (a *Alerts) startActivity(ctx context.Context, user uuid.UUID, e Event, now
 	})
 }
 
-// pushActivity sends p to the user's match tokens of that kind; dead tokens are forgotten.
-func (a *Alerts) pushActivity(ctx context.Context, user uuid.UUID, eventID string, kind push.LiveActivityTokenKind, p push.LiveActivityPush) (int, error) {
+// pushActivity sends p to the user's match tokens of that kind; dead tokens are forgotten. An app
+// too old to know a hidden score would draw 0–0, so while the score is hidden its match is never
+// started there, and one already running is taken off the Lock Screen at once.
+func (a *Alerts) pushActivity(ctx context.Context, user uuid.UUID, eventID string, kind push.LiveActivityTokenKind, h hidden, p push.LiveActivityPush) (int, error) {
 	tokens, err := a.Q.MatchActivityTokens(ctx, sqlc.MatchActivityTokensParams{UserID: user, Kind: string(kind), EventID: eventID})
 	if err != nil {
 		return 0, fmt.Errorf("match activity tokens: %w", err)
 	}
 	sent := 0
 	for _, t := range tokens {
+		p := p
+		ended := false
+		if h.score && !t.Shield {
+			if kind == push.LiveActivityTokenStart {
+				continue
+			}
+			ended = p.Event != push.LiveActivityEnd
+			p.Event, p.Dismissal, p.StaleDate = push.LiveActivityEnd, p.Timestamp, nil
+		}
 		token := push.LiveActivityToken{
 			Token: t.Token, Kind: kind, Environment: push.Environment(t.Environment), Topic: t.Topic,
 			Activity: push.MatchActivity,
@@ -644,9 +742,10 @@ func (a *Alerts) pushActivity(ctx context.Context, user uuid.UUID, eventID strin
 		switch {
 		case err != nil:
 			a.log().Warn("Match activity push failed", "error", err.Error())
-		case outcome == push.Sent:
+		case outcome == push.Sent && !ended:
 			sent++
-		case outcome == push.DeadToken:
+		case outcome == push.Sent, outcome == push.DeadToken:
+			// An activity that was ended early is over: its token is of no more use.
 			if err := a.Q.ForgetLiveActivityToken(ctx, t.Token); err != nil {
 				return sent, fmt.Errorf("forget match activity token: %w", err)
 			}

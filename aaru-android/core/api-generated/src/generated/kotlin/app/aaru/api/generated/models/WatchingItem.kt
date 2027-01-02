@@ -29,6 +29,7 @@ import kotlinx.serialization.Contextual
  * @param showStatus 
  * @param nextAiring 
  * @param nextName 
+ * @param nextHidden True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise.
  * @param nextRuntimeMinutes 
  * @param remainingCount 
  * @param remainingMinutes 
@@ -49,6 +50,10 @@ public data class WatchingItem (
 
     @SerialName(value = "nextName")
     val nextName: kotlin.String? = null,
+
+    /* True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise. */
+    @SerialName(value = "nextHidden")
+    val nextHidden: kotlin.Boolean? = null,
 
     @SerialName(value = "nextRuntimeMinutes")
     val nextRuntimeMinutes: kotlin.Int? = null,

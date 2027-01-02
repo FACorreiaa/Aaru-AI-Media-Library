@@ -85,7 +85,7 @@ DELETE FROM sport_event_states WHERE seen_at < sqlc.arg(before);
 
 -- name: MatchActivityTokens :many
 -- A user's push-to-start token for the match activity (kind start), or one match's own (update).
-SELECT token, kind, environment, topic FROM live_activity_tokens
+SELECT token, kind, environment, topic, shield FROM live_activity_tokens
 WHERE user_id = sqlc.arg(user_id)::uuid AND activity = 'match' AND kind = sqlc.arg(kind)::text
   AND (sqlc.arg(kind)::text = 'start' OR event_id = sqlc.arg(event_id)::text);
 

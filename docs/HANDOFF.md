@@ -10,7 +10,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Goal:** four tabs (Tonight, Library, Calendar, Explore), a Spoiler-Shield, one evening slate, a match diary, and Groups in the same style. Nothing live is removed. The design is `docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`; the items are `FLD-001` to `FLD-022` in `BACKLOG.md`.
 
-**Where it is:** the documents (#437) and the colours (#438) are merged. The Apple and web shells are on this branch, draft #440. The Android shell is stacked on it, draft #442. The Spoiler-Shield server is #444.
+**Where it is:** the documents (#437) and the colours (#438) are merged. The Apple and web shells are on this branch, draft #440. The Android shell is stacked on it, draft #442. The Spoiler-Shield server is merged too (#444).
 
 **Next:**
 
@@ -25,6 +25,19 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 - On the web, a route's `loader` ships in the entry chunk, which every page loads. Import it from a file with no UI in it (`lib/history/load.ts` is why).
 
 **Blocked on the owner:** the end of the brief (it stops in the paywall part), and six of its eight mockup sheets: Design System, iOS onboarding, two for Android, two for the web. Each is asked for when its phase starts.
+
+## Spoiler-Shield on the server
+
+*Written 2027-01-02 on `feat/shield-server`, from `main`.*
+
+**Goal:** FLD-005. What a user hides never leaves the server. The plan, with its eight steps, is `docs/superpowers/plans/2027-01-02-spoiler-shield-server.md`.
+
+**Where it stopped:** all eight steps are written. The rules are `internal/shield`, the settings are `internal/httpapi/shield.go`, and `sportEventDTO` and `sportStandingsDTO` take the viewer's shield, so no caller can forget it. GitHub runs the tests; none ran on the Mac, because the owner asked every session to stop testing there.
+
+**Next:**
+
+- [ ] Merged (#444), not live. The promote pull request in the infra repo waits for the owner's yes; it runs migration `00029`, which only adds.
+- [ ] Then the clients' screens, FLD-006. Until an app sends `X-Aaru-Features`, it is answered as before.
 
 ## Android
 

@@ -4,7 +4,9 @@ import (
 	"aaru-go-api/internal/apperr"
 	"aaru-go-api/internal/catalog"
 	"aaru-go-api/internal/core"
+	"aaru-go-api/internal/db/sqlc"
 	"aaru-go-api/internal/library"
+	"aaru-go-api/internal/shield"
 	"context"
 	"fmt"
 	"sort"
@@ -33,12 +35,14 @@ type titleReads struct {
 	cards []core.Title
 	// progress says how far User is in a title, for title_details. Nil leaves it out, as `@aaru` does.
 	progress func(ctx context.Context, title core.Title) (string, error)
+	// shields says which episodes User hides, so their names never reach the model (FLD-005).
+	shields *shield.Store
 }
 
-func newTitleReads(kit *catalog.Kit, lib *library.Service, user uuid.UUID, now func() time.Time) titleReads {
+func newTitleReads(kit *catalog.Kit, lib *library.Service, q *sqlc.Queries, user uuid.UUID, now func() time.Time) titleReads {
 	return titleReads{
 		Catalog: kit, Library: lib, User: user, Now: now,
-		refs: map[string]core.MediaRef{}, items: map[string]uuid.UUID{},
+		refs: map[string]core.MediaRef{}, items: map[string]uuid.UUID{}, shields: &shield.Store{Q: q},
 	}
 }
 
@@ -158,10 +162,17 @@ func (t *titleReads) airs(ctx context.Context, args map[string]any) (string, err
 	if len(upcoming) == 0 {
 		return "No upcoming episodes are known for " + title.Title + ".", nil
 	}
+	hides, err := t.shields.Episodes(ctx, t.User, title.ID)
+	if err != nil {
+		return "", fmt.Errorf("episodes hidden: %w", err)
+	}
 	lines := make([]string, len(upcoming))
 	for i, ep := range upcoming {
 		name := ""
-		if ep.Name != nil {
+		switch {
+		case hides.Episode(ep.Season, ep.Episode):
+			name = "(name hidden by the user)"
+		case ep.Name != nil:
 			name = *ep.Name
 		}
 		lines[i] = fmt.Sprintf("S%dE%d %s: %s", ep.Season, ep.Episode, name, ep.AirsAt.UTC().Format(time.DateOnly))

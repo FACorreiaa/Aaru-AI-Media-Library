@@ -1411,7 +1411,7 @@ account or a stranger that has not happened yet.
 | FLD-002 | Built, unverified | #440: `AppTab`, `AppRouter.select`, `ExploreBar`, `LibraryViewMenu`, `AccountMenu`; `DestinationTests` | on a device: a group push, VoiceOver, the Mac by hand |
 | FLD-003 | Built, unverified | #440: `lib/shell/nav.ts`, `AppShell`, `SectionBar`, `BarMenu`, `/app/history`; `nav.test.ts` | beta web on a phone and a tablet |
 | FLD-004 | In progress | #442 | the emulator walk and Maestro |
-| FLD-005 | Open | none | |
+| FLD-005 | Built, unverified | #444, merged 2027-01-02: `internal/shield`, `TestNoGetTellsWhatIsHidden` | not promoted; then a real push and Live Activity |
 | FLD-006 | Open | none | |
 | FLD-007 | Open | none | |
 | FLD-008 | Open | none | |

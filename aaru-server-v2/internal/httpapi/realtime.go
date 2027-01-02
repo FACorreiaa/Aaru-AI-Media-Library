@@ -7,6 +7,7 @@ import (
 	"aaru-go-api/internal/apperr"
 	"aaru-go-api/internal/groups"
 	"aaru-go-api/internal/realtime"
+	"aaru-go-api/internal/reqctx"
 	"context"
 	"encoding/json"
 	"net/url"
@@ -28,7 +29,7 @@ func (s *Server) CreateRealtimeTicket(ctx context.Context, _ api.CreateRealtimeT
 	if !s.Realtime.AllowTicket(user, now) {
 		return nil, errTooManyTickets
 	}
-	ticket, expiresAt := s.Realtime.IssueTicket(user, now)
+	ticket, expiresAt := s.Realtime.IssueTicket(realtime.Caller{User: user, Veil: reqctx.Supports(ctx, reqctx.FeatureVeil)}, now)
 	socket := url.URL{Scheme: "wss", Path: "/v1/ws", RawQuery: url.Values{"ticket": {ticket}}.Encode()}
 	if base := s.Config.PublicBaseURL; base != nil {
 		socket.Host = base.Host
@@ -61,7 +62,7 @@ func (noCommands) React(context.Context, uuid.UUID, uuid.UUID, string, uuid.UUID
 
 // RealtimeFrame is the RealtimeEvent JSON for one recipient: whether the author is blocked by
 // them, and whether the message is veiled for them, differ per recipient.
-func RealtimeFrame(e groups.Event, recipient uuid.UUID) ([]byte, bool) {
+func RealtimeFrame(e groups.Event, recipient realtime.Caller) ([]byte, bool) {
 	dto := RealtimeEventDTO(e, recipient)
 	data, err := json.Marshal(dto)
 	if err != nil {
@@ -71,14 +72,15 @@ func RealtimeFrame(e groups.Event, recipient uuid.UUID) ([]byte, bool) {
 }
 
 // RealtimeEventDTO is RealtimeHub.dto: one event as one recipient sees it.
-func RealtimeEventDTO(e groups.Event, recipient uuid.UUID) api.RealtimeEvent {
+func RealtimeEventDTO(e groups.Event, caller realtime.Caller) api.RealtimeEvent {
+	recipient := caller.User
 	dto := api.RealtimeEvent{Type: api.RealtimeEventType(e.Type)}
 	group, channel, message := apiid.From(e.Group), apiid.From(e.Channel), apiid.From(e.MessageID)
 	switch e.Type {
 	case groups.EventMessageCreated, groups.EventMessageUpdated:
 		dto.GroupId, dto.ChannelId, dto.MessageId = &group, &channel, &message
 		if e.Message != nil {
-			m := GroupMessageDTO(*e.Message, e.BlockedBy[recipient], recipient, e.VeiledFor[recipient])
+			m := GroupMessageDTO(*e.Message, e.BlockedBy[recipient], recipient, e.VeiledFor[recipient], caller.Veil)
 			dto.Message = &m
 		}
 	case groups.EventMessageDeleted, groups.EventAgentThinking:

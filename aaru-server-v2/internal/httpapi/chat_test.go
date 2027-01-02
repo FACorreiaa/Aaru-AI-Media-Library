@@ -9,6 +9,7 @@ import (
 	"aaru-go-api/internal/core"
 	"aaru-go-api/internal/imports"
 	"aaru-go-api/internal/model"
+	"aaru-go-api/internal/shield"
 	"aaru-go-api/internal/telemetry"
 	"bufio"
 	"bytes"
@@ -490,6 +491,33 @@ func TestTurnHint(t *testing.T) {
 	assert.NotContains(t, system, "looking at")
 	assert.NotContains(t, system, "evil")
 	assert.NotContains(t, system, " screen.", "no screen line at all")
+}
+
+// The model is told that something is hidden, and never what (FLD-005).
+func TestTheModelIsToldOfTheShield(t *testing.T) {
+	m := &chatModel{script: []chatMainCall{says("One."), says("Two.")}}
+	e := newChatEnv(t, m)
+	chat, srv := e.newChat(e.bearer), e.listen()
+	send := func() string {
+		t.Helper()
+		_, before := m.counts()
+		res := e.openTurn(chatDeadline(t), srv, chat, e.bearer, map[string]any{"body": "what is on tonight?"})
+		require.Equal(t, http.StatusOK, res.StatusCode)
+		frames := frameEvents(sseOf(res.Body).rest())
+		require.Equal(t, "done", frames[len(frames)-1])
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		return m.requests[before].System
+	}
+	assert.NotContains(t, send(), "This user hides")
+
+	require.NoError(t, e.server.Shield.Save(context.Background(), e.user, shield.Settings{Scores: true}, time.Now()))
+	require.NoError(t, e.server.Shield.SetApart(context.Background(), e.user,
+		shield.Override{Kind: shield.KindTeam, Ref: "133604", Name: "Arsenal", Hide: true}, time.Now()))
+	system := send()
+	assert.Contains(t, system, "This user hides sports results")
+	assert.NotContains(t, system, "hides the episodes")
+	assert.NotContains(t, system, "Arsenal")
 }
 
 func TestTurnNoDeadline(t *testing.T) {

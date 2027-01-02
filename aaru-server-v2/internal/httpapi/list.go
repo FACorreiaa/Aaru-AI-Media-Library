@@ -47,7 +47,11 @@ func (s *Server) CreateList(ctx context.Context, req api.CreateListRequestObject
 	if err != nil {
 		return nil, err
 	}
-	return api.CreateList200JSONResponse(ListDetailDTO(detail)), nil
+	mine, err := s.Shield.For(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+	return api.CreateList200JSONResponse(ListDetailDTO(detail, mine)), nil
 }
 
 // GetList is GET /v1/lists/{id}.
@@ -60,7 +64,11 @@ func (s *Server) GetList(ctx context.Context, req api.GetListRequestObject) (api
 	if err != nil {
 		return nil, err
 	}
-	return api.GetList200JSONResponse(ListDetailDTO(detail)), nil
+	mine, err := s.Shield.For(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+	return api.GetList200JSONResponse(ListDetailDTO(detail, mine)), nil
 }
 
 // RenameList is PATCH /v1/lists/{id}.
@@ -76,7 +84,11 @@ func (s *Server) RenameList(ctx context.Context, req api.RenameListRequestObject
 	if err != nil {
 		return nil, err
 	}
-	return api.RenameList200JSONResponse(ListDetailDTO(detail)), nil
+	mine, err := s.Shield.For(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+	return api.RenameList200JSONResponse(ListDetailDTO(detail, mine)), nil
 }
 
 // DeleteList is DELETE /v1/lists/{id}.
@@ -104,7 +116,11 @@ func (s *Server) AddListItem(ctx context.Context, req api.AddListItemRequestObje
 	if err != nil {
 		return nil, err
 	}
-	return api.AddListItem200JSONResponse(ListDetailDTO(detail)), nil
+	mine, err := s.Shield.For(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+	return api.AddListItem200JSONResponse(ListDetailDTO(detail, mine)), nil
 }
 
 // RemoveListItem is DELETE /v1/lists/{id}/items/{titleId}.
@@ -120,7 +136,11 @@ func (s *Server) RemoveListItem(ctx context.Context, req api.RemoveListItemReque
 	if err != nil {
 		return nil, err
 	}
-	return api.RemoveListItem200JSONResponse(ListDetailDTO(detail)), nil
+	mine, err := s.Shield.For(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+	return api.RemoveListItem200JSONResponse(ListDetailDTO(detail, mine)), nil
 }
 
 // ReorderList is PUT /v1/lists/{id}/order.
@@ -142,7 +162,11 @@ func (s *Server) ReorderList(ctx context.Context, req api.ReorderListRequestObje
 	if err != nil {
 		return nil, err
 	}
-	return api.ReorderList200JSONResponse(ListDetailDTO(detail)), nil
+	mine, err := s.Shield.For(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+	return api.ReorderList200JSONResponse(ListDetailDTO(detail, mine)), nil
 }
 
 // MARK: Shelves

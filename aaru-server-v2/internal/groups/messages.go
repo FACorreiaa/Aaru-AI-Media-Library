@@ -6,6 +6,7 @@ import (
 	"aaru-go-api/internal/moderation"
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/google/uuid"
 )
@@ -170,6 +171,26 @@ func (s *Service) Messages(ctx context.Context, group, channel uuid.UUID, cursor
 		return Page{}, err
 	}
 	return page, nil
+}
+
+// Message is one message, and whether the viewer blocked its author.
+func (s *Service) Message(ctx context.Context, group, channel, message, viewer uuid.UUID) (Message, bool, error) {
+	if _, err := s.Role(ctx, group, viewer); err != nil {
+		return Message{}, false, err
+	}
+	found, err := s.requireMessage(ctx, group, channel, message)
+	if err != nil {
+		return Message{}, false, err
+	}
+	blocked, err := s.Social.Blocked(ctx, viewer)
+	if err != nil {
+		return Message{}, false, err
+	}
+	hydrated, err := s.HydrateComponents(ctx, []Message{found})
+	if err != nil {
+		return Message{}, false, err
+	}
+	return hydrated[0], slices.ContainsFunc(blocked, func(u User) bool { return u.ID == found.AuthorID() }), nil
 }
 
 // veiled are the stamped messages that would spoil what the viewer has not watched yet. A stamp

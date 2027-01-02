@@ -26,6 +26,7 @@ import kotlinx.serialization.Contextual
  * @param season 
  * @param number 
  * @param airTimeKnown True when `airsAt` is the exact broadcast time; false when only the date is known.
+ * @param hidden True when Spoiler-Shield left out the name, synopsis and still (FLD-005). Absent otherwise.
  * @param name 
  * @param overview The episode's synopsis, when the catalog has one.
  * @param stillUrl A frame from the episode (TMDB, referenced, never hosted).
@@ -45,6 +46,10 @@ public data class Episode (
     /* True when `airsAt` is the exact broadcast time; false when only the date is known. */
     @SerialName(value = "airTimeKnown")
     val airTimeKnown: kotlin.Boolean,
+
+    /* True when Spoiler-Shield left out the name, synopsis and still (FLD-005). Absent otherwise. */
+    @SerialName(value = "hidden")
+    val hidden: kotlin.Boolean? = null,
 
     @SerialName(value = "name")
     val name: kotlin.String? = null,

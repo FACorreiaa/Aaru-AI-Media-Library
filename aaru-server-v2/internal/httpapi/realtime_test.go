@@ -49,14 +49,14 @@ func TestRealtimeTicketWorksOnceAndOnlyForAMinute(t *testing.T) {
 	hub := realtime.NewHub(RealtimeFrame, quietLog())
 	user := uuid.New()
 	now := time.Now()
-	ticket, expiresAt := hub.IssueTicket(user, now)
+	ticket, expiresAt := hub.IssueTicket(realtime.Caller{User: user}, now)
 	assert.Equal(t, now.Add(60*time.Second), expiresAt)
 	got, ok := hub.Redeem(ticket, now)
 	assert.True(t, ok)
-	assert.Equal(t, user, got)
+	assert.Equal(t, user, got.User)
 	_, ok = hub.Redeem(ticket, now)
 	assert.False(t, ok)
-	late, _ := hub.IssueTicket(user, now)
+	late, _ := hub.IssueTicket(realtime.Caller{User: user}, now)
 	_, ok = hub.Redeem(late, now.Add(61*time.Second))
 	assert.False(t, ok)
 }
@@ -173,7 +173,7 @@ func TestRealtimeOnlyAWellFormedFrameIsACommand(t *testing.T) {
 func TestRealtimeForeignOriginTicketIsRefusedAndStaysUnspent(t *testing.T) {
 	env := newGroupEnv(t)
 	user := uuid.New()
-	ticket, _ := env.server.Realtime.IssueTicket(user, time.Now())
+	ticket, _ := env.server.Realtime.IssueTicket(realtime.Caller{User: user}, time.Now())
 	for _, origin := range []string{"https://evil.example", ""} {
 		req := httptest.NewRequest(http.MethodGet, "/v1/ws?ticket="+ticket, nil)
 		req.Header.Set("Upgrade", "websocket")
@@ -187,5 +187,5 @@ func TestRealtimeForeignOriginTicketIsRefusedAndStaysUnspent(t *testing.T) {
 	}
 	got, ok := env.server.Realtime.Redeem(ticket, time.Now())
 	assert.True(t, ok)
-	assert.Equal(t, user, got)
+	assert.Equal(t, user, got.User)
 }

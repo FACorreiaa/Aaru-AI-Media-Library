@@ -22,6 +22,10 @@ func (s *Server) GetTonight(ctx context.Context, req api.GetTonightRequestObject
 	if err != nil {
 		return nil, err
 	}
+	mine, err := s.Shield.For(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
 	picks := make([]api.TonightPick, 0, len(strip.Picks))
 	for _, p := range strip.Picks {
 		dto := api.TonightPick{
@@ -31,6 +35,9 @@ func (s *Server) GetTonight(ctx context.Context, req api.GetTonightRequestObject
 		}
 		if p.Episode != nil {
 			dto.Episode = &api.EpisodeRef{Season: p.Episode.Season, Number: p.Episode.Episode}
+			if hidden := mine.HidesNext(p.Title.ID, p.Episode.Season, p.Episode.Episode); hidden {
+				dto.EpisodeName, dto.EpisodeHidden = nil, &hidden
+			}
 		}
 		picks = append(picks, dto)
 	}

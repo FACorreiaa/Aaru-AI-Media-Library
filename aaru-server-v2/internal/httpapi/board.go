@@ -7,6 +7,7 @@ import (
 	"aaru-go-api/internal/apperr"
 	"aaru-go-api/internal/boards"
 	"aaru-go-api/internal/core"
+	"aaru-go-api/internal/reqctx"
 	"context"
 
 	"github.com/google/uuid"
@@ -109,6 +110,23 @@ func (s *Server) GetBoardPost(ctx context.Context, req api.GetBoardPostRequestOb
 		return nil, err
 	}
 	return api.GetBoardPost200JSONResponse(dto), nil
+}
+
+// RevealBoardPost is one veiled post with its text: the reader tapped it (FLD-005).
+func (s *Server) RevealBoardPost(ctx context.Context, req api.RevealBoardPostRequestObject) (api.RevealBoardPostResponseObject, error) {
+	viewer, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	post, _, err := s.Boards.Post(ctx, req.PostId.ID(), viewer)
+	if err != nil {
+		return nil, err
+	}
+	dto, err := s.boardPostDTO(ctx, post, false, viewer)
+	if err != nil {
+		return nil, err
+	}
+	return api.RevealBoardPost200JSONResponse(dto), nil
 }
 
 // EditBoardPost is PATCH /v1/board/posts/{postId}.
@@ -245,7 +263,8 @@ func (s *Server) boardPostDTO(ctx context.Context, post boards.Post, veiled bool
 	return items[0], nil
 }
 
-// boardPostsDTO hydrates the titles in one batch.
+// boardPostsDTO hydrates the titles in one batch. A veiled post goes without its text to a client
+// that asks for it when it is tapped (FLD-005); its title and rating say only what it is about.
 func (s *Server) boardPostsDTO(ctx context.Context, posts []boards.Post, veiled map[uuid.UUID]bool, viewer uuid.UUID) ([]api.BoardPost, error) {
 	seen := map[uuid.UUID]bool{}
 	var ids []uuid.UUID
@@ -267,8 +286,12 @@ func (s *Server) boardPostsDTO(ctx context.Context, posts []boards.Post, veiled 
 			}
 		}
 	}
+	withhold := reqctx.Supports(ctx, reqctx.FeatureVeil)
 	out := make([]api.BoardPost, len(posts))
 	for i, p := range posts {
+		if withhold && veiled[p.ID] {
+			p.Body = ""
+		}
 		dto := api.BoardPost{
 			Id: apiid.From(p.ID), Author: SocialUserDTO(p.Author), Rating: p.Rating, Body: p.Body,
 			CreatedAt: apitime.From(p.CreatedAt), EditedAt: apitime.PtrOrNil(p.EditedAt), Upvotes: p.Upvotes,

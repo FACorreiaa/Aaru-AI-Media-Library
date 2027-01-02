@@ -248,6 +248,14 @@ func (s *Server) exportExtras(ctx context.Context, svc *export.Service, userID u
 		return nil
 	})
 	g.Go(func() error {
+		shielded, err := s.spoilerShieldExport(gctx, userID)
+		if err != nil {
+			return err
+		}
+		out.SpoilerShield = &shielded
+		return nil
+	})
+	g.Go(func() error {
 		chats, err := s.chatExports(gctx, userID)
 		if err != nil {
 			return err

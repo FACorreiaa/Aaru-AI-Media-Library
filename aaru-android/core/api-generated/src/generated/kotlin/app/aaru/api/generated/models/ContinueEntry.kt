@@ -32,6 +32,7 @@ import kotlinx.serialization.Contextual
  * @param remainingMinutes 
  * @param isFinale The next episode is the last of its season.
  * @param nextName 
+ * @param nextHidden True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise.
  * @param nextRuntimeMinutes 
  */
 @Serializable
@@ -60,6 +61,10 @@ public data class ContinueEntry (
 
     @SerialName(value = "nextName")
     val nextName: kotlin.String? = null,
+
+    /* True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise. */
+    @SerialName(value = "nextHidden")
+    val nextHidden: kotlin.Boolean? = null,
 
     @SerialName(value = "nextRuntimeMinutes")
     val nextRuntimeMinutes: kotlin.Int? = null

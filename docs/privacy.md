@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Last updated 29 December 2026._
+_Last updated 2 January 2027._
 
 Aaru is a private media library: what you watch and read, kept for you. This page says what
 Aaru stores, who else sees any of it, and how to delete it. If anything here stops matching
@@ -315,6 +315,14 @@ one for each fight result on a card of a promotion or fighter you follow or a ca
 on the Lock Screen. They go through the same push tokens as other alerts. To send each alert once,
 Aaru keeps which ones it sent you for a few days, and the last score it saw for each match
 (which is not about you). Turning sports alerts off stops all of it.
+
+**Hiding spoilers.** If you turn on Spoiler-Shield, Aaru stores what you asked it to hide (scores,
+match length, the details of episodes you have not watched), the shows, teams and leagues you set
+apart from that, and which matches and episodes you chose to reveal, so a reveal on one device holds
+on the others. While something is hidden for you, Aaru's server leaves it out of what it sends to
+your devices, notifications included. Turning Spoiler-Shield off keeps these choices for the next
+time; you can remove each one, and deleting your account deletes them all. Nobody else sees them, and
+the export includes them.
 
 **Error reports.** When the app, the website, the browser extension or Aaru's server hits an
 error or crashes, or the app on iPhone or Mac stops responding for a few seconds, it sends a

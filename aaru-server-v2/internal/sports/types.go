@@ -5,7 +5,10 @@
 package sports
 
 import (
+	"aaru-go-api/internal/shield"
 	"context"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -92,6 +95,37 @@ func (e Event) HasSides() bool { return e.Home != nil && e.Away != nil }
 func (e Event) Involves(teamID string) bool {
 	return (e.Home != nil && e.Home.ID != nil && *e.Home.ID == teamID) ||
 		(e.Away != nil && e.Away.ID != nil && *e.Away.ID == teamID)
+}
+
+// Shielded is the event as Spoiler-Shield asks about it (FLD-005).
+func (e Event) Shielded() shield.Match {
+	m := shield.Match{ID: e.ID, LeagueID: e.LeagueID}
+	m.Begun = e.Status == StatusLive || e.Status == StatusFinished || e.Progress != nil || len(cardBouts(e)) > 0
+	for _, side := range []*Side{e.Home, e.Away} {
+		if side != nil {
+			m.Teams = append(m.Teams, side.ID)
+			m.Begun = m.Begun || side.Score != nil
+		}
+	}
+	return m
+}
+
+// PlainClock is the clock when it says nothing of the score, or nil. Extra time, penalties and
+// whatever else a provider writes there mean the sides were level, so only what every match goes
+// through passes: the minutes to 90, the halves, the break, four quarters and three periods.
+func (e Event) PlainClock() *string {
+	if e.Progress == nil {
+		return nil
+	}
+	clock := strings.ToUpper(strings.TrimSpace(*e.Progress))
+	switch clock {
+	case "HT", "1H", "2H", "Q1", "Q2", "Q3", "Q4", "P1", "P2", "P3":
+		return e.Progress
+	}
+	if minute, err := strconv.Atoi(strings.TrimSuffix(clock, "'")); err == nil && minute >= 0 && minute <= 90 {
+		return e.Progress
+	}
+	return nil
 }
 
 // Broadcast is one channel showing an event, in one country.

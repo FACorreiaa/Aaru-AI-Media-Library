@@ -30,4 +30,4 @@ internal fun airing(n: Int, at: String, known: Boolean = true, watched: Boolean 
     CalendarEntry(item(n), show(n), 2, 5, OffsetDateTime.parse(at), known, watched, CalendarEntry.Kind.regular)
 
 internal fun ranked(n: Int, kind: TonightPick.Kind = TonightPick.Kind.`continue`) =
-    TonightPick(item(n), show(n), kind, false, "52 min · 3 left", EpisodeRef(4, 3), "Hello", 52)
+    TonightPick(item(n), show(n), kind, false, "52 min · 3 left", EpisodeRef(4, 3), "Hello", minutes = 52)

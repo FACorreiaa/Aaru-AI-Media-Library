@@ -49,7 +49,15 @@ private fun season(number: Int, from: String, count: Int) = Season(
     number,
     (1..count).map {
         val airs = OffsetDateTime.parse(from).plusWeeks(it - 1L)
-        Episode(number, it, false, "Part $it", "What happens in part $it.", airsAt = airs, runtimeMinutes = 48)
+        Episode(
+            number,
+            it,
+            airTimeKnown = false,
+            name = "Part $it",
+            overview = "What happens in part $it.",
+            airsAt = airs,
+            runtimeMinutes = 48
+        )
     }
 )
 

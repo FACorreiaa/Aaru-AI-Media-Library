@@ -112,7 +112,7 @@ func (s *Store) OpenSessions(ctx context.Context, user uuid.UUID, source *WatchS
 func (s *Store) RegisterLiveActivity(ctx context.Context, t push.LiveActivityToken, user uuid.UUID, now time.Time) error {
 	err := s.Q.RegisterLiveActivityToken(ctx, sqlc.RegisterLiveActivityTokenParams{
 		Token: t.Token, UserID: user, Kind: string(t.Kind), Environment: string(t.Environment), Topic: t.Topic, Now: ts(now),
-		Activity: string(activityOf(t)), EventID: t.EventID,
+		Activity: string(activityOf(t)), EventID: t.EventID, Shield: t.Shield,
 	})
 	if err != nil {
 		return fmt.Errorf("register live activity token: %w", err)

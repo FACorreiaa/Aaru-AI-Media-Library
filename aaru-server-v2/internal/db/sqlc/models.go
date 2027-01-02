@@ -67,6 +67,13 @@ type SocialInvite struct {
 	RevokedAt  *time.Time
 }
 
+type SpoilerReveal struct {
+	UserID     uuid.UUID
+	Kind       string
+	Ref        string
+	RevealedAt time.Time
+}
+
 type SportEventState struct {
 	EventID   string
 	HomeScore *int32

@@ -68,6 +68,7 @@ import app.aaru.api.generated.models.DiscoverOnAir
 import app.aaru.api.generated.models.DiscoverRowKind
 import app.aaru.api.generated.models.DiscoverRows
 import app.aaru.api.generated.models.Entitlement
+import app.aaru.api.generated.models.Episode
 import app.aaru.api.generated.models.EpisodeWatched
 import app.aaru.api.generated.models.ErrorResponse
 import app.aaru.api.generated.models.FavoriteKind
@@ -156,6 +157,7 @@ import app.aaru.api.generated.models.RelationOrder
 import app.aaru.api.generated.models.RenameList
 import app.aaru.api.generated.models.ReportCreate
 import app.aaru.api.generated.models.ResolveImportRowRequest
+import app.aaru.api.generated.models.SaveSpoilerShieldOverrideRequest
 import app.aaru.api.generated.models.SearchResults
 import app.aaru.api.generated.models.SeasonPage
 import app.aaru.api.generated.models.Session
@@ -170,6 +172,10 @@ import app.aaru.api.generated.models.SocialSettings
 import app.aaru.api.generated.models.SocialUser
 import app.aaru.api.generated.models.SocialUserList
 import app.aaru.api.generated.models.SocialUserView
+import app.aaru.api.generated.models.SpoilerShield
+import app.aaru.api.generated.models.SpoilerShieldInput
+import app.aaru.api.generated.models.SpoilerShieldKind
+import app.aaru.api.generated.models.SpoilerShieldOverride
 import app.aaru.api.generated.models.SportEntity
 import app.aaru.api.generated.models.SportEntityKind
 import app.aaru.api.generated.models.SportEntityList
@@ -997,6 +1003,21 @@ public interface DefaultApi {
     public suspend fun deleteShelf(@Path("id") id: java.util.UUID): Response<Unit>
 
     /**
+     * DELETE v1/me/spoiler-shield/overrides/{kind}/{ref}
+     * Puts it back under the switches. Idempotent.
+     * 
+     * Responses:
+     *  - 204: Not set apart any more, or never was.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param kind 
+     * @param ref A show by its title id, a team or league by the sports provider&#39;s id.
+     * @return [Unit]
+     */
+    @DELETE("v1/me/spoiler-shield/overrides/{kind}/{ref}")
+    public suspend fun deleteSpoilerShieldOverride(@Path("kind") kind: SpoilerShieldKind, @Path("ref") ref: kotlin.String): Response<Unit>
+
+    /**
      * DELETE v1/web-push/subscriptions
      * 
      * 
@@ -1684,10 +1705,11 @@ public interface DefaultApi {
      *  - 0: Any error, in the shared shape.
      *
      * @param code 
+     * @param reveal A match&#39;s score is left out, and marked `hidden`, until this is true (FLD-005): for everyone when the client sends `shield` in `X-Aaru-Features`, else only for someone signed in whose own shield hides it. (optional)
      * @return [SharePreview]
      */
     @GET("v1/shares/{code}")
-    public suspend fun getSharePreview(@Path("code") code: kotlin.String): Response<SharePreview>
+    public suspend fun getSharePreview(@Path("code") code: kotlin.String, @Query("reveal") reveal: kotlin.Boolean? = null): Response<SharePreview>
 
     /**
      * GET v1/me/social-settings
@@ -1715,6 +1737,19 @@ public interface DefaultApi {
      */
     @GET("v1/social/users/{handle}")
     public suspend fun getSocialUser(@Path("handle") handle: kotlin.String): Response<SocialUserView>
+
+    /**
+     * GET v1/me/spoiler-shield
+     * What the user asked not to be told (FLD-005), all off until they turn it on.
+     * 
+     * Responses:
+     *  - 200: The switches, and what is set apart from them.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @return [SpoilerShield]
+     */
+    @GET("v1/me/spoiler-shield")
+    public suspend fun getSpoilerShield(): Response<SpoilerShield>
 
     /**
      * GET v1/sports/entities/{kind}/{id}
@@ -3072,6 +3107,66 @@ public interface DefaultApi {
     public suspend fun resolveTitle(@Body mediaRef: MediaRef): Response<TitlePreview>
 
     /**
+     * POST v1/board/posts/{postId}/reveal
+     * One veiled post with its text (FLD-005). 404 unless it is yours or a friend&#39;s.
+     * A client that sends `veil` in `X-Aaru-Features` gets a veiled post without its text, and asks for it here when the reader taps it. Nothing is remembered.
+     * Responses:
+     *  - 200: The post.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param postId 
+     * @return [BoardPost]
+     */
+    @POST("v1/board/posts/{postId}/reveal")
+    public suspend fun revealBoardPost(@Path("postId") postId: java.util.UUID): Response<BoardPost>
+
+    /**
+     * POST v1/titles/{id}/episodes/{season}/{number}/reveal
+     * Shows one episode that Spoiler-Shield hid, on every device (FLD-005). Idempotent.
+     * 
+     * Responses:
+     *  - 200: The episode, with nothing left out.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @param season 
+     * @param number 
+     * @return [Episode]
+     */
+    @POST("v1/titles/{id}/episodes/{season}/{number}/reveal")
+    public suspend fun revealEpisode(@Path("id") id: java.util.UUID, @Path("season") season: kotlin.Int, @Path("number") number: kotlin.Int): Response<Episode>
+
+    /**
+     * POST v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal
+     * One veiled message with its text (FLD-005).
+     * A client that sends `veil` in `X-Aaru-Features` gets a veiled message without its text, and asks for it here when the reader taps it. Nothing is remembered.
+     * Responses:
+     *  - 200: The message.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param groupId 
+     * @param channelId 
+     * @param messageId 
+     * @return [GroupMessage]
+     */
+    @POST("v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal")
+    public suspend fun revealMessage(@Path("groupId") groupId: java.util.UUID, @Path("channelId") channelId: java.util.UUID, @Path("messageId") messageId: java.util.UUID): Response<GroupMessage>
+
+    /**
+     * POST v1/sports/events/{id}/reveal
+     * Shows one match or card that Spoiler-Shield hid, on every device (FLD-005). Idempotent.
+     * Answers what the event&#39;s own route does, with nothing left out. An event that has not begun has nothing to show, and is not remembered.
+     * Responses:
+     *  - 200: The event.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param id 
+     * @return [SportEventDetail]
+     */
+    @POST("v1/sports/events/{id}/reveal")
+    public suspend fun revealSportEvent(@Path("id") id: kotlin.String): Response<SportEventDetail>
+
+    /**
      * DELETE v1/agent/tokens/{id}
      * Revoke a token. Its addon stops answering at once.
      * 
@@ -3112,6 +3207,36 @@ public interface DefaultApi {
      */
     @PUT("v1/me/concert-place")
     public suspend fun saveConcertPlace(@Body concertPlace: ConcertPlace): Response<ConcertPlaceSetting>
+
+    /**
+     * PUT v1/me/spoiler-shield
+     * Saves the three switches. What is set apart, and what was revealed, stay.
+     * While something is hidden the server leaves it out of every answer, push and Live Activity, and marks what it left out with `hidden`.
+     * Responses:
+     *  - 200: The shield as it is now.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param spoilerShieldInput 
+     * @return [SpoilerShield]
+     */
+    @PUT("v1/me/spoiler-shield")
+    public suspend fun saveSpoilerShield(@Body spoilerShieldInput: SpoilerShieldInput): Response<SpoilerShield>
+
+    /**
+     * PUT v1/me/spoiler-shield/overrides/{kind}/{ref}
+     * Hides or shows one show, team or league, whatever the switches say. Idempotent.
+     * For a match a team beats its league, and when its two teams disagree it is hidden. 404 when there is no such show, team or league, 409 `too_many_overrides` past 500, 503 for a team or league while Sports are off.
+     * Responses:
+     *  - 200: Saved.
+     *  - 0: Any error, in the shared shape.
+     *
+     * @param kind 
+     * @param ref A show by its title id, a team or league by the sports provider&#39;s id.
+     * @param saveSpoilerShieldOverrideRequest 
+     * @return [SpoilerShieldOverride]
+     */
+    @PUT("v1/me/spoiler-shield/overrides/{kind}/{ref}")
+    public suspend fun saveSpoilerShieldOverride(@Path("kind") kind: SpoilerShieldKind, @Path("ref") ref: kotlin.String, @Body saveSpoilerShieldOverrideRequest: SaveSpoilerShieldOverrideRequest): Response<SpoilerShieldOverride>
 
     /**
      * PUT v1/me/sport-settings

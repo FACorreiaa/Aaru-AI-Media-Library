@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"log/slog"
 	"runtime/debug"
+	"slices"
 	"sync"
 	"time"
 
@@ -40,8 +41,16 @@ const writeTimeout = 10 * time.Second
 // Sink writes one text frame to one socket.
 type Sink func(ctx context.Context, frame []byte) error
 
+// Caller is who opened a socket, and what their client can show.
+type Caller struct {
+	User uuid.UUID
+	// Veil is a client that asks for a veiled message's text when it is tapped (FLD-005), so the
+	// text is not sent before.
+	Veil bool
+}
+
 // Framer encodes an event for one recipient (RealtimeEvent JSON); false skips the recipient.
-type Framer func(event groups.Event, recipient uuid.UUID) ([]byte, bool)
+type Framer func(event groups.Event, recipient Caller) ([]byte, bool)
 
 // DropReason is why the hub let go of a socket.
 type DropReason int
@@ -58,7 +67,7 @@ const (
 )
 
 type ticket struct {
-	user      uuid.UUID
+	caller    Caller
 	expiresAt time.Time
 }
 
@@ -72,6 +81,7 @@ type outbound struct {
 // publisher only ever enqueues.
 type socket struct {
 	user, id uuid.UUID
+	veil     bool
 	sink     Sink
 	onDrop   func(DropReason)
 	queue    chan outbound
@@ -107,21 +117,22 @@ func NewHub(frame Framer, log *slog.Logger) *Hub {
 // Connect registers a socket and returns its id; uuid.Nil when the user is at
 // MaxSocketsPerUser or the hub is shutting down.
 func (h *Hub) Connect(user uuid.UUID, sink Sink) uuid.UUID {
-	id, _ := h.Attach(user, sink, nil)
+	id, _ := h.Attach(Caller{User: user}, sink, nil)
 	return id
 }
 
 // Attach registers a socket. onDrop (may be nil) runs once when the hub lets go of the socket
 // for any reason but Disconnect, so the gateway can close it. False when the user is at
 // MaxSocketsPerUser or the hub is shutting down.
-func (h *Hub) Attach(user uuid.UUID, sink Sink, onDrop func(DropReason)) (uuid.UUID, bool) {
+func (h *Hub) Attach(caller Caller, sink Sink, onDrop func(DropReason)) (uuid.UUID, bool) {
+	user := caller.User
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if h.closing || len(h.sockets[user]) >= MaxSocketsPerUser {
 		return uuid.Nil, false
 	}
 	s := &socket{
-		user: user, id: uuid.New(), sink: sink, onDrop: onDrop,
+		user: user, id: uuid.New(), veil: caller.Veil, sink: sink, onDrop: onDrop,
 		queue: make(chan outbound, SendQueue), done: make(chan struct{}),
 	}
 	if h.sockets[user] == nil {
@@ -221,7 +232,7 @@ func (h *Hub) AllowTicket(user uuid.UUID, now time.Time) bool {
 }
 
 // IssueTicket is a single-use ticket for a browser socket, valid for TicketLifetime.
-func (h *Hub) IssueTicket(user uuid.UUID, now time.Time) (string, time.Time) {
+func (h *Hub) IssueTicket(caller Caller, now time.Time) (string, time.Time) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	// Expired tickets are swept at most once a lifetime, not on every issue.
@@ -235,26 +246,26 @@ func (h *Hub) IssueTicket(user uuid.UUID, now time.Time) (string, time.Time) {
 	}
 	value := token.Generate()
 	expiresAt := now.Add(TicketLifetime)
-	h.tickets[value] = ticket{user: user, expiresAt: expiresAt}
+	h.tickets[value] = ticket{caller: caller, expiresAt: expiresAt}
 	return value, expiresAt
 }
 
-// Redeem is the ticket's user, once. A second use or an expired ticket is false.
-func (h *Hub) Redeem(value string, now time.Time) (uuid.UUID, bool) {
+// Redeem is who the ticket was issued to, once. A second use or an expired ticket is false.
+func (h *Hub) Redeem(value string, now time.Time) (Caller, bool) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	t, ok := h.tickets[value]
 	if !ok {
-		return uuid.Nil, false
+		return Caller{}, false
 	}
 	delete(h.tickets, value)
 	if !t.expiresAt.After(now) {
-		return uuid.Nil, false
+		return Caller{}, false
 	}
-	return t.user, true
+	return t.caller, true
 }
 
-// Publish queues the event for every open socket of every recipient, each in its own frame,
+// Publish queues the event for every open socket of every recipient, in a frame for what it can show,
 // and returns without waiting for any socket: each socket's writer sends it. A socket whose
 // queue is full, or that fails a write, is dropped.
 func (h *Hub) Publish(_ context.Context, event groups.Event, recipients []uuid.UUID) {
@@ -285,12 +296,18 @@ func (h *Hub) Publish(_ context.Context, event groups.Event, recipients []uuid.U
 	h.mu.Unlock()
 	// Frames are encoded outside the lock: other sockets connect and disconnect meanwhile.
 	for _, t := range targets {
-		frame, ok := h.Frame(event, t.user)
-		if !ok {
-			continue
-		}
-		for _, s := range t.sockets {
-			h.enqueue(s, frame)
+		for _, veil := range []bool{false, true} {
+			same := slices.DeleteFunc(slices.Clone(t.sockets), func(s *socket) bool { return s.veil != veil })
+			if len(same) == 0 {
+				continue
+			}
+			frame, ok := h.Frame(event, Caller{User: t.user, Veil: veil})
+			if !ok {
+				continue
+			}
+			for _, s := range same {
+				h.enqueue(s, frame)
+			}
 		}
 	}
 }

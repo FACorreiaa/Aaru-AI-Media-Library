@@ -28,6 +28,7 @@ import kotlinx.serialization.Contextual
  * @param airsAt 
  * @param airTimeKnown False while only the day is known; `airsAt` is then midnight UTC of that day.
  * @param name 
+ * @param hidden The user's shield left the name out (FLD-005). Absent when nothing is hidden.
  */
 @Serializable
 
@@ -47,7 +48,11 @@ public data class OnAirEpisode (
     val airTimeKnown: kotlin.Boolean,
 
     @SerialName(value = "name")
-    val name: kotlin.String? = null
+    val name: kotlin.String? = null,
+
+    /* The user's shield left the name out (FLD-005). Absent when nothing is hidden. */
+    @SerialName(value = "hidden")
+    val hidden: kotlin.Boolean? = null
 
 ) {
 

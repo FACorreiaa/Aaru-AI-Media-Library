@@ -36,6 +36,7 @@ import (
 	"aaru-go-api/internal/schedule"
 	"aaru-go-api/internal/scrobble"
 	"aaru-go-api/internal/shares"
+	"aaru-go-api/internal/shield"
 	"aaru-go-api/internal/social"
 	"aaru-go-api/internal/sports"
 	"aaru-go-api/internal/stats"
@@ -96,6 +97,9 @@ type Deps struct {
 	// Sports is SPT-001…002 (sports off when its Listing is nil). New builds one with sports
 	// off when it is nil.
 	Sports *sports.Service
+	// Shield is Spoiler-Shield (FLD-005): what each user asked not to be told. New builds one over
+	// Pool when unset.
+	Shield *shield.Store
 	// Library is items, progress, the journal and undo (library.NewService); Lists and Shelves
 	// sit on it. New builds them over Pool and Catalog when unset. Imports, scrobbles, plans,
 	// groups, boards and invites write through Library.
@@ -191,6 +195,9 @@ func New(deps Deps) *Server {
 	if deps.Sports == nil {
 		deps.Sports = sports.NewService(&sports.Store{Q: q, Pool: deps.Pool}, nil)
 	}
+	if deps.Shield == nil && deps.Pool != nil {
+		deps.Shield = shield.NewStore(deps.Pool)
+	}
 	if deps.Library == nil && deps.Pool != nil && deps.Catalog != nil {
 		deps.Library = library.NewService(library.NewStore(deps.Pool), deps.Catalog, deps.Gamification, deps.Log)
 	}
@@ -274,6 +281,7 @@ func New(deps Deps) *Server {
 	if deps.Stremio == nil && deps.Scrobble != nil && deps.Schedule != nil {
 		deps.Stremio = &stremio.Service{
 			Library: deps.Library, Schedule: deps.Schedule, Catalog: deps.Catalog, Scrobble: deps.Scrobble,
+			Shield: deps.Shield,
 		}
 		if deps.StremioSeries != nil {
 			deps.Stremio.EpisodeMap = stremio.NewEpisodeMap(deps.StremioSeries)

@@ -4,6 +4,7 @@ import (
 	"aaru-go-api/internal/agent"
 	"aaru-go-api/internal/catalog"
 	"aaru-go-api/internal/model"
+	"aaru-go-api/internal/shield"
 	"encoding/json"
 	"strings"
 	"testing"
@@ -108,6 +109,15 @@ func TestWebSearchPausedTurnCarriesOnAndCitesSources(t *testing.T) {
 	assert.Equal(t, 2, usage.WebSearches)
 	// Each search is a cent at the provider's price (the scripted model prices none), so only tokens here.
 	assert.Positive(t, usage.CostMicros)
+}
+
+func TestACitedHeadlineGoesByItsSiteWhileTheShieldIsOn(t *testing.T) {
+	f := newTurnFixture(t, mediaGate(), citedAnswer(t))
+	f.searching()
+	require.NoError(t, (&shield.Store{Q: f.store.Q}).Save(f.ctx, f.user, shield.Settings{Scores: true}, f.now))
+	f.ask("when does dune 3 come out?")
+	assert.Equal(t, []model.Source{{URL: "https://a.test/dune", Title: "a.test"}, {URL: "https://b.test/dates", Title: "b.test"}},
+		f.event(agent.ChatEventComponents).Sources)
 }
 
 func TestWebSearchStopsAtTheDailyCap(t *testing.T) {
