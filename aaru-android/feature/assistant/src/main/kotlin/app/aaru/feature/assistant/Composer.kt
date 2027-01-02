@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -34,18 +35,18 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.R as Design
 
 /**
- * The card's foot: type, or tap the microphone and talk, or attach a file. It opens ready to type in, unless it
- * [opensTalking]. What is too long for a question goes as a file; where it cannot, it stays and can be cut down, as do
- * words typed before talking.
+ * The card's foot: type, or tap the microphone and talk, or attach a file. It [opensTyping], with the keyboard, unless
+ * the user talks or a question is asked for them. What is too long for a question goes as a file; where it cannot, it
+ * stays and can be cut down, as do words typed before talking.
  */
 @Composable
-internal fun Composer(state: CardState, on: ComposerCallbacks, level: () -> Float, opensTalking: Boolean) {
-    val words = rememberTextFieldState()
+internal fun Composer(state: CardState, on: ComposerCallbacks, level: () -> Float, opensTyping: Boolean) {
+    val words = key(state.draft) { rememberTextFieldState(state.draft.orEmpty()) }
     val voice = state.voice
     val phase = voice.state.phase
     val isTyping = phase in TYPING
     val tooLong = isTooLong(words.text.toString())
-    var hadFocus by remember { mutableStateOf(opensTalking || !isTyping) }
+    var hadFocus by remember { mutableStateOf(!opensTyping || !isTyping) }
     TakesLongText(words, tooLong && state.takesFiles, on.files.onText)
     Column(
         Modifier
