@@ -28,6 +28,7 @@ import app.aaru.api.generated.models.ChatComponentsFrame
 import app.aaru.data.assistant.AssistantState
 import app.aaru.design.AaruTheme
 import app.aaru.design.AskAaruButton
+import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -46,11 +47,13 @@ class AssistantHostTest {
     private val assistant = FakeAssistant()
     private val voice = FakeVoice()
     private val card = model(assistant, voice = voice)
+    private val before = FakeChats()
+    private val chats = ChatsViewModel(before)
     private val did get() = assistant.did.filter { it != "look" }
 
     @Composable
     private fun Page(places: AssistantPlaces = AssistantPlaces()) = AaruTheme {
-        AssistantHost(places, card, onList = {}) {
+        AssistantHost(places, card, chats, onList = {}) {
             Column {
                 AskAaruButton("home")
                 Text("The page")
@@ -107,6 +110,24 @@ class AssistantHostTest {
         compose.waitForIdle()
         close.assertDoesNotExist()
         assertEquals(listOf("open", "close", "import $action"), did)
+    }
+
+    @Test
+    fun `a chat from before opens in the card, which comes back to its own chat the next time`() {
+        compose.setContent { Page() }
+        owl.performClick()
+        compose.onNodeWithContentDescription("Chats").performClick()
+        compose.onNodeWithText("Where do I start with Dune?").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("refresh", "open ${UUID(0, 1)}"), before.did)
+        compose.onNodeWithText("Your chats").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Chats").performClick()
+        compose.onNodeWithText("Your chats").assertIsDisplayed()
+        close.performClick()
+        compose.waitForIdle()
+        owl.performClick()
+        compose.onNodeWithText("Your chats").assertDoesNotExist()
+        compose.onNode(hasSetTextAction()).assertIsDisplayed()
     }
 
     private fun allowMicrophone() {

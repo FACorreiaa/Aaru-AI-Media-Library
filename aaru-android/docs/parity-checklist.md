@@ -275,8 +275,8 @@ On a tablet's window (iPad and Mac on the Apple side):
 | ☐ | A chat goes on for 15 minutes, then a new one starts; a busy or lost chat recovers by itself | `ChatThread` | AND-060 | built (`ChatThreadTest`, `AssistantKeeperTest`), unproven |
 | ☐ | A reply shows titles, plans, roadmaps and its sources, and what it changed with Undo | `AssistantTurnView`, `RoadmapCardView` | AND-062 | built (`TurnPartsTest`), unproven |
 | ☑ | A spoken question stops by itself after a silence, 60 s at most, and its recording is deleted; replies are read aloud on the device, and mute is remembered | `VoiceRecorder`, `ReplySpeaker` | AND-063 | `VoiceKeeperTest`: `a question is heard until the quiet, sent, asked, and its answer read aloud`, `someone who talks on is sent after a minute`, `the recording is deleted before its words come back`; `DeviceVoiceTest`: `a recording is gone once it is stopped, discarded, or left by a crash`, `nothing is read when every voice needs the network`; `DisplaySettingsTest`: `answers are read aloud until muted, and the phone remembers`. Not tried with a real microphone |
-| ☐ | Up to five files or photos; a long paste becomes a file | `AssistantFiles` | AND-064 | not built |
-| ☐ | Past chats can be opened, continued and deleted | `ChatHistoryViews` | AND-065 | not built |
+| ☑ | Up to five files or photos; a long paste becomes a file | `AssistantFiles` | AND-064 | `ChatFilesKeeperTest`: `five at most, in the order they were picked, and the rest is said`; `AssistantCardTest`: `photos or files are picked, and five are all it takes`, `a whole chat pasted becomes a file and the field empties, as soon as an answer has come` |
+| ☑ | Past chats can be opened, continued and deleted | `ChatHistoryViews` | AND-065 | `ChatsKeeperTest`: `a chat opens in the card with its turns, and the next question goes on with it`, `deleting the chat in the card empties it, and deleting another does not`; `ChatsTest`: `the card shows them in place of its chat, and a tap opens one`, `one is deleted only after the user says so again` |
 
 ## Friends, sharing, profile and the Board
 
@@ -321,7 +321,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 | ☐ | Notifications: a switch per kind; asks the system first and says when it was refused | `NotificationsPage` | AND-040, AND-093 | not built |
 | ☐ | Connections: agents, the Stremio addon, MyAnimeList, music scrobblers, the browser extension; a secret is shown once | `ConnectionsPage`, `ConnectionSetupView`, `MALSection`, `MusicSection` | AND-093 | not built |
 | ☑ | Your data has the AI sharing switch, with what is sent and to whom; it shows an answer given on another device, and one that was not saved goes back and says why | `DataPage`, `AISharingPage` | AND-093 | `SharingViewModelTest`, `SharingScreenTest`; `StandingRepositoryTest`: `another look brings an answer given elsewhere, and a failed one keeps the last`, `a look from before a no does not bring the yes back`, `an answer counts also when its screen was left before the server had it`; `maestro/ai-sharing.yaml` |
-| ☐ | Your data: export as JSON or CSV, delete all chats; About with credits | `DataPage`, `AboutView` | AND-093 | the export is built (AND-016), the rest is not |
+| ☐ | Your data: export as JSON or CSV, delete all chats; About with credits | `DataPage`, `AboutView` | AND-093 | the export (AND-016) and deleting all chats (AND-065) are built, About is not |
 | ☐ | Aaru Plus: buy, restore and manage; no section when there is nothing to sell | `PlusPaywall`, `PlusModel` | AND-094 | not built |
 
 ## Differences on purpose, and out of scope

@@ -28,7 +28,7 @@ import java.util.UUID
 @Composable
 public fun AssistantHost(places: AssistantPlaces, content: @Composable () -> Unit) {
     val listing = hiltViewModel<AddToListViewModel>()
-    AssistantHost(places, hiltViewModel(), { listing.open(Listable(it)) }, content)
+    AssistantHost(places, hiltViewModel(), hiltViewModel(), { listing.open(Listable(it)) }, content)
     // After the card, to be over it.
     AddToListSheet(listing)
 }
@@ -37,6 +37,7 @@ public fun AssistantHost(places: AssistantPlaces, content: @Composable () -> Uni
 internal fun AssistantHost(
     places: AssistantPlaces,
     model: AssistantViewModel,
+    chats: ChatsViewModel,
     onList: (CatalogHit) -> Unit,
     content: @Composable () -> Unit
 ) {
@@ -51,7 +52,7 @@ internal fun AssistantHost(
     }
     val ask = remember { { asked: AskedFrom -> from = asked } }
     CompositionLocalProvider(LocalAskAaru provides ask.takeIf { state.chat.isOn }, content = content)
-    from?.let { AssistantSheet(model, it, places, onList, onClosed = { from = null }) }
+    from?.let { AssistantSheet(model, chats, it, places, onList, onClosed = { from = null }) }
 }
 
 /** Without [AskedFrom.aloud]: a card that comes back does not start listening by itself. */

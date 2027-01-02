@@ -24,10 +24,51 @@
     <string name="assistant_open_settings">Open Settings</string>
     <string name="assistant_sharing_off">AI data sharing is off, so Aaru can\'t answer.</string>
     <string name="assistant_sharing_review">Review</string>
+    <string name="assistant_attach">Attach a file</string>
+    <string name="assistant_attach_photos">Photos</string>
+    <string name="assistant_attach_files">Files</string>
+    <string name="assistant_file_pasted">Pasted text</string>
+    <string name="assistant_file_unnamed">File</string>
+    <string name="assistant_file_reading">Reading…</string>
+    <string name="assistant_file_remove">Remove %1$s</string>
+    <plurals name="assistant_files_full">
+        <item quantity="one">Send up to %1$d file at a time.</item>
+        <item quantity="other">Send up to %1$d files at a time.</item>
+    </plurals>
+    <string name="assistant_picture_too_long">That picture is too long. Paste the text instead.</string>
+    <string name="assistant_picture_unreadable">Aaru could not open that picture.</string>
+    <string name="assistant_file_unreadable">%1$s could not be read, or is larger than 24 MB.</string>
+    <string name="assistant_file_refused">%1$s: %2$s</string>
     <string name="assistant_sources">Sources</string>
     <string name="assistant_open_page">Open in the browser</string>
     <string name="assistant_review_import">Review the import</string>
     <string name="assistant_changed">Aaru changed your library</string>
+
+    <!-- The chats from before -->
+    <string name="chats">Chats with Aaru</string>
+    <string name="chats_list">Chats</string>
+    <string name="chats_back">Back to chat</string>
+    <string name="chats_yours">Your chats</string>
+    <string name="chats_none">No chats yet.</string>
+    <string name="chats_none_title">No chats yet</string>
+    <string name="chats_none_body">What you ask Aaru from the owl shows up here.</string>
+    <string name="chats_more">Show more</string>
+    <string name="chats_loading">Loading…</string>
+    <string name="chats_failed">Your chats didn\'t load</string>
+    <string name="chats_not_loaded">Your chats could not be loaded.</string>
+    <string name="chat">Chat</string>
+    <string name="chat_untitled">A chat with Aaru</string>
+    <string name="chat_opening">Opening…</string>
+    <string name="chat_failed">This chat didn\'t load</string>
+    <string name="chat_not_opened">That chat could not be opened.</string>
+    <string name="chat_not_deleted">That chat was not deleted.</string>
+    <string name="chat_not_finished">Aaru could not finish this answer.</string>
+    <string name="chat_stopped_early">This answer was stopped before it finished.</string>
+    <string name="chat_go_on">To carry on with this chat, open the owl and choose it under Chats.</string>
+    <string name="chat_delete">Delete chat</string>
+    <string name="chat_delete_this">Delete the chat: %1$s</string>
+    <string name="chat_delete_ask">Delete this chat?</string>
+    <string name="chat_delete_body">This removes what you and Aaru said in it. Changes Aaru made to your library stay.</string>
 
     <!-- A list Aaru planned -->
     <string name="roadmap_note">%1$s · nothing is added until you review</string>

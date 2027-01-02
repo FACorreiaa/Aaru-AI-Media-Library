@@ -26,6 +26,7 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.AskedFrom
 import app.aaru.shelf.CatalogTaps
 import app.aaru.shelf.SaidToasts
+import java.time.Instant
 
 /**
  * The card the owl opens (ASK-009), over whatever is on the screen. A sheet is a window of its own, so Back, a
@@ -36,6 +37,7 @@ import app.aaru.shelf.SaidToasts
 @Composable
 internal fun AssistantSheet(
     model: AssistantViewModel,
+    chats: ChatsViewModel,
     from: AskedFrom,
     places: AssistantPlaces,
     onList: (CatalogHit) -> Unit,
@@ -50,14 +52,17 @@ internal fun AssistantSheet(
     // It answers at once when the user has decided before; what they said is asked again where it matters.
     val mayListen = rememberLauncherForActivityResult(RequestPermission()) { model.talking.listen(from) }
     val talk = { if (model.talking.canStart) mayListen.launch(Manifest.permission.RECORD_AUDIO) }
+    val picking = rememberFilePicking(state.files.room, model.files)
     LaunchedEffect(model) {
         if (!opened) {
             model.open()
+            chats.list(inCard = false)
             if (from.aloud) talk()
         }
         opened = true
     }
     val close = {
+        chats.list(inCard = false)
         model.close()
         onClosed()
     }
@@ -67,8 +72,17 @@ internal fun AssistantSheet(
         AssistantCard(
             state,
             CardCallbacks(
-                onSend = { model.send(it, from) },
-                onNewChat = model::startOver,
+                composer = ComposerCallbacks(
+                    onSend = { model.send(it, from) },
+                    voice = VoiceCallbacks(talk, model.talking::done, model.talking::mute) {
+                        runCatching { context.startActivity(appSettings(context.packageName)) }
+                    },
+                    files = picking
+                ),
+                onNewChat = {
+                    chats.list(inCard = false)
+                    model.startOver()
+                },
                 onClose = close,
                 sharing = SharingCallbacks(
                     onAllow = model::allow,
@@ -79,15 +93,33 @@ internal fun AssistantSheet(
                     // A phone with no browser has nowhere to open it.
                     runCatching { browser.openUri(page) }
                 },
-                voice = VoiceCallbacks(talk, model.talking::done, model.talking::mute) {
-                    runCatching { context.startActivity(appSettings(context.packageName)) }
-                }
+                chats = listCallbacks(model, chats)
             ),
+            chats = listed(chats),
             toasts = toasts,
             level = { level.value },
             opensTalking = from.aloud && state.voice.isOn
         )
     }
+}
+
+private fun listCallbacks(model: AssistantViewModel, chats: ChatsViewModel) = ChatsCallbacks(
+    onList = { inCard ->
+        if (inCard) model.talking.stop()
+        chats.list(inCard)
+    },
+    onRefresh = chats::refresh,
+    onMore = chats::more,
+    onOpen = chats::open,
+    onDelete = chats::delete
+)
+
+@Composable
+private fun listed(chats: ChatsViewModel): CardChats {
+    val isListed by chats.isListed.collectAsStateWithLifecycle()
+    val state by chats.state.collectAsStateWithLifecycle()
+    val now = remember(state.chats) { Instant.now() }
+    return CardChats(isListed, state, now)
 }
 
 private fun appSettings(app: String) =

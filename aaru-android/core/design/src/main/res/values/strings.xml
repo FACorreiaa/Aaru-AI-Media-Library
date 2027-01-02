@@ -85,6 +85,7 @@
     <string name="duration_minutes">%1$dm</string>
     <string name="duration_hours">%1$dh</string>
     <string name="duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="just_now">Just now</string>
     <string name="airs_minutes">In %1$d min</string>
     <plurals name="airs_hours">
         <item quantity="one">In %1$d hour</item>

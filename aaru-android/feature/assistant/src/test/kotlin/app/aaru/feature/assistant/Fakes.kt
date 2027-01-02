@@ -1,11 +1,14 @@
 package app.aaru.feature.assistant
 
+import android.net.Uri
+import app.aaru.api.ChatAttached
 import app.aaru.api.ChatReply
 import app.aaru.api.generated.models.AISharing
 import app.aaru.api.generated.models.AgentPlan
 import app.aaru.api.generated.models.AgentPlan.Status
 import app.aaru.api.generated.models.AgentPlanCounts
 import app.aaru.api.generated.models.CatalogHit
+import app.aaru.api.generated.models.ChatAttachment
 import app.aaru.api.generated.models.ChatHint
 import app.aaru.api.generated.models.ExternalIds
 import app.aaru.api.generated.models.LibraryEntry
@@ -17,6 +20,9 @@ import app.aaru.data.CallResult
 import app.aaru.data.assistant.Asked
 import app.aaru.data.assistant.Assistant
 import app.aaru.data.assistant.AssistantState
+import app.aaru.data.assistant.ChatFile
+import app.aaru.data.assistant.ChatFiles
+import app.aaru.data.assistant.ChatFilesState
 import app.aaru.data.firstrun.AiSharing
 import app.aaru.data.firstrun.Standing
 import app.aaru.data.library.Library
@@ -33,7 +39,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-internal fun asked(question: String, reply: ChatReply, id: Long = 1) = Asked(UUID(0, id), question, reply)
+internal fun asked(question: String, reply: ChatReply, id: Long = 1) = Asked(UUID(0, id), question, reply = reply)
 
 internal class FakeAssistant : Assistant {
     val did = mutableListOf<String>()
@@ -77,6 +83,27 @@ internal class FakeAssistant : Assistant {
     }
 }
 
+internal class FakeFiles : ChatFiles {
+    val did = mutableListOf<String>()
+    override val state = MutableStateFlow(ChatFilesState())
+
+    override fun add(picked: List<Uri>, arePhotos: Boolean) {
+        did += "add $picked"
+    }
+
+    override fun addText(text: String): Boolean = did.add("text of ${text.length}")
+
+    override fun remove(id: UUID) {
+        did += "remove $id"
+    }
+}
+
+/** A file the server has read as [summary], or is still reading. */
+internal fun file(name: String?, summary: String? = null, id: Long = 20): ChatFile {
+    val read = summary?.let { ChatAttachment(UUID(1, id), ChatAttachment.Kind.export, name.orEmpty(), 10, it) }
+    return ChatFile(UUID(0, id), name, read?.let { ChatAttached.Done(UUID(0, 1), it) })
+}
+
 internal val action: UUID = UUID(0, 6)
 
 internal fun plan(status: Status) = AgentPlan(
@@ -97,8 +124,9 @@ internal fun model(
     assistant: Assistant,
     sharing: AiSharing = FakeSharing(AISharing.State.allowed),
     library: Library = FakeLibrary(),
-    voice: Voice = FakeVoice()
-) = AssistantViewModel(assistant, voice, sharing, library, LibraryActions(library))
+    voice: Voice = FakeVoice(),
+    files: ChatFiles = FakeFiles()
+) = AssistantViewModel(assistant, files, voice, sharing, library, LibraryActions(library))
 
 internal class FakeLibrary : Library {
     override val shelf = MutableStateFlow(Shelf())

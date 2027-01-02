@@ -109,6 +109,14 @@ internal data object YourDataPage : NavKey
 @Serializable
 internal data object SharingPage : NavKey
 
+/** Every chat with Aaru. */
+@Serializable
+internal data object ChatsPage : NavKey
+
+/** One of them, to read. [id] is a UUID. */
+@Serializable
+internal data class StoredChatPage(val id: String) : NavKey
+
 /** Signing out, and the way to delete the account. */
 @Serializable
 internal data object AccountPage : NavKey

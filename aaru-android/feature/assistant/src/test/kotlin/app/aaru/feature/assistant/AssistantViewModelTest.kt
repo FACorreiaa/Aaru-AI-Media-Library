@@ -7,6 +7,7 @@ import app.aaru.api.generated.models.ChatHint
 import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.data.CallResult
 import app.aaru.data.assistant.AssistantState
+import app.aaru.data.assistant.ChatFilesState
 import app.aaru.data.voice.VoiceState
 import app.aaru.design.AskedFrom
 import app.aaru.rules.hit
@@ -155,5 +156,21 @@ class AssistantViewModelTest {
         val model = model(assistant)
         model.talking.mute(true)
         assertTrue(model.state.value.voice.isMuted)
+    }
+
+    @Test
+    fun `files take the card's voice and answer into account`() = runTest(main.dispatcher) {
+        assistant.state.value = AssistantState(isOn = true, hasVoice = true)
+        val files = FakeFiles()
+        val model = model(assistant, files = files)
+        assertTrue(model.state.value.takesFiles)
+        assertTrue(model.talking.canStart)
+        files.state.value = ChatFilesState(listOf(file("a.csv")))
+        assertFalse("what is said goes with the files", model.talking.canStart)
+        files.state.value = ChatFilesState(listOf(file("a.csv", "an export")))
+        assertTrue(model.talking.canStart)
+        assistant.state.value = assistant.state.value.copy(turns = listOf(asked("hi", ChatReply())))
+        assertFalse(model.state.value.takesFiles)
+        assertFalse(model(FakeAssistant(), FakeSharing(State.declined)).state.value.takesFiles)
     }
 }

@@ -1,6 +1,7 @@
 package app.aaru.data.assistant
 
 import app.aaru.api.AaruClient
+import app.aaru.api.ChatAttachments
 import app.aaru.api.ChatProblem
 import app.aaru.api.ChatReply
 import app.aaru.api.ChatReply.State
@@ -58,8 +59,12 @@ class AssistantKeeperTest {
         val http = AaruClient.http(server.url, { "t1" }, { })
         val api = AaruClient.api(server.url, http)
         val thread = ChatThread(api, ChatTurns(server.url, http)) { time }
-        AssistantKeeper(api, thread, library, sharing, requests, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val uploads = ChatAttachments(thread, AaruClient.chatUploads(server.url, http))
+        files = ChatFilesKeeper(uploads, FakePicks(), sharing, scope)
+        AssistantKeeper(thread, files, library, sharing, requests, scope)
     }
+    private lateinit var files: ChatFilesKeeper
 
     private fun answer(text: String, end: String = DONE, slow: Boolean = false) = server.server.enqueue(
         MockResponse.Builder()
@@ -221,6 +226,40 @@ class AssistantKeeperTest {
         assertEquals(emptySet<UUID>(), assistant.state.value.undone)
     }
 
+    @Test
+    fun `a question waits for its files, takes them along, and needs no words with them`(): Unit = runBlocking {
+        assertFalse(assistant.ask(""))
+        chat()
+        server.server.enqueue(
+            MockResponse.Builder().code(201).addHeader("Content-Type", "application/json")
+                .body("""{"id":"${UUID(0, 8)}","kind":"text","name":"Pasted text","size":4,"summary":"9 lines"}""")
+                .headersDelay(300, TimeUnit.MILLISECONDS).build()
+        )
+        assertTrue(files.addText("a long text"))
+        assertFalse("the file is still being read", assistant.ask("what is this?"))
+        withTimeout(WAIT) { files.state.first { it.files.singleOrNull()?.read != null } }
+        answer("A list")
+        assertTrue(assistant.ask(""))
+        assertEquals(ChatFilesState(), files.state.value)
+        assertEquals(listOf("Pasted text"), until(State.Answered).single().files)
+        repeat(2) { server.server.takeRequest() }
+        assertEquals(
+            """{"body":"","attachments":["${UUID(0, 8)}"]}""",
+            server.server.takeRequest().body?.utf8()
+        )
+    }
+
+    @Test
+    fun `a new chat starts without the files of the old one`(): Unit = runBlocking {
+        chat()
+        server.answer(422, """{"code":"validation_failed","message":"No."}""")
+        assistant.open()
+        files.addText("a long text")
+        withTimeout(WAIT) { files.state.first { it.problem != null } }
+        assistant.startOver()
+        assertEquals(ChatFilesState(), files.state.value)
+    }
+
     private fun List<Asked>.said() = map { it.question to it.reply }
 
     private companion object {
@@ -232,7 +271,7 @@ class AssistantKeeperTest {
     }
 }
 
-private class SaidSharing : AiSharing {
+internal class SaidSharing : AiSharing {
     var refusals = 0
     override val standing = MutableStateFlow(Standing(sharing = AISharing.State.allowed))
     override suspend fun look(): CallResult<Unit> = CallResult.Done(Unit)
@@ -242,7 +281,7 @@ private class SaidSharing : AiSharing {
     }
 }
 
-private class AnsweredRequests : Requests {
+internal class AnsweredRequests : Requests {
     val asked = mutableListOf<String>()
     lateinit var plan: AgentPlan
     override val all = flowOf(emptyList<AgentPlan>())
@@ -257,7 +296,7 @@ private class AnsweredRequests : Requests {
     }
 }
 
-private class SyncedLibrary : Library {
+internal class SyncedLibrary : Library {
     val syncs = Channel<Unit>(Channel.UNLIMITED)
     override val shelf = MutableStateFlow(Shelf())
     override suspend fun sync() = syncs.send(Unit)

@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.aaru.data.assistant.ChatFileProblem
 import app.aaru.data.voice.VoiceProblem
 import app.aaru.data.voice.VoiceState.Phase
 import app.aaru.design.AaruSpace
@@ -42,12 +43,13 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.R as Design
 import app.aaru.shelf.failureWords
 
-/** One line above the field: the question is too long, or why a spoken one was not asked. */
+/** One line above the field: the question is too long, or why a spoken one was not asked or a file not taken. */
 @Composable
-internal fun ComposerProblem(tooLong: Boolean, problem: VoiceProblem?, onSettings: () -> Unit) {
+internal fun ComposerProblem(tooLong: Boolean, problem: VoiceProblem?, file: ChatFileProblem?, onSettings: () -> Unit) {
     val words = when {
         tooLong -> stringResource(R.string.assistant_too_long)
         problem != null -> problem.words()
+        file != null -> file.words()
         else -> return
     }
     Column {
