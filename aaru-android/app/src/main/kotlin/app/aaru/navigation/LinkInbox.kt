@@ -4,8 +4,11 @@ import app.aaru.rules.AppLink
 import app.aaru.rules.SiteLink
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** What something outside the app asked for, kept until the app is there to open it. */
@@ -13,6 +16,11 @@ import kotlinx.coroutines.flow.asStateFlow
 class LinkInbox @Inject constructor() {
     private val heldPlace = MutableStateFlow<AppLink?>(null)
     private val heldSite = MutableStateFlow<SiteLink?>(null)
+
+    private val arrivals = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Each time something to open came in, for what would otherwise cover it. */
+    val arrived: SharedFlow<Unit> = arrivals.asSharedFlow()
 
     /** A place in the signed-in app. */
     val place: StateFlow<AppLink?> = heldPlace.asStateFlow()
@@ -24,11 +32,15 @@ class LinkInbox @Inject constructor() {
     fun take(uri: String?) {
         if (uri == null) return
         AppLink.of(uri)?.let(::open)
-        SiteLink.of(uri)?.let { heldSite.value = it }
+        SiteLink.of(uri)?.let {
+            heldSite.value = it
+            arrivals.tryEmit(Unit)
+        }
     }
 
     fun open(place: AppLink) {
         heldPlace.value = place
+        arrivals.tryEmit(Unit)
     }
 
     fun placeDone() {

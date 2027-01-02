@@ -25,6 +25,8 @@ import app.aaru.feature.assistant.AssistantHost
 import app.aaru.feature.assistant.AssistantPlaces
 import app.aaru.feature.search.SearchRoute
 import app.aaru.rules.AppLink
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /** Everything a signed-in device shows: the tabs, and over them what takes the whole window. */
 @Composable
@@ -40,7 +42,7 @@ fun AaruNavigation(links: LinkInbox, modifier: Modifier = Modifier) {
         }
     }
     Box(modifier) {
-        AssistantHost(remember(stack) { assistantPlaces(stack) }) {
+        AssistantHost(remember(stack, links) { assistantPlaces(stack, links.arrived) }) {
             NavDisplay(
                 entries = rememberEntries(stack) {
                     entryProvider {
@@ -78,11 +80,12 @@ internal fun EntryProviderScope<NavKey>.overTabs(
 }
 
 /** Over everything, as Search's pages are, so Back leads to where the card was opened. */
-internal fun assistantPlaces(stack: NavBackStack<NavKey>) = AssistantPlaces(
+internal fun assistantPlaces(stack: NavBackStack<NavKey>, interrupted: Flow<Unit> = emptyFlow()) = AssistantPlaces(
     onOpen = { stack.open(TitlePage(it.toString())) },
     onHit = { stack.open(CatalogTitle(it)) },
     onImport = { stack.openImport(it) },
-    onHistory = { stack.open(History) }
+    onHistory = { stack.open(History) },
+    interrupted = interrupted
 )
 
 /**

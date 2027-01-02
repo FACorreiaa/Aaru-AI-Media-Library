@@ -3,10 +3,15 @@ package app.aaru.navigation
 import app.aaru.rules.AppLink
 import app.aaru.rules.SiteLink
 import java.util.UUID
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class LinkInboxTest {
     private val inbox = LinkInbox()
 
@@ -31,6 +36,17 @@ class LinkInboxTest {
         assertEquals("a newer one stays", SiteLink.Share("Xy7zQ1"), inbox.site.value)
         inbox.siteDone(SiteLink.Share("Xy7zQ1"))
         assertNull(inbox.site.value)
+    }
+
+    @Test
+    fun `each link says that it came, and nothing else does`() = runTest(UnconfinedTestDispatcher()) {
+        var came = 0
+        backgroundScope.launch { inbox.arrived.collect { came++ } }
+        inbox.take("aaru://title/${UUID(0, 1)}")
+        inbox.take("https://aaruapp.com/s/Ab3dE9")
+        inbox.take("aaru://settings/trakt")
+        inbox.take(null)
+        assertEquals(2, came)
     }
 
     @Test
