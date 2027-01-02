@@ -6,6 +6,7 @@ import app.aaru.data.assistant.AssistantState
 import app.aaru.data.assistant.ChatFilesState
 import app.aaru.data.assistant.ChatsState
 import app.aaru.data.voice.VoiceState
+import app.aaru.design.AskedFrom
 import app.aaru.rules.LibraryIndex
 import app.aaru.shelf.CatalogTaps
 import app.aaru.shelf.SharingAsk
@@ -16,7 +17,7 @@ import java.util.UUID
  * What the card shows. [needsSharing]: nothing may be sent until the user allows AI data sharing (PRV-002).
  * [asking] is that question with its answer on the way, and [reviewing] that it was opened over an old chat.
  * [library] says which of a reply's titles are in it, and [pending] the writes on their way. [voice]: see there.
- * [files] go with the next question.
+ * [files] go with the next question. [handed] is a question a screen asked for the user that could not go yet.
  */
 internal data class CardState(
     val chat: AssistantState = AssistantState(),
@@ -26,8 +27,12 @@ internal data class CardState(
     val library: LibraryIndex = LibraryIndex(emptyList()),
     val pending: Set<UUID> = emptySet(),
     val voice: CardVoice = CardVoice(),
-    val files: ChatFilesState = ChatFilesState()
+    val files: ChatFilesState = ChatFilesState(),
+    val handed: AskedFrom? = null
 ) {
+    /** What the field starts with: the user sends it, with the files beside it or without. */
+    val draft: String? get() = handed?.question.takeIf { !needsSharing && !asking.answering }
+
     /** Nothing is being answered, said or read out. */
     val isFree: Boolean get() = !chat.isAnswering && voice.state.phase == VoiceState.Phase.Idle
 

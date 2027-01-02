@@ -137,7 +137,9 @@ class GraphViewModelTest {
         val model = RelatedViewModel(duneTitle, relations)
         assertNull("nothing is said while they are on their way", model.state.value.related())
         model.refresh()
-        assertEquals("Dune: Part Two", (model.state.value.related() as Related.Titles).startsAt)
+        val related = model.state.value.related() as Related.Titles
+        assertEquals("Dune: Part Two", related.startsAt)
+        assertEquals("what Aaru is asked about", "Dune: Part One" to duneTitle, related.name to related.id)
         relations.answer = CallResult.Done(duneGraph.copy(startHere = "Dune: Part Three"))
         model.refresh()
         assertEquals("Dune: Part Three", (model.state.value.related() as Related.Titles).startsAt)

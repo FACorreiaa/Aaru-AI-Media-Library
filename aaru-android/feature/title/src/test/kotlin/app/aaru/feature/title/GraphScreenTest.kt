@@ -2,6 +2,7 @@ package app.aaru.feature.title
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -25,9 +26,12 @@ import androidx.compose.ui.test.pinch
 import app.aaru.api.generated.models.RelationOrder
 import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskedFrom
+import app.aaru.design.LocalAskAaru
 import app.aaru.rules.MediaKind
 import app.aaru.rules.related
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -153,7 +157,7 @@ class GraphScreenTest {
         compose.onNode(hasText("Dune: Part One") and hasStateDescription("The centre of the graph")).assertIsDisplayed()
     }
 
-    private val related = Related.Titles(duneGraph.related(), duneGraph.startHere)
+    private val related = Related.Titles(duneGraph.related(), duneGraph.startHere, "Dune: Part One", duneTitle)
     private val onRelated = RelatedCallbacks(
         onOpen = { did += "open ${it.key}" },
         onGraph = { did += "graph" },
@@ -164,7 +168,12 @@ class GraphScreenTest {
     fun `a page groups its related titles, with where the user is with each and where to start`() {
         val on = TitleCallbacks(ways = WaysOn(related = onRelated))
         val room = room(arrival).copy(related = related)
-        compose.setContent { AaruTheme { TitleScreen(room, SnackbarHostState(), on) } }
+        var ask: ((AskedFrom) -> Unit)? by mutableStateOf(null)
+        compose.setContent {
+            CompositionLocalProvider(LocalAskAaru provides ask) {
+                AaruTheme { TitleScreen(room, SnackbarHostState(), on) }
+            }
+        }
         compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Based on"))
         listOf("After", "Based on", "Spin-offs").forEach { compose.onNodeWithText(it).assertExists() }
         compose.onNodeWithText("Dune: Part Three").assertDoesNotExist()
@@ -173,6 +182,13 @@ class GraphScreenTest {
         ).performClick()
         compose.onNodeWithText("Graph").performClick()
         assertEquals(listOf("open Dune: Part Two", "graph"), did)
+        compose.onNodeWithText("Ask Aaru for more").assertDoesNotExist()
+        val asks = mutableListOf<AskedFrom>()
+        ask = { asks += it }
+        compose.onNodeWithText("Ask Aaru for more").performClick()
+        val asked = asks.single()
+        assertEquals(AskedFrom("title", duneTitle), asked.copy(question = null))
+        assertTrue(asked.question.orEmpty().startsWith("What else is set in the same world as “Dune: Part One”?"))
     }
 
     @Test

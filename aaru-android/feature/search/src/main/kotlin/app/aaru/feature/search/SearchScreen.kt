@@ -48,6 +48,7 @@ import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.data.CallResult
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskAaruAbout
 import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
 import app.aaru.design.Muted
@@ -121,6 +122,8 @@ internal fun SearchScreen(
     }
 }
 
+private const val SCREEN = "search"
+
 private fun LazyListScope.results(state: SearchState, on: SearchCallbacks) {
     // While it is asked again, the last failure has nothing to say.
     state.problem?.takeIf { !state.searching }?.let { problem ->
@@ -145,8 +148,11 @@ private fun LazyListScope.results(state: SearchState, on: SearchCallbacks) {
             OwlMessage(
                 stringResource(R.string.search_no_results, state.query.text),
                 stringResource(R.string.search_no_results_body)
-            )
+            ) { if (state.mayAskAaru) AskAaruAbout(state.query.text, SCREEN) }
         }
+    }
+    if (state.endsWithAsk) {
+        item("ask") { AskAaruAbout(state.query.text, SCREEN, Modifier.padding(horizontal = AaruSpace.xsmall)) }
     }
 }
 
