@@ -1,5 +1,6 @@
 package app.aaru.feature.share
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -29,7 +30,7 @@ class LinkScreenshotTest {
         capture("share-$name") { SharePage("Ab3dE9", state, SharedFaces(), ShareCallbacks()) }
 
     private fun invite(name: String, state: InviteState) =
-        capture("invite-$name") { InvitePage(state, InviteCallbacks()) }
+        capture("invite-$name") { InvitePage(state, TextFieldState(), InviteCallbacks()) }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-notnight-420dpi")

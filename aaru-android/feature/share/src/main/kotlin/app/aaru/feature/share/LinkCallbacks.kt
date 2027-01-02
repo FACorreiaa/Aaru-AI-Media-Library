@@ -17,10 +17,10 @@ internal class ShareCallbacks(
     val onWeb: (String) -> Unit = {}
 )
 
-/** What an invite's page can do. [onAccept] takes the handle that was typed. */
+/** What an invite's page can do. */
 internal class InviteCallbacks(
     val onRetry: () -> Unit = {},
     val onAddTitle: (Boolean) -> Unit = {},
-    val onAccept: (String) -> Unit = {},
+    val onAccept: () -> Unit = {},
     val onClose: () -> Unit = {}
 )

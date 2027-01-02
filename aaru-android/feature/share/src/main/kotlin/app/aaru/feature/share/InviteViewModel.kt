@@ -1,5 +1,6 @@
 package app.aaru.feature.share
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.aaru.api.generated.models.InvitePreview
@@ -59,6 +60,9 @@ internal class InviteViewModel @AssistedInject constructor(
     private val held = MutableStateFlow(InviteState())
     val state: StateFlow<InviteState> = held.asStateFlow()
 
+    /** What is typed for a handle. Here, because a sheet forgets its own text when the phone is turned. */
+    val handle = TextFieldState()
+
     init {
         load()
     }
@@ -85,15 +89,16 @@ internal class InviteViewModel @AssistedInject constructor(
 
     fun addsTitle(add: Boolean) = held.update { it.copy(addTitle = add) }
 
-    /** [handle] is what was typed, and counts only when the user has none. */
-    fun accept(handle: String) {
+    /** What is typed for a [handle] counts only when the user has none. */
+    fun accept() {
         val now = held.value
         if (now.working) return
-        val problem = if (now.needsHandle) problemOf(handle) else null
+        val typed = handle.text.toString()
+        val problem = if (now.needsHandle) problemOf(typed) else null
         held.update { it.copy(working = problem == null, problem = problem) }
         if (problem != null) return
         viewModelScope.launch {
-            val claimed = if (now.needsHandle) links.claimHandle(handle) else CallResult.Done(Unit)
+            val claimed = if (now.needsHandle) links.claimHandle(typed) else CallResult.Done(Unit)
             if (claimed is CallResult.Failure) {
                 held.update { it.copy(working = false, problem = InviteProblem.NotSaved(claimed)) }
             } else {

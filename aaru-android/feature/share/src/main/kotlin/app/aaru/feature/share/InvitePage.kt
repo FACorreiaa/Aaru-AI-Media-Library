@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -46,9 +45,9 @@ import app.aaru.rules.called
 import app.aaru.rules.kind
 import app.aaru.shelf.failureWords
 
-/** Who sent the invite and the title it carries, then one tap to become friends. */
+/** Who sent the invite and the title it carries, then one tap to become friends. [handle] is for a user who has none. */
 @Composable
-internal fun InvitePage(state: InviteState, on: InviteCallbacks) {
+internal fun InvitePage(state: InviteState, handle: TextFieldState, on: InviteCallbacks) {
     val preview = state.preview
     val accepted = state.accepted
     when {
@@ -63,7 +62,7 @@ internal fun InvitePage(state: InviteState, on: InviteCallbacks) {
                 stringResource(R.string.invite_already_body)
             )
 
-            else -> Letter(preview, state, on)
+            else -> Letter(preview, state, handle, on)
         }
 
         state.failed == ShareLoadFailure.Missing ->
@@ -90,8 +89,7 @@ private fun Accepted(accepted: InviteRedemption, title: TitleSummary?, onClose: 
 }
 
 @Composable
-private fun Letter(preview: InvitePreview, state: InviteState, on: InviteCallbacks) {
-    val handle = rememberTextFieldState()
+private fun Letter(preview: InvitePreview, state: InviteState, handle: TextFieldState, on: InviteCallbacks) {
     val from = preview.inviter.called
     Column(verticalArrangement = Arrangement.spacedBy(AaruSpace.xlarge)) {
         Owl(Modifier.align(Alignment.CenterHorizontally).height(112.dp).clearAndSetSemantics { })
@@ -105,11 +103,11 @@ private fun Letter(preview: InvitePreview, state: InviteState, on: InviteCallbac
             "@${preview.inviter.handle}".takeIf { it != from }?.let { Muted(it) }
         }
         preview.title?.let { Offer(it, state.addTitle, enabled = !state.working, on.onAddTitle) }
-        if (state.needsHandle) HandleField(handle, from, state.problem) { on.onAccept(handle.text.toString()) }
+        if (state.needsHandle) HandleField(handle, from, state.problem, on.onAccept)
         Column(verticalArrangement = Arrangement.spacedBy(AaruSpace.medium)) {
             MainButton(
                 stringResource(R.string.invite_accept, from),
-                { on.onAccept(handle.text.toString()) },
+                on.onAccept,
                 working = state.working
             )
             (state.problem as? InviteProblem.NotSaved)?.let { Problem(failureWords(it.why)) }

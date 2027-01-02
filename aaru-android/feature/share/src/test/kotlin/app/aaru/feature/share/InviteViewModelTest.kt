@@ -1,5 +1,6 @@
 package app.aaru.feature.share
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import app.aaru.api.generated.models.InviteRedemption
 import app.aaru.data.CallResult
 import app.aaru.data.links.LinkAnswer
@@ -21,12 +22,17 @@ class InviteViewModelTest {
 
     private fun open() = InviteViewModel("Ab3dE9", links)
 
+    private fun InviteViewModel.acceptAs(typed: String) {
+        handle.setTextAndPlaceCursorAtEnd(typed)
+        accept()
+    }
+
     @Test
     fun `an invite is accepted once, with its title unless the user says no`() {
         links.gate = CompletableDeferred()
         val model = open()
         assertEquals(invitation, model.state.value.preview)
-        repeat(2) { model.accept("") }
+        repeat(2) { model.accept() }
         assertTrue(model.state.value.working)
         links.gate.complete(Unit)
         assertEquals(listOf("invite Ab3dE9", "accept Ab3dE9 true"), links.asked)
@@ -34,14 +40,14 @@ class InviteViewModelTest {
 
         val other = open()
         other.addsTitle(false)
-        other.accept("")
+        other.accept()
         assertEquals("accept Ab3dE9 false", links.asked.last())
     }
 
     @Test
     fun `an invite without a title asks for none`() {
         links.invite = LinkAnswer.Found(invitation.copy(title = null))
-        open().accept("")
+        open().accept()
         assertEquals("accept Ab3dE9 false", links.asked.last())
     }
 
@@ -50,17 +56,17 @@ class InviteViewModelTest {
         links.hasHandle = CallResult.Done(false)
         val model = open()
         assertTrue(model.state.value.needsHandle)
-        model.accept(" ")
+        model.acceptAs(" ")
         assertEquals(InviteProblem.NoHandle, model.state.value.problem)
-        model.accept("a b")
+        model.acceptAs("a b")
         assertEquals(InviteProblem.BadHandle, model.state.value.problem)
         assertEquals(listOf("invite Ab3dE9"), links.asked)
         links.claimed = CallResult.Refused("That handle is taken.")
-        model.accept("rui")
+        model.acceptAs("rui")
         assertEquals(InviteProblem.NotSaved(links.claimed as CallResult.Failure), model.state.value.problem)
         assertFalse(model.state.value.working)
         links.claimed = CallResult.Done(Unit)
-        model.accept("rui_2")
+        model.acceptAs("rui_2")
         assertEquals(listOf("claim rui", "claim rui_2", "accept Ab3dE9 true"), links.asked.drop(1))
         assertFalse(model.state.value.needsHandle)
     }
@@ -70,9 +76,9 @@ class InviteViewModelTest {
         links.hasHandle = CallResult.Done(false)
         links.accepted = CallResult.Offline
         val model = open()
-        model.accept("rui")
+        model.acceptAs("rui")
         assertEquals(InviteProblem.NotSaved(CallResult.Offline), model.state.value.problem)
-        model.accept("")
+        model.accept()
         assertEquals(listOf("claim rui", "accept Ab3dE9 true", "accept Ab3dE9 true"), links.asked.drop(1))
     }
 

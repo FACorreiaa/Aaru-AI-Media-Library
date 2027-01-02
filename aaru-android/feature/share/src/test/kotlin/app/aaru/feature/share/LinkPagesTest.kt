@@ -1,5 +1,6 @@
 package app.aaru.feature.share
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ class LinkPagesTest {
     val compose = createComposeRule()
 
     private val did = mutableListOf<String>()
+    private val handle = TextFieldState()
     private val onShare = ShareCallbacks(
         onRetry = { did += "retry" },
         onAdd = { did += "add" },
@@ -43,7 +45,7 @@ class LinkPagesTest {
     private val onInvite = InviteCallbacks(
         onRetry = { did += "retry" },
         onAddTitle = { did += "adds $it" },
-        onAccept = { did += "accept $it" },
+        onAccept = { did += "accept ${handle.text}" },
         onClose = { did += "close" }
     )
     private val faces = SharedFaces(
@@ -57,7 +59,7 @@ class LinkPagesTest {
 
     private fun share(state: ShareState) = show { SharePage("Ab3dE9", state, faces, onShare) }
 
-    private fun invite(state: InviteState) = show { InvitePage(state, onInvite) }
+    private fun invite(state: InviteState) = show { InvitePage(state, handle, onInvite) }
 
     private fun shows(vararg texts: String) = texts.forEach { compose.onNodeWithText(it).assertIsDisplayed() }
 

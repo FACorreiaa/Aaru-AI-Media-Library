@@ -80,7 +80,7 @@ private fun Invite(link: SiteLink.Invite, onClose: () -> Unit) {
     val model = hiltViewModel<InviteViewModel, InviteViewModel.Factory> { it.create(link.code) }
     val state by model.state.collectAsStateWithLifecycle()
     val on = remember(model) { InviteCallbacks(model::load, model::addsTitle, model::accept, onClose) }
-    SheetPage { InvitePage(state, on) }
+    SheetPage { InvitePage(state, model.handle, on) }
 }
 
 @Composable
