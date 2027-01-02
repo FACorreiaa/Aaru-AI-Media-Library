@@ -47,6 +47,10 @@ public object AaruClient {
     public fun voice(baseUrl: HttpUrl, http: OkHttpClient): VoiceUploads =
         retrofit(baseUrl, http, AaruJson).create(VoiceUploads::class.java)
 
+    /** The route of the same server that takes a chat's files. */
+    public fun chatUploads(baseUrl: HttpUrl, http: OkHttpClient): ChatUploads =
+        retrofit(baseUrl, http, AaruJson).create(ChatUploads::class.java)
+
     /** The account's export, as the server wrote it. */
     public fun exports(baseUrl: HttpUrl, http: OkHttpClient): AccountExports =
         retrofit(baseUrl, http, AaruJson).create(AccountExports::class.java)

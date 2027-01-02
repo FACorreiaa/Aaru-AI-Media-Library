@@ -1691,7 +1691,9 @@ components from the catalog below. Colours and type follow the Brand section.
 nothing under it, and turning the phone keeps it open with its answer coming. The owl stands in the same top bars,
 whole and not only its head. A reply brings its titles, plan, list, change and pages as on the iPhone (AND-062). A title, an import
 or History opens as a page once the card is closed, and what came of a tap is said in the card, because the app's toasts
-are under the sheet. The mic (AND-063), files (AND-064) and past chats (AND-065) come after.
+are under the sheet. The mic (AND-063) and files (AND-064) work as on the iPhone; a file can also be dragged in from
+another app, and a picture pasted or sent from the keyboard. Past chats (AND-065) open
+from the card's Chats button and from Your data; Back closes the card also while they are listed.
 
 The owl sits beside your photo on all four tabs (§18); on the web's rail it is the "Ask Aaru" row. ⌘J (Ctrl+J)
 toggles the card, since ⌘K is Search. The card is a bottom drawer, as wide as the reading column.
