@@ -110,6 +110,8 @@ internal class FakeFirstRun(sharing: AISharing.State? = AISharing.State.allowed)
 
     override fun check() = Unit
 
+    override fun putOff() = error("not from the first run")
+
     override fun finish(skipped: Boolean) {
         finished += if (skipped) "skipped" else "finished"
     }

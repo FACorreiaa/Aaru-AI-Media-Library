@@ -1196,6 +1196,11 @@ Welcome and the sheet comes back after sign-in to save the title once. "Open in 
 event sheet on top. On a title Share is in More, after Recommend; on the catalog preview and a
 sports event sheet it is a toolbar button; a concert row has a share button beside Tickets.
 
+**Invites and share links on Android (AND-070, 2027-01-02)** open as the same two sheets over whatever is on
+screen. "Open" and "Open in Sports" close the sheet first, and the page opens in the app. A link that did not
+load says so and offers Try again: only an unknown or spent one is called bad. A shared roadmap shows its name
+and "Open on the web" until AND-072b. Making either link is AND-072.
+
 ### Shared roadmaps (SHR-003, owner 2026-12-29)
 
 A roadmap's link (`/r/{code}`) is a page to read, then to keep. The wordmark, the list's name, then

@@ -21,6 +21,36 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Invites and shares on Aaru's site (/r/ is the browser's until AND-072b), and places in the app.
+             Each aaru:// host is named: the scheme alone, or settings, would take Trakt's return as well. -->
+        <activity
+            android:name=".LinkActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="aaruapp.com" />
+                <data android:host="www.aaruapp.com" />
+                <data android:host="beta.aaruapp.com" />
+                <data android:pathPrefix="/i/" />
+                <data android:pathPrefix="/s/" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="aaru" />
+                <data android:host="title" />
+                <data android:host="sport" />
+            </intent-filter>
+        </activity>
         <!-- Trakt's sign-in ends here (aaru://settings/trakt), in the browser over the app. -->
         <activity
             android:name=".ReturnActivity"

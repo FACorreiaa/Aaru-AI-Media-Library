@@ -25,6 +25,12 @@ public interface FirstRun {
      */
     public fun check()
 
+    /**
+     * Something the user opened goes first: the app opens without its first run. The server is not told, so
+     * the next launch shows it again.
+     */
+    public fun putOff()
+
     /** The flow is over, finished or [skipped], and the app opens. The server is told, and not waited for. */
     public fun finish(skipped: Boolean)
 }
