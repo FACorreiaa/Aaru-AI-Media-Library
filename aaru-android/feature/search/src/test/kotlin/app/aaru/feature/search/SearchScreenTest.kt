@@ -2,6 +2,7 @@ package app.aaru.feature.search
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,6 +10,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -18,6 +20,8 @@ import app.aaru.api.generated.models.LibraryStatus
 import app.aaru.api.generated.models.MediaType
 import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskedFrom
+import app.aaru.design.LocalAskAaru
 import app.aaru.rules.MediaKind
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.util.UUID
@@ -41,8 +45,13 @@ class SearchScreenTest {
 
     private val focus = FocusRequester()
 
+    private val asks = mutableListOf<AskedFrom>()
+    private var ask: ((AskedFrom) -> Unit)? by mutableStateOf(null)
+
     private fun show(state: SearchState, on: SearchCallbacks = SearchCallbacks()) = compose.setContent {
-        AaruTheme { SearchScreen(state, TextFieldState(state.query.text), focus, SnackbarHostState(), on) }
+        CompositionLocalProvider(LocalAskAaru provides ask) {
+            AaruTheme { SearchScreen(state, TextFieldState(state.query.text), focus, SnackbarHostState(), on) }
+        }
     }
 
     private fun capture(name: String, state: SearchState) {
@@ -158,6 +167,59 @@ class SearchScreenTest {
     fun `nothing found`() {
         val query = Query("zzyzx", MediaKind.Book)
         capture("nothing", SearchState(query, answered = query))
+    }
+
+    private val askRow get() = compose.onNodeWithText("Ask Aaru: “dune”")
+
+    @Test
+    fun `what was typed is offered to Aaru as it is, while there is somebody to ask`() {
+        show(found)
+        askRow.assertDoesNotExist()
+        ask = { asks += it }
+        askRow.performClick()
+        assertEquals(listOf(AskedFrom("search", question = "dune")), asks)
+    }
+
+    @Test
+    fun `it is offered once wherever a search ends, and never while a title is picked for something else`() {
+        ask = { asks += it }
+        var state by mutableStateOf(found)
+        compose.setContent {
+            CompositionLocalProvider(LocalAskAaru provides ask) {
+                AaruTheme { SearchScreen(state, TextFieldState("dune"), focus, SnackbarHostState(), SearchCallbacks()) }
+            }
+        }
+        val books = Query("dune", MediaKind.Book)
+        listOf(
+            "under what one kind has" to found.copy(query = books, answered = books),
+            "nothing in any" to SearchState(asked, answered = asked),
+            "nothing in one kind" to SearchState(books, answered = books),
+            "a failure" to SearchState(books, answered = books, problem = CallResult.Offline)
+        ).forEach { (where, shown) ->
+            state = shown
+            compose.waitForIdle()
+            assertEquals(where, 1, compose.onAllNodesWithText("Ask Aaru: “dune”").fetchSemanticsNodes().size)
+        }
+        val one = Query("d")
+        listOf(forList, forRow, SearchState(asked), SearchState(one, answered = one)).forEach {
+            state = it
+            compose.waitForIdle()
+            compose.onNodeWithText("Ask Aaru", substring = true).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `results, with Aaru to ask`() {
+        ask = {}
+        capture("ask-light", found)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-night-xhdpi", fontScale = 2f)
+    fun `nothing found, with Aaru to ask, small phone, text at 200 percent`() {
+        ask = {}
+        val query = Query("the order to watch Dune in", MediaKind.Film)
+        capture("nothing-ask-small-dark-large-text", SearchState(query, answered = query))
     }
 
     @Test

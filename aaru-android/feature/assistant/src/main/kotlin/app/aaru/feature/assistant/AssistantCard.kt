@@ -43,7 +43,7 @@ internal fun AssistantCard(
     chats: CardChats = CardChats(),
     toasts: SnackbarHostState = remember { SnackbarHostState() },
     level: () -> Float = { 0f },
-    opensTalking: Boolean = false
+    opensTyping: Boolean = true
 ) = Box(
     modifier.fillMaxWidth().imePadding().takesFiles(
         !chats.isListed && state.takesFiles,
@@ -63,7 +63,7 @@ internal fun AssistantCard(
             if (state.needsSharing) {
                 SharingOff(on.sharing.onReview)
             } else {
-                Composer(state, on.composer, level, opensTalking)
+                Composer(state, on.composer, level, opensTyping)
             }
         }
     }

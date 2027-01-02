@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.aaru.api.generated.models.DiscoverRow
 import app.aaru.design.AaruSpace
+import app.aaru.design.AskAaruAbout
 import app.aaru.design.CompactButton
 import app.aaru.design.Filling
 import app.aaru.design.FilterField
@@ -107,7 +108,10 @@ private fun Found(rows: List<DiscoverRow>, typed: String, known: Known, on: Disc
             OwlMessage(
                 stringResource(R.string.today_nothing_title, typed),
                 stringResource(R.string.today_nothing_body)
-            ) { CompactButton(on.onSearch) { Text(stringResource(R.string.discover_search)) } }
+            ) {
+                CompactButton(on.onSearch) { Text(stringResource(R.string.discover_search)) }
+                AskAaruAbout(typed, "discover")
+            }
         }
         return
     }

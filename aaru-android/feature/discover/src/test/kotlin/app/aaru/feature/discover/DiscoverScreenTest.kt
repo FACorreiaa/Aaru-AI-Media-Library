@@ -2,6 +2,7 @@ package app.aaru.feature.discover
 
 import android.view.View
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -28,6 +29,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskedFrom
+import app.aaru.design.LocalAskAaru
 import app.aaru.rules.Season
 import app.aaru.rules.SeasonOfYear
 import app.aaru.shelf.CatalogTaps
@@ -48,6 +51,8 @@ class DiscoverScreenTest {
     private val did = mutableListOf<String>()
     private var section by mutableStateOf(DiscoverSection.Today)
     private var shown by mutableStateOf(state())
+
+    private var ask: ((AskedFrom) -> Unit)? by mutableStateOf(null)
 
     private val on = DiscoverCallbacks(
         onSection = { section = it },
@@ -71,7 +76,11 @@ class DiscoverScreenTest {
     private fun open(from: DiscoverSection = DiscoverSection.Today, state: DiscoverState = state()) {
         section = from
         shown = state
-        compose.setContent { AaruTheme { DiscoverScreen(section, shown, SnackbarHostState(), on) } }
+        compose.setContent {
+            CompositionLocalProvider(LocalAskAaru provides ask) {
+                AaruTheme { DiscoverScreen(section, shown, SnackbarHostState(), on) }
+            }
+        }
     }
 
     private fun scrollTo(text: String) =
@@ -108,7 +117,10 @@ class DiscoverScreenTest {
         compose.onNodeWithText("chain").performTextInput("x")
         compose.onNodeWithText("Search finds every title.").assertIsDisplayed()
         compose.onAllNodesWithText("Search").onFirst().performClick()
-        assertEquals(listOf("search"), did)
+        compose.onNodeWithText("Ask Aaru", substring = true).assertDoesNotExist()
+        ask = { did += "ask ${it.question} from ${it.screen}" }
+        compose.onNodeWithText("Ask Aaru: “chainx”").performClick()
+        assertEquals(listOf("search", "ask chainx from discover"), did)
     }
 
     @Test
