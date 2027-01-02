@@ -1407,10 +1407,10 @@ account or a stranger that has not happened yet.
 | AND-098 | In progress | #445; `AskAaruAbout` in `core/design`, `SearchScreen`, `Today` in `feature/discover`, `RelatedPanel` in `feature/title`, `AssistantViewModel.open` | Unit tests pass on GitHub, and the pictures it drew are looked at. Never tried on an emulator, a phone or with the real model |
 | AND-042, AND-043 | Built, unverified | `aaru-android/widgets`, `core/data/widgets`, `WidgetUpdatesTest`, `MarkWorkerTest`, `WidgetRepositoryTest`, `WidgetScreenshotTest` | All five checked on Android 10 and 14 emulators, never on a phone. Left: a phone that sleeps through midnight and the hourly read, its own launcher, and a pass with TalkBack |
 | The rest from AND-040 | Open | none | In `aaru-android/PLAN.md` §8, in order. `aaru-android/docs/parity-checklist.md` has each behaviour still missing |
-| FLD-001 | In progress | #438 | Web, Apple and Android done, pictures recorded from GitHub and looked at. Not checked on a phone |
+| FLD-001 | Built, unverified | #438, merged 2027-01-02 | a real phone, VoiceOver |
 | FLD-002 | Built, unverified | #440: `AppTab`, `AppRouter.select`, `ExploreBar`, `LibraryViewMenu`, `AccountMenu`; `DestinationTests` | on a device: a group push, VoiceOver, the Mac by hand |
 | FLD-003 | Built, unverified | #440: `lib/shell/nav.ts`, `AppShell`, `SectionBar`, `BarMenu`, `/app/history`; `nav.test.ts` | beta web on a phone and a tablet |
-| FLD-004 | Open | none | |
+| FLD-004 | In progress | #442 | the emulator walk and Maestro |
 | FLD-005 | Open | none | |
 | FLD-006 | Open | none | |
 | FLD-007 | Open | none | |
