@@ -3,6 +3,7 @@ package app.aaru.data.session
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.lifecycleScope
 import app.aaru.api.AaruClient
 import app.aaru.api.generated.DefaultApi
 import app.aaru.api.generated.models.Session
@@ -16,7 +17,11 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -55,6 +60,10 @@ class OpenedReporterTest {
     private lateinit var api: DefaultApi
     private val session = SessionManager(NoStore, { api }, { emptySet() }, CoroutineScope(Dispatchers.Unconfined))
     private val app = App()
+
+    /** A reply that came after the test would find no main thread, and the next test would fail for it. */
+    @After
+    fun stop() = runBlocking { app.lifecycleScope.coroutineContext.job.cancelAndJoin() }
 
     private fun start() {
         api = AaruClient.api(server.url, AaruClient.http(server.url, session::token, session::rejected))

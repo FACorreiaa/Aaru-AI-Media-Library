@@ -39,6 +39,7 @@ import app.aaru.design.LoadFailed
 import app.aaru.design.Loading
 import app.aaru.design.Muted
 import app.aaru.design.OwlMessage
+import app.aaru.design.PageBar
 import app.aaru.design.Poster
 import app.aaru.design.R as Design
 import app.aaru.design.Refreshes

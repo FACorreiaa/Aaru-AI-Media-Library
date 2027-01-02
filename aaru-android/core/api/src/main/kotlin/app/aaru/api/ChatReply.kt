@@ -17,6 +17,12 @@ public sealed interface ChatProblem {
 
     /** The question's files went with the chat they were in. */
     public data object FilesGone : ChatProblem
+
+    /** An old answer that Aaru could not finish. */
+    public data object NotFinished : ChatProblem
+
+    /** An old answer that was stopped, or that another device is still getting. */
+    public data object StoppedEarly : ChatProblem
 }
 
 /**

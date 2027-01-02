@@ -24,6 +24,9 @@ internal class Talking(private val voice: Voice, private val scope: CoroutineSco
 
     fun done() = voice.finish()
 
+    /** Another chat may take this one's place, and what is said now is not for that one. */
+    fun stop() = voice.cancel()
+
     /** The app goes out of sight. */
     fun leave() = voice.leave()
 
