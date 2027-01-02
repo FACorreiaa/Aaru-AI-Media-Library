@@ -7,6 +7,7 @@ import (
 	"aaru-go-api/internal/apperr"
 	"aaru-go-api/internal/core"
 	"aaru-go-api/internal/groups"
+	"aaru-go-api/internal/reqctx"
 	"context"
 
 	"github.com/google/uuid"
@@ -285,7 +286,7 @@ func (s *Server) ListMessages(ctx context.Context, req api.ListMessagesRequestOb
 	items := make([]api.GroupMessage, len(page.Messages))
 	for i, m := range page.Messages {
 		fromBlocked := m.Author != nil && page.Blocked[m.Author.ID]
-		items[i] = GroupMessageDTO(m, fromBlocked, user, page.Veiled[m.ID])
+		items[i] = GroupMessageDTO(m, fromBlocked, user, page.Veiled[m.ID], reqctx.Supports(ctx, reqctx.FeatureVeil))
 	}
 	return api.ListMessages200JSONResponse(api.GroupMessagePage{Items: items}), nil
 }
@@ -307,7 +308,7 @@ func (s *Server) PostMessage(ctx context.Context, req api.PostMessageRequestObje
 	if err != nil {
 		return nil, err
 	}
-	return api.PostMessage200JSONResponse(GroupMessageDTO(m, false, user, false)), nil
+	return api.PostMessage200JSONResponse(GroupMessageDTO(m, false, user, false, false)), nil
 }
 
 // EditMessage is PATCH /v1/groups/{groupId}/channels/{channelId}/messages/{messageId}.
@@ -323,7 +324,20 @@ func (s *Server) EditMessage(ctx context.Context, req api.EditMessageRequestObje
 	if err != nil {
 		return nil, err
 	}
-	return api.EditMessage200JSONResponse(GroupMessageDTO(m, false, user, false)), nil
+	return api.EditMessage200JSONResponse(GroupMessageDTO(m, false, user, false, false)), nil
+}
+
+// RevealMessage is one veiled message with its text: the reader tapped it (FLD-005).
+func (s *Server) RevealMessage(ctx context.Context, req api.RevealMessageRequestObject) (api.RevealMessageResponseObject, error) {
+	user, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	m, fromBlocked, err := s.Groups.Message(ctx, req.GroupId.ID(), req.ChannelId.ID(), req.MessageId.ID(), user)
+	if err != nil {
+		return nil, err
+	}
+	return api.RevealMessage200JSONResponse(GroupMessageDTO(m, fromBlocked, user, false, false)), nil
 }
 
 // DeleteMessage is DELETE /v1/groups/{groupId}/channels/{channelId}/messages/{messageId}.
@@ -416,8 +430,13 @@ func groupDetailDTO(d groups.Detail) api.GroupDetail {
 
 // GroupMessageDTO is a message as one viewer sees it. The viewer sees the nonce only on their own
 // messages, to match a pending send to its echo; the spoiler stamp says where the author is in
-// the title, so only the author sees it, and readers learn only that it would spoil something.
-func GroupMessageDTO(m groups.Message, fromBlocked bool, viewer uuid.UUID, veiled bool) api.GroupMessage {
+// the title, so only the author sees it, and readers learn only that it would spoil something. With
+// withhold (a client that asks for a veiled text when it is tapped, FLD-005) a veiled message goes
+// without its words and cards.
+func GroupMessageDTO(m groups.Message, fromBlocked bool, viewer uuid.UUID, veiled, withhold bool) api.GroupMessage {
+	if veiled && withhold {
+		m.Body, m.Components = "", nil
+	}
 	mine := m.Author != nil && m.Author.ID == viewer
 	dto := api.GroupMessage{
 		Id: apiid.From(m.ID), ChannelId: apiid.From(m.ChannelID), Body: m.Body, Mentions: apiid.Slice(m.Mentions),

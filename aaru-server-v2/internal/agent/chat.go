@@ -12,6 +12,7 @@ import (
 	"aaru-go-api/internal/plans"
 	"aaru-go-api/internal/reqctx"
 	"aaru-go-api/internal/safe"
+	"aaru-go-api/internal/shield"
 	"context"
 	"encoding/json"
 	"errors"
@@ -629,7 +630,28 @@ func (s *ChatService) system(ctx context.Context, user uuid.UUID, hint Hint, too
 			lookingAt += inLibrary
 		}
 	}
-	return chatSystem(s.now().In(zone), zone.String(), screen, lookingAt, attachmentsPrompt(tools.attachments), earlier, search), nil
+	mine, err := (&shield.Store{Q: s.Store.Q}).For(ctx, user)
+	if err != nil {
+		return "", fmt.Errorf("chat shield: %w", err)
+	}
+	rules := chatSystem(s.now().In(zone), zone.String(), screen, lookingAt, attachmentsPrompt(tools.attachments), earlier, search)
+	return rules + shieldPrompt(mine), nil
+}
+
+// shieldPrompt tells the model that the user hides spoilers (FLD-005). The tools hold no result and
+// no hidden episode, but the model knows some itself and a web search finds the rest. It is told
+// that something is hidden, never what. Asking for a result outright is asking to see it.
+func shieldPrompt(mine *shield.Shield) string {
+	out := ""
+	if mine.HidesAnyScore() {
+		out += "\n\nThis user hides sports results. Never tell a score, a winner, how a match or fight went or where a " +
+			"team stands, from what you know or from a web search, unless the latest question asks for that result itself."
+	}
+	if mine.HidesAnyEpisode() {
+		out += "\n\nThis user hides the episodes they have not watched. Never give the name of such an episode or say " +
+			"what happens in it, from what you know or from a web search, unless the latest question asks for that itself."
+	}
+	return out
 }
 
 // aboutAaru is all the model knows about the app. It answers questions about Aaru only from this.

@@ -176,6 +176,22 @@ func (s *Shield) HidesNext(title uuid.UUID, season, number int) bool {
 	return s.HidesEpisode(Episode{Title: title, Key: core.EpisodeKey{Season: season, Episode: number}}, false)
 }
 
+// HidesAnyScore is whether any match at all could have its result hidden.
+func (s *Shield) HidesAnyScore() bool {
+	if s == nil {
+		return false
+	}
+	if s.Settings.Scores {
+		return true
+	}
+	for t, hide := range s.set {
+		if t.kind != KindShow && hide {
+			return true
+		}
+	}
+	return false
+}
+
 // HidesAnyEpisode is whether any episode at all could be hidden, so that a caller who would have to
 // read the ticks first can tell when there is no need.
 func (s *Shield) HidesAnyEpisode() bool {

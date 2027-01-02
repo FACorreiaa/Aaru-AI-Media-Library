@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"aaru-go-api/internal/catalog"
 	"aaru-go-api/internal/core"
 	"aaru-go-api/internal/shield"
 	"context"
@@ -37,7 +38,7 @@ func TestTheShieldIsOffUntilItIsTurnedOn(t *testing.T) {
 }
 
 func TestAShowATeamAndALeagueAreSetApart(t *testing.T) {
-	h := newHarness(t, withSports(sportsProvider()))
+	h := newHarness(t, withSports(sportsProvider()), func(d *Deps) { d.Catalog = catalog.NewKit(d.Pool, catalog.Providers{}, d.Log) })
 	_, bearer := h.signIn()
 	show, film := h.seedShow("Severance", false, "returning", 50, -1), h.seedTitle("movie", "Arrival")
 	put := func(path string, hide bool) (int, map[string]any) {

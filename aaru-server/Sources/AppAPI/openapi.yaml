@@ -1162,6 +1162,25 @@ paths:
           description: Deleted.
         default:
           $ref: '#/components/responses/Error'
+  /v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal:
+    post:
+      operationId: revealMessage
+      summary: One veiled message with its text (FLD-005).
+      description: >-
+        A client that sends `veil` in `X-Aaru-Features` gets a veiled message without its text, and asks
+        for it here when the reader taps it. Nothing is remembered.
+      parameters:
+        - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: channelId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: messageId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: The message.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GroupMessage'}
+        default:
+          $ref: '#/components/responses/Error'
   /v1/board:
     get:
       operationId: listBoard
@@ -1239,6 +1258,23 @@ paths:
       responses:
         '204':
           description: Deleted.
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/board/posts/{postId}/reveal:
+    post:
+      operationId: revealBoardPost
+      summary: One veiled post with its text (FLD-005). 404 unless it is yours or a friend's.
+      description: >-
+        A client that sends `veil` in `X-Aaru-Features` gets a veiled post without its text, and asks
+        for it here when the reader taps it. Nothing is remembered.
+      parameters:
+        - {name: postId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: The post.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BoardPost'}
         default:
           $ref: '#/components/responses/Error'
   /v1/board/posts/{postId}/upvote:
@@ -5774,7 +5810,11 @@ components:
         editedAt: {type: string, format: date-time}
         clientNonce: {type: string, description: 'Only on your own messages: the clientNonce you posted with, to match a pending send to its echo.'}
         spoiler: {$ref: '#/components/schemas/SpoilerStamp', description: 'Only on your own messages: it says where you are in the title.'}
-        veiled: {type: boolean, description: "It may spoil what you have not watched yet: show it veiled until you tap."}
+        veiled:
+          type: boolean
+          description: >-
+            It may spoil what you have not watched yet: show it veiled until you tap. Its `body` is
+            empty for a client that sends `veil` in `X-Aaru-Features`.
         fromAgent: {type: boolean, description: Written by @aaru. It has no author.}
         replyTo: {type: string, format: uuid, description: The mention an @aaru reply answers.}
         replyToChannelId: {type: string, format: uuid, description: 'The channel replyTo is in. An @aaru answer lands in #ai-reply, so it is usually another channel: show "in #channel" and open it on a tap.'}
@@ -5856,7 +5896,11 @@ components:
         upvotes: {type: integer}
         upvotedByMe: {type: boolean}
         commentCount: {type: integer}
-        veiled: {type: boolean, description: "It may spoil what you have not watched yet: show it veiled until you tap."}
+        veiled:
+          type: boolean
+          description: >-
+            It may spoil what you have not watched yet: show it veiled until you tap. Its `body` is
+            empty for a client that sends `veil` in `X-Aaru-Features`.
         mine: {type: boolean}
     BoardPostPage:
       type: object

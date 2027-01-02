@@ -101,6 +101,13 @@ func TestWhetherAnyEpisodeCouldBeHidden(t *testing.T) {
 	assert.True(t, New(Settings{Episodes: true}, nil, nil, nil).HidesAnyEpisode())
 }
 
+func TestWhetherAnyScoreCouldBeHidden(t *testing.T) {
+	show := Override{Kind: KindShow, Ref: uuid.NewString(), Hide: true}
+	assert.False(t, New(Settings{Episodes: true, Length: true}, []Override{show, team("1", false)}, nil, nil).HidesAnyScore())
+	assert.True(t, New(Settings{}, []Override{league("9", true)}, nil, nil).HidesAnyScore())
+	assert.True(t, New(Settings{Scores: true}, nil, nil, nil).HidesAnyScore())
+}
+
 func TestNoShieldHidesNothing(t *testing.T) {
 	var s *Shield
 	assert.False(t, s.HidesScore(match(true, "9", "1", "2")))
@@ -108,6 +115,7 @@ func TestNoShieldHidesNothing(t *testing.T) {
 	assert.False(t, s.HidesTable("9"))
 	assert.False(t, s.HidesEpisode(Episode{Title: uuid.New()}, false))
 	assert.False(t, s.HidesAnyEpisode())
+	assert.False(t, s.HidesAnyScore())
 }
 
 func TestAnEpisodesRefReadsBack(t *testing.T) {
