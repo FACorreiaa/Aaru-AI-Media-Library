@@ -81,8 +81,9 @@ Accounts made before it shipped never see it (`Me.onboardingPending`).
    Popular, then by genre (by subject for books, one Popular row for albums). A tap marks the
    poster with a status chip, the first tap being Watched / Read / Listened; more taps cycle
    Watching / Reading and Plan to…, then off. A long press (right-click on the web and Mac)
-   opens the status menu and Remove. The pill at the bottom reads "Continue (3)", or "Skip
-   shows" with nothing picked: no minimum. Continue saves the screen's picks as one action.
+   opens the status menu and Remove. The pill at the bottom names what it does
+   ("Add 3 to library"; draft wording, UIX-007, UIX-011 and UIX-019), or "Skip shows" with nothing picked: no minimum. It saves the
+   screen's picks as one action.
 3. **Your favorites.** The titles marked Watched / Read / Listened, by kind: tap to star, up to
    ten a kind, in tap order (FAV-001). Shown only when there is one.
 4. **More from what you picked.** Sequels, prequels, side stories, spin-offs, adaptations and
@@ -100,7 +101,7 @@ Accounts made before it shipped never see it (`Me.onboardingPending`).
 **Bring your history instead** (the history path, 2026-12-17) is a branch, not an exit: kinds →
 import → favorites → AI sharing → alerts → finish. The import is Settings' Import: Trakt, the
 files in the import order, AniList, CAT, Stremio, and the plan to approve. On the Apple apps it
-sits inside the flow, with Back and Skip, and "Continue" (or "Skip import" before any import) at
+sits inside the flow, with Back and Skip, and "Finish import" (or "Skip import" before any import; draft wording) at
 the bottom. On the web the flow opens Settings → Import, which a pending account may open
 (nothing else in the app), under a bar that says where things stand and "Continue setup" back to
 `/app/welcome?from=import`. Coming back, the flow reads the library:
@@ -371,7 +372,7 @@ Secret Wars and the answer is a roadmap: numbered steps in the reply, and the sa
 review, every row showing its step, note, Optional and side-by-side pair. Approve makes a list that
 opens on its steps (Order, the plain editable list, is a switch away): each step's heading and note,
 its titles with their notes, an Optional tag on the strong extras (they join the list, not Plan to
-read), a thin accent bar down titles read side by side, and Start here on the first one not done.
+read), a "Read together" label over titles read side by side (no coloured edge), and Start here on the first one not done.
 What Aaru could not find stays as text in its step, so the order is never lost. Comics are their
 collected editions, with the issues as the note. From any graph, **Add the chain** sends the main
 chain, in the chosen order, to the same review. A roadmap list's **Graph** draws it the way a title's
@@ -666,14 +667,14 @@ rows of wide cards, one job per row.
   S2 · E3" for a show. Never a title already in Continue watching.
 - **Lists** — chips for the user's lists plus "New list".
 
-The side column (web, 2026-10-28) has one recipe: an uppercase label above, then the plain card
+The side column (web, 2026-10-28) has one recipe: a sentence-case label above, then the plain card
 or a wrap of chips, 32 px between blocks. Achievements, Last import, Your library (the status
 counts) and Lists follow it; the agent's lit cards under "Waiting for you" and the recap callout
 are the two deliberate exceptions. One chip everywhere (`chipClass`, the look of `Segmented`'s
 `chip`), 44 px tall under a finger. The last import names its source ("From MyAnimeList"), never
 the file; an agent request lists five changes, then "See all N". The streak says
 "Today is still open", never asks for a tick, and the Achievements link reads the streak aloud.
-Only the side column has uppercase labels: in the main column Tonight and Last 7 days have the
+No column has uppercase labels (owner, 2027-01-02; the code follows in UIX-003 and UIX-008). In the main column Tonight and Last 7 days have the
 rows' own heading, Discover is one step larger because it heads rows of its own, and Now playing
 names its state in a plain line (web, 2026-12-24).
 - **Reading** (owner, 2026-10-25) — books and manga in progress as Now cards, last touched
@@ -825,7 +826,8 @@ colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-
   month either side of the chosen day (weekday over the day's number, Today in the accent, the
   chosen day filled, scrolled to it), a calendar button for any day within a year of today (a
   popover; a sheet on iPhone), and Today while another day is chosen. On iPhone the chosen day's
-  name sits above the strip, and a sideways swipe across the list moves one day. The web keeps
+  name sits above the strip, and a sideways swipe across the list moves one day, except from
+  the leading edge, which stays swipe-back (UIX-009). The web keeps
   the day in `?date=` across Favorites and All.
 - **Symbols** (SPT-016, owner 2026-12-24). A badge is Aaru's own: the sport's symbol on iPhone and
   Mac, the name's first letter in a circle on the web, initials in the match Live Activity. No
@@ -846,7 +848,7 @@ colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-
 - **Starred events** (SPT-014…015, owner 2026-12-19). The event sheet (web) and event detail
   (iPhone, Mac) have Star / Starred: a starred match or card shows in Favorites on its day, even
   with nothing followed, and alerts like a followed team's match with sports alerts on. A starred
-  row shows a gold star; a followed team's also has the gold bar. 50 at most, gone 7 days after
+  row shows a gold star; a followed team's name is semibold instead of carrying a bar. 50 at most, gone 7 days after
   the event.
 - **Team, player and league pages** (SPT-013, owner 2026-12-19). A follow card's badge and
   name, an event's side and a search hit open a sheet for that one: badge, name, what it is and
@@ -855,7 +857,8 @@ colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-
   fixtures listed" when the provider has none.
 - **Tables** (SPT-006, owner 2026-12-14). One card per league the user follows, then their
   followed teams' leagues, at most ten: badge, name, season, then the table: rank, team with
-  badge, P, W, D, L, GD, Pts and form. A followed team's row carries the amber edge; the
+  badge, P, W, D, L, GD, Pts and form. A followed team's name is semibold, with no coloured edge
+  (UIX-004, UIX-013 and UIX-016); the
   provider's note (promotion, relegation) sits muted under the team. A heading per conference
   or group when the league has them. On a phone W, D, L and GD leave; form shows from tablet
   width. A league with no table says so; fight cards have none.
@@ -948,7 +951,7 @@ by scrobbles from Plex, Jellyfin or Stremio in Phase 3. The same data drives the
 **Live 2026-10-21 (SCR-008):** fed by `GET /v1/me/now-playing` from Stremio's `player` events
 and the browser extension. Players report only on start, pause and stop, so the client adds the
 time since the last report while playing. A playing session counts until its end plus 10
-minutes, a paused one for 30 minutes after the pause. The eyebrow names the state and the player
+minutes, a paused one for 30 minutes after the pause. A small sentence-case line names the state and the player
 ("Now playing · Stremio", "Paused · Disney+"); a pause shows time left only. Web: full width
 across the top of the Field, asked again every 30 s while the tab is visible, with Mark watched
 and Open. iPhone and Mac: the same card above Tonight. The Live Activity is pushed by the server
@@ -1273,7 +1276,7 @@ over it. Calm first: nothing shouts, nothing counts down at you.
 - **Medallions.** A round mark with the badge's glyph. Tier 1 a Stone ring, tier 2 an Ink ring,
   tier 3 a gold hairline, tier 4 a double gold hairline (the Mindspace gold rule: gold is edge
   light and never fills). Names in the display face; tier as "Bronze · Silver · Gold · Platinum" in a
-  small eyebrow. Unearned medallions are Stone at reduced contrast that still passes AA for
+  small sentence-case caption. Unearned medallions are Stone at reduced contrast that still passes AA for
   their text.
 - **The unlock.** A quiet toast at the bottom (web) or top (Apple): the medallion, "Night Owl ·
   earned", tap to open the shelf. A success haptic on iPhone. Reaching a badge's top tier gets
@@ -1857,12 +1860,12 @@ AI" UI.
   `@AppStorage("appearance")` and applies `preferredColorScheme`. Widgets follow the system. The PWA manifest's two colours are the dark paper (an installed app's splash is one colour, so it is dark-first in both appearances); the browser's `theme-color` follows the paper.
 - **Type.** The system sans. Titles and headings use `--font-display` on the web and
   `Font.aaruDisplay(_:)` on Apple (relative to a text style, so Dynamic Type scales it); widgets
-  use `Font.widgetDisplay` for their one heading. Small uppercase eyebrows (tracked 1.5) over
-  sections. Dates, `S·E` codes, counts and ratings use tabular figures. On the web the
-  eyebrow is the `.eyebrow` class and nothing else (12 px, 600, 0.12 em; `text-2xs` for the
+  use `Font.widgetDisplay` for their one heading. Section labels are small and sentence case, in Muted,
+  with no added tracking. Dates, `S·E` codes, counts and ratings use tabular figures. On the web the
+  section label is the `.eyebrow` class and nothing else (12 px, 600, sentence case; `text-2xs` for the
   smallest); the sizes are Tailwind's plus `text-2xs` (11 px, badges) and `text-md` (15 px,
   message bodies), never an arbitrary `text-[…]`; tracking is `tracking-tight` on display
-  text, `tracking-wide` on shortcut hints, and the eyebrow's. Motion durations and the curve
+  text and `tracking-wide` on shortcut hints. Motion durations and the curve
   come from the motion tokens; the landing hero's 700 ms `rise` is the one longer entrance,
   and the signed-in app has no page-load choreography. Under Reduce Motion every transition
   is instant and every entrance is a cross-fade; only the loading spinner still turns.

@@ -5544,6 +5544,346 @@ Decide and build one, on Apple and the web together:
 **Done when:** a free account past its limit sees no purchase offer it cannot complete, on
 iPhone, Mac and the web, and Settings → Account offers nothing to buy.
 
+## UI/UX audit (2027-01-02)
+
+Measured against the UI rules in this repo's agent files (`db783337` on `main`). Code was read and public pages and stored screenshots were looked at; nothing was run on a phone. Order: what blocks use or access first, then what people see, then tokens. Where a rule and `DESIGN.md` disagreed, the rule won and `DESIGN.md` was changed, so until an item here is done the code is behind the document.
+
+| Rule | Web | iPhone | Android |
+| --- | --- | --- | --- |
+| Tokens only | partly | partly | partly |
+| No starter-kit look | pass | pass | pass |
+| Stop boxing everything | **no** | partly | **no** |
+| Cut badge and icon noise | partly | pass | pass |
+| Typography discipline | **no** | **no** | partly |
+| Tight, specific copy | partly | partly | **no** |
+| No gratuitous gamification | pass | pass | pass |
+| Contrast | partly | partly | **no** |
+| Customize primitives | partly | – | – |
+| Layout and responsive range | partly | – | – |
+| Full state coverage | pass | – | – |
+| Semantics and accessibility | partly | – | – |
+| Task-first navigation | partly | – | – |
+| Native navigation | – | partly | pass |
+| Platform fidelity | – | pass | pass |
+| Safe areas and gestures | – | partly | pass |
+| Ergonomics and targets | – | partly | pass |
+| Dynamic Type | – | partly | – |
+| Glass restraint | – | pass | – |
+| True dark mode | – | pass | pass |
+| Offline states | – | pass | pass |
+| Single framework era | – | pass | pass |
+| Font scale | – | – | partly |
+
+**Not verified visually:**
+
+- Web: Every signed-in page (Home, Library, Calendar, Sports, Groups, Settings): no sign-in was allowed, so 320 px, 200% zoom, ultrawide and dark/light were read from code only.
+- Web: The contrast ratios of dimmed items are computed from design/tokens.json, not measured on a rendered page.
+- Web: The extension popup was read, not opened.
+- Web: Keyboard order and focus rings in the running app.
+- Web: The blank title page for an unknown id that PR #438 reports.
+- iPhone: No screenshot goldens exist in aaru-ios and no simulator was run: nothing was seen on screen.
+- iPhone: Dynamic Type at accessibility sizes, including the Recap story, whose sizes are fixed by design
+- iPhone: Keyboard over the composers (Assistant, Board, Groups, Capture) and the email sign-in sheet
+- iPhone: Hit regions of small controls; the 28 pt height is the system's small size, not measured
+- iPhone: Swipe-back against the Sports and Discover swipes on a device
+- iPhone: Contrast of text over Recap backdrops, posters and thin-material chips
+- iPhone: Offline behaviour with the network off
+- iPhone: iPad sidebar, Mac window, widgets and Live Activities
+- Android: Nothing was run: no emulator or device, so TalkBack order, predictive back, the keyboard over fields and buttons, and gesture conflicts on pagers and carousels are read from code only.
+- Android: Contrast was computed from the token values, not measured on a screen; outlined controls over pictures or scrims were not computed.
+- Android: Goldens looked at: home-phone-large-text, sports-phone-large-text-tables, sports-phone-dark-card, world-card-light, shell-phone-large-text, calendar-month-phone-dark-large-text, more-light, title-show-large-text. The other 231 goldens, every tablet and landscape one included, were not opened.
+- Android: The five home-screen widgets (Glance) were read but not seen on a launcher; their fixed sp sizes and 1 to 4 dp paddings were left out of the findings.
+- Android: A list of 500 or more items and very long titles at font scale 2 were not seen.
+
+### UIX-001 · Dim finished and inactive items without dropping text below 4.5:1 · S
+
+**Web.** Invited members, watched episode cards on Home and past days in the month calendar are dimmed with whole-element opacity. At 60% the muted text works out to about 2.8:1 on the light paper and 3.5:1 on the dark one; at 70% it is 3.4:1 and 4.3:1. Rule: Contrast. Severity: blocks use or access.
+
+**Evidence:** `aaru-client/src/components/groups/MemberList.tsx:181`, `aaru-client/src/components/HomeRows.tsx:402`, `aaru-client/src/components/MonthCalendar.tsx:177`.
+
+**Done when:** Each dimmed state uses a token colour whose pair is in design/tokens.json's contrast list, or an opacity at which muted on paper and surface still reaches 4.5:1 in both themes.
+
+### UIX-002 · Raise the border of fields, outlined buttons and chips to 3:1 · M
+
+**Needs:** #438 merged, because it changes the same code.
+
+**Android.** The outline of text fields, outlined buttons, chips and an off switch is about 1.6:1 against the page in light and 1.8:1 in dark, so the edge of a control is hard to see. The token check does not cover this pair. Rule: Contrast. Severity: blocks use or access.
+
+**Evidence:** `aaru-android/core/design/src/main/kotlin/app/aaru/design/AaruTheme.kt:80`, `aaru-android/core/design/src/main/kotlin/app/aaru/design/Tokens.gen.kt:48`, `aaru-android/core/design/src/main/kotlin/app/aaru/design/Tokens.gen.kt:67`, `aaru-android/core/design/src/main/kotlin/app/aaru/design/OutlineButton.kt:44`. 34 matches: `git grep -nP '\b(OutlinedTextField|OutlinedButton|AssistChip|FilterChip)\(' -- 'aaru-android/*.kt' ':!aaru-android/**/src/test/**'`.
+
+**Done when:** design/tokens.json lists the control-border colour against paper and surface at 3, `generate-tokens.mjs --check` passes in both themes, and Material's `outline` uses that colour.
+
+### UIX-003 · Drop the uppercase eyebrow style from section labels · M
+
+**Needs:** #438 merged, because it changes the same code.
+
+**Web.** Section headings across Home's side column, the title page, Groups, Sports and Achievements are 12 px tracked capitals, and the extension popup does the same. The new rule asks for sentence case and no all-caps labels. Rule: Typography discipline. Severity: visible.
+
+**Evidence:** `aaru-client/src/styles.css:558`, `aaru-client/src/routes/_shell.app.tsx:816`, `aaru-client/src/components/groups/ChannelList.tsx:152`, `aaru-client/src/routes/_shell.app_.title.$id.tsx:825`, `aaru-extension/src/entrypoints/popup/style.css:49`. 57 matches: `git grep -nP 'class=[^>]*\beyebrow\b' -- aaru-client/src ':(exclude)*.test.tsx'`.
+
+**Done when:** `git grep -n 'text-transform: uppercase' -- aaru-client/src aaru-extension/src` prints nothing, and section labels read as sentence-case headings in Home, a title page, Groups and the popup.
+
+### UIX-004 · Replace the coloured left edge on followed-team and paired rows · S
+
+**Needs:** #438 merged, because it changes the same code.
+
+**Web.** A followed team's row in Sports and a pair of titles in a roadmap carry a 2 px coloured bar down the left side. The rule keeps that shape for real alerts and callouts. Rule: Stop boxing everything. Severity: visible.
+
+**Evidence:** `aaru-client/src/components/sports/EventRow.tsx:56`, `aaru-client/src/components/sports/StandingsTable.tsx:66`, `aaru-client/src/components/sports/FavoritesView.tsx:288`, `aaru-client/src/components/RoadmapSteps.tsx:41`, `aaru-client/src/components/assistant/RoadmapCard.tsx:48`. 6 matches: `git grep -nP '\bborder-l-2\b' -- aaru-client/src ':(exclude)*.test.tsx'`.
+
+**Done when:** The same command lists only the mention highlight in groups/MessageList.tsx (a callout), and a followed team is marked another way, such as the star or a heavier name.
+
+### UIX-005 · Remove the bordered panels inside Settings cards · S
+
+**Web.** Every Settings section is a bordered card, and Connections, Music and Stremio draw a second bordered panel inside it, so the page reads as boxes in boxes. Rule: Stop boxing everything. Severity: visible.
+
+**Evidence:** `aaru-client/src/components/ui/card-class.ts:3`, `aaru-client/src/components/MusicSection.tsx:191`, `aaru-client/src/components/ConnectionsSection.tsx:228`, `aaru-client/src/components/StremioSection.tsx:133`, `aaru-client/src/components/StremioHistoryImport.tsx:91`. 4 matches: `git grep -nP 'rounded-panel border border-line p-4' -- aaru-client/src/components ':(exclude)*.test.tsx'`.
+
+**Done when:** The same command prints nothing, and the inner blocks are set off by spacing or a hairline divider.
+
+### UIX-006 · Rework the landing hero away from the centred template · M
+
+**Needs:** #438 merged, because it changes the same code.
+
+**Web.** aaruapp.com opens with a centred hero: a pill with a dot above the headline, an accent-coloured last line, a glowing button, then a grid of three identical cards. That is the layout the rule tells us not to default to. Rule: Layout and responsive range. Severity: visible.
+
+**Evidence:** `aaru-client/src/routes/index.tsx:146`, `aaru-client/src/routes/index.tsx:162`, `aaru-client/src/routes/index.tsx:170`, `aaru-client/src/routes/index.tsx:208`.
+
+**Done when:** The owner has approved a hero that is not centred pill, headline and button, and the pill with the dot is gone.
+
+### UIX-007 · Name the action on first-run buttons and trim filler copy · S
+
+**Web.** The first-run step button says 'Continue', the phone Settings list puts a hint line under every page name, and two metadata lines join three facts with middle dots. Rule: Tight, specific copy. Severity: visible.
+
+**Evidence:** `aaru-client/src/components/onboarding/KindsStep.tsx:81`, `aaru-client/src/components/settings/SettingsNav.tsx:125`, `aaru-client/src/components/PlanCard.tsx:55`, `aaru-client/src/components/ConnectionsSection.tsx:287`.
+
+**Done when:** No button in components/onboarding reads 'Continue', hints show only under Settings pages whose name does not explain them, and no visible line has more than one middle dot.
+
+### UIX-008 · Replace the uppercase eyebrow labels with sentence-case headings · M
+
+**Needs:** #438 merged, because it changes the same code.
+
+**iPhone.** Section labels such as TONIGHT, WAITING FOR YOU and LAST IMPORT are drawn as small tracked all-caps text above the content. The new rules ban eyebrow labels; DESIGN.md allowed them. Rule: Typography discipline. Severity: visible.
+
+**Evidence:** `aaru-ios/Aaru/Design/AaruType.swift:25`, `aaru-ios/Aaru/Home/TonightCard.swift:22`, `aaru-ios/Aaru/Home/HomeSections.swift:57`, `aaru-ios/Aaru/Recap/RecapCardParts.swift:9`, `aaru-ios/Aaru/Approvals/PlanCardView.swift:42`. 55 matches: `git grep -nP '\.eyebrow\(\)|Eyebrow\(text:|\.textCase\(\.uppercase\)' -- aaru-ios/Aaru aaru-ios/AaruWidgets`.
+
+**Done when:** The eyebrow() modifier and Recap's Eyebrow no longer uppercase or track their text, and the count command returns only weekday abbreviations (MonthGridView, WeekGridView) or nothing.
+
+### UIX-009 · Make the Sports and Discover swipes yield at the screen's leading edge · S
+
+**Needs:** #440 merged, because it changes the same code.
+
+**iPhone.** On iPhone, Sports is pushed from More, and a sideways drag anywhere on its list changes the day. The drag runs at the same time as swipe-back and has no start-position check, so going back can also move the day; the season name in Discover does the same. Rule: Safe areas and gestures. Severity: visible.
+
+**Evidence:** `aaru-ios/Aaru/Sports/SportsScreen.swift:69`, `aaru-ios/Aaru/Sports/SportsScreen.swift:139`, `aaru-ios/Aaru/Navigation/MoreScreen.swift:41`, `aaru-ios/Aaru/Discover/SeasonBrowser.swift:80`. 2 matches: `git grep -nP 'DragGesture\(minimumDistance: (24|40)\)' -- aaru-ios/Aaru`.
+
+**Done when:** Both gestures ignore a drag whose startLocation.x is within about 24 pt of the leading edge, and a swipe-back from Sports leaves the chosen day unchanged on a device.
+
+### UIX-010 · Give small bordered buttons and 32 pt icon buttons a 44 pt hit region · M
+
+**Needs:** #438 merged, because it changes the same code.
+
+**iPhone.** Watch-party Start and End, Try again, Today, Jump to present and the recommendation answers are drawn at the small control size (about 28 pt tall), a mini switch sits in the channel header, and two icon buttons are framed at 32 pt. The destructive End sits directly beside Start at that size. Rule: Ergonomics and targets. Severity: visible.
+
+**Evidence:** `aaru-ios/Aaru/Groups/Kinds/WatchPanel.swift:127`, `aaru-ios/Aaru/Groups/Kinds/WatchPanel.swift:249`, `aaru-ios/Aaru/Groups/Kinds/TitleChannelHeader.swift:88`, `aaru-ios/Aaru/Sports/SportFavoritesView.swift:176`, `aaru-ios/Aaru/Discover/SeasonBrowser.swift:96`. 17 matches: `git grep -nP '^\s*\.controlSize\(\.(small|mini)\)' -- aaru-ios/Aaru`.
+
+**Done when:** Each of the 17 small or mini controls and both 32 pt icon buttons has a content shape or frame of at least 44 by 44 pt (the drawn control may stay small), checked with the Accessibility Inspector's hit-region audit.
+
+### UIX-011 · Name the step on the first-run buttons instead of "Continue" · S
+
+**Needs:** #438 merged, because it changes the same code.
+
+**iPhone.** Two first-run steps end in a pill that only says Continue, so the button does not say what the tap saves or where it leads. Rule: Tight, specific copy. Severity: visible.
+
+**Evidence:** `aaru-ios/Aaru/Onboarding/KindsStep.swift:52`, `aaru-ios/Aaru/Onboarding/HistoryStep.swift:124`. 2 matches: `git grep -nP '"Continue"' -- aaru-ios/Aaru ':!*.xcstrings'`.
+
+**Done when:** The count command returns 0 and each first-run pill names its action (for example "Save my kinds", "Pick shows").
+
+### UIX-012 · Break up metadata lines that chain facts with " · " · L
+
+**Needs:** #438 merged, because it changes the same code.
+
+**iPhone.** Title pages, Tonight, Library and list rows build one line from three to five facts joined by middle dots ("2022 · Show · 48 min · Returning series"). The new rules ban strings of dot separators; DESIGN.md wrote these lines out. Rule: Tight, specific copy. Severity: visible.
+
+**Evidence:** `aaru-ios/Aaru/Title/TitleDetailView.swift:243`, `aaru-ios/Aaru/Home/Tonight.swift:165`, `aaru-ios/Aaru/Library/NowGroupView.swift:372`. 53 matches: `git grep -nP 'joined\(separator: " · "\)' -- aaru-ios/Aaru`.
+
+**Done when:** No visible line joins more than two facts with a dot: the owner picks which facts stay, and the rest move to a second line, a column or the detail page.
+
+### UIX-013 · Drop the coloured left edge from followed-team rows and paired roadmap steps · S
+
+**Needs:** #438 merged, because it changes the same code.
+
+**iPhone.** A followed team's fixture and table rows carry a 3 pt amber bar down the left side, and paired roadmap steps a 2 pt blue one. Thick single-sided coloured borders are kept for real alerts. Rule: Stop boxing everything. Severity: visible.
+
+**Evidence:** `aaru-ios/Aaru/Sports/SportEventRow.swift:91`, `aaru-ios/Aaru/Sports/SportTablesView.swift:169`, `aaru-ios/Aaru/Lists/RoadmapSteps.swift:196`, `aaru-ios/Aaru/Assistant/RoadmapCardView.swift:110`. 4 matches: `git grep -nP 'Rectangle\(\)\.fill\(Color\(\.(gold|accent)\)\)\.frame\(width: [23]\)|^\s*\.frame\(width: 3\)$' -- aaru-ios/Aaru`.
+
+**Done when:** The count command returns 0 and a followed team is marked another way (a star, weight, or the existing row tint).
+
+### UIX-014 · Replace the chains of middle dots in metadata lines · M
+
+**Needs:** #438 merged, because it changes the same code.
+
+**Android.** Rows on Home, Library, Calendar, Search and the title page read "S1 · E3 · Halls of Stone, Again · 6 left" or "2022 · Show · 48 min · Returning series": up to four facts strung with dots on one muted line. Rule: Tight, specific copy. Severity: visible.
+
+**Evidence:** `aaru-android/core/design/src/main/kotlin/app/aaru/design/Words.kt:16`, `aaru-android/feature/title/src/main/kotlin/app/aaru/feature/title/Hero.kt:131`, `aaru-android/core/shelf/src/main/kotlin/app/aaru/shelf/TitleRow.kt:80`, `aaru-android/feature/search/src/main/kotlin/app/aaru/feature/search/HitRow.kt:124`. 37 matches: `git grep -nP 'joinToString\((BETWEEN|" · ")\)' -- 'aaru-android/*.kt' ':!aaru-android/**/src/test/**'`.
+
+**Done when:** No line on Home, Library, Calendar, Search or a title page joins more than two facts with a dot; the rest are separate lines, columns or sentences, and the goldens are redrawn.
+
+### UIX-015 · Remove the subtitles under the More page's destinations · S
+
+**Needs:** #442 merged, because it changes the same code.
+
+**Android.** Every row on More has a second line that explains an obvious name, such as "Account" over "Sign out, or delete your account". Rule: Tight, specific copy. Severity: visible.
+
+**Evidence:** `aaru-android/feature/settings/src/main/kotlin/app/aaru/feature/settings/MoreScreen.kt:154`, `aaru-android/feature/settings/src/main/res/values/strings.xml:16`, `aaru-android/feature/settings/src/main/res/values/strings.xml:4`. 9 matches: `git grep -nP 'name="more_\w+_body"' -- aaru-android/feature/settings/src/main/res/values/strings.xml`. See also FLD-004.
+
+**Done when:** No destination row or menu item that replaces More carries a second line, and no `more_*_body` string is left.
+
+### UIX-016 · Mark a followed team without a thick edge on one side · S
+
+**Needs:** #438 merged, because it changes the same code.
+
+**Android.** A followed team's match row, match card and table row carry a 3 dp amber bar down one side, a treatment the rules keep for alerts and callouts. Rule: Stop boxing everything. Severity: visible.
+
+**Evidence:** `aaru-android/feature/sports/src/main/kotlin/app/aaru/feature/sports/EventRow.kt:113`, `aaru-android/feature/sports/src/main/kotlin/app/aaru/feature/sports/EventRow.kt:119`, `aaru-android/feature/sports/src/main/kotlin/app/aaru/feature/sports/StandingsTable.kt:133`, `aaru-android/feature/sports/src/main/kotlin/app/aaru/feature/sports/EventHeader.kt:67`. 3 matches: `git grep -nP '(?<!Modifier)\.goldEdge\(' -- 'aaru-android/*.kt' ':!aaru-android/**/src/test/**'`.
+
+**Done when:** `goldEdge` is gone and a followed team is marked another way (the row tint it already has in the table, a star, or weight), on all three call sites, with the sports goldens redrawn.
+
+### UIX-017 · Take the Notes field's outline out of its card · S
+
+**Android.** On a title page the Notes field and the number fields draw an outlined box inside a card that already has a border and a fill. Rule: Stop boxing everything. Severity: visible.
+
+**Evidence:** `aaru-android/feature/title/src/main/kotlin/app/aaru/feature/title/Fields.kt:133`, `aaru-android/feature/title/src/main/kotlin/app/aaru/feature/title/Fields.kt:91`, `aaru-android/feature/title/src/main/kotlin/app/aaru/feature/title/Panel.kt:24`, `aaru-android/core/design/src/main/kotlin/app/aaru/design/Surfaces.kt:15`.
+
+**Done when:** In title-show-large-text.png and title-book-light.png no bordered field sits inside a bordered card: either the panel loses its border or the field is filled or underlined.
+
+### UIX-018 · Write the world picture's top line and the live label in sentence case · S
+
+**Android.** The picture shared from a world has the small all-caps line "MY PATH THROUGH" above its name, on a blue-to-ink gradient fill, and a followed team's card says "LIVE" in capitals. Rule: Typography discipline. Severity: visible.
+
+**Evidence:** `aaru-android/feature/title/src/main/res/values/strings.xml:231`, `aaru-android/feature/title/src/main/kotlin/app/aaru/feature/title/WorldCard.kt:75`, `aaru-android/feature/sports/src/main/res/values/strings.xml:33`.
+
+**Done when:** Both strings are sentence case ("My path through", "Live"), the picture's background is a flat token colour, and world-card-light.png and world-card-dark-six-kinds.png are redrawn.
+
+### UIX-019 · Name the step on first run's "Continue" button · S
+
+**Needs:** #442 merged, because it changes the same code.
+
+**Android.** The first page of first run, and the history page, end in a button that says only "Continue". Rule: Tight, specific copy. Severity: visible.
+
+**Evidence:** `aaru-android/feature/firstrun/src/main/res/values/strings.xml:5`, `aaru-android/feature/firstrun/src/main/kotlin/app/aaru/feature/firstrun/KindsScreen.kt:50`, `aaru-android/feature/firstrun/src/main/kotlin/app/aaru/feature/firstrun/HistoryScreen.kt:62`.
+
+**Done when:** Each first-run button says what it does next (for example "Pick favorites"), `first_continue` is gone, and the first-run goldens are redrawn.
+
+### UIX-020 · Take monospace off the standings Form column · S
+
+**Needs:** #438 merged, because it changes the same code.
+
+**Web.** A team's recent form (W, D, L letters) is set in a monospace font, which the rule keeps for developer content. Codes and tokens elsewhere may keep it. Rule: Typography discipline. Severity: tokens and consistency.
+
+**Evidence:** `aaru-client/src/components/sports/StandingsTable.tsx:119`.
+
+**Done when:** `git grep -n font-mono -- aaru-client/src/components/sports` prints nothing, and the column still lines up (tabular figures or fixed-width cells).
+
+### UIX-021 · Swap the emoji in the Board's comment link for an icon · S
+
+**Web.** The comment count on a post is a speech-bubble emoji, which each system draws in its own colours. Rule: Cut badge and icon noise. Severity: tokens and consistency.
+
+**Evidence:** `aaru-client/src/components/board/PostCard.tsx:207`.
+
+**Done when:** The link shows a drawn icon in the text colour, and its aria-label is unchanged.
+
+### UIX-022 · Move the last arbitrary type, radius and tracking values onto the scale · S
+
+**Web.** DESIGN.md says a size outside the scale is a review comment, and nothing checks it: five classes carry a raw 10 px, 11 px, 28 px or 0.2em. Rule: Tokens only. Severity: tokens and consistency.
+
+**Evidence:** `aaru-client/src/components/WorldMap.tsx:203`, `aaru-client/src/components/RelationGraphCanvas.tsx:152`, `aaru-client/src/components/onboarding/KindsStep.tsx:146`, `aaru-client/src/routes/sign-in.tsx:240`. 5 matches: `git grep -nP 'text-\[1[01]px\]|rounded-\[28px\]|tracking-\[0\.2em\]' -- aaru-client/src ':(exclude)*.test.tsx'`. See also BRD-008.
+
+**Done when:** The same command prints nothing, and lint fails on an arbitrary text-[…], rounded-[…] or tracking-[…] class.
+
+### UIX-023 · Delete or finish the unused stock chart and carousel primitives · S
+
+**Web.** chart.tsx and carousel.tsx are shadcn-solid defaults that no screen uses. The carousel's arrow buttons have no accessible name and the chart tooltip is monospace, so the first screen to use them ships both faults. Rule: Customize primitives. Severity: tokens and consistency.
+
+**Evidence:** `aaru-client/src/components/ui/carousel.tsx:239`, `aaru-client/src/components/ui/carousel.tsx:240`, `aaru-client/src/components/ui/chart.tsx:335`, `aaru-client/src/components/ui/index.ts:15`.
+
+**Done when:** Both files are gone, or the carousel arrows have an aria-label and the chart reads Aaru's type and colour tokens.
+
+### UIX-024 · Give the landing page's text links a 24 px target · S
+
+**Needs:** #438 merged, because it changes the same code.
+
+**Web.** On aaruapp.com at 1280 px the header links (What you track, Bring your history, FAQ) and the footer links measure 20 px tall, under the 24 px minimum. Rule: Semantics and accessibility. Severity: tokens and consistency.
+
+**Evidence:** `aaru-client/src/routes/index.tsx:110`, `aaru-client/src/routes/index.tsx:309`.
+
+**Done when:** Every link in the landing header and footer measures at least 24 px tall at 1280 px wide.
+
+### UIX-025 · Move bare padding numbers onto AaruSpace and the 4 pt grid · M
+
+**Needs:** #438 merged, because it changes the same code.
+
+**iPhone.** Half of the paddings are bare numbers instead of AaruSpace tokens, and 87 of them (1, 2, 3, 5, 6, 10, 14, 52, 72) are off the 4 pt grid that DESIGN.md says is the only scale. Four corner radii are bare numbers too. Rule: Tokens only. Severity: tokens and consistency.
+
+**Evidence:** `aaru-ios/Aaru/Calendar/MonthGridView.swift:176`, `aaru-ios/Aaru/Sports/SportEventDetailView.swift:355`, `aaru-ios/Aaru/Achievements/UnlockToast.swift:88`, `aaru-ios/Aaru/Title/TitleWatch.swift:153`. 87 matches: `git grep -nP '\.padding\((\.[a-zA-Z]+, )?(1|2|3|5|6|10|14|52|72)\)' -- aaru-ios/Aaru aaru-ios/AaruWidgets aaru-ios/Shared`.
+
+**Done when:** The count command returns 0, or each remaining value is a named token (for example a hairline or chip inset added to design/tokens.json), and swiftlint has a rule that rejects a numeric padding.
+
+### UIX-026 · Use the system font for the league form column and the share link · S
+
+**Needs:** #438 merged, because it changes the same code.
+
+**iPhone.** The last-five form in league tables and a share link's address are set in a monospaced face, which the rules keep for developer content. Tokens and pairing codes in Settings are left alone. Rule: Typography discipline. Severity: tokens and consistency.
+
+**Evidence:** `aaru-ios/Aaru/Sports/SportTablesView.swift:197`, `aaru-ios/Aaru/Share/ShareLinkActions.swift:13`. 2 matches: `git grep -nP '\.monospaced\(\)' -- aaru-ios/Aaru`.
+
+**Done when:** The count command returns 0; the form column keeps its alignment with monospacedDigit or fixed-width cells.
+
+### UIX-027 · Use lazy stacks for the Assistant's chat list and open conversation · S
+
+**iPhone.** The chat history grows with every "Show more" and a conversation grows with every turn, but both sit in a plain VStack inside a ScrollView, so every row is built and laid out at once. Rule: Dynamic Type. Severity: tokens and consistency.
+
+**Evidence:** `aaru-ios/Aaru/Assistant/ChatHistoryViews.swift:43`, `aaru-ios/Aaru/Assistant/ChatHistoryViews.swift:80`, `aaru-ios/Aaru/Assistant/AssistantCard.swift:243`, `aaru-ios/Aaru/Assistant/AssistantCard.swift:250`.
+
+**Done when:** Both ForEach loops sit in a LazyVStack (or List) and scrolling to the newest turn still works.
+
+### UIX-028 · Put the Add to list sheet's lists in a lazy column · S
+
+**Android.** The sheet draws every one of the user's lists in a plain scrolling Column, so a person with hundreds of lists composes them all at once. Rule: Font scale. Severity: tokens and consistency.
+
+**Evidence:** `aaru-android/core/shelf/src/main/kotlin/app/aaru/shelf/AddToListSheet.kt:66`, `aaru-android/core/shelf/src/main/kotlin/app/aaru/shelf/AddToListSheet.kt:77`.
+
+**Done when:** The lists are `items` of a LazyColumn and add-to-list.png is unchanged.
+
+### UIX-029 · Move the off-scale paddings and the 0.7 alpha onto the tokens · S
+
+**Needs:** #438 merged, because it changes the same code.
+
+**Android.** Fifteen paddings outside the widgets use 1, 2, 3 or 6 dp, which the 4 pt scale does not have, and the Welcome chip uses an alpha that is not one of the four tint steps. Rule: Tokens only. Severity: tokens and consistency.
+
+**Evidence:** `aaru-android/core/design/src/main/kotlin/app/aaru/design/ArtChip.kt:23`, `aaru-android/feature/title/src/main/kotlin/app/aaru/feature/title/Facts.kt:149`, `aaru-android/feature/title/src/main/kotlin/app/aaru/feature/title/TreeTile.kt:90`, `aaru-android/feature/welcome/src/main/kotlin/app/aaru/feature/welcome/WelcomeCopy.kt:84`. 15 matches: `git grep -nP 'padding\([^)]*(?<![\w.])\d+\.dp' -- 'aaru-android/*.kt' ':!aaru-android/**/src/test/**' ':!aaru-android/widgets/**'`.
+
+**Done when:** The count command prints nothing, or each remaining value is a named step in design/tokens.json (a 2 dp hair step), and no `copy(alpha = <number>)` is left outside `AaruAlpha`.
+
+### UIX-030 · Make CI enforce the UI rules · M
+
+**Web.** The build and CI do not catch most of these rules yet, so they come back. Rule: self-check. Severity: tokens and consistency.
+
+**Done when:** the default Tailwind palette is switched off (`--color-*: initial;` in the `@theme` block), and CI runs axe on the main pages in every theme the app has, with no contrast or target-size failure.
+
+### UIX-031 · Make CI enforce the UI rules · M
+
+**iPhone.** No test catches small targets, low contrast or clipped text yet. Rule: self-check. Severity: tokens and consistency.
+
+**Done when:** a UI test calls `performAccessibilityAudit(for: [.hitRegion, .contrast, .dynamicType])` on the root screen of every tab and passes in CI. Each exception names the element and the reason.
+
+### UIX-032 · Make CI enforce the UI rules · M
+
+**Android.** No test catches small targets, low contrast or missing labels yet. Rule: self-check. Severity: tokens and consistency.
+
+**Done when:** Compose tests run the Accessibility Test Framework checks on every main screen in CI (target size, contrast, labels), and those screens have a golden at font scale 2. Each exception names the element and the reason.
+
+
 ---
 
 ## Moat exploration — resolved 2026-10-09
