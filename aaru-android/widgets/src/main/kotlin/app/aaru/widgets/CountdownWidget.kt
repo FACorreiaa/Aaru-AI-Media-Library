@@ -47,7 +47,7 @@ internal class CountdownWidget : AaruWidget() {
             Spacer(GlanceModifier.defaultWeight())
             when (val time = countdown.time) {
                 Countdown.Time.Out ->
-                    Words(context.getString(R.string.widget_out_now), Type.heading, Tint.gold, strong = true)
+                    Words(context.getString(R.string.widget_out_now), Type.heading, Tint.ink, strong = true)
 
                 Countdown.Time.Soon -> Clock(Duration.between(now.toOffsetDateTime(), airing.airsAt))
 

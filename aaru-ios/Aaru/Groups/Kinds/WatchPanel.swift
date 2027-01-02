@@ -82,9 +82,7 @@ struct WatchPanel: View {
         if let text = party.targetText {
             Text(text)
                 .font(.caption.weight(.semibold))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(Color(.medallion).opacity(AaruAlpha.ghost), in: .capsule)
+                .pill(Color(.medallion).opacity(AaruAlpha.ghost), size: .tag)
         }
     }
 

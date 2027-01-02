@@ -86,7 +86,7 @@ private fun Star(event: SportEvent, state: EventState, taps: SportTaps) {
         Icon(
             painterResource(if (starred) R.drawable.ic_starred else R.drawable.ic_unstarred),
             stringResource(if (starred) R.string.sports_unstar else R.string.sports_star),
-            tint = if (starred) AaruTheme.colors.gold else AaruTheme.colors.ink
+            tint = if (starred) AaruTheme.colors.accent else AaruTheme.colors.ink
         )
     }
 }

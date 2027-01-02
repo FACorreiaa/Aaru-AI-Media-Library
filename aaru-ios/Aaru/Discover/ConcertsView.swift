@@ -108,7 +108,7 @@ private struct ArtistsOnTourSection: View {
 
     /// "1 artist", "4 more artists".
     private static func artistCount(_ count: Int, more: Bool) -> String {
-        let number = count.formatted()
+        let number = count.numeral
         if more {
             return count == 1
                 ? String(localized: "\(number) more artist") : String(localized: "\(number) more artists")

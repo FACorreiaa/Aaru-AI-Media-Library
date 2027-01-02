@@ -89,23 +89,20 @@ private struct FilterChip: View {
             HStack(spacing: 6) {
                 Text(title)
                 if let count {
-                    Text(count.formatted())
+                    Text(count.numeral)
                         .monospacedDigit()
                         .foregroundStyle(isOn ? Color(.paper) : Color(.muted))
                 }
             }
             .font(.subheadline.weight(.medium))
-            .padding(.horizontal, AaruSpace.medium)
-            .padding(.vertical, AaruSpace.small)
             .foregroundStyle(isOn ? Color(.paper) : Color(.ink))
-            .background(isOn ? Color(.ink) : .clear, in: Capsule())
-            .overlay(Capsule().strokeBorder(isOn ? Color.clear : Color(.lineStrong)))
+            .pill(isOn ? Color(.ink) : .clear, edge: isOn ? nil : Color(.lineStrong))
             .frame(minHeight: 44)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(count.map { "\(title), \($0.formatted())" } ?? title)
+        .accessibilityLabel(count.map { "\(title), \($0.numeral)" } ?? title)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 }

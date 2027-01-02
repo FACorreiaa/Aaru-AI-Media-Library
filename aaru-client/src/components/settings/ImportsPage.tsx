@@ -176,7 +176,7 @@ export function ImportsPage(props: {
         <FileFieldTrigger
           variant="ghost"
           size="bare"
-          class="-m-4 flex h-auto flex-col items-start gap-1 rounded-card p-4 text-left font-normal whitespace-normal text-ink hover:bg-surface hover:text-ink"
+          class="-m-4 flex h-auto flex-col items-start gap-1 rounded-card p-4 text-left font-normal whitespace-normal text-ink hover:bg-stone hover:text-ink"
         >
           <span class="font-medium">
             {uploading() === option.source

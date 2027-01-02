@@ -6,7 +6,6 @@ import app.aaru.api.generated.models.CalendarEntry
 import app.aaru.api.generated.models.EpisodeRef
 import app.aaru.design.R as DesignR
 import app.aaru.rules.AirDay
-import java.text.NumberFormat
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -42,8 +41,6 @@ internal fun Context.parts(first: String, second: String?): String =
     if (second == null) first else getString(R.string.widget_parts, first, second)
 
 private val Context.locale: Locale get() = resources.configuration.locales[0]
-
-internal fun Context.number(count: Int): String = NumberFormat.getIntegerInstance(locale).format(count)
 
 /** [parts] is a skeleton, as for the app's own `dayWords`. */
 internal fun Context.dayWords(day: Temporal, parts: String): String =

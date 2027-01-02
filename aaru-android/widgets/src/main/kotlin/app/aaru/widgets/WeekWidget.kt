@@ -128,7 +128,7 @@ private fun Airing(airing: CalendarEntry, detail: String?, letters: Int) {
         .semantics { contentDescription = says }
     val edge = when (airing.kind) {
         CalendarEntry.Kind.premiere -> Tint.accent
-        CalendarEntry.Kind.finale -> Tint.gold
+        CalendarEntry.Kind.finale -> Tint.ink
         else -> null
     }
     Column((if (edge == null) cell else cell.painted(R.drawable.widget_edge, edge)).padding(start = 3.dp)) {

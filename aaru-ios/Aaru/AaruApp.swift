@@ -27,6 +27,7 @@ struct AaruApp: App {
                     .environment(services.plus)
                     .environment(services.aiSharing)
                     .tint(Color(.accent))
+                    .buttonBorderShape(.roundedRectangle(radius: AaruRadius.field))
                     .appliesAppearance()
             }
             .windowResizability(.contentSize)
@@ -51,6 +52,7 @@ struct AaruApp: App {
             // iOS 26, so the brand accent is set here. Views use `Color(.accent)`, never
             // `Color.accentColor`.
             .tint(Color(.accent))
+            .buttonBorderShape(.roundedRectangle(radius: AaruRadius.field))
             .appliesAppearance()
             .task { WidgetCenter.shared.reloadAllTimelines() }
         }

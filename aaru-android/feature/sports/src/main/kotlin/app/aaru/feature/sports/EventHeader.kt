@@ -64,7 +64,7 @@ internal fun EventHeader(event: SportEvent, now: ZonedDateTime, to: SportsPlaces
         }
     }
     Column(
-        Modifier.fillMaxWidth().card().goldEdge(event.isFavorite).padding(AaruSpace.large),
+        Modifier.fillMaxWidth().card().followedEdge(event.isFavorite).padding(AaruSpace.large),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AaruSpace.medium)
     ) {

@@ -32,7 +32,7 @@ export function ChannelHeader(props: {
         to="/app/groups/$groupId"
         params={{ groupId: groupId() }}
         aria-label="Channels"
-        class="-ml-1 grid size-9 place-items-center rounded-full text-muted hover:bg-surface hover:text-ink md:hidden"
+        class="-ml-1 grid size-9 place-items-center rounded-full text-muted hover:bg-stone hover:text-ink md:hidden"
       >
         <svg
           viewBox="0 0 20 20"

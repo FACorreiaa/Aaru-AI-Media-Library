@@ -118,7 +118,7 @@ export function ProfilePanel(props: {
                 <Link
                   to="/app/library"
                   search={{ kind: tile.kind, status: tile.status }}
-                  class={cn(cardClass, 'block h-full p-5 hover:bg-surface')}
+                  class={cn(cardClass, 'block h-full p-5 hover:bg-stone')}
                 >
                   <span class="block text-sm text-muted">{tile.label}</span>
                   <span class="mt-1 block font-display text-3xl font-medium tabular-nums">

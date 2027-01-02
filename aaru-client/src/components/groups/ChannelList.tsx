@@ -82,7 +82,7 @@ export function ChannelList(props: { class?: string }) {
         <Link
           to="/app/groups"
           aria-label="All groups"
-          class="ml-2 grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-surface hover:text-ink md:hidden"
+          class="ml-2 grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-stone hover:text-ink md:hidden"
         >
           <svg
             viewBox="0 0 20 20"
@@ -110,7 +110,7 @@ export function ChannelList(props: { class?: string }) {
               </svg>
             </>
           }
-          triggerClass="flex h-14 min-w-0 flex-1 items-center justify-between gap-2 px-4 text-left hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2"
+          triggerClass="flex h-14 min-w-0 flex-1 items-center justify-between gap-2 px-4 text-left hover:bg-stone focus-visible:outline-2 focus-visible:-outline-offset-2"
           class="w-56"
         >
           <MenuItem onSelect={() => scope.openInvite()}>

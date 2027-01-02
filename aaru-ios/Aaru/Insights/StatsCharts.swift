@@ -124,7 +124,7 @@ struct KindBreakdown: View {
             parts.append(
                 entry.episodes == 1
                     ? String(localized: "1 episode")
-                    : String(localized: "\(String(entry.episodes)) episodes")
+                    : String(localized: "\(entry.episodes.numeral) episodes")
             )
         }
         if entry.minutes > 0 {
@@ -166,7 +166,7 @@ struct TopTitles: View {
             entry.episodes > 0
                 ? (entry.episodes == 1
                     ? String(localized: "1 episode")
-                    : String(localized: "\(String(entry.episodes)) episodes"))
+                    : String(localized: "\(entry.episodes.numeral) episodes"))
                 : nil,
             entry.minutes > 0 ? durationLabel(minutes: entry.minutes) : nil,
         ].compactMap(\.self).joined(separator: " · ")
@@ -202,7 +202,7 @@ struct RatingsHistogram: View {
                     x: .value("Rating", "\(score)"),
                     y: .value("Titles", count)
                 )
-                .foregroundStyle(Color(.gold))
+                .foregroundStyle(Color(.accent))
                 .cornerRadius(3)
                 .accessibilityLabel("Rated \(score)")
                 .accessibilityValue(count == 1 ? "1 title" : "\(count) titles")

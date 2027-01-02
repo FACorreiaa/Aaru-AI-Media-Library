@@ -162,7 +162,7 @@ struct CountdownView: View {
                 Spacer(minLength: 0)
                 when(state)
                     .font(.title3.weight(.semibold))
-                    .foregroundStyle(state.isOut ? Color(.gold) : Color(.accent))
+                    .foregroundStyle(state.isOut ? Color(.ink) : Color(.accent))
                 if let network = state.airing.network {
                     Text(network)
                         .font(.caption2)

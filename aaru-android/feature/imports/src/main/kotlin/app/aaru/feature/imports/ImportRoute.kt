@@ -16,10 +16,10 @@ import app.aaru.api.generated.models.ImportJob
 import app.aaru.design.R as Design
 import app.aaru.design.Toast
 import app.aaru.design.ToastTone
+import app.aaru.design.numeral
 import app.aaru.design.show
 import app.aaru.rules.isListens
 import app.aaru.rules.kindOf
-import java.text.NumberFormat
 import java.util.UUID
 import kotlinx.coroutines.launch
 
@@ -85,14 +85,13 @@ private fun Decided.toast(words: Resources): Toast = when (this) {
 
 /** "Imported 12 titles · filled in 3". */
 private fun ImportJob.approvedWords(words: Resources): String {
-    val numbers = NumberFormat.getIntegerInstance(words.configuration.locales[0])
     val added = words.getQuantityString(
         if (isListens) R.plurals.import_said_listens else R.plurals.import_said_imported,
         stats.created,
-        numbers.format(stats.created)
+        numeral(stats.created)
     )
     return if (stats.updated > 0 && !isListens) {
-        words.getString(R.string.import_said_filled, added, numbers.format(stats.updated))
+        words.getString(R.string.import_said_filled, added, numeral(stats.updated))
     } else {
         added
     }

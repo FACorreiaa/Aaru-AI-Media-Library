@@ -214,14 +214,10 @@ private struct ReactionStrip: View {
                 } label: {
                     Text("\(reaction.emoji) \(reaction.count)")
                         .font(.footnote)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(mine ? Color(.accent).opacity(AaruAlpha.wash) : Color(.surface), in: .capsule)
-                        .overlay {
-                            if mine {
-                                Capsule().strokeBorder(Color(.accent))
-                            }
-                        }
+                        .pill(
+                            mine ? Color(.accent).opacity(AaruAlpha.wash) : Color(.surface),
+                            edge: mine ? Color(.accent) : nil, size: .tag
+                        )
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -238,9 +234,7 @@ private struct ReactionStrip: View {
                 } label: {
                     Image(systemName: "face.smiling")
                         .font(.footnote)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color(.surface), in: .capsule)
+                        .pill(Color(.surface), size: .tag)
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }

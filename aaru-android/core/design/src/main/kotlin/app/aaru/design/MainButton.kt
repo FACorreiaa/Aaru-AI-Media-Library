@@ -3,7 +3,6 @@ package app.aaru.design
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +32,7 @@ public fun MainButton(
             .heightIn(min = 52.dp)
             .semantics { if (working) stateDescription = busy },
         enabled = enabled && !working,
-        shape = CircleShape
+        shape = MaterialTheme.shapes.medium
     ) {
         if (working) {
             CircularProgressIndicator(Modifier.size(20.dp), color = AaruTheme.colors.muted, strokeWidth = 2.dp)

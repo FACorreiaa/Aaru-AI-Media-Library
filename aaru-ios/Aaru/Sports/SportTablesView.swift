@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Sports → Tables (SPT-006): the standings of the leagues the user follows and of their
-/// followed teams' leagues, one card a league. Followed teams carry the amber edge.
+/// followed teams' leagues, one card a league. Followed teams carry the accent edge.
 struct SportTablesView: View {
     let model: SportsModel
     let onFind: () -> Void
@@ -161,11 +161,11 @@ private struct StandingRowView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(row.isFavorite ? Color(.gold).opacity(AaruAlpha.tint) : .clear)
+        .background(row.isFavorite ? Color(.accent).opacity(AaruAlpha.tint) : .clear)
         .overlay(alignment: .leading) {
             if row.isFavorite {
                 Rectangle()
-                    .fill(Color(.gold))
+                    .fill(Color(.accent))
                     .frame(width: 3)
                     .accessibilityHidden(true)
             }

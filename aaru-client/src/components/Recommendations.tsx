@@ -287,7 +287,7 @@ export function RecommendDialog(props: {
                             <Button
                               variant="ghost"
                               size="bare"
-                              class="flex min-h-12 w-full justify-start gap-3 rounded-none py-2 text-left text-sm font-normal hover:bg-surface"
+                              class="flex min-h-12 w-full justify-start gap-3 rounded-none py-2 text-left text-sm font-normal hover:bg-stone"
                               onClick={() =>
                                 setTitle({
                                   ref: {

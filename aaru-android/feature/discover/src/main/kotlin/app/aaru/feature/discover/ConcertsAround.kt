@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,6 +31,8 @@ import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
+import app.aaru.design.CompactButton
+import app.aaru.design.CompactOutlineButton
 import app.aaru.design.FilterField
 import app.aaru.design.LoadFailed
 import app.aaru.design.OwlMessage
@@ -160,8 +160,8 @@ private fun NoPlace(locating: Boolean, on: ConcertCallbacks) = OwlMessage(
     stringResource(R.string.concerts_no_place_title),
     stringResource(R.string.concerts_no_place_body)
 ) {
-    Button(on.near.onCity) { Text(stringResource(R.string.concerts_choose)) }
-    OutlinedButton(on.near.onMyLocation, enabled = !locating) { Text(locationWords(locating)) }
+    CompactButton(on.near.onCity) { Text(stringResource(R.string.concerts_choose)) }
+    CompactOutlineButton(on.near.onMyLocation, enabled = !locating) { Text(locationWords(locating)) }
 }
 
 private fun LazyListScope.listed(
@@ -185,7 +185,7 @@ private fun LazyListScope.listed(
     if (list.hasMore) {
         item("more") {
             Box(Modifier.fillMaxWidth(), Alignment.Center) {
-                OutlinedButton(on.listed.onMore, enabled = !list.loadingMore) {
+                CompactOutlineButton(on.listed.onMore, enabled = !list.loadingMore) {
                     Text(stringResource(if (list.loadingMore) R.string.season_loading_more else R.string.season_more))
                 }
             }
@@ -219,7 +219,7 @@ private fun NothingOn(state: ConcertsState, on: ConcertCallbacks) {
             stringResource(R.string.concerts_none_of, artist, radius),
             stringResource(R.string.concerts_none_of_body)
         ) {
-            OutlinedButton({ on.near.onAnywhere(true) }) { Text(stringResource(R.string.concerts_try_anywhere)) }
+            CompactOutlineButton({ on.near.onAnywhere(true) }) { Text(stringResource(R.string.concerts_try_anywhere)) }
         }
     }
 }

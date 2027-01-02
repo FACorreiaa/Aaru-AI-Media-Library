@@ -23,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -59,6 +58,7 @@ import app.aaru.data.CallResult
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.AskAaruButton
+import app.aaru.design.CompactButton
 import app.aaru.design.FilterField
 import app.aaru.design.LoadFailed
 import app.aaru.design.Muted
@@ -103,7 +103,7 @@ internal fun ListsScreen(
 
                 lists.isEmpty() -> Filling {
                     OwlMessage(stringResource(R.string.lists_empty_title), stringResource(R.string.lists_empty_body)) {
-                        Button({ on.onName(Naming()) }) { Text(stringResource(Shelf.string.list_new)) }
+                        CompactButton({ on.onName(Naming()) }) { Text(stringResource(Shelf.string.list_new)) }
                     }
                 }
 

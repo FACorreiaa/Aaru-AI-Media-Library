@@ -208,7 +208,7 @@ struct NowCard: View {
                             colors: [Color(.scrim), .clear],
                             startPoint: .bottom,
                             endPoint: .top
-                        ))
+                        ), in: .rect)
                 }
                 .clipped()
         }

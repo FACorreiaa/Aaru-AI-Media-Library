@@ -157,9 +157,7 @@ struct UnreadBadge: View {
             Text("\(mentions)")
                 .font(.caption.weight(.semibold).monospacedDigit())
                 .foregroundStyle(Color(.onAccent))
-                .padding(.horizontal, AaruSpace.small)
-                .padding(.vertical, 2)
-                .background(Color(.accent), in: .capsule)
+                .pill(Color(.accent), size: .tag)
                 .accessibilityLabel(mentions == 1 ? "1 mention" : "\(mentions) mentions")
         } else if unread > 0 {
             Circle()

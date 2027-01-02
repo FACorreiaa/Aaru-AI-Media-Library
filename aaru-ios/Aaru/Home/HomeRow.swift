@@ -80,7 +80,7 @@ enum HomeCardSize {
     }
 }
 
-/// Wide catalog art with the blue-to-amber wash over Surface when there is none.
+/// Wide catalog art with a blue wash over Surface when there is none.
 struct HomeArt: View {
     let url: URL?
     let aspect: CGFloat
@@ -94,7 +94,7 @@ struct HomeArt: View {
                         image.resizable().scaledToFill()
                     } else {
                         LinearGradient(
-                            colors: [Color(.accent).opacity(AaruAlpha.ghost), Color(.gold).opacity(AaruAlpha.ghost)],
+                            colors: [Color(.accent).opacity(AaruAlpha.ghost), Color(.medallion)],
                             startPoint: .topLeading, endPoint: .bottomTrailing
                         )
                     }
@@ -115,9 +115,7 @@ struct HomeChip: View {
         Text(text)
             .font(.caption2.weight(.bold))
             .foregroundStyle(foreground)
-            .padding(.horizontal, AaruSpace.small)
-            .padding(.vertical, 3)
-            .background(tint, in: Capsule())
+            .pill(tint, size: .tag)
     }
 }
 

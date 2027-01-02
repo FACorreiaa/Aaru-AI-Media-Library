@@ -57,7 +57,6 @@ struct TitleRevisit: View {
             VStack(alignment: .leading, spacing: 12) { startButtonsContent }
         }
         .controlSize(.regular)
-        .buttonBorderShape(.capsule)
         .disabled(model.runBusy)
     }
 
@@ -107,7 +106,6 @@ struct TitleRevisit: View {
                 VStack(alignment: .leading, spacing: 12) { runButtons(run) }
             }
             .controlSize(.regular)
-            .buttonBorderShape(.capsule)
             .disabled(model.runBusy)
         }
     }

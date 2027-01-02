@@ -234,10 +234,10 @@ enum RecapDeck {
         let totals = stats.totals
         var lines: [String] = []
         if totals.minutesWatched > 0 {
-            lines.append(String(localized: "\(totals.minutesWatched.formatted()) minutes"))
+            lines.append(String(localized: "\(totals.minutesWatched.numeral) minutes"))
         }
         if totals.episodesWatched > 0 {
-            lines.append(String(localized: "\(totals.episodesWatched.formatted()) episodes"))
+            lines.append(String(localized: "\(totals.episodesWatched.numeral) episodes"))
         }
         let finished = finishedCounts(totals).map { countLabel($0.kind, $0.count) }
         if !finished.isEmpty {

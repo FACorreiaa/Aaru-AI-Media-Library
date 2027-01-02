@@ -47,7 +47,7 @@ export function AlbumLink(props: {
         <Link
           to="/app/title/$id"
           params={{ id: id() }}
-          class={`${props.class} rounded-lg hover:bg-surface`}
+          class={`${props.class} rounded-lg hover:bg-stone`}
         >
           {props.children}
         </Link>

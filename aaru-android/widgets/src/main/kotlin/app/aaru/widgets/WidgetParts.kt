@@ -54,7 +54,6 @@ internal object Tint {
     val muted = both { muted }
     val accent = both { accent }
     val onAccent = both { onAccent }
-    val gold = both { gold }
     val paper = both { paper }
     val surface = both { surface }
     val line = both { line.compositeOver(paper) }

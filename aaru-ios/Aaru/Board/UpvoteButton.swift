@@ -30,14 +30,7 @@ struct UpvoteButton: View {
                     .animation(reduceMotion ? nil : AaruMotion.ease(AaruMotion.fast), value: upvotes)
             }
             .font(.footnote.weight(.semibold).monospacedDigit())
-            .padding(.horizontal, AaruSpace.medium)
-            .padding(.vertical, AaruSpace.small)
-            .background(fill, in: .capsule)
-            .overlay {
-                if upvoted {
-                    Capsule().strokeBorder(Color(.accent).opacity(AaruAlpha.half))
-                }
-            }
+            .pill(fill, edge: upvoted ? Color(.accent).opacity(AaruAlpha.half) : nil)
             .frame(minHeight: 44)
             .contentShape(.rect)
         }

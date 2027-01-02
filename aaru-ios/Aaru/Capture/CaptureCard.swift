@@ -33,7 +33,7 @@ struct CaptureCard: View {
             }
         }
         .panel()
-        .edgeLit()
+        .hairline()
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }

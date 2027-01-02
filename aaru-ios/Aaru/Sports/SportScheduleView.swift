@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Sports → All: the day bar's day, every event of the followed leagues, grouped by league under
-/// its badge. Events a followed team plays in carry the amber edge.
+/// its badge. Events a followed team plays in carry the accent edge.
 struct SportScheduleView: View {
     let model: SportsModel
     let onFind: () -> Void

@@ -200,13 +200,13 @@ struct WelcomeView: View {
             }
             .signInWithAppleButtonStyle(scheme == .dark ? .white : .black) // brand-guard: allow
             .frame(height: 52)
-            .clipShape(Capsule())
+            .clipShape(.rect(cornerRadius: AaruRadius.field, style: .continuous))
             if let onContinueWithGoogle {
                 Button("Continue with Google", action: onContinueWithGoogle)
-                    .buttonStyle(OutlineCapsuleButtonStyle())
+                    .buttonStyle(OutlineButtonStyle())
             }
             Button("Continue with email", action: onContinueWithEmail)
-                .buttonStyle(OutlineCapsuleButtonStyle())
+                .buttonStyle(OutlineButtonStyle())
             HStack(spacing: 6) {
                 Link("Terms", destination: URL(string: "https://aaruapp.com/terms") ?? .applicationDirectory)
                 Text("·")
@@ -247,10 +247,7 @@ private struct PrivacyPill: View {
                 .foregroundStyle(Color(.muted))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .background(Color(.surface).opacity(0.7), in: Capsule())
-        .overlay { Capsule().strokeBorder(Color(.line), lineWidth: 1) }
+        .pill(Color(.surface), edge: Color(.line))
     }
 }
 
@@ -343,8 +340,8 @@ private struct MoreBelowCue: View {
     }
 }
 
-/// Full-width outlined capsule, the quiet partner of the Sign in with Apple button.
-struct OutlineCapsuleButtonStyle: ButtonStyle {
+/// Full-width outlined button, the quiet partner of the Sign in with Apple button.
+struct OutlineButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
@@ -352,8 +349,11 @@ struct OutlineCapsuleButtonStyle: ButtonStyle {
             .font(.body.weight(.semibold))
             .frame(maxWidth: .infinity, minHeight: 52)
             .foregroundStyle(Color(.ink))
-            .overlay { Capsule().strokeBorder(Color(.lineStrong), lineWidth: 1) }
-            .contentShape(Capsule())
+            .overlay {
+                RoundedRectangle(cornerRadius: AaruRadius.field, style: .continuous)
+                    .strokeBorder(Color(.lineStrong), lineWidth: 1)
+            }
+            .contentShape(.rect(cornerRadius: AaruRadius.field, style: .continuous))
             .opacity(configuration.isPressed ? 0.75 : 1)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)

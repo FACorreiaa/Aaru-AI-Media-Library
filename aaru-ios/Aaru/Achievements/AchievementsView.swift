@@ -61,7 +61,7 @@ private struct LevelHeader: View {
             Text("Level \(progress.level)")
                 .font(.aaruDisplay(.largeTitle, weight: .semibold))
                 .accessibilityAddTraits(.isHeader)
-            Text("\(progress.total.formatted()) points · \(progress.weekPoints.formatted()) this week")
+            Text("\(progress.total.numeral) points · \(progress.weekPoints.numeral) this week")
                 .font(.subheadline)
                 .monospacedDigit()
                 .foregroundStyle(Color(.muted))

@@ -93,8 +93,8 @@ internal fun RatingSlider(rating: BigDecimal?, onRate: (BigDecimal?) -> Unit, mo
             },
             onValueChangeFinished = { onRate(slider.value.toHalves()) },
             colors = SliderDefaults.colors(
-                thumbColor = if (shown == null) colors.muted else colors.gold,
-                activeTrackColor = if (shown == null) colors.lineStrong else colors.gold,
+                thumbColor = if (shown == null) colors.muted else colors.accent,
+                activeTrackColor = if (shown == null) colors.lineStrong else colors.accent,
                 activeTickColor = Color.Transparent,
                 inactiveTrackColor = colors.lineStrong,
                 inactiveTickColor = Color.Transparent

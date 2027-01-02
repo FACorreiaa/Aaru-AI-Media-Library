@@ -78,7 +78,7 @@ private struct BadgeCell: View {
                 Text(word).eyebrow()
             }
             if let progress = badge.progress {
-                Text("\(progress.current.formatted()) / \(progress.target.formatted())")
+                Text("\(progress.current.numeral) / \(progress.target.numeral)")
                     .font(.caption)
                     .monospacedDigit()
                     .foregroundStyle(Color(.muted))

@@ -21,7 +21,7 @@ struct RecapBanner: View {
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
-                    .background(Color(.paper), in: Capsule())
+                    .background(Color(.paper), in: .rect(cornerRadius: AaruRadius.field, style: .continuous))
                     .foregroundStyle(Color(.ink))
             }
             .padding(20)

@@ -65,7 +65,7 @@ struct EmailSignInSheet: View {
                             }
                         }
                     }
-                    .buttonStyle(OutlineCapsuleButtonStyle())
+                    .buttonStyle(OutlineButtonStyle())
                     .disabled(isWorking || (codeSent ? code.filter(\.isNumber).count != 6 : !email.contains("@")))
 
                     if codeSent {

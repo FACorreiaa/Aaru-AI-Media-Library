@@ -125,12 +125,12 @@ private fun Head(text: String, modifier: Modifier, align: TextAlign) = Text(
 @Composable
 private fun StandingRow(row: SportStandingRow, note: String?, columns: Columns) {
     val spoken = spokenWords(row)
-    val tint = if (row.isFavorite) AaruTheme.colors.gold.copy(alpha = AaruAlpha.tint) else AaruTheme.colors.surface
+    val tint = if (row.isFavorite) AaruTheme.colors.accent.copy(alpha = AaruAlpha.tint) else AaruTheme.colors.surface
     Row(
         Modifier
             .fillMaxWidth()
             .background(tint)
-            .goldEdge(row.isFavorite)
+            .followedEdge(row.isFavorite)
             .clearAndSetSemantics { contentDescription = listOfNotNull(spoken, note).joinToString() }
             .padding(horizontal = AaruSpace.medium, vertical = AaruSpace.small),
         horizontalArrangement = Arrangement.spacedBy(GAP)

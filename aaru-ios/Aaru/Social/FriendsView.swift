@@ -318,7 +318,7 @@ private struct YouCard: View {
             Text("Level \(progress.level) · \(StreakWords.headline(progress.streak.current))")
                 .font(.aaruDisplay(.title3))
             Text(
-                String(localized: "\(progress.weekPoints.formatted()) points this week") +
+                String(localized: "\(progress.weekPoints.numeral) points this week") +
                     (handle.map { " · @\($0)" } ?? "")
             )
             .font(.subheadline)

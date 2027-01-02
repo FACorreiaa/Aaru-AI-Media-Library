@@ -3,7 +3,7 @@ import SwiftUI
 
 /// A4: the centre of the Title room. One heat grid per season, one cell per episode; a tap
 /// corrects one episode, "Mark watched" paints the season. Every write goes through the model.
-/// Watched cells are filled accent; the next one stands on Paper inside a gold ring.
+/// Watched cells are filled accent; the next one stands on Paper inside an accent ring.
 struct SeasonMap: View {
     let model: TitleDetailModel
     let onOpen: (EpisodeKey) -> Void
@@ -134,7 +134,7 @@ private struct SeasonMapCell: View {
 
     @ViewBuilder private var border: some View {
         switch state {
-        case .next: shape.strokeBorder(Color(.gold), lineWidth: 2)
+        case .next: shape.strokeBorder(Color(.accent), lineWidth: 2)
         case .unaired: shape.strokeBorder(
                 Color(.muted).opacity(AaruAlpha.ghost),
                 style: StrokeStyle(lineWidth: 1, dash: [3, 2])

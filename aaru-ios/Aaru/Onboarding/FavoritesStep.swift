@@ -111,23 +111,23 @@ struct FavoritesStep: View {
                     .overlay {
                         if order != nil {
                             RoundedRectangle(cornerRadius: AaruRadius.field, style: .continuous)
-                                .strokeBorder(Color(.gold), lineWidth: 3)
+                                .strokeBorder(Color(.accent), lineWidth: 3)
                         }
                     }
                     .overlay(alignment: .topTrailing) {
                         Image(systemName: order == nil ? "star" : "star.fill")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(order == nil ? Color(.ink) : Color(.night))
+                            .foregroundStyle(order == nil ? Color(.ink) : Color(.onAccent))
                             .frame(width: 28, height: 28)
                             .background(
-                                order == nil ? AnyShapeStyle(.thinMaterial) : AnyShapeStyle(Color(.gold)),
+                                order == nil ? AnyShapeStyle(.thinMaterial) : AnyShapeStyle(Color(.accent)),
                                 in: Circle()
                             )
                             .padding(6)
                     }
                     .overlay(alignment: .bottomLeading) {
                         if let order {
-                            HomeChip(text: "\(order + 1)", tint: Color(.gold), foreground: Color(.night))
+                            HomeChip(text: "\(order + 1)", tint: Color(.accent), foreground: Color(.onAccent))
                                 .padding(6)
                         }
                     }

@@ -37,7 +37,7 @@ struct TonightCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(.surface))
             .clipShape(.rect(cornerRadius: AaruRadius.panel, style: .continuous))
-            .edgeLit()
+            .hairline()
             if let also = tonight.also {
                 NavigationLink(value: also.libraryItemId) {
                     HStack(spacing: AaruSpace.xsmall) {
@@ -114,7 +114,6 @@ struct TonightCard: View {
         // The system's regular size, as the HIG sizes a button inside a card; large is for a
         // screen's one main action.
         .controlSize(.regular)
-        .buttonBorderShape(.capsule)
     }
 
     @ViewBuilder private func tick(short: Bool) -> some View {

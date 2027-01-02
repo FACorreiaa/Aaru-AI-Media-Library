@@ -164,9 +164,7 @@ struct WorldTile: View {
                             .font(.caption2.weight(.semibold))
                             .lineLimit(1)
                             .fixedSize()
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color(.ink), in: Capsule())
+                            .pill(Color(.ink), size: .tag)
                             .foregroundStyle(Color(.paper))
                             .padding(3)
                     }

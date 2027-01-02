@@ -53,8 +53,8 @@ export function EventRow(props: {
       aria-label={label()}
       onClick={() => props.onOpen(props.event)}
       class={cn(
-        'flex w-full items-center gap-3 rounded-row border-l-2 py-2 pr-3 pl-2.5 text-left font-normal text-ink hover:bg-surface hover:text-ink',
-        props.event.isFavorite ? 'border-gold' : 'border-transparent',
+        'flex w-full items-center gap-3 rounded-row border-l-2 py-2 pr-3 pl-2.5 text-left font-normal text-ink hover:bg-stone hover:text-ink',
+        props.event.isFavorite ? 'border-accent' : 'border-transparent',
         props.muted && 'text-muted hover:text-ink',
       )}
     >
@@ -78,7 +78,7 @@ export function EventRow(props: {
           }
         >
           <span class="flex items-center gap-1.5 font-semibold text-accent">
-            <span aria-hidden="true" class="size-1.5 rounded-full bg-accent" />
+            <span aria-hidden="true" class="size-1.5 rounded-full bg-live" />
             {clockLabel(props.event.progress) ?? 'Live'}
           </span>
         </Show>
@@ -105,7 +105,7 @@ export function EventRow(props: {
         </Show>
       </Show>
       <Show when={props.event.isPinned}>
-        <span aria-hidden="true" class="shrink-0 text-gold" title="Starred">
+        <span aria-hidden="true" class="shrink-0 text-accent" title="Starred">
           ★
         </span>
       </Show>

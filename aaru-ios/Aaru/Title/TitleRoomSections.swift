@@ -27,7 +27,7 @@ struct TitleHero: View {
             HStack(alignment: .top, spacing: 16) {
                 PosterView(url: entry.title.posterUrl.flatMap(URL.init(string:)), kind: kind)
                     .frame(width: compact ? 96 : 140)
-                    .edgeLit(cornerRadius: AaruRadius.field)
+                    .hairline(cornerRadius: AaruRadius.field)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(entry.title.title)

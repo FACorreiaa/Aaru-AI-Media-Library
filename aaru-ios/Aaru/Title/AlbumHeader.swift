@@ -37,9 +37,7 @@ struct AlbumHeader: View {
                         Text(genre.capitalized)
                             .font(.footnote.weight(.medium))
                             .lineLimit(1)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 4)
-                            .background(Color(.surface), in: Capsule())
+                            .pill(Color(.surface), size: .tag)
                     }
                 }
                 .accessibilityElement(children: .combine)

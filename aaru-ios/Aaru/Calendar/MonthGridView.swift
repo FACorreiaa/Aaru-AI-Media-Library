@@ -173,9 +173,7 @@ private struct MonthDayCell: View {
                 Text("+\(overflow)")
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(Color(.ink))
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 2)
-                    .background(Color(.ink).opacity(AaruAlpha.tint), in: Capsule())
+                    .pill(Color(.ink).opacity(AaruAlpha.tint), size: .tag)
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)

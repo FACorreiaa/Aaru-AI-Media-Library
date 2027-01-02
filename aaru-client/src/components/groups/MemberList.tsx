@@ -74,7 +74,7 @@ export function MemberList(props: { class?: string }) {
       <Show when={scope.detail().agent}>
         <section class="px-2 pt-4">
           <h3 class="px-2 pb-1 eyebrow">Assistant</h3>
-          <details class="group/aaru rounded-lg px-2 py-1.5 hover:bg-surface open:bg-surface">
+          <details class="group/aaru rounded-lg px-2 py-1.5 hover:bg-stone open:bg-surface">
             <summary class="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
               <AaruAvatar size="sm" />
               <span class="min-w-0 flex-1">
@@ -101,7 +101,7 @@ export function MemberList(props: { class?: string }) {
             <ul>
               <For each={section.members}>
                 {(member) => (
-                  <li class="group/member relative flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-surface">
+                  <li class="group/member relative flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-stone">
                     <Monogram
                       text={monogram(member.user)}
                       avatarUrl={member.user.avatarUrl}

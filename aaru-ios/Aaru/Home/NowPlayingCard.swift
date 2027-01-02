@@ -40,7 +40,7 @@ struct NowPlayingCard: View {
                     }
                 }
                 .panel(padding: wide ? AaruSpace.xlarge : AaruSpace.large)
-                .edgeLit()
+                .hairline()
             }
         }
     }

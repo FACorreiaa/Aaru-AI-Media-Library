@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +38,7 @@ public fun OutlineButton(
             .heightIn(min = 52.dp)
             .semantics { if (working) stateDescription = busy },
         enabled = enabled && !working,
-        shape = CircleShape,
+        shape = MaterialTheme.shapes.medium,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = AaruTheme.colors.ink),
         border = BorderStroke(1.dp, AaruTheme.colors.lineStrong)
     ) {
