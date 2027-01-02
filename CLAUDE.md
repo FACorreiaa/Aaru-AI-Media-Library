@@ -224,9 +224,9 @@ Use these words in code, APIs, and UI:
   team's match or a followed promotion's card. Deleted 7 days after the event. The UI shows a
   star; never a Favorite (FAV-001), never shown to friends
 - **Spoiler-Shield** — a user's choice to have scores, match length and unwatched episodes' names and
-  stills held back (FLD-005, planned, owner 2027-01-01), for the account or for one show, team or
-  league. The server leaves them out; a client never hides what it was sent. *Reveal* returns one
-  match or episode. Not the veil on a friend's message, which the author's progress decides
+  stills held back (FLD-005, owner 2027-01-01; the clients' screens are FLD-006), for the account or
+  for one show, team or league. Off until the user turns it on. The server leaves them out
+  (`internal/shield`); a client never hides what it was sent. *Reveal* returns one match or episode. Not the veil on a friend's message, which the author's progress decides
 - **Match diary** — the matches a user logged (FLD-014, planned): on TV or there, a rating, a note. Each
   entry keeps its own copy of the match, is an Action, and is never a library item or shown to friends
 - **Slate** — today's followed matches and episodes on Tonight, with one title that fits after the match

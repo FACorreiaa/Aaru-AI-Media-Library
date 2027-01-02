@@ -26,13 +26,11 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Goal:** FLD-005. What a user hides never leaves the server. The plan, with its eight steps, is `docs/superpowers/plans/2027-01-02-spoiler-shield-server.md`.
 
-**Where it stopped:** steps 1 to 7 are written. The rules are `internal/shield`, the settings are `internal/httpapi/shield.go`, and `sportEventDTO` and `sportStandingsDTO` take the viewer's shield, so no caller can forget it. GitHub runs the tests; none ran on the Mac, because the owner asked every session to stop testing there.
+**Where it stopped:** all eight steps are written. The rules are `internal/shield`, the settings are `internal/httpapi/shield.go`, and `sportEventDTO` and `sportStandingsDTO` take the viewer's shield, so no caller can forget it. GitHub runs the tests; none ran on the Mac, because the owner asked every session to stop testing there.
 
 **Next:**
 
-- [ ] Read this branch's Go CI run. The run for steps 1 to 3 failed only in `TestAShowATeamAndALeagueAreSetApart`, whose test rig had no catalog (fixed since). The tests of steps 4 to 7 and `TestNoGetTellsWhatIsHidden` have no result yet.
-- [ ] `ARCHITECTURE.md` and `CLAUDE.md` still call the shield planned.
-- [ ] Step 8: the Swift and TypeScript clients are generated. The Kotlin one comes from the `kotlin-client` patch of this branch's Android run, since nothing runs Gradle on the Mac for now.
+- [ ] Every check green. The last server run failed only on a test that expected 200 where a new post answers 201 (fixed since), and the Kotlin client was stale (applied since, from that run's `kotlin-client` patch).
 - [ ] Then the owner's yes to merge, and another to promote. The clients' screens are FLD-006.
 
 ## Android

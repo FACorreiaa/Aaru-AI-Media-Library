@@ -84,7 +84,7 @@ func TestAVeiledPostComesWithoutItsTextUntilItIsRevealed(t *testing.T) {
 	posted := env.send(http.MethodPost, "/v1/board/posts", map[string]any{
 		"body": "the ending of episode 3!", "rating": 9, "title": map[string]any{"type": "show", "ids": map[string]any{"tmdb": tmdb}},
 	})
-	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
+	require.Equal(t, http.StatusCreated, posted.Code, posted.Body.String())
 	id := decode[map[string]any](t, posted)["id"].(string)
 
 	assert.Equal(t, "the ending of episode 3!", env.as(ana.Token, "", "/v1/board")[0]["body"])

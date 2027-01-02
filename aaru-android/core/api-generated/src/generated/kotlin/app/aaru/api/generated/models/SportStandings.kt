@@ -32,6 +32,7 @@ import kotlinx.serialization.Contextual
  * @param sport 
  * @param badgeUrl 
  * @param season 
+ * @param hidden True when Spoiler-Shield left the rows out (FLD-005). Absent otherwise.
  */
 @Serializable
 
@@ -60,7 +61,11 @@ public data class SportStandings (
     val badgeUrl: kotlin.String? = null,
 
     @SerialName(value = "season")
-    val season: kotlin.String? = null
+    val season: kotlin.String? = null,
+
+    /* True when Spoiler-Shield left the rows out (FLD-005). Absent otherwise. */
+    @SerialName(value = "hidden")
+    val hidden: kotlin.Boolean? = null
 
 ) {
 

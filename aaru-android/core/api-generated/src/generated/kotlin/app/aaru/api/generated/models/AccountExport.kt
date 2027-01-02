@@ -25,6 +25,7 @@ import app.aaru.api.generated.models.Listen
 import app.aaru.api.generated.models.Me
 import app.aaru.api.generated.models.Shelf
 import app.aaru.api.generated.models.SocialUser
+import app.aaru.api.generated.models.SpoilerShieldExport
 import app.aaru.api.generated.models.SportsExport
 
 import kotlinx.serialization.Serializable
@@ -47,6 +48,7 @@ import kotlinx.serialization.Contextual
  * @param listens Every listen in your listening log, newest first (MUS-005).
  * @param favorites 
  * @param sports 
+ * @param spoilerShield 
  * @param chats Your chats with Aaru, oldest first, with their turns.
  */
 @Serializable
@@ -95,6 +97,9 @@ public data class AccountExport (
 
     @SerialName(value = "sports")
     val sports: SportsExport? = null,
+
+    @SerialName(value = "spoilerShield")
+    val spoilerShield: SpoilerShieldExport? = null,
 
     /* Your chats with Aaru, oldest first, with their turns. */
     @SerialName(value = "chats")

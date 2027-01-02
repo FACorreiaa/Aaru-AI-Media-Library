@@ -28,6 +28,7 @@ import kotlinx.serialization.Contextual
  * @param airsAt 
  * @param airTimeKnown False when the source gives only a date, as on CalendarEntry.
  * @param episodeName 
+ * @param hidden True when Spoiler-Shield left out the name (FLD-005). Absent otherwise.
  */
 @Serializable
 
@@ -47,7 +48,11 @@ public data class UpcomingEpisode (
     val airTimeKnown: kotlin.Boolean,
 
     @SerialName(value = "episodeName")
-    val episodeName: kotlin.String? = null
+    val episodeName: kotlin.String? = null,
+
+    /* True when Spoiler-Shield left out the name (FLD-005). Absent otherwise. */
+    @SerialName(value = "hidden")
+    val hidden: kotlin.Boolean? = null
 
 ) {
 
