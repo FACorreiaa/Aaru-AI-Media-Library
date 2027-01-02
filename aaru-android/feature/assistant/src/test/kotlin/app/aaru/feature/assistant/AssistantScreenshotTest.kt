@@ -14,6 +14,8 @@ import app.aaru.api.ChatReply
 import app.aaru.api.ChatReply.State
 import app.aaru.api.generated.models.ChatComponentsFrame
 import app.aaru.data.assistant.AssistantState
+import app.aaru.data.assistant.ChatFileProblem
+import app.aaru.data.assistant.ChatFilesState
 import app.aaru.data.voice.VoiceProblem
 import app.aaru.data.voice.VoiceState
 import app.aaru.data.voice.VoiceState.Phase
@@ -141,6 +143,30 @@ class AssistantScreenshotTest {
         card("microphone-denied-small-dark-large-text", talking(problem = VoiceProblem.NotAllowed))
 
     private val roadmap = ChatComponentsFrame(roadmap = secretWars, importId = action)
+
+    private val withFiles = CardState(
+        AssistantState(
+            isOn = true,
+            hasVoice = true,
+            turns = listOf(
+                asked("Import these", ChatReply("Both are ready to review.", state = State.Answered))
+                    .copy(files = listOf("ratings.csv", "Pasted text"))
+            )
+        ),
+        voice = CardVoice(isOn = true),
+        files = ChatFilesState(
+            listOf(file("ratings.csv", "a Letterboxd export of 412 rows"), file(null, id = 21)),
+            ChatFileProblem.Refused("a.zip", ChatProblem.Said("Aaru cannot read archives."))
+        )
+    )
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `files for the next question`() = card("files-light", withFiles)
+
+    @Test
+    @Config(qualifiers = SMALL_DARK, fontScale = 2f)
+    fun `files on a small phone with text at 200 percent`() = card("files-small-dark-large-text", withFiles)
 
     private companion object {
         const val TABLET_DARK = "w840dp-h1100dp-night-320dpi"

@@ -1,6 +1,7 @@
 package app.aaru.api
 
 import app.aaru.api.generated.DefaultApi
+import app.aaru.api.generated.models.ChatStatus
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.util.UUID
@@ -24,6 +25,15 @@ internal suspend fun DefaultApi.startChat(): Destination {
         null
     }
     return Destination.Nowhere(ChatReply().failed(problem ?: ChatProblem.Unreachable))
+}
+
+/** What the server has of the assistant; null when it did not say. */
+public suspend fun ChatThread.status(): ChatStatus? = try {
+    api.getChatStatus().body()
+} catch (_: IOException) {
+    null
+} catch (_: SerializationException) {
+    null
 }
 
 /**
