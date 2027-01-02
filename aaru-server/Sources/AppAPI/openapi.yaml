@@ -2569,6 +2569,73 @@ paths:
               schema: {$ref: '#/components/schemas/SportSettings'}
         default:
           $ref: '#/components/responses/Error'
+  /v1/me/spoiler-shield:
+    get:
+      operationId: getSpoilerShield
+      summary: What the user asked not to be told (FLD-005), all off until they turn it on.
+      responses:
+        '200':
+          description: The switches, and what is set apart from them.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SpoilerShield'}
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: saveSpoilerShield
+      summary: Saves the three switches. What is set apart, and what was revealed, stay.
+      description: >-
+        While something is hidden the server leaves it out of every answer, push and Live Activity,
+        and marks what it left out with `hidden`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SpoilerShieldInput'}
+      responses:
+        '200':
+          description: The shield as it is now.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SpoilerShield'}
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/me/spoiler-shield/overrides/{kind}/{ref}:
+    parameters:
+      - {name: kind, in: path, required: true, schema: {$ref: '#/components/schemas/SpoilerShieldKind'}}
+      - {name: ref, in: path, required: true, schema: {type: string}, description: 'A show by its title id, a team or league by the sports provider''s id.'}
+    put:
+      operationId: saveSpoilerShieldOverride
+      summary: Hides or shows one show, team or league, whatever the switches say. Idempotent.
+      description: >-
+        For a match a team beats its league, and when its two teams disagree it is hidden. 404 when
+        there is no such show, team or league, 409 `too_many_overrides` past 500, 503 for a team or
+        league while Sports are off.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hide]
+              properties:
+                hide: {type: boolean}
+      responses:
+        '200':
+          description: Saved.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SpoilerShieldOverride'}
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteSpoilerShieldOverride
+      summary: Puts it back under the switches. Idempotent.
+      responses:
+        '204':
+          description: Not set apart any more, or never was.
+        default:
+          $ref: '#/components/responses/Error'
   /v1/titles/resolve:
     post:
       operationId: resolveTitle
@@ -6409,6 +6476,59 @@ components:
         startsAt: {type: string, format: date-time}
         day: {type: string, format: date, description: The event's UTC day.}
         createdAt: {type: string, format: date-time}
+    SpoilerShieldKind:
+      type: string
+      enum: [show, team, league]
+    SpoilerShieldInput:
+      type: object
+      required: [hideScores, hideLength, hideEpisodes]
+      properties:
+        hideScores:
+          type: boolean
+          description: Scores, fights' results and league tables. No alert tells of a goal or a result.
+        hideLength:
+          type: boolean
+          description: A match's clock, which tells how close or how long it was.
+        hideEpisodes:
+          type: boolean
+          description: The name, synopsis and still of an episode that is not watched.
+    SpoilerShield:
+      type: object
+      required: [hideScores, hideLength, hideEpisodes, overrides]
+      properties:
+        hideScores: {type: boolean}
+        hideLength: {type: boolean}
+        hideEpisodes: {type: boolean}
+        overrides:
+          type: array
+          description: What is set apart from the switches, by kind and then name.
+          items: {$ref: '#/components/schemas/SpoilerShieldOverride'}
+    SpoilerShieldOverride:
+      type: object
+      required: [kind, ref, name, hide]
+      properties:
+        kind: {$ref: '#/components/schemas/SpoilerShieldKind'}
+        ref: {type: string}
+        name: {type: string, description: Its name when it was set apart.}
+        hide: {type: boolean}
+    SpoilerReveal:
+      type: object
+      description: One match or card, or one episode, the user asked to see.
+      required: [revealedAt]
+      properties:
+        sportEventId: {type: string}
+        titleId: {type: string, format: uuid}
+        season: {type: integer}
+        episode: {type: integer}
+        revealedAt: {type: string, format: date-time}
+    SpoilerShieldExport:
+      type: object
+      required: [shield, reveals]
+      properties:
+        shield: {$ref: '#/components/schemas/SpoilerShield'}
+        reveals:
+          type: array
+          items: {$ref: '#/components/schemas/SpoilerReveal'}
     SportsExport:
       type: object
       required: [follows]
@@ -7309,6 +7429,7 @@ components:
           items: {$ref: '#/components/schemas/Listen'}
         favorites: {$ref: '#/components/schemas/Favorites'}
         sports: {$ref: '#/components/schemas/SportsExport'}
+        spoilerShield: {$ref: '#/components/schemas/SpoilerShieldExport'}
         chats:
           type: array
           description: Your chats with Aaru, oldest first, with their turns.
