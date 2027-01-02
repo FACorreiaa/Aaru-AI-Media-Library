@@ -74,10 +74,17 @@ func (s *Server) GetSharePreview(ctx context.Context, req api.GetSharePreviewReq
 	}
 	if preview.SportEvent != nil {
 		// Whoever opens a link may not have seen the match, so its score waits for their tap
-		// (FLD-005), whatever their own shield says.
-		hides := shield.All()
-		if req.Params.Reveal != nil && *req.Params.Reveal {
-			hides = nil
+		// (FLD-005). A client that cannot offer that tap is answered as before, or the score would be
+		// gone for good, except to someone whose own shield hides it.
+		var hides *shield.Shield
+		switch {
+		case req.Params.Reveal != nil && *req.Params.Reveal:
+		case reqctx.Supports(ctx, reqctx.FeatureShield):
+			hides = shield.All()
+		case viewer != nil:
+			if hides, err = s.Shield.For(ctx, *viewer); err != nil {
+				return nil, err
+			}
 		}
 		event := sportEventDTO(*preview.SportEvent, false, hides)
 		out.SportEvent = &event

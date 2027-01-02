@@ -210,6 +210,13 @@ func (s *Server) sportEvent(ctx context.Context, id string, userID uuid.UUID) (*
 }
 
 func sportEventDetailDTO(detail sports.EventDetail, mine *shield.Shield) api.SportEventDetail {
+	if mine.HidesLength(detail.Event.Shielded()) {
+		short := make([]sports.Bout, 0, len(detail.Bouts))
+		for _, b := range detail.Bouts {
+			short = append(short, b.WithoutLength())
+		}
+		detail.Bouts = short
+	}
 	bouts := sportBoutDTOs(detail.Bouts)
 	if mine.HidesScore(detail.Event.Shielded()) {
 		bouts = []api.SportBout{}

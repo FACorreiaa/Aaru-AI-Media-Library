@@ -186,3 +186,18 @@ func TestALeagueShownShowsItsTableAndMatches(t *testing.T) {
 	assert.NotContains(t, h.sportEvent(bearer, "502")["event"], "hidden")
 	assert.Equal(t, true, h.sportEvent(bearer, "503")["event"].(map[string]any)["hidden"], "another league's stays hidden")
 }
+
+func TestAHiddenLengthLeavesAFightsRoundAndTimeOut(t *testing.T) {
+	h, bearer := shieldedSports(t)
+	bout := func() map[string]any {
+		rec := h.do(http.MethodGet, "/v1/sports/events/503", bearer, nil)
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		return decode[map[string]any](t, rec)["bouts"].([]any)[0].(map[string]any)
+	}
+	assert.Contains(t, bout(), "round")
+	h.shieldOn(bearer, false, true, false)
+	fight := bout()
+	assert.Equal(t, "Zed Winnerson", fight["winner"])
+	assert.NotContains(t, fight, "round")
+	assert.NotContains(t, fight, "time")
+}

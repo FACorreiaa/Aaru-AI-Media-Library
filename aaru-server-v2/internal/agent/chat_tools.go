@@ -77,11 +77,13 @@ type ChatTools struct {
 	// is then a plan, since the words in a file were not typed by the user (ASK-010).
 	attachments map[string]Attachment
 	tainted     bool
+	// hidesSpoilers is a user whose shield hides something (FLD-005).
+	hidesSpoilers bool
 }
 
 // NewChatTools builds the tools for one Chat turn of user.
 func NewChatTools(deps ChatDeps, user uuid.UUID) *ChatTools {
-	reads := newTitleReads(deps.Tools.Catalog, deps.Tools.Library, user, deps.Tools.Now)
+	reads := newTitleReads(deps.Tools.Catalog, deps.Tools.Library, deps.Q, user, deps.Tools.Now)
 	reads.progress = func(ctx context.Context, title core.Title) (string, error) {
 		return spoilerGuard(ctx, deps.Q, title, user)
 	}

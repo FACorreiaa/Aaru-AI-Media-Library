@@ -5103,6 +5103,8 @@ export interface components {
       season: number
       number: number
       name?: string
+      /** @description The user's shield left the name out (FLD-005). Absent when nothing is hidden. */
+      hidden?: boolean
       /** Format: date-time */
       airsAt: string
       /** @description False while only the day is known; `airsAt` is then midnight UTC of that day. */
@@ -7850,7 +7852,7 @@ export interface operations {
   getSharePreview: {
     parameters: {
       query?: {
-        /** @description A match's score is left out for everyone, and marked `hidden`, until this is true (FLD-005). */
+        /** @description A match's score is left out, and marked `hidden`, until this is true (FLD-005): for everyone when the client sends `shield` in `X-Aaru-Features`, else only for someone signed in whose own shield hides it. */
         reveal?: boolean
       }
       header?: never

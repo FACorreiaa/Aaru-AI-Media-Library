@@ -1705,7 +1705,7 @@ public interface DefaultApi {
      *  - 0: Any error, in the shared shape.
      *
      * @param code 
-     * @param reveal A match&#39;s score is left out for everyone, and marked `hidden`, until this is true (FLD-005). (optional)
+     * @param reveal A match&#39;s score is left out, and marked `hidden`, until this is true (FLD-005): for everyone when the client sends `shield` in `X-Aaru-Features`, else only for someone signed in whose own shield hides it. (optional)
      * @return [SharePreview]
      */
     @GET("v1/shares/{code}")

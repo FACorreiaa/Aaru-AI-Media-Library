@@ -84,6 +84,10 @@ Each step is one commit with its tests, in this order:
 - Turning the shield off keeps reveals and overrides, so turning it on again is not a fresh start.
 - A new app on an old server works: no `hidden` means nothing is hidden.
 
+- A shared match hides its score for everyone only in a client that sends `shield`, because another has no Reveal to offer. Until FLD-006 ships, a shared match looks as it does today.
+- A finished title hides nothing, ticked or not. An import can finish a show without a tick.
+- With anything hidden, a page the assistant cites goes by its site: a headline can tell a score.
+
 ## Not here
 
 Any screen, and the "of 34" in the match diary (FLD-014).

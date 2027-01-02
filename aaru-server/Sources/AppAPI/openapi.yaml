@@ -820,8 +820,9 @@ paths:
           required: false
           schema: {type: boolean}
           description: >-
-            A match's score is left out for everyone, and marked `hidden`, until this is true
-            (FLD-005).
+            A match's score is left out, and marked `hidden`, until this is true (FLD-005): for
+            everyone when the client sends `shield` in `X-Aaru-Features`, else only for someone signed
+            in whose own shield hides it.
       responses:
         '200':
           description: The shared content.
@@ -6215,6 +6216,7 @@ components:
         season: {type: integer}
         number: {type: integer}
         name: {type: string}
+        hidden: {type: boolean, description: "The user's shield left the name out (FLD-005). Absent when nothing is hidden."}
         airsAt: {type: string, format: date-time}
         airTimeKnown:
           type: boolean

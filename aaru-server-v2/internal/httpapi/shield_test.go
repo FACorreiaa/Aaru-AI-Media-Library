@@ -52,8 +52,10 @@ func TestAShowATeamAndALeagueAreSetApart(t *testing.T) {
 	assert.Equal(t, http.StatusOK, code)
 	code, _ = put("show/"+strings.ToUpper(show.String()), true)
 	assert.Equal(t, http.StatusOK, code)
+	code, _ = put("show/"+strings.ReplaceAll(show.String(), "-", ""), true)
+	assert.Equal(t, http.StatusOK, code)
 	code, _ = put("show/"+show.String(), false)
-	assert.Equal(t, http.StatusOK, code, "the same show, whatever the case of its id")
+	assert.Equal(t, http.StatusOK, code, "the same show, however its id is written")
 
 	names := func() []string {
 		var out []string

@@ -145,3 +145,11 @@ func TestOneShowIsHiddenOrShownApartFromTheRest(t *testing.T) {
 	apart(false)
 	assert.True(t, tells(page(), 2), "shown with the switch on")
 }
+
+func TestAFinishedShowHidesNothingThoughNoEpisodeIsTicked(t *testing.T) {
+	e, _ := shieldedShow(t)
+	done := e.seedShow("Heat", false, "ended", 50, -20, -10)
+	e.harness.addItem(e.user, done, "finished", false) // as an import leaves it
+	e.shieldOn(e.bearer, false, false, true)
+	assert.Contains(t, e.send(http.MethodGet, "/v1/titles/"+done.String(), nil).Body.String(), `"name":"Heat 2"`)
+}

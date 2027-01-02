@@ -494,6 +494,9 @@ func (n matchNews) alerts(e Event, h hidden) []sportAlert {
 // fight is claimed all the same: a card lists every fight so far, so revealing it would otherwise
 // send them all at once.
 func (a *Alerts) sendBout(ctx context.Context, user uuid.UUID, mine *shield.Shield, card Event, b Bout) (int, error) {
+	if mine.HidesLength(card.Shielded()) {
+		b = b.WithoutLength()
+	}
 	alert := boutAlert(card, b)
 	if !mine.HidesScore(card.Shielded()) {
 		return a.send(ctx, user, card.ID, alert)
@@ -677,7 +680,7 @@ func (a *Alerts) activity(ctx context.Context, user uuid.UUID, e Event, h hidden
 		stale := now.Add(matchStale)
 		return a.pushActivity(ctx, user, e.ID, push.LiveActivityTokenUpdate, h, push.LiveActivityPush{
 			Event: push.LiveActivityUpdate, Content: matchContent(e, h), StaleDate: &stale, Timestamp: now,
-			Considerate: !scored || h.any(),
+			Considerate: !scored || h.score,
 		})
 	}
 	return 0, nil
@@ -692,7 +695,7 @@ func (a *Alerts) startActivity(ctx context.Context, user uuid.UUID, e Event, h h
 		return 0, nil
 	}
 	tokens, err := a.Q.MatchActivityTokens(ctx, sqlc.MatchActivityTokensParams{UserID: user, Kind: string(push.LiveActivityTokenStart)})
-	able := slices.ContainsFunc(tokens, func(t sqlc.MatchActivityTokensRow) bool { return t.Shield || !h.any() })
+	able := slices.ContainsFunc(tokens, func(t sqlc.MatchActivityTokensRow) bool { return t.Shield || !h.score })
 	if err != nil || !able {
 		return 0, wrapErr("match activity tokens", err)
 	}
@@ -712,8 +715,8 @@ func (a *Alerts) startActivity(ctx context.Context, user uuid.UUID, e Event, h h
 }
 
 // pushActivity sends p to the user's match tokens of that kind; dead tokens are forgotten. An app
-// too old to know a hidden score would draw 0–0, so while something is hidden it is sent nothing
-// but the end, which takes the match off the Lock Screen at once.
+// too old to know a hidden score would draw 0–0, so while the score is hidden its match is never
+// started there, and one already running is taken off the Lock Screen at once.
 func (a *Alerts) pushActivity(ctx context.Context, user uuid.UUID, eventID string, kind push.LiveActivityTokenKind, h hidden, p push.LiveActivityPush) (int, error) {
 	tokens, err := a.Q.MatchActivityTokens(ctx, sqlc.MatchActivityTokensParams{UserID: user, Kind: string(kind), EventID: eventID})
 	if err != nil {
@@ -722,11 +725,13 @@ func (a *Alerts) pushActivity(ctx context.Context, user uuid.UUID, eventID strin
 	sent := 0
 	for _, t := range tokens {
 		p := p
-		if h.any() && !t.Shield {
-			if p.Event != push.LiveActivityEnd {
+		ended := false
+		if h.score && !t.Shield {
+			if kind == push.LiveActivityTokenStart {
 				continue
 			}
-			p.Dismissal = p.Timestamp
+			ended = p.Event != push.LiveActivityEnd
+			p.Event, p.Dismissal, p.StaleDate = push.LiveActivityEnd, p.Timestamp, nil
 		}
 		token := push.LiveActivityToken{
 			Token: t.Token, Kind: kind, Environment: push.Environment(t.Environment), Topic: t.Topic,
@@ -737,9 +742,10 @@ func (a *Alerts) pushActivity(ctx context.Context, user uuid.UUID, eventID strin
 		switch {
 		case err != nil:
 			a.log().Warn("Match activity push failed", "error", err.Error())
-		case outcome == push.Sent:
+		case outcome == push.Sent && !ended:
 			sent++
-		case outcome == push.DeadToken:
+		case outcome == push.Sent, outcome == push.DeadToken:
+			// An activity that was ended early is over: its token is of no more use.
 			if err := a.Q.ForgetLiveActivityToken(ctx, t.Token); err != nil {
 				return sent, fmt.Errorf("forget match activity token: %w", err)
 			}

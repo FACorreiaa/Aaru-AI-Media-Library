@@ -253,6 +253,54 @@ func (q *Queries) SpoilerShields(ctx context.Context, users []uuid.UUID) ([]Spoi
 	return items, nil
 }
 
+const spoilerShowsByTMDB = `-- name: SpoilerShowsByTMDB :many
+SELECT id, tmdb FROM titles WHERE type = 'show' AND tmdb = ANY($1::text[])
+`
+
+type SpoilerShowsByTMDBRow struct {
+	ID   uuid.UUID
+	Tmdb *string
+}
+
+// The shows behind a provider's ids, so that an override or a reveal is found for a show on a public row.
+func (q *Queries) SpoilerShowsByTMDB(ctx context.Context, tmdb []string) ([]SpoilerShowsByTMDBRow, error) {
+	rows, err := q.db.Query(ctx, spoilerShowsByTMDB, tmdb)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SpoilerShowsByTMDBRow{}
+	for rows.Next() {
+		var i SpoilerShowsByTMDBRow
+		if err := rows.Scan(&i.ID, &i.Tmdb); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const spoilerTitleFinished = `-- name: SpoilerTitleFinished :one
+SELECT EXISTS (SELECT 1 FROM library_items
+    WHERE user_id = $1 AND title_id = $2 AND status = 'finished')::boolean AS finished
+`
+
+type SpoilerTitleFinishedParams struct {
+	UserID  uuid.UUID
+	TitleID uuid.UUID
+}
+
+// A finished title has nothing left to spoil, ticked or not: an import can finish a show without one.
+func (q *Queries) SpoilerTitleFinished(ctx context.Context, arg SpoilerTitleFinishedParams) (bool, error) {
+	row := q.db.QueryRow(ctx, spoilerTitleFinished, arg.UserID, arg.TitleID)
+	var finished bool
+	err := row.Scan(&finished)
+	return finished, err
+}
+
 const spoilerWatchedEpisodes = `-- name: SpoilerWatchedEpisodes :many
 SELECT ep.season, ep.episode FROM episode_progress ep
 JOIN library_items li ON li.id = ep.library_item_id

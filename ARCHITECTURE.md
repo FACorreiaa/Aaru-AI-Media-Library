@@ -762,7 +762,11 @@ revealed in `spoiler_reveals`.
   comes without its text, in answers and on the socket, and a `reveal` route returns it. `shield`: a
   match Live Activity starts while its score is hidden. Without the header a client is answered as
   before, because an installed app would draw a missing score as 0–0.
-- **Shared match links** hide the score from everyone until `?reveal=true`.
+- **Shared match links** hide the score from everyone until `?reveal=true`, once the client sends
+  `shield`. Another client has no Reveal to offer, so it is answered as before, unless the opener's own
+  shield hides the match.
+- **The assistant** gets no hidden episode's name from its tools, in a chat or as `@aaru`, and is told that
+  something is hidden. With anything hidden, a cited page goes by its site, since a headline can tell a score.
 - **Proof.** `TestNoGetTellsWhatIsHidden` asks every `GET` in `openapi.yaml` with the shield on.
 
 ### Anime catalog (AniList)

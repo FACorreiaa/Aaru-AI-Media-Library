@@ -133,11 +133,46 @@ func TestTurningTheShieldOnTakesAnOldAppsMatchOffTheLockScreen(t *testing.T) {
 	e.shields(user, shield.Settings{Scores: true})
 	e.listing.setFeed(match("904", 1, 0, StatusLive, "23"))
 	e.pass()
-	require.Len(t, e.rec.activities, 1, "the start, and no update")
-	e.listing.setFeed(match("904", 1, 0, StatusFinished, ""))
-	e.pass()
-	require.Len(t, e.rec.activities, 2)
+	require.Len(t, e.rec.activities, 2, "the start, and the end as soon as the score is hidden")
 	end := e.rec.activities[1].p
 	assert.Equal(t, push.LiveActivityEnd, end.Event)
 	assert.Equal(t, end.Timestamp, end.Dismissal)
+	assert.Nil(t, end.Content.(MatchActivityContent).HomeScore)
+
+	e.listing.setFeed(match("904", 2, 0, StatusLive, "40"))
+	e.pass()
+	e.listing.setFeed(match("904", 2, 0, StatusFinished, ""))
+	e.pass()
+	assert.Len(t, e.rec.activities, 2, "it is over on that phone, once")
+}
+
+func TestAnOldAppShowsAMatchWhoseClockAloneIsHidden(t *testing.T) {
+	e := newAlertEnv(t)
+	user := e.user(true, arsenal)
+	e.shields(user, shield.Settings{Length: true})
+	e.activityToken(user, "old", "start", nil, false)
+	e.listing.setFeed(match("905", 1, 0, StatusLive, "23"))
+	e.pass()
+	require.Len(t, e.rec.activities, 1)
+	content := e.rec.activities[0].p.Content.(MatchActivityContent)
+	assert.Equal(t, 1, *content.HomeScore)
+	assert.Nil(t, content.Progress)
+}
+
+func TestAHiddenLengthLeavesAFightsRoundAndTimeOut(t *testing.T) {
+	e := newAlertEnv(t)
+	user := e.user(true, ufc)
+	e.shields(user, shield.Settings{Length: true})
+	start := e.clock.Add(-2 * time.Hour)
+	result := "Main card\r\nLightweight \tDiego Lopes \tdef. \tCharles Oliveira (c) \tKO (punches) \t1 \t0:58\r\n"
+	card := Event{
+		ID: "2601531", Sport: "Fighting", Name: "UFC 336", LeagueID: ptr("4443"), Day: "2026-12-13", StartsAt: &start, Status: StatusLive,
+		Result: &result,
+	}
+	e.listing.mu.Lock()
+	e.listing.days["4443:2026-12-13"] = []Event{card}
+	e.listing.events[card.ID] = card
+	e.listing.mu.Unlock()
+	e.pass()
+	assert.Equal(t, []string{"UFC 336 | Diego Lopes def. Charles Oliveira · KO (punches)"}, e.rec.bodies())
 }

@@ -26,11 +26,11 @@ func TestOnAirRouteGroupsByChannelAndListsServices(t *testing.T) {
 			 {"id":102,"name":"New","poster_path":"/n.jpg","genre_ids":[18],"original_language":"en"}]}`))
 		case "/tv/101":
 			_, _ = w.Write([]byte(`{"networks":[{"name":"Netflix"}],
-			 "next_episode_to_air":{"air_date":"` + day(1) + `","season_number":1,"episode_number":2},
+			 "next_episode_to_air":{"air_date":"` + day(1) + `","season_number":1,"episode_number":2,"name":"Twist 2"},
 			 "watch/providers":{"results":{"US":{"link":"https://www.themoviedb.org/tv/101/watch?locale=US",
 			   "flatrate":[{"provider_name":"Netflix","display_priority":1},{"provider_name":"Hulu","display_priority":2}]}}}}`))
 		case "/tv/102":
-			_, _ = w.Write([]byte(`{"next_episode_to_air":{"air_date":"` + day(0) + `","season_number":1,"episode_number":1}}`))
+			_, _ = w.Write([]byte(`{"next_episode_to_air":{"air_date":"` + day(0) + `","season_number":1,"episode_number":1,"name":"Twist 1"}}`))
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -68,4 +68,34 @@ func TestOnAirRouteGroupsByChannelAndListsServices(t *testing.T) {
 	assert.False(t, has)
 
 	assert.Equal(t, http.StatusUnprocessableEntity, h.do(http.MethodGet, "/v1/discover/on-air?region=usa", bearer, nil).Code)
+
+	// With the shield on the guide keeps the name back (FLD-005), by the account or for one show.
+	ask := func() (owned, fresh map[string]any) {
+		rec := h.do(http.MethodGet, "/v1/discover/on-air?region=us", bearer, nil)
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		found := decode[map[string]any](t, rec)["channels"].([]any)
+		first := func(c any) map[string]any {
+			return c.(map[string]any)["shows"].([]any)[0].(map[string]any)["nextEpisode"].(map[string]any)
+		}
+		return first(found[0]), first(found[1])
+	}
+	owned, _ := ask()
+	assert.Equal(t, "Twist 2", owned["name"])
+	assert.NotContains(t, owned, "hidden")
+
+	show101 := h.seedShow("Owned", false, "returning", 50)
+	_, err := h.pool.Exec(t.Context(), `UPDATE titles SET tmdb = '101' WHERE id = $1`, show101)
+	require.NoError(t, err)
+	apart := shieldPath + "/overrides/show/" + show101.String()
+	require.Equal(t, http.StatusOK, h.do(http.MethodPut, apart, bearer, map[string]any{"hide": true}).Code)
+	owned, fresh := ask()
+	assert.NotContains(t, owned, "name")
+	assert.Equal(t, true, owned["hidden"])
+	assert.Equal(t, "Twist 1", fresh["name"], "only the show set apart")
+
+	h.shieldOn(bearer, false, false, true)
+	require.Equal(t, http.StatusOK, h.do(http.MethodPut, apart, bearer, map[string]any{"hide": false}).Code)
+	owned, fresh = ask()
+	assert.Equal(t, "Twist 2", owned["name"], "this show is shown all the same")
+	assert.NotContains(t, fresh, "name", "a show Aaru has no title for goes by the account")
 }

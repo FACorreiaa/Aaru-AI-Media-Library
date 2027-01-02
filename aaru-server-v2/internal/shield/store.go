@@ -98,11 +98,18 @@ func (s *Store) ForAll(ctx context.Context, users []uuid.UUID) (map[uuid.UUID]*S
 }
 
 // Episodes says which of one title's episodes are hidden from a user. It is nil, which hides none,
-// when there is nothing to hide, so most title pages cost no second read.
+// when there is nothing to hide, so most title pages cost no second read, and for a finished title.
 func (s *Store) Episodes(ctx context.Context, user, title uuid.UUID) (Hides, error) {
 	mine, err := s.For(ctx, user)
 	if err != nil || !mine.HidesAnyEpisode() {
 		return nil, err
+	}
+	finished, err := s.Q.SpoilerTitleFinished(ctx, sqlc.SpoilerTitleFinishedParams{UserID: user, TitleID: title})
+	if err != nil {
+		return nil, fmt.Errorf("finished title: %w", err)
+	}
+	if finished {
+		return nil, nil
 	}
 	rows, err := s.Q.SpoilerWatchedEpisodes(ctx, sqlc.SpoilerWatchedEpisodesParams{UserID: user, TitleID: title})
 	if err != nil {
@@ -115,6 +122,21 @@ func (s *Store) Episodes(ctx context.Context, user, title uuid.UUID) (Hides, err
 	return func(key core.EpisodeKey) bool {
 		return mine.HidesEpisode(Episode{Title: title, Key: key}, watched[key])
 	}, nil
+}
+
+// ShowsByTMDB are the titles of these TMDB shows, where Aaru has one.
+func (s *Store) ShowsByTMDB(ctx context.Context, ids []string) (map[string]uuid.UUID, error) {
+	rows, err := s.Q.SpoilerShowsByTMDB(ctx, ids)
+	if err != nil {
+		return nil, fmt.Errorf("shows by tmdb id: %w", err)
+	}
+	out := make(map[string]uuid.UUID, len(rows))
+	for _, r := range rows {
+		if r.Tmdb != nil {
+			out[*r.Tmdb] = r.ID
+		}
+	}
+	return out, nil
 }
 
 // Reveals is everything the user asked to see, oldest first.

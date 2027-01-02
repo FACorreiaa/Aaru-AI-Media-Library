@@ -53,3 +53,12 @@ ON CONFLICT DO NOTHING;
 SELECT ep.season, ep.episode FROM episode_progress ep
 JOIN library_items li ON li.id = ep.library_item_id
 WHERE li.user_id = sqlc.arg(user_id) AND li.title_id = sqlc.arg(title_id);
+
+-- A finished title has nothing left to spoil, ticked or not: an import can finish a show without one.
+-- name: SpoilerTitleFinished :one
+SELECT EXISTS (SELECT 1 FROM library_items
+    WHERE user_id = sqlc.arg(user_id) AND title_id = sqlc.arg(title_id) AND status = 'finished')::boolean AS finished;
+
+-- The shows behind a provider's ids, so that an override or a reveal is found for a show on a public row.
+-- name: SpoilerShowsByTMDB :many
+SELECT id, tmdb FROM titles WHERE type = 'show' AND tmdb = ANY(sqlc.arg(tmdb)::text[]);

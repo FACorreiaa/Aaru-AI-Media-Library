@@ -96,6 +96,10 @@ func (s *Server) GetDiscoverOnAir(ctx context.Context, req api.GetDiscoverOnAirR
 	if err != nil {
 		return nil, err
 	}
+	hides, err := s.onAirHides(ctx, userID, guide)
+	if err != nil {
+		return nil, err
+	}
 	channels := make([]api.OnAirChannel, 0, len(guide.Channels))
 	for _, group := range guide.Channels {
 		shows := make([]api.OnAirShow, 0, len(group.Shows))
@@ -106,6 +110,10 @@ func (s *Server) GetDiscoverOnAir(ctx context.Context, req api.GetDiscoverOnAirR
 					Season: show.Next.Season, Number: show.Next.Number, Name: show.Next.Name,
 					AirsAt: apitime.From(show.Next.AirsAt), AirTimeKnown: show.Next.AirTimeKnown,
 				},
+			}
+			if hides(show) {
+				yes := true
+				out.NextEpisode.Name, out.NextEpisode.Hidden = nil, &yes
 			}
 			if len(show.StreamsOn) > 0 {
 				streams := make([]api.WatchProvider, 0, len(show.StreamsOn))
@@ -122,6 +130,40 @@ func (s *Server) GetDiscoverOnAir(ctx context.Context, req api.GetDiscoverOnAirR
 	return api.GetDiscoverOnAir200JSONResponse(api.DiscoverOnAir{
 		Channels: channels, UpdatedAt: apitime.PtrOrNil(guide.UpdatedAt),
 	}), nil
+}
+
+// onAirHides says which shows' next episode is hidden from the user (FLD-005). The guide is a
+// provider's and the same for everyone, so a show set apart is found by its TMDB id; one Aaru has no
+// title for goes by the account's switch.
+func (s *Server) onAirHides(ctx context.Context, userID uuid.UUID, guide catalog.OnAirGuide) (func(catalog.OnAirEntry) bool, error) {
+	mine, err := s.Shield.For(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	if !mine.HidesAnyEpisode() {
+		return func(catalog.OnAirEntry) bool { return false }, nil
+	}
+	tmdb := func(show catalog.OnAirEntry) string {
+		for _, k := range show.Item.Hit.Keys() {
+			if k.Provider == catalog.KeyTMDB {
+				return k.ID
+			}
+		}
+		return ""
+	}
+	ids := []string{}
+	for _, group := range guide.Channels {
+		for _, show := range group.Shows {
+			ids = append(ids, tmdb(show))
+		}
+	}
+	titles, err := s.Shield.ShowsByTMDB(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	return func(show catalog.OnAirEntry) bool {
+		return mine.HidesNext(titles[tmdb(show)], show.Next.Season, show.Next.Number)
+	}, nil
 }
 
 // isRegion is two ASCII letters.

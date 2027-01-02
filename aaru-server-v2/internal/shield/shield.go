@@ -10,7 +10,6 @@ package shield
 import (
 	"aaru-go-api/internal/core"
 	"fmt"
-	"strings"
 
 	"github.com/google/uuid"
 )
@@ -102,10 +101,12 @@ func New(settings Settings, overrides []Override, matches []string, episodes []E
 	return s
 }
 
-// normal is a ref as it is compared: clients send a title id in either case.
+// normal is a ref as it is kept and compared: a title id can be written in several ways.
 func normal(kind Kind, ref string) string {
 	if kind == KindShow {
-		return strings.ToLower(ref)
+		if id, err := uuid.Parse(ref); err == nil {
+			return id.String()
+		}
 	}
 	return ref
 }

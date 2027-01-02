@@ -10729,6 +10729,10 @@ public enum Components {
             public var number: Swift.Int
             /// - Remark: Generated from `#/components/schemas/OnAirEpisode/name`.
             public var name: Swift.String?
+            /// The user's shield left the name out (FLD-005). Absent when nothing is hidden.
+            ///
+            /// - Remark: Generated from `#/components/schemas/OnAirEpisode/hidden`.
+            public var hidden: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/OnAirEpisode/airsAt`.
             public var airsAt: Foundation.Date
             /// False while only the day is known; `airsAt` is then midnight UTC of that day.
@@ -10741,18 +10745,21 @@ public enum Components {
             ///   - season:
             ///   - number:
             ///   - name:
+            ///   - hidden: The user's shield left the name out (FLD-005). Absent when nothing is hidden.
             ///   - airsAt:
             ///   - airTimeKnown: False while only the day is known; `airsAt` is then midnight UTC of that day.
             public init(
                 season: Swift.Int,
                 number: Swift.Int,
                 name: Swift.String? = nil,
+                hidden: Swift.Bool? = nil,
                 airsAt: Foundation.Date,
                 airTimeKnown: Swift.Bool
             ) {
                 self.season = season
                 self.number = number
                 self.name = name
+                self.hidden = hidden
                 self.airsAt = airsAt
                 self.airTimeKnown = airTimeKnown
             }
@@ -10760,6 +10767,7 @@ public enum Components {
                 case season
                 case number
                 case name
+                case hidden
                 case airsAt
                 case airTimeKnown
             }
@@ -24810,14 +24818,14 @@ public enum Operations {
             public var path: Operations.GetSharePreview.Input.Path
             /// - Remark: Generated from `#/paths/v1/shares/{code}/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// A match's score is left out for everyone, and marked `hidden`, until this is true (FLD-005).
+                /// A match's score is left out, and marked `hidden`, until this is true (FLD-005): for everyone when the client sends `shield` in `X-Aaru-Features`, else only for someone signed in whose own shield hides it.
                 ///
                 /// - Remark: Generated from `#/paths/v1/shares/{code}/GET/query/reveal`.
                 public var reveal: Swift.Bool?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
-                ///   - reveal: A match's score is left out for everyone, and marked `hidden`, until this is true (FLD-005).
+                ///   - reveal: A match's score is left out, and marked `hidden`, until this is true (FLD-005): for everyone when the client sends `shield` in `X-Aaru-Features`, else only for someone signed in whose own shield hides it.
                 public init(reveal: Swift.Bool? = nil) {
                     self.reveal = reveal
                 }

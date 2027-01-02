@@ -135,8 +135,20 @@ func TestASharedMatchKeepsItsResultUntilItIsAskedFor(t *testing.T) {
 	sp.events["42"] = sampleMatch("42", "133604", "133615", "", "2026-10-18T14:00:00Z", "", ip(2), ip(1))
 	e := newSocialEnv(t, withSports(sp))
 	code := shareCode(t, e, map[string]any{"target": map[string]any{"kind": "sport_event", "id": "42"}})
+	open := func(viewer, features, query string) map[string]any {
+		headers := map[string]string{"X-Aaru-Features": features}
+		if viewer != signedOut {
+			headers["Authorization"] = "Bearer " + viewer
+		}
+		rec := e.harness.send(http.MethodGet, "/v1/shares/"+code+query, headers, "")
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		return decode[map[string]any](t, rec)
+	}
 	for _, viewer := range []string{signedOut, e.bearer} {
-		preview := decode[map[string]any](t, e.send(http.MethodGet, "/v1/shares/"+code, nil, viewer))
+		before := open(viewer, "", "")["sportEvent"].(map[string]any)
+		assert.InDelta(t, 2, before["home"].(map[string]any)["score"], 0, "a client with no Reveal to offer is answered as before")
+
+		preview := open(viewer, "shield", "")
 		assert.Equal(t, "sport_event", preview["kind"])
 		assert.Equal(t, false, preview["unavailable"])
 		event := preview["sportEvent"].(map[string]any)
@@ -145,11 +157,15 @@ func TestASharedMatchKeepsItsResultUntilItIsAskedFor(t *testing.T) {
 		assert.NotContains(t, event["home"], "score")
 		assert.NotContains(t, event["away"], "score")
 
-		shown := decode[map[string]any](t, e.send(http.MethodGet, "/v1/shares/"+code+"?reveal=true", nil, viewer))["sportEvent"].(map[string]any)
+		shown := open(viewer, "shield", "?reveal=true")["sportEvent"].(map[string]any)
 		assert.InDelta(t, 2, shown["home"].(map[string]any)["score"], 0)
 		assert.InDelta(t, 1, shown["away"].(map[string]any)["score"], 0)
 		assert.NotContains(t, shown, "hidden")
 	}
+
+	e.shieldOn(e.bearer, true, false, false)
+	mine := open(e.bearer, "", "")["sportEvent"].(map[string]any)
+	assert.NotContains(t, mine["home"], "score", "the opener's own shield counts in any client")
 }
 
 func TestASharedConcertShowsOrSaysUnavailable(t *testing.T) {
