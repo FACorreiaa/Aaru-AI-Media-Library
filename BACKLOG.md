@@ -1428,6 +1428,7 @@ account or a stranger that has not happened yet.
 | FLD-020 | Open | none | |
 | FLD-021 | Deferred | none | |
 | FLD-022 | Deferred | none | |
+| UIX-001 to UIX-032 | Open | Found by the UI/UX audit of 2027-01-02, near the end of this page | Signed-in web pages and the phone apps were read in code, not seen |
 
 ### P0 progress log (from 2026-10-09; merged in #1, deployed 2026-10-15)
 
