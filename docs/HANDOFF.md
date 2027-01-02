@@ -52,6 +52,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 - A link closes the assistant's card first, as on the iPhone (`LinkInbox.arrived`, `AssistantPlaces.interrupted`).
 - The manifest names each `aaru://` host. Never add the bare scheme or a bare `settings`: it would also take Trakt's return, which is `ReturnActivity`'s. `LinkActivityTest` watches that.
 - A shared list says so and opens the browser, until AND-072b.
+- At 200% text a long label in `MainButton` breaks in two and its second line sits left. Centring it there shifts the label a fraction on nearly every screen, so at least 17 pictures in three modules change: do it together with a change that redraws them anyway.
 
 **Not checked:** nothing was built, tested or run on a Mac; GitHub does that. No emulator, phone, TalkBack or real server, and no Maestro flow. Walk first: each link signed in and signed out, because no test makes the sheet with its real view models, or runs `AaruRoot`, which takes the link, opens it and puts off the first run. **Blocked:** S3, `assetlinks.json`, needs the signing certificates' fingerprints from the owner (for Play, the app signing key's). Until then Android 12 and later open the https links in the browser; `adb shell am start -d <link> -n` with the component tries one. Next: making invites and share links (AND-072).
 
