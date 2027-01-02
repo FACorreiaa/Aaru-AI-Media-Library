@@ -69,14 +69,24 @@ public class AssistantViewModel @Inject internal constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, CardState())
 
+    private val hasFiles get() = files.state.value.files.isNotEmpty()
+
     internal val talking = Talking(voice, viewModelScope) { state.value }
 
     /** Whether there is anybody to ask, each time the app comes to the front. */
     public suspend fun look(): Unit = assistant.look()
 
-    internal fun open() {
+    /**
+     * A question that [from] brings goes at once, as if it was typed here. Without AI sharing it waits for a yes, and
+     * beside files left in the card it waits in the field: they may not be for it.
+     */
+    internal fun open(from: AskedFrom) {
         held.value = CardState()
         assistant.open()
+        val question = from.question ?: return
+        if (hasFiles || !send(question, from)) {
+            held.update { it.copy(handed = from, reviewing = assistant.state.value.turns.isNotEmpty()) }
+        }
     }
 
     internal fun close() {
@@ -90,10 +100,12 @@ public class AssistantViewModel @Inject internal constructor(
     }
 
     /** A typed question is answered in writing, and ends the reading aloud of the answer before. */
-    internal fun send(question: String, from: AskedFrom): Boolean {
-        val asked = !state.value.needsSharing && !isTooLong(question) &&
-            assistant.ask(question, ChatHint(from.screen, from.title))
-        if (asked) voice.cancel()
+    internal fun send(question: String, from: AskedFrom, mayShare: Boolean = !state.value.needsSharing): Boolean {
+        val asked = mayShare && !isTooLong(question) && assistant.ask(question, ChatHint(from.screen, from.title))
+        if (asked) {
+            voice.cancel()
+            held.update { it.copy(handed = null) }
+        }
         return asked
     }
 
@@ -102,6 +114,10 @@ public class AssistantViewModel @Inject internal constructor(
         held.update { it.copy(asking = SharingAsk(answering = true)) }
         viewModelScope.launch {
             val answer = sharing.answer(true)
+            val next = held.value.handed
+            if (answer is CallResult.Done && next != null && !hasFiles) {
+                send(next.question.orEmpty(), next, mayShare = true)
+            }
             held.update {
                 it.copy(
                     asking = SharingAsk(problem = answer as? CallResult.Failure),
@@ -111,8 +127,10 @@ public class AssistantViewModel @Inject internal constructor(
         }
     }
 
-    /** Opened over an old chat or not, which is shown again when it was. */
-    internal fun review(opened: Boolean) = held.update { it.copy(reviewing = opened, asking = SharingAsk()) }
+    /** Opened over an old chat or not, which is shown again when it was. A question that waited is then dropped. */
+    internal fun review(opened: Boolean) = held.update {
+        it.copy(reviewing = opened, asking = SharingAsk(), handed = it.handed.takeIf { opened })
+    }
 
     internal fun add(card: CatalogCard, status: LibraryStatus) {
         viewModelScope.launch { actions.add(card.hit, card.kind, status) }

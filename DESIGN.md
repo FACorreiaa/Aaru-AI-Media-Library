@@ -320,7 +320,7 @@ show is no section at all.
 
 **Related titles on Android (AND-055, 2027-01-01)** sit in the same places. The graph is a page of its own, not a sheet,
 so a title opened from it comes back to it: it scrolls both ways and two fingers zoom it. Add the chain opens the
-import to review. A list's Graph is in its bar. Android has no "Ask Aaru for more" yet: a screen cannot hand the card a question (AND-098).
+import to review. A list's Graph is in its bar. "Ask Aaru for more" is beside Graph (AND-098).
 
 **"From here" on Android (AND-056, 2027-01-01)** is the same tree under Related, and the same sheet once after a tap
 finishes the title. Its tiles grow with the text and each row is as high as its highest tile.
@@ -1697,6 +1697,9 @@ or History opens as a page once the card is closed, and what came of a tap is sa
 are under the sheet. The mic (AND-063) and files (AND-064) work as on the iPhone; a file can also be dragged in from
 another app, and a picture pasted or sent from the keyboard. Past chats (AND-065) open
 from the card's Chats button and from Your data; Back closes the card also while they are listed.
+Search, Discover's filter and Related hand the card a question as on the iPhone (AND-098). It is asked as the card
+opens, without the keyboard. Before a yes to AI sharing it waits for one, and beside a file left in the card it waits
+in the field, for the user to send.
 
 On the web the owl sits in the top bar and the sidebar has an "Ask Aaru" row; ⌘J (Ctrl+J)
 toggles the card, since ⌘K is Search. The card is a bottom drawer, as wide as the reading column.

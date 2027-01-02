@@ -225,4 +225,11 @@ class ConcertsScreenTest {
         compose.onAllNodesWithContentDescription("Loading your artists' concerts").onFirst().assertIsDisplayed()
         compose.onNodeWithContentDescription("Loading concerts").assertIsDisplayed()
     }
+
+    @Test
+    fun `a shared concert has its bill and leads to its tickets`() {
+        compose.setContent { AaruTheme { ConcertFace(radiohead) { did += it } } }
+        compose.onNodeWithContentDescription("Tickets for Radiohead, opens Ticketmaster").performClick()
+        assertEquals(listOf(radiohead.url), did)
+    }
 }
