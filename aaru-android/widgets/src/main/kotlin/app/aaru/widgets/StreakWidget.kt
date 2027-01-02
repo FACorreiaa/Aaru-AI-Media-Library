@@ -22,6 +22,7 @@ import androidx.glance.layout.size
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import app.aaru.data.widgets.WidgetSnapshot
+import app.aaru.design.numeral
 import app.aaru.rules.on
 import app.aaru.rules.week
 import java.time.ZonedDateTime
@@ -54,7 +55,7 @@ internal class StreakWidget : AaruWidget() {
                 )
             }
             Spacer(GlanceModifier.defaultWeight())
-            Words(context.number(summary.current), 30.sp, strong = true)
+            Words(numeral(summary.current), 30.sp, strong = true)
             Words(context.getString(R.string.widget_day_streak), color = Tint.muted)
             Spacer(GlanceModifier.height(4.dp))
             Bars(week)

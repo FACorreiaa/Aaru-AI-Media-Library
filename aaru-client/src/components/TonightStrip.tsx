@@ -46,7 +46,7 @@ export function TonightStrip(props: {
         Tonight
       </h2>
       {/* Art above the words until the screen is wide enough for both side by side. */}
-      <article class="edge-lit fringe mt-3 overflow-hidden rounded-card bg-surface xl:grid xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <article class="hairline mt-3 overflow-hidden rounded-card bg-surface xl:grid xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Link
           to="/app/title/$id"
           params={{ id: primary().entry.libraryItemId }}

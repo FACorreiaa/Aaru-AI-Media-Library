@@ -348,7 +348,7 @@ function Upvoters(props: { people: SocialUser[]; me: SocialUser }) {
                         <Link
                           to="/app/friends/$handle"
                           params={{ handle: person.handle }}
-                          class="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-surface"
+                          class="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-stone"
                         >
                           <Monogram
                             text={monogram(person)}

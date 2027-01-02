@@ -13,7 +13,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.CompactOutlineButton
 import app.aaru.design.Owl
 import app.aaru.design.R as Design
 import app.aaru.design.ToastHost
@@ -141,5 +141,5 @@ private fun SharingOff(onReview: () -> Unit) = Row(
     verticalAlignment = Alignment.CenterVertically
 ) {
     Text(stringResource(R.string.assistant_sharing_off), Modifier.weight(1f), color = AaruTheme.colors.muted)
-    OutlinedButton(onReview) { Text(stringResource(R.string.assistant_sharing_review)) }
+    CompactOutlineButton(onReview) { Text(stringResource(R.string.assistant_sharing_review)) }
 }

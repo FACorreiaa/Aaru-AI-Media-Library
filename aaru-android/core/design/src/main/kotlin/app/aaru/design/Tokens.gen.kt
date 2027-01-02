@@ -19,6 +19,7 @@ public data class AaruColors(
     public val accent: Color,
     public val onAccent: Color,
     public val gold: Color,
+    public val live: Color,
     public val danger: Color,
     public val medallion: Color,
     public val scrim: Color,
@@ -30,50 +31,52 @@ public data class AaruColors(
 )
 
 public val AaruLightColors: AaruColors = AaruColors(
-    paper = Color(0xFFF4F6FA),
-    surface = Color(0xFFE9EDF3),
-    stone = Color(0xFFDDE3EB),
-    ink = Color(0xFF121A28),
-    muted = Color(0xFF4A5669),
-    accent = Color(0xFF2A62A6),
-    onAccent = Color(0xFFF4F6FA),
+    paper = Color(0xFFF2F5FA),
+    surface = Color(0xFFFFFFFF),
+    stone = Color(0xFFE7EBF1),
+    ink = Color(0xFF16233A),
+    muted = Color(0xFF5A6B82),
+    accent = Color(0xFF2E69AE),
+    onAccent = Color(0xFFFFFFFF),
     gold = Color(0xFFA35F1C),
+    live = Color(0xFFE0904F),
     danger = Color(0xFFA3372A),
     medallion = Color(0xFFC9D2DE),
-    scrim = Color(0xA6121A28),
-    onScrim = Color(0xFFF4F6FA),
-    shadow = Color(0x2E121A28),
+    scrim = Color(0xA616233A),
+    onScrim = Color(0xFFF2F5FA),
+    shadow = Color(0x2E16233A),
     night = Color(0xFF16233A),
-    line = Color(0x1F121A28),
-    lineStrong = Color(0x38121A28),
+    line = Color(0x2916233A),
+    lineStrong = Color(0x4716233A),
 )
 
 public val AaruDarkColors: AaruColors = AaruColors(
-    paper = Color(0xFF0E141E),
-    surface = Color(0xFF161E2B),
-    stone = Color(0xFF0A0F17),
+    paper = Color(0xFF0F1929),
+    surface = Color(0xFF16233A),
+    stone = Color(0xFF1E2F4A),
     ink = Color(0xFFE7EBF1),
-    muted = Color(0xFF9BA8B9),
+    muted = Color(0xFF8FA0B8),
     accent = Color(0xFF6AAEEA),
-    onAccent = Color(0xFF0E141E),
+    onAccent = Color(0xFF0F1929),
     gold = Color(0xFFE0904F),
+    live = Color(0xFFE0904F),
     danger = Color(0xFFF2A08F),
-    medallion = Color(0xFF2B3647),
-    scrim = Color(0xD90E141E),
+    medallion = Color(0xFF2A3C58),
+    scrim = Color(0xD90F1929),
     onScrim = Color(0xFFE7EBF1),
-    shadow = Color(0xB30A0F17),
+    shadow = Color(0xB30F1929),
     night = Color(0xFF16233A),
-    line = Color(0x296AAEEA),
-    lineStrong = Color(0x4D6AAEEA),
+    line = Color(0x1AE7EBF1),
+    lineStrong = Color(0x38E7EBF1),
 )
 
 /** Corner radii (DESIGN.md "Mindspace"). */
 public object AaruRadius {
-    public val card: Dp = 20.dp
+    public val card: Dp = 14.dp
     public val panel: Dp = 14.dp
     public val field: Dp = 10.dp
     public val row: Dp = 8.dp
-    public val thumb: Dp = 6.dp
+    public val thumb: Dp = 8.dp
     public val pill: Dp = 999.dp
 }
 

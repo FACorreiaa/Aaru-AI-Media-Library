@@ -171,7 +171,7 @@ private fun EpisodeCell(room: TitleContent.Room, episode: Episode, onTick: () ->
     val act = if (room.run == null) R.string.season_mark else R.string.season_mark_again
     val look = when (heat) {
         Heat.Watched -> Modifier.background(colors.accent)
-        Heat.Next -> Modifier.background(colors.paper).border(2.dp, colors.gold, shape)
+        Heat.Next -> Modifier.background(colors.paper).border(2.dp, colors.accent, shape)
         Heat.Aired -> Modifier.background(colors.muted.copy(alpha = AaruAlpha.wash))
         Heat.NotAired -> Modifier.border(1.dp, colors.line, shape)
     }

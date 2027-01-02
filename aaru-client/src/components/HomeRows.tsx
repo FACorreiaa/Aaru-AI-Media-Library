@@ -172,7 +172,7 @@ export function Art(props: { sources: (string | undefined)[]; title: string }) {
       when={url()}
       keyed
       fallback={
-        <div class="grid h-full place-items-center bg-surface edge-lit px-4 text-center font-display text-lg leading-tight text-ink/75">
+        <div class="grid h-full place-items-center bg-surface hairline px-4 text-center font-display text-lg leading-tight text-ink/75">
           {props.title}
         </div>
       }

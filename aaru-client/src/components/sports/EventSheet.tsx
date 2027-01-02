@@ -285,10 +285,7 @@ export function EventSheet(props: {
               }
             >
               <p class="flex items-center gap-1.5 font-semibold text-accent">
-                <span
-                  aria-hidden="true"
-                  class="size-2 rounded-full bg-accent"
-                />
+                <span aria-hidden="true" class="size-2 rounded-full bg-live" />
                 Live
                 <Show when={clockLabel(event().progress)}>
                   {(clock) => <span>· {clock()}</span>}

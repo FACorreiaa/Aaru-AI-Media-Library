@@ -158,9 +158,7 @@ private struct WatchServiceChip: View {
                 .foregroundStyle(Color(.ink))
                 .lineLimit(1)
         }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 10)
-        .overlay { Capsule().strokeBorder(Color(.line), lineWidth: 1) }
+        .pill(edge: Color(.line))
     }
 }
 

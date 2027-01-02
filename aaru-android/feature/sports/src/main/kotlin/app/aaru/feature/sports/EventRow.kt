@@ -61,7 +61,7 @@ internal fun EventRow(
     val spoken = spokenWords(event, look.now, starred)
     val row = modifier
         .fillMaxWidth()
-        .goldEdge(event.isFavorite)
+        .followedEdge(event.isFavorite)
         .clickable(onClick = onOpen)
         .clearAndSetSemantics {
             contentDescription = spoken
@@ -83,7 +83,7 @@ internal fun EventRow(
                 painterResource(R.drawable.ic_starred),
                 contentDescription = null,
                 Modifier.size(16.dp),
-                tint = AaruTheme.colors.gold
+                tint = AaruTheme.colors.accent
             )
         }
     }
@@ -108,18 +108,18 @@ internal fun EventRow(
     }
 }
 
-/** A followed team's amber edge. It is light only, and never text. */
+/** A followed team's edge. */
 @Composable
-internal fun Modifier.goldEdge(shown: Boolean): Modifier {
+internal fun Modifier.followedEdge(shown: Boolean): Modifier {
     if (!shown) return this
-    val gold = AaruTheme.colors.gold
+    val accent = AaruTheme.colors.accent
     val direction = LocalLayoutDirection.current
     return drawWithContent {
         drawContent()
         val edge = 3.dp.toPx()
         val inset = 8.dp.toPx()
         drawRoundRect(
-            gold,
+            accent,
             Offset(if (direction == LayoutDirection.Ltr) 0f else size.width - edge, inset),
             Size(edge, size.height - inset * 2),
             CornerRadius(edge / 2)
@@ -159,7 +159,7 @@ private fun StatusColumn(event: SportEvent, look: RowLook, modifier: Modifier) =
 
 /** Still: the clock beside it is the news. */
 @Composable
-internal fun LiveDot() = Box(Modifier.size(6.dp).clip(CircleShape).background(AaruTheme.colors.accent))
+internal fun LiveDot() = Box(Modifier.size(6.dp).clip(CircleShape).background(AaruTheme.colors.live))
 
 @Composable
 private fun SideLines(event: SportEvent, modifier: Modifier) =

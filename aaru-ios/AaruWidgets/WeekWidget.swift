@@ -158,7 +158,7 @@ private struct WeekCellView: View {
         .overlay(alignment: .leading) {
             if airing.kind != .regular {
                 Rectangle()
-                    .fill(airing.kind == .finale ? Color(.gold) : Color(.accent))
+                    .fill(airing.kind == .finale ? Color(.ink) : Color(.accent))
                     .frame(width: 2)
             }
         }

@@ -5,10 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,6 +23,8 @@ import app.aaru.data.title.TitleWrite
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.BETWEEN
+import app.aaru.design.CompactButton
+import app.aaru.design.CompactOutlineButton
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
 import app.aaru.design.SwitchRow
@@ -63,11 +63,11 @@ internal fun AgainPanel(room: TitleContent.Room, on: TitleCallbacks, modifier: M
             Buttons {
                 // A film is watched in one go, so it is only logged.
                 if (room.entry.title.type != MediaType.movie) {
-                    OutlinedButton({ again.onWrite(TitleWrite.StartRun(log = false)) }, enabled = !room.runBusy) {
+                    CompactOutlineButton({ again.onWrite(TitleWrite.StartRun(log = false)) }, enabled = !room.runBusy) {
                         Text(stringResource(if (reads) R.string.again_start_read else R.string.again_start_watch))
                     }
                 }
-                OutlinedButton({ again.onWrite(TitleWrite.StartRun(log = true)) }, enabled = !room.runBusy) {
+                CompactOutlineButton({ again.onWrite(TitleWrite.StartRun(log = true)) }, enabled = !room.runBusy) {
                     Text(stringResource(if (reads) R.string.again_log_read else R.string.again_log_watch))
                 }
             }
@@ -114,7 +114,7 @@ private fun OpenRun(room: TitleContent.Room, run: LibraryRunSummary, on: TitleCa
             reads -> R.string.again_finish_read
             else -> R.string.again_finish_watch
         }
-        Button(
+        CompactButton(
             {
                 if (room.isShow) {
                     again.onWrite(TitleWrite.Show(run.id))
@@ -124,7 +124,7 @@ private fun OpenRun(room: TitleContent.Room, run: LibraryRunSummary, on: TitleCa
             },
             enabled = !room.runBusy
         ) { Text(stringResource(finish)) }
-        OutlinedButton({ again.onWrite(TitleWrite.DeleteRun(run.id)) }, enabled = !room.runBusy) {
+        CompactOutlineButton({ again.onWrite(TitleWrite.DeleteRun(run.id)) }, enabled = !room.runBusy) {
             Text(
                 stringResource(if (reads) R.string.again_stop_read else R.string.again_stop_watch),
                 color = if (room.runBusy) AaruTheme.colors.muted else AaruTheme.colors.danger

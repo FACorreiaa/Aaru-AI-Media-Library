@@ -27,9 +27,7 @@ struct ListItemRow: View {
                         if let status = item.showStatus {
                             Text(status.label)
                                 .font(.caption)
-                                .padding(.horizontal, AaruSpace.small)
-                                .padding(.vertical, 1)
-                                .overlay(Capsule().strokeBorder(Color(.lineStrong)))
+                                .pill(edge: Color(.lineStrong), size: .tag)
                         }
                         if let next = item.nextAiring {
                             TimelineView(.everyMinute) { context in

@@ -22,7 +22,6 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.CompactButton
 import app.aaru.design.R as Design
 import app.aaru.design.card
 import java.util.UUID
@@ -181,7 +181,7 @@ private fun Words(words: TextFieldState, state: CaptureState, booksOnly: Boolean
 @Composable
 private fun Send(state: CaptureState, hasSomething: Boolean, onSend: () -> Unit) {
     val working = stringResource(Design.string.working)
-    Button(
+    CompactButton(
         onSend,
         Modifier
             .heightIn(min = 48.dp)

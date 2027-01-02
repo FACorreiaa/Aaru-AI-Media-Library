@@ -1,6 +1,5 @@
 package app.aaru.feature.lists
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,11 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,6 +34,7 @@ import app.aaru.design.BETWEEN
 import app.aaru.design.Muted
 import app.aaru.design.Poster
 import app.aaru.design.R as Design
+import app.aaru.design.Tag
 import app.aaru.design.airingWords
 import app.aaru.design.episodeCode
 import app.aaru.design.label
@@ -106,15 +104,7 @@ private fun ShowFacts(item: ListItem, now: ZonedDateTime) {
         horizontalArrangement = Arrangement.spacedBy(AaruSpace.small),
         itemVerticalAlignment = Alignment.CenterVertically
     ) {
-        status?.let {
-            Surface(shape = CircleShape, border = BorderStroke(1.dp, AaruTheme.colors.lineStrong)) {
-                Text(
-                    stringResource(it),
-                    Modifier.padding(horizontal = AaruSpace.small, vertical = 1.dp),
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
-        }
+        status?.let { Tag(stringResource(it)) }
         next?.let {
             Text(airsWords(it, now), color = AaruTheme.colors.accent, style = MaterialTheme.typography.bodyMedium)
         }

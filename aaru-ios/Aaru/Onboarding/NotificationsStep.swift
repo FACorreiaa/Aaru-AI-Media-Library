@@ -33,7 +33,7 @@ struct NotificationsStep: View {
         } footer: {
             OnboardingProblem(message: notifications.problem) { notifications.problem = nil }
             Button("Not now", action: onDone)
-                .buttonStyle(OutlineCapsuleButtonStyle())
+                .buttonStyle(OutlineButtonStyle())
                 .disabled(isTurningOn)
             OnboardingPill(label: String(localized: "Turn on notifications"), isBusy: isTurningOn) {
                 Task { await turnOn() }

@@ -209,7 +209,7 @@ function Reactions(props: {
                   variant="ghost"
                   size="bare"
                   aria-label={emoji}
-                  class="grid size-8 place-items-center rounded-full text-base hover:bg-surface motion-safe:transition-transform motion-safe:active:scale-90"
+                  class="grid size-8 place-items-center rounded-full text-base hover:bg-stone motion-safe:transition-transform motion-safe:active:scale-90"
                   onClick={() => props.onReact(emoji)}
                 >
                   {emoji}

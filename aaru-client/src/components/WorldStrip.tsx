@@ -47,7 +47,7 @@ export function WorldStrip(props: { titleId: string }) {
           <Link
             to="/app/world/$titleId"
             params={{ titleId: props.titleId }}
-            class="group block rounded-panel border border-line bg-surface p-4 edge-lit hover:border-line-strong"
+            class="group block rounded-panel border border-line bg-surface p-4 hover:border-line-strong"
           >
             <div class="flex items-baseline justify-between gap-4">
               <h2 id="title-world" class="eyebrow">

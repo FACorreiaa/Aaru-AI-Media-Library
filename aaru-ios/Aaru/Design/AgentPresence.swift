@@ -15,6 +15,7 @@ struct AgentPresence: View {
             .frame(width: 20, height: 20)
             .background(Color(.night))
             .clipShape(Circle())
+            .overlay(Circle().strokeBorder(Color(.line), lineWidth: 1))
             .opacity(breathing ? 1 : 0.7)
             .animation(
                 reduceMotion ? nil : .easeInOut(duration: 2.4).repeatForever(autoreverses: true),

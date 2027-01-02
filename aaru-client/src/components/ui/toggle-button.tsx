@@ -15,7 +15,7 @@ export const toggleButtonVariants = cva({
       /** Ink when pressed, quiet text otherwise. */
       ink: 'rounded-full text-muted hover:bg-transparent hover:text-ink data-[pressed]:bg-ink data-[pressed]:text-paper',
       /** Ink when pressed, an outlined pill otherwise. */
-      chip: 'rounded-full border border-line text-ink hover:bg-surface hover:text-ink data-[pressed]:border-transparent data-[pressed]:bg-ink data-[pressed]:text-paper',
+      chip: 'rounded-full border border-line text-ink hover:bg-stone hover:text-ink data-[pressed]:border-transparent data-[pressed]:bg-ink data-[pressed]:text-paper',
       /** A surface tint and semibold when pressed. */
       surface:
         'rounded-none font-normal text-current hover:bg-transparent hover:text-current data-[pressed]:bg-surface data-[pressed]:font-semibold data-[pressed]:text-current',

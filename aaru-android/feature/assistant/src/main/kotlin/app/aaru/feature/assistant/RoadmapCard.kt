@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import app.aaru.api.generated.models.ChatRoadmapItem
 import app.aaru.api.generated.models.ChatRoadmapStep
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.CompactButton
 import app.aaru.design.Muted
 import app.aaru.design.Tag
 import app.aaru.design.card
@@ -59,7 +59,7 @@ internal fun RoadmapCard(roadmap: ChatRoadmap, onReview: (() -> Unit)?) = Column
     }
     roadmap.steps.forEachIndexed { index, step -> Step(step, index + 1) }
     if (onReview != null) {
-        Button(onReview) { Text(stringResource(R.string.roadmap_review)) }
+        CompactButton(onReview) { Text(stringResource(R.string.roadmap_review)) }
     } else {
         Muted(stringResource(R.string.roadmap_review_gone), lines = Int.MAX_VALUE)
     }

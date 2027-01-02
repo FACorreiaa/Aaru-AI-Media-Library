@@ -52,13 +52,13 @@ struct WeekStrip: View {
                 spacing: AaruSpace.medium
             ) {
                 figure(
-                    totals.episodesWatched.formatted(),
+                    totals.episodesWatched.numeral,
                     totals.episodesWatched == 1 ? String(localized: "episode") : String(localized: "episodes")
                 )
                 figure(hoursValue(minutes: totals.minutesWatched), String(localized: "hours"))
-                figure(totals.finished.formatted(), String(localized: "finished"))
+                figure(totals.finished.numeral, String(localized: "finished"))
                 figure(
-                    totals.activeDays.formatted(),
+                    totals.activeDays.numeral,
                     totals.activeDays == 1 ? String(localized: "active day") : String(localized: "active days")
                 )
             }
@@ -116,14 +116,12 @@ struct CountChips: View {
                     Button { onSelect(status) } label: {
                         HStack(spacing: 6) {
                             Text(status.label(for: nil))
-                            Text(counts.count(status).formatted())
+                            Text(counts.count(status).numeral)
                                 .foregroundStyle(Color(.muted))
                                 .monospacedDigit()
                         }
                         .font(.subheadline.weight(.medium))
-                        .padding(.horizontal, AaruSpace.medium)
-                        .padding(.vertical, AaruSpace.small)
-                        .overlay(Capsule().strokeBorder(Color(.lineStrong)))
+                        .pill(edge: Color(.lineStrong))
                         // The chip stays slim; the tap target is 44pt tall.
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -187,14 +185,12 @@ struct ListChip: View {
             Text(list.name)
                 .font(.subheadline.weight(.medium))
                 .lineLimit(1)
-            Text(list.itemCount.formatted())
+            Text(list.itemCount.numeral)
                 .font(.subheadline)
                 .foregroundStyle(Color(.muted))
                 .monospacedDigit()
         }
-        .padding(.horizontal, AaruSpace.large)
-        .padding(.vertical, AaruSpace.medium)
-        .background(Color(.surface), in: Capsule())
+        .pill(Color(.surface), edge: Color(.line))
         .accessibilityElement(children: .combine)
     }
 }

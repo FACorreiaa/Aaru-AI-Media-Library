@@ -182,7 +182,7 @@ function Landing() {
             >
               <Link
                 to={signedIn() ? '/app' : '/sign-in'}
-                class="inline-flex items-center justify-center rounded-full bg-accent px-7 py-3.5 text-base font-semibold whitespace-nowrap text-on-accent shadow-[0_8px_24px_-12px_color-mix(in_srgb,var(--accent)_60%,transparent)] transition-transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
+                class="inline-flex items-center justify-center rounded-field bg-accent px-7 py-3.5 text-base font-semibold whitespace-nowrap text-on-accent shadow-[0_8px_24px_-12px_color-mix(in_srgb,var(--accent)_60%,transparent)] transition-transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
               >
                 {signedIn() ? 'Open Aaru' : 'Get started on the web'}
               </Link>

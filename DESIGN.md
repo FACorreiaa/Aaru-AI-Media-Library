@@ -146,7 +146,7 @@ Poster grids exist, but they are an artifact you ask for ("show my 2024 films"),
 default chrome.
 
 Inspiration: Apple TV "Up Next" + Things 3 today list + Copilot canvas.
-Mood: a lit room at night, navy with ice-blue light and amber edges, lots of air.
+Mood: a lit room at night, navy with ice-blue light, lots of air.
 
 **Built 2026-10-21 (web, iPhone, iPad, Mac), in the Mindspace language below:** the page is
 headed "The Field" with one line of when it is and what is live ("Tuesday evening · 3 in
@@ -842,7 +842,7 @@ colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-
 - **All.** The chosen day's events of the followed leagues and the followed teams' other games,
   grouped by league under the league badge; leagues with a favorite first. A row is time or
   clock, the two sides with badges, the score; a followed team's row, and a followed fighter's or
-  promotion's card, carries the amber accent.
+  promotion's card, carries the accent edge.
 - **Starred events** (SPT-014…015, owner 2026-12-19). The event sheet (web) and event detail
   (iPhone, Mac) have Star / Starred: a starred match or card shows in Favorites on its day, even
   with nothing followed, and alerts like a followed team's match with sports alerts on. A starred
@@ -855,7 +855,7 @@ colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-
   fixtures listed" when the provider has none.
 - **Tables** (SPT-006, owner 2026-12-14). One card per league the user follows, then their
   followed teams' leagues, at most ten: badge, name, season, then the table: rank, team with
-  badge, P, W, D, L, GD, Pts and form. A followed team's row carries the amber edge; the
+  badge, P, W, D, L, GD, Pts and form. A followed team's row carries the accent edge; the
   provider's note (promotion, relegation) sits muted under the team. A heading per conference
   or group when the league has them. On a phone W, D, L and GD leave; form shows from tablet
   width. A league with no table says so; fight cards have none.
@@ -1768,10 +1768,11 @@ world."). It supersedes the teal bird, the reeds and the heron. Every client fol
 branch conflicts with main on a brand file (`design/tokens.json`, the generated tokens, colour
 sets, brand assets), main wins.
 
-- **Palette.** Night navy (`paper` dark `#0e141e`), silver-white ink, **ice blue** as the accent
-  (the hologram's colour: actions, links, selection, focus) and **amber** as `gold` (the star and
-  the owl's glow: edge light only). Light mode is derived from it: silver-white paper, navy ink,
-  deeper blue and amber that pass AA. Dark-first in the art; both follow the system unless the
+- **Palette.** Night navy (`paper` dark `#0f1929`), silver-white ink, **ice blue** as the accent
+  (the hologram's colour: actions, links, selection, focus) and **amber** for two things only
+  (FLD-001, 2027-01-01): `live`, the dot beside a live clock or the word Live, and `gold`, the
+  owl's glow and a badge's ring. Light mode is derived from it: silver-white paper, navy ink, a
+  deeper blue that passes AA. Dark-first in the art; both follow the system unless the
   Appearance setting pins one.
 - **Type.** The system sans for everything (SF Pro on Apple, `system-ui` on the web), headings
   set apart by weight and size. No bundled or serif faces. The wordmark is the poster's geometric
@@ -1821,8 +1822,8 @@ Assets and how they are made: `docs/brand/README.md`. Colour tokens (`Paper`, `S
 `Stone`, `Ink`, `Muted`, `Medallion`, `Night`, accent, `OnAccent`, `Gold`, `Line`,
 `LineStrong`, `Scrim`, `OnScrim`, `Danger`) are generated into the asset catalogs,
 `aaru-client/src/tokens.css`, the extension's popup and the PWA manifest's two colours from one
-file, `design/tokens.json`. There is one amber: the `agent` token merged into `gold` on
-2026-10-23 (the two were 1.1:1 apart). By night the hairlines (`line`, `line-strong`) are ice
+file, `design/tokens.json`. `live` is the same amber in both appearances and only ever fills a dot, never words: on white it
+is 2.5:1. `gold` is darker by day, so words beside a live dot may use it (5:1). By night the hairlines (`line`, `line-strong`) are ice
 blue, the poster's hologram edge, so a card separates from the page without a shadow; by day
 they are navy ink. `scrim` is a navy veil in both appearances (over artwork, behind floating
 layers) and `on-scrim` the light text on it. `medallion` is the silver disc under avatars and
@@ -1832,7 +1833,7 @@ reed mark by name.
 
 ### Mindspace (visual language, 2026-10-21; palette and type replaced 2026-10-22)
 
-Aaru is a constructed room for stories, lit at night: navy dark, ice-blue light, amber edges.
+Aaru is a constructed room for stories, lit at night: navy dark, ice-blue light.
 Calm and editorial first; the uncanny is a texture, never an effect. No glitching or "broken
 AI" UI.
 
@@ -1840,13 +1841,12 @@ AI" UI.
   pairs that must pass WCAG AA (4.5 text, 3 non-text). `scripts/generate-tokens.mjs` writes
   `aaru-client/src/tokens.css`, `src/lib/tokens.gen.ts`, the extension's popup tokens and badge
   values, and the colour sets in both Apple asset catalogs, and fails on a pair below AA; CI runs
-  it with `--check`. A translucent token is checked as the colour it composites to. **Gold**
-  (amber) is edge light only: hairlines, the next-up ring, stars, the rating slider's line, the
-  active-nav mark, the owl's glow while Aaru works and the dot on a plan card. It never fills a
-  surface and never carries text. Text on an accent fill is **on-accent**, never white (2.4:1 on the dark
+  it with `--check`. A translucent token is checked as the colour it composites to. **Gold** and **live**
+  (amber) are never an edge, a fill, a star, a slider or a progress bar: those are the accent, and
+  where two accents would sit side by side (a finale beside a premiere) the second is ink. Text on an accent fill is **on-accent**, never white (2.4:1 on the dark
   accent). No pure black.
-- **One scale source (2026-10-23).** The same file holds the radii (card 20, panel 14, field
-  10, row 8, thumb 6, pill), the tint steps (tint 0.08, wash 0.15, ghost 0.25, half 0.5),
+- **One scale source (2026-10-23).** The same file holds the radii (card 14, panel 14, field
+  10, row 8, thumb 8, pill), the tint steps (tint 0.08, wash 0.15, ghost 0.25, half 0.5),
   the motion (fast 150, base 240, slow 420 ms; one ease-out curve, `cubic-bezier(0.2, 0.7,
   0.2, 1)`) and the 4 pt spacing grid (4, 8, 12, 16, 20, 24, 32, 40, 48). The generator
   writes them as `aaru-client/src/tokens.theme.css` (`rounded-card` … `rounded-pill`,
@@ -1860,6 +1860,13 @@ AI" UI.
   menus, popovers, dialogs, drawers, toasts, a dragged card. Gradients exist only as a glow
   (accent or gold, radial, fading to transparent) or a scrim. Never a gradient fill or gradient
   text, never glass by default.
+- **Buttons and pills (FLD-001).** A button with words has the field radius; an icon button is round.
+  A pill is a chip you choose or a small tag on art, and each client draws it in one place: `Pill`
+  on Apple, `Segmented` / `chipClass` on the web, `ChoiceStrip` on Android. A view switch is a
+  quiet Stone track with the choice raised on it.
+- **Counts (FLD-001).** "1,908" in every region, tabular: `Int.numeral` on Apple, `numeral()` on
+  Android, `toLocaleString('en')` on the web. Ratings, distances and dates keep the reader's own
+  format.
 - **Appearance.** System, Light or Dark, per device. The web keeps it in the `aaru_appearance`
   cookie and renders `<html data-theme>` on the server, so nothing flashes; Apple keeps it in
   `@AppStorage("appearance")` and applies `preferredColorScheme`. Widgets follow the system. The PWA manifest's two colours are the dark paper (an installed app's splash is one colour, so it is dark-first in both appearances); the browser's `theme-color` follows the paper.
@@ -1878,9 +1885,8 @@ AI" UI.
   `accent` and `ink` badge tones). Gold never carries small text.
 - **Texture, on the Field and the Title room only.** Two faint pinstripes of different pitch
   (the room's "code"; the Title room seeds them from the title id), film grain on the web, a
-  daypart wash that is warmer at dusk and cooler at night (`data-daypart`, set once before
-  paint), a gold top edge on the one or two focal pieces (`edge-lit` / `.edgeLit()`), and a
-  soft blue/amber chromatic edge on the focal art (`fringe`, web). All static: nothing animates.
+  blue daypart wash, strongest at night (`data-daypart`, set once before paint), and a hairline on
+  the card whose art runs to its edge (`hairline` / `.hairline()`). All static: nothing animates.
   All gone under increased contrast, forced colours or Reduce Transparency. Every other screen
   is flat Paper with hairlines.
 - **Agent presence.** Quiet: the owl's head on the night disc beside "Waiting for

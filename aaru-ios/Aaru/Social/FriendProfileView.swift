@@ -169,7 +169,7 @@ struct FriendProfileView: View {
         switch count {
         case 0: String(localized: "Nothing finished by both of you yet.")
         case 1: String(localized: "1 title finished by both of you")
-        default: String(localized: "\(String(count)) titles finished by both of you")
+        default: String(localized: "\(count.numeral) titles finished by both of you")
         }
     }
 

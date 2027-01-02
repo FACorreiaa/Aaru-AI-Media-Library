@@ -19,6 +19,7 @@ struct AaruAvatar: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
+        .overlay(Circle().strokeBorder(Color(.line), lineWidth: 1))
         .scaleEffect(inhale && !reduceMotion ? 1.06 : 1)
         .onAppear(perform: updateBreath)
         // The Assistant card starts answering long after its owl appeared.
@@ -58,9 +59,7 @@ struct AgentMessageRow: View {
                     Text("Aaru").font(.subheadline.weight(.semibold))
                     Text("assistant")
                         .font(.caption2.weight(.medium))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 1)
-                        .background(Color(.medallion).opacity(AaruAlpha.ghost), in: .capsule)
+                        .pill(Color(.medallion).opacity(AaruAlpha.ghost), size: .tag)
                     Text(message.createdAt, format: .dateTime.hour().minute())
                         .font(.caption)
                         .foregroundStyle(Color(.muted))

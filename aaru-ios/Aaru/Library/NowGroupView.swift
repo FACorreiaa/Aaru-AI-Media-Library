@@ -353,7 +353,7 @@ enum WatchingLines {
         let left = facts?.remainingCount.flatMap { count -> String? in
             guard count > 0 else { return nil }
             let minutes = facts?.remainingMinutes ?? 0
-            let remaining = String(localized: "\(String(count)) left")
+            let remaining = String(localized: "\(count.numeral) left")
             return minutes > 0 ? "\(remaining) · \(durationLabel(minutes: minutes))" : remaining
         }
         let airs = facts?.nextAiring.map { airing in

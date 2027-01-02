@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -50,10 +49,10 @@ import app.aaru.design.SectionTitle
 import app.aaru.design.card
 import app.aaru.design.durationWords
 import app.aaru.design.label
+import app.aaru.design.numeral
 import app.aaru.rules.finished
 import app.aaru.rules.get
 import app.aaru.rules.statusTabs
-import java.text.NumberFormat
 
 /** The last seven days at a glance (GAM-006d): a bar for each by its time, and what they come to. Shown at zero too. */
 @Composable
@@ -77,10 +76,10 @@ internal fun WeekStrip(week: Stats, modifier: Modifier = Modifier) {
         val episodes = totals.episodesWatched
         val days = totals.activeDays
         val figures = listOf(
-            number(episodes) to pluralStringResource(R.plurals.week_episodes, episodes),
+            numeral(episodes) to pluralStringResource(R.plurals.week_episodes, episodes),
             durationWords(totals.minutesWatched) to stringResource(R.string.week_time),
-            number(totals.finished) to stringResource(R.string.week_finished),
-            number(days) to pluralStringResource(R.plurals.week_days, days)
+            numeral(totals.finished) to stringResource(R.string.week_finished),
+            numeral(days) to pluralStringResource(R.plurals.week_days, days)
         )
         // Two by two at the largest text sizes, so the words stay whole.
         figures.chunked(if (LocalDensity.current.fontScale > LARGE_TEXT) 2 else figures.size).forEach { line ->
@@ -142,7 +141,7 @@ internal fun CountChips(counts: LibraryCounts, onStatus: (LibraryStatus) -> Unit
                 onClick = { onStatus(status) },
                 label = { Text(stringResource(status.label(null)), maxLines = 1) },
                 modifier = Modifier.semantics { onClick(opens, null) },
-                trailingIcon = { Text(number(counts[status]), color = AaruTheme.colors.muted, maxLines = 1) },
+                trailingIcon = { Text(numeral(counts[status]), color = AaruTheme.colors.muted, maxLines = 1) },
                 shape = CircleShape,
                 colors = AssistChipDefaults.assistChipColors(labelColor = AaruTheme.colors.ink),
                 border = BorderStroke(1.dp, AaruTheme.colors.lineStrong)
@@ -167,16 +166,12 @@ internal fun ListChip(list: ListSummary, onOpen: () -> Unit) {
                 tint = AaruTheme.colors.accent
             )
         },
-        trailingIcon = { Text(number(list.itemCount), color = AaruTheme.colors.muted, maxLines = 1) },
+        trailingIcon = { Text(numeral(list.itemCount), color = AaruTheme.colors.muted, maxLines = 1) },
         shape = CircleShape,
         colors = AssistChipDefaults.assistChipColors(labelColor = AaruTheme.colors.ink),
         border = BorderStroke(1.dp, AaruTheme.colors.lineStrong)
     )
 }
-
-@Composable
-private fun number(value: Int): String =
-    NumberFormat.getIntegerInstance(LocalLocale.current.platformLocale).format(value)
 
 private const val LARGE_TEXT = 1.5f
 private const val LEAST = 0.15f

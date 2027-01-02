@@ -201,9 +201,7 @@ struct RoadmapEntryLabel: View {
     private func tag(_ text: String, strong: Bool = false) -> some View {
         Text(text)
             .font(.caption2.weight(.semibold))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(strong ? Color(.ink) : Color(.ink).opacity(AaruAlpha.tint), in: Capsule())
+            .pill(strong ? Color(.ink) : Color(.ink).opacity(AaruAlpha.tint), size: .tag)
             .foregroundStyle(strong ? Color(.paper) : Color(.ink))
     }
 }

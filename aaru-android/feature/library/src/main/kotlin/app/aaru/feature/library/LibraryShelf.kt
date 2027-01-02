@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,6 +55,7 @@ import app.aaru.design.Muted
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
 import app.aaru.design.label
+import app.aaru.design.numeral
 import app.aaru.design.whole
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowTitles
@@ -63,7 +63,6 @@ import app.aaru.rules.statusTabs
 import app.aaru.shelf.PosterCard
 import app.aaru.shelf.TitleRow
 import app.aaru.shelf.TitleTaps
-import java.text.NumberFormat
 
 /** The filter, what is in progress, and the titles, in one grid so only what shows is drawn. */
 @Composable
@@ -149,7 +148,7 @@ private fun ListsLine(count: Int?, onOpen: () -> Unit) = Row(
 ) {
     Icon(painterResource(Design.drawable.ic_lists), contentDescription = null, tint = AaruTheme.colors.accent)
     Text(stringResource(R.string.library_lists), Modifier.weight(1f), fontWeight = FontWeight.Medium)
-    count?.let { Muted(NumberFormat.getIntegerInstance(LocalLocale.current.platformLocale).format(it)) }
+    count?.let { Muted(numeral(it)) }
     Icon(painterResource(Design.drawable.ic_next), contentDescription = null, tint = AaruTheme.colors.muted)
 }
 

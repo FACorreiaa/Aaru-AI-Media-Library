@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -33,6 +32,7 @@ import app.aaru.api.generated.models.Concert
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
 import app.aaru.design.BETWEEN
+import app.aaru.design.CompactOutlineButton
 import app.aaru.design.Muted
 import app.aaru.design.clockWords
 import app.aaru.design.dayWords
@@ -131,7 +131,7 @@ private fun List<String>.line(): String? = filter { it.isNotBlank() }.ifEmpty { 
 @Composable
 private fun Tickets(name: String, onOpen: () -> Unit) {
     val says = stringResource(R.string.concerts_tickets_for, name)
-    OutlinedButton(onOpen, Modifier.semantics { contentDescription = says }) {
+    CompactOutlineButton(onOpen, Modifier.semantics { contentDescription = says }) {
         Text(stringResource(R.string.concerts_tickets), color = AaruTheme.colors.ink)
         Icon(
             painterResource(R.drawable.ic_out),

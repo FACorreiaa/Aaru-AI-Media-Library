@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -24,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -51,6 +49,8 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.AddToListItem
 import app.aaru.design.AskAaruButton
 import app.aaru.design.BETWEEN
+import app.aaru.design.CompactButton
+import app.aaru.design.CompactOutlineButton
 import app.aaru.design.LoadFailed
 import app.aaru.design.Muted
 import app.aaru.design.Poster
@@ -170,7 +170,7 @@ private fun AddRow(page: CatalogPage, onAdd: (LibraryStatus) -> Unit, onList: ()
         val planned = stringResource(LibraryStatus.wishlist.label(page.kind))
         val says = stringResource(R.string.catalog_add, planned)
         val busy = stringResource(Design.string.working)
-        Button(
+        CompactButton(
             { onAdd(LibraryStatus.wishlist) },
             Modifier.semantics {
                 contentDescription = says
@@ -186,7 +186,7 @@ private fun AddRow(page: CatalogPage, onAdd: (LibraryStatus) -> Unit, onList: ()
             Text(planned, Modifier.padding(start = AaruSpace.small))
         }
         Box {
-            OutlinedButton({ chooses = true }, enabled = !page.adding) {
+            CompactOutlineButton({ chooses = true }, enabled = !page.adding) {
                 Text(stringResource(R.string.catalog_add_other))
                 Icon(painterResource(Design.drawable.ic_expand), contentDescription = null)
             }

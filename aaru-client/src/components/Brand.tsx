@@ -85,7 +85,7 @@ export function MascotMedallion(props: {
       aria-hidden={props.decorative || undefined}
       class={`relative aspect-square rounded-full ${props.idle ? 'owl-idle' : ''} ${props.class ?? ''}`}
     >
-      <div class="absolute inset-0 overflow-hidden rounded-full bg-night">
+      <div class="absolute inset-0 overflow-hidden rounded-full bg-night ring-1 ring-line">
         <img
           src={art().src}
           srcset={`${art().src} 1x, ${art().src2x} 2x`}
@@ -158,7 +158,7 @@ export function OwlMark(props: {
         width="128"
         height="128"
         decoding="async"
-        class="block h-full w-full rounded-full bg-night object-cover"
+        class="block h-full w-full rounded-full bg-night ring-1 ring-line object-cover"
       />
     </span>
   )

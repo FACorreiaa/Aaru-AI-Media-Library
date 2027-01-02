@@ -46,7 +46,7 @@ function Achievements() {
 
         <div class="mt-8 grid max-w-4xl gap-4 md:grid-cols-2">
           <section
-            class={cn(cardClass, 'edge-lit px-5 py-4')}
+            class={cn(cardClass, 'px-5 py-4')}
             aria-labelledby="achievements-level"
           >
             <h2 id="achievements-level" class="eyebrow">

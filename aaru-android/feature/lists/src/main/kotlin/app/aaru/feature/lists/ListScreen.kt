@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -50,6 +49,7 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.AskAaruButton
 import app.aaru.design.Choice
 import app.aaru.design.ChoiceStrip
+import app.aaru.design.CompactButton
 import app.aaru.design.FilterField
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
@@ -86,7 +86,7 @@ internal fun ListScreen(
 
                 list.isEmpty -> Filling {
                     OwlMessage(stringResource(R.string.list_empty_title), stringResource(R.string.list_empty_body)) {
-                        Button(on.onAddTitles) { Text(stringResource(R.string.list_add_titles)) }
+                        CompactButton(on.onAddTitles) { Text(stringResource(R.string.list_add_titles)) }
                     }
                 }
 

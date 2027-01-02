@@ -177,7 +177,7 @@ struct ImportDetailView: View {
                 }
             } header: {
                 HStack {
-                    Text("\(title) (\(matching.filter { $0.leftOut != true }.count.formatted()))")
+                    Text("\(title) (\(matching.filter { $0.leftOut != true }.count.numeral))")
                     if job?.state == .planned, guessable > 0 {
                         Spacer()
                         MatchAllButton(id: id, imports: imports, guessable: guessable, onBatch: applyMatches)
@@ -192,7 +192,7 @@ struct ImportDetailView: View {
                         Text(ImportJob.findNote(planned: job?.state == .planned))
                     }
                     if matching.count > Self.shownRows {
-                        Text("Showing \(Self.shownRows) of \(matching.count.formatted()).")
+                        Text("Showing \(Self.shownRows) of \(matching.count.numeral).")
                     }
                 }
             }
@@ -231,7 +231,7 @@ struct ImportDetailView: View {
             toasts?
                 .show(
                     added == 1 ? String(localized: "Added 1 listen") :
-                        String(localized: "Added \(added.formatted()) listens")
+                        String(localized: "Added \(added.numeral) listens")
                 )
             return
         }
@@ -261,14 +261,14 @@ extension ImportDetailView {
     private func listenSections(_ job: ImportJob) -> some View {
         if !job.isWorking, job.state != .failed {
             Section(job.state == .planned ? "The plan" : "Result") {
-                LabeledContent(job.state == .planned ? "New listens" : "Added", value: job.stats.created.formatted())
-                LabeledContent("Already in your log", value: job.stats.skipped.formatted())
-                LabeledContent("Left out", value: (job.stats.ignored ?? 0).formatted())
+                LabeledContent(job.state == .planned ? "New listens" : "Added", value: job.stats.created.numeral)
+                LabeledContent("Already in your log", value: job.stats.skipped.numeral)
+                LabeledContent("Left out", value: (job.stats.ignored ?? 0).numeral)
             }
         }
         if job.state == .planned {
             Section {
-                Button(applying ? "Adding…" : "Add \(job.stats.created.formatted()) listens") {
+                Button(applying ? "Adding…" : "Add \(job.stats.created.numeral) listens") {
                     Task { await apply() }
                 }
                 .disabled(applying || job.stats.created == 0)

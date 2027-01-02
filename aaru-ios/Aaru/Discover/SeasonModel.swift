@@ -98,7 +98,7 @@ extension SeasonKind: @retroactive Identifiable {
                 String(localized: "films")
             }
         }
-        return "\(total.formatted()) \(noun)"
+        return "\(total.numeral) \(noun)"
     }
 
     var provider: String {
