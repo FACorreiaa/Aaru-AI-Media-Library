@@ -5,6 +5,7 @@ package reqctx
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -18,6 +19,7 @@ const (
 	addressKey
 	zoneKey
 	requestIDKey
+	featuresKey
 )
 
 // WithUser records the signed-in user and the hash of the session token they presented.
@@ -61,6 +63,29 @@ func WithTimeZone(ctx context.Context, loc *time.Location) context.Context {
 func TimeZone(ctx context.Context) *time.Location {
 	loc, _ := ctx.Value(zoneKey).(*time.Location)
 	return loc
+}
+
+// Feature is something a client says it can show, in `X-Aaru-Features`. An app that does not name
+// one is answered as before, so an installed version never meets what it cannot draw.
+type Feature string
+
+// The features a client may name.
+const (
+	// FeatureShield is a match Live Activity that knows a hidden score from 0–0 (FLD-005).
+	FeatureShield Feature = "shield"
+	// FeatureVeil is a veiled message whose text comes only when it is asked for (FLD-005).
+	FeatureVeil Feature = "veil"
+)
+
+// WithFeatures records what the client said it can show.
+func WithFeatures(ctx context.Context, features []Feature) context.Context {
+	return context.WithValue(ctx, featuresKey, features)
+}
+
+// Supports is whether the client named a feature.
+func Supports(ctx context.Context, feature Feature) bool {
+	features, _ := ctx.Value(featuresKey).([]Feature)
+	return slices.Contains(features, feature)
 }
 
 // WithRequestID records the id every log line about this request carries (HLT-005).

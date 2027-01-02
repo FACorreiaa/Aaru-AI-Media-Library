@@ -3,7 +3,9 @@
 -- an account until it turns it on. An override is one show (by title id), team or league (by the
 -- provider's id) set apart from the account's switches, with the name the server found for it. A
 -- reveal is one match (by event id) or episode (`title id:season:number`) the user asked to see. A
--- show or an event that is gone leaves a row that matches nothing.
+-- show or an event that is gone leaves a row that matches nothing. A Live Activity token says
+-- whether the app that sent it can show a match with its score hidden: one that cannot would draw
+-- 0–0, so it is sent nothing while the match is hidden.
 
 -- +goose Up
 CREATE TABLE spoiler_shields (
@@ -32,7 +34,10 @@ CREATE TABLE spoiler_reveals (
     PRIMARY KEY (user_id, kind, ref)
 );
 
+ALTER TABLE live_activity_tokens ADD COLUMN shield boolean NOT NULL DEFAULT false;
+
 -- +goose Down
+ALTER TABLE live_activity_tokens DROP COLUMN shield;
 DROP TABLE spoiler_reveals;
 DROP TABLE spoiler_shield_overrides;
 DROP TABLE spoiler_shields;

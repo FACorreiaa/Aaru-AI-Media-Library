@@ -405,12 +405,13 @@ func (q *Queries) RecordWatchEvent(ctx context.Context, arg RecordWatchEventPara
 }
 
 const registerLiveActivityToken = `-- name: RegisterLiveActivityToken :exec
-INSERT INTO live_activity_tokens (token, user_id, kind, environment, topic, updated_at, activity, event_id)
+INSERT INTO live_activity_tokens (token, user_id, kind, environment, topic, updated_at, activity, event_id, shield)
 VALUES ($1::text, $2::uuid, $3::text, $4::text,
-        $5::text, $6::timestamptz, $7::text, $8::text)
+        $5::text, $6::timestamptz, $7::text, $8::text,
+        $9::bool)
 ON CONFLICT (token) DO UPDATE SET user_id = EXCLUDED.user_id, kind = EXCLUDED.kind,
     environment = EXCLUDED.environment, topic = EXCLUDED.topic, updated_at = EXCLUDED.updated_at,
-    activity = EXCLUDED.activity, event_id = EXCLUDED.event_id
+    activity = EXCLUDED.activity, event_id = EXCLUDED.event_id, shield = EXCLUDED.shield
 `
 
 type RegisterLiveActivityTokenParams struct {
@@ -422,6 +423,7 @@ type RegisterLiveActivityTokenParams struct {
 	Now         pgtype.Timestamptz
 	Activity    string
 	EventID     *string
+	Shield      bool
 }
 
 // A token belongs to one user: registering it again moves it.
@@ -435,6 +437,7 @@ func (q *Queries) RegisterLiveActivityToken(ctx context.Context, arg RegisterLiv
 		arg.Now,
 		arg.Activity,
 		arg.EventID,
+		arg.Shield,
 	)
 	return err
 }

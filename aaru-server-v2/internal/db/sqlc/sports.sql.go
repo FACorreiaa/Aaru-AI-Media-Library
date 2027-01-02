@@ -102,7 +102,7 @@ func (q *Queries) LockUserForSportFollow(ctx context.Context, id uuid.UUID) erro
 }
 
 const matchActivityTokens = `-- name: MatchActivityTokens :many
-SELECT token, kind, environment, topic FROM live_activity_tokens
+SELECT token, kind, environment, topic, shield FROM live_activity_tokens
 WHERE user_id = $1::uuid AND activity = 'match' AND kind = $2::text
   AND ($2::text = 'start' OR event_id = $3::text)
 `
@@ -118,6 +118,7 @@ type MatchActivityTokensRow struct {
 	Kind        string
 	Environment string
 	Topic       string
+	Shield      bool
 }
 
 // A user's push-to-start token for the match activity (kind start), or one match's own (update).
@@ -135,6 +136,7 @@ func (q *Queries) MatchActivityTokens(ctx context.Context, arg MatchActivityToke
 			&i.Kind,
 			&i.Environment,
 			&i.Topic,
+			&i.Shield,
 		); err != nil {
 			return nil, err
 		}

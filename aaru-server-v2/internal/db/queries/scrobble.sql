@@ -47,12 +47,13 @@ LIMIT sqlc.arg(max_rows)::int;
 
 -- name: RegisterLiveActivityToken :exec
 -- A token belongs to one user: registering it again moves it.
-INSERT INTO live_activity_tokens (token, user_id, kind, environment, topic, updated_at, activity, event_id)
+INSERT INTO live_activity_tokens (token, user_id, kind, environment, topic, updated_at, activity, event_id, shield)
 VALUES (sqlc.arg(token)::text, sqlc.arg(user_id)::uuid, sqlc.arg(kind)::text, sqlc.arg(environment)::text,
-        sqlc.arg(topic)::text, sqlc.arg(now)::timestamptz, sqlc.arg(activity)::text, sqlc.narg(event_id)::text)
+        sqlc.arg(topic)::text, sqlc.arg(now)::timestamptz, sqlc.arg(activity)::text, sqlc.narg(event_id)::text,
+        sqlc.arg(shield)::bool)
 ON CONFLICT (token) DO UPDATE SET user_id = EXCLUDED.user_id, kind = EXCLUDED.kind,
     environment = EXCLUDED.environment, topic = EXCLUDED.topic, updated_at = EXCLUDED.updated_at,
-    activity = EXCLUDED.activity, event_id = EXCLUDED.event_id;
+    activity = EXCLUDED.activity, event_id = EXCLUDED.event_id, shield = EXCLUDED.shield;
 
 -- name: HasLiveActivityTokens :one
 SELECT EXISTS (SELECT 1 FROM live_activity_tokens
