@@ -2,6 +2,7 @@ package push
 
 import (
 	"aaru-go-api/internal/db/sqlc"
+	"aaru-go-api/internal/shield"
 	"aaru-go-api/internal/testdb"
 	"context"
 	"crypto/rand"
@@ -253,3 +254,15 @@ func TestZonesWaiting(t *testing.T) {
 }
 
 func ptr[T any](v T) *T { return &v }
+
+func TestAHiddenEpisodeIsAnnouncedWithoutItsName(t *testing.T) {
+	e := newAiringEnv(t, "Severance", time.Hour)
+	require.NoError(t, e.svc.RegisterDevice(e.ctx, e.user, deviceToken(), Production, "com.fernandocorreia.aaru"))
+	require.NoError(t, e.svc.SaveNotificationSettings(e.ctx, e.user, Settings{Airing: true}, e.optIn))
+	require.NoError(t, (&shield.Store{Q: e.q}).Save(e.ctx, e.user, shield.Settings{Episodes: true}, e.optIn))
+	sender := &fakeSender{}
+	_, err := (&AiringNotifier{Q: e.q, APNs: sender, Now: func() time.Time { return e.optIn.Add(2 * time.Hour) }}).RunOnce(e.ctx)
+	require.NoError(t, err)
+	require.Len(t, sender.apns, 1)
+	assert.Equal(t, "S1 E1 is out", sender.apns[0].m.Body)
+}

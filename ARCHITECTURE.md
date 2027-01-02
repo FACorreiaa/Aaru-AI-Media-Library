@@ -746,6 +746,29 @@ calls v2 lacks: a league's events on one day and an event's TV listings. Without
 - **Isolation.** Sports writes no library row, action, point, activity or push, and no agent or
   MCP tool reads it. The export carries the follows and the country.
 
+### Spoiler-Shield (FLD-005)
+
+`internal/shield` answers what one user hides; a nil shield hides nothing. Settings are in
+`spoiler_shields`, a show, team or league set apart in `spoiler_shield_overrides`, and what was
+revealed in `spoiler_reveals`.
+
+- **Where it is applied.** In the functions that make the answers (`sportEventDTO`,
+  `sportStandingsDTO`, `episodeDTO`, `CalendarEntriesDTO` and the rest), which all take the viewer's
+  shield, so a new route cannot leave it out. What was held back is marked `hidden`, `nextHidden` or
+  `episodeHidden`. Pushes, the match Live Activity, MCP and the Stremio addon ask the same shield.
+- **Reveal.** `POST /v1/sports/events/{id}/reveal` and
+  `POST /v1/titles/{id}/episodes/{season}/{number}/reveal` are remembered, for that one thing.
+- **What a client can show.** `X-Aaru-Features` names it. `veil`: a veiled group message or Board post
+  comes without its text, in answers and on the socket, and a `reveal` route returns it. `shield`: a
+  match Live Activity starts while its score is hidden. Without the header a client is answered as
+  before, because an installed app would draw a missing score as 0–0.
+- **Shared match links** hide the score from everyone until `?reveal=true`, once the client sends
+  `shield`. Another client has no Reveal to offer, so it is answered as before, unless the opener's own
+  shield hides the match.
+- **The assistant** gets no hidden episode's name from its tools, in a chat or as `@aaru`, and is told that
+  something is hidden. With anything hidden, a cited page goes by its site, since a headline can tell a score.
+- **Proof.** `TestNoGetTellsWhatIsHidden` asks every `GET` in `openapi.yaml` with the shield on.
+
 ### Anime catalog (AniList)
 
 Anime is first-class from Phase 1 (CAT-007…009).
@@ -1976,7 +1999,7 @@ window; an attempt is stamped on `titles.episodes_attempted_at` and not retried 
 
 | Topic | Decision |
 | --- | --- |
-| Tonight refocus (2027-01-01) | Planned, not built (`docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`). The server holds back what the Spoiler-Shield hides; clients never receive it. A logged match keeps its own copy of the event, outside `library_items`. New clients name what they support in a request header, because installed apps read some lists as closed |
+| Tonight refocus (2027-01-01) | Planned; only the Spoiler-Shield's server is built (`docs/superpowers/specs/2027-01-01-tonight-refocus-design.md`). The server holds back what the Spoiler-Shield hides; clients never receive it. A logged match keeps its own copy of the event, outside `library_items`. New clients name what they support in a request header, because installed apps read some lists as closed |
 | Product | One app: library + tracking. Social, gamification, realtime after the Phase 2 gate (2026-10-09). |
 | Source of truth | Aaru after import |
 | Video catalog | TMDB |

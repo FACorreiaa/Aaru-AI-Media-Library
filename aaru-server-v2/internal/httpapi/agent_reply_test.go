@@ -245,3 +245,28 @@ func TestAgentDisabledWithoutAModel(t *testing.T) {
 	require.NoError(t, env.pool.QueryRow(context.Background(), `SELECT count(*) FROM agent_replies`).Scan(&queued))
 	assert.Equal(t, 0, queued)
 }
+
+func TestAgentIsNotToldTheNameOfAHiddenEpisode(t *testing.T) {
+	for _, on := range []bool{false, true} {
+		m := &scriptedModel{script: []model.Response{
+			toolResponse("read_my_library", nil, "a"), toolResponse("list_airs", map[string]any{"ref": "r1"}, "b"), textResponse("On Friday."),
+		}}
+		env := newAgentEnv(t, m)
+		env.claimHandle()
+		group, general := env.createGroup("Film club")
+		show := env.seedShow("Andor", false, "returning", 50, -10, 6)
+		_, err := env.pool.Exec(t.Context(), `UPDATE show_episodes SET name = 'Twist ' || episode WHERE title_id = $1`, show)
+		require.NoError(t, err)
+		env.harness.addItem(env.user, show, "in_progress", true)
+		env.shieldOn(env.bearer, false, false, on)
+		env.post(channelPath(group, general), "@aaru when is the next Andor?")
+		worked, err := env.replies(m, nil).RunNext(t.Context())
+		require.NoError(t, err)
+		require.True(t, worked)
+
+		seen := m.everythingSeen()
+		assert.Contains(t, seen, "S1E2")
+		assert.Equal(t, !on, strings.Contains(seen, "Twist 2"))
+		assert.Equal(t, on, strings.Contains(m.calls()[0].System, "hides the episodes they have not watched"))
+	}
+}

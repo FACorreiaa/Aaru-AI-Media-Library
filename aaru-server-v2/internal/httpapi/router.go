@@ -126,6 +126,7 @@ func (s *Server) Router(reporter middleware.Reporter) *echo.Echo {
 		middleware.Deadline(requestTimeout, func(c *echo.Context) bool { return noDeadline[routeKey(c)] }),
 		middleware.Auth(sessionLookup{s.q}, s.Config.WebClientSecret, s.Config.HTTP.TrustedProxyHops),
 		middleware.ClientTimeZone(),
+		middleware.ClientFeatures(),
 		middleware.AvatarCache(),
 		validate,
 	)

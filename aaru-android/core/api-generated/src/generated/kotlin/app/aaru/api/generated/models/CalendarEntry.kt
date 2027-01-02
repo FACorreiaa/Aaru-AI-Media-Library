@@ -33,6 +33,7 @@ import kotlinx.serialization.Contextual
  * @param watched 
  * @param kind 
  * @param episodeName 
+ * @param hidden True when Spoiler-Shield left out the name, synopsis and still (FLD-005). Absent otherwise.
  * @param episodeOverview The episode's synopsis, when the catalog has one (TMDB; AniList has none).
  * @param stillUrl The episode's still image (TMDB), when the catalog has one.
  * @param runtimeMinutes 
@@ -68,6 +69,10 @@ public data class CalendarEntry (
 
     @SerialName(value = "episodeName")
     val episodeName: kotlin.String? = null,
+
+    /* True when Spoiler-Shield left out the name, synopsis and still (FLD-005). Absent otherwise. */
+    @SerialName(value = "hidden")
+    val hidden: kotlin.Boolean? = null,
 
     /* The episode's synopsis, when the catalog has one (TMDB; AniList has none). */
     @SerialName(value = "episodeOverview")

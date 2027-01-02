@@ -12,6 +12,10 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
+// stremioMetaAge is how long a player may keep a title's page, in seconds. It is short because the
+// page follows the user's ticks, reveals and shield (FLD-005).
+const stremioMetaAge = 300
+
 // StremioRoutes.swift: SCR-003's HTTP surface, hand-written because the Stremio protocol fixes the
 // paths. Every answer carries `Access-Control-Allow-Origin: *` (Stremio Web fetches from the browser),
 // errors included. The token in the path is a bearer secret: it is never logged (middleware.Redacted),
@@ -127,7 +131,7 @@ func (s *Server) stremioResource(c *echo.Context, r stremio.Request, caller *aut
 		if meta == nil {
 			return true, stremioFail(c, http.StatusNotFound, "Unknown title.")
 		}
-		return true, stremioJSON(c, http.StatusOK, stremio.MetaResponse{Meta: *meta}, 3600)
+		return true, stremioJSON(c, http.StatusOK, stremio.MetaResponse{Meta: *meta}, stremioMetaAge)
 	case "player", "library":
 		if caller == nil {
 			return true, stremioFail(c, http.StatusNotFound, "This Aaru link was revoked.")

@@ -8,6 +8,7 @@ import (
 	"aaru-go-api/internal/library"
 	"aaru-go-api/internal/schedule"
 	"aaru-go-api/internal/scrobble"
+	"aaru-go-api/internal/shield"
 	"context"
 	"errors"
 	"fmt"
@@ -64,6 +65,8 @@ type Service struct {
 	Schedule *schedule.Service
 	Catalog  *catalog.Kit
 	Scrobble *scrobble.Service
+	// Shield hides the episodes a user asked not to be told about (FLD-005).
+	Shield *shield.Store
 	// EpisodeMap puts Stremio's episode numbers on the TMDB show; nil keeps them as they come.
 	EpisodeMap *EpisodeMap
 	Now        func() time.Time
@@ -200,9 +203,16 @@ func (s *Service) Meta(ctx context.Context, raw string, caller auth.AgentCaller)
 		Description: t.Synopsis, ReleaseInfo: yearText(t.Year),
 	}
 	if detail.Episodes != nil {
+		hides, err := s.Shield.Episodes(ctx, caller.UserID, t.ID)
+		if err != nil {
+			return nil, err
+		}
 		videos := make([]MetaVideo, len(detail.Episodes))
 		for i, e := range detail.Episodes {
 			name := fmt.Sprintf("Episode %d", e.Episode)
+			if hides.Episode(e.Season, e.Episode) {
+				e.Name, e.StillURL, e.Overview = nil, nil, nil
+			}
 			if e.Name != nil {
 				name = *e.Name
 			}

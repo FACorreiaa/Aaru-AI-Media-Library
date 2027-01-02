@@ -5,6 +5,7 @@ import (
 	"aaru-go-api/internal/apitime"
 	"aaru-go-api/internal/apperr"
 	"aaru-go-api/internal/core"
+	"aaru-go-api/internal/shield"
 	"aaru-go-api/internal/sports"
 	"context"
 	"errors"
@@ -79,22 +80,26 @@ func (s *Server) GetSportFavorites(ctx context.Context, _ api.GetSportFavoritesR
 	if err != nil {
 		return nil, err
 	}
+	mine, err := s.Shield.For(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
 	items := make([]api.SportFavorite, 0, len(favorites.Items))
 	for _, f := range favorites.Items {
 		live := make([]api.SportEvent, 0, len(f.Live))
 		for _, e := range f.Live {
-			live = append(live, pinnedEventDTO(e, false, pinned))
+			live = append(live, pinnedEventDTO(e, false, pinned, mine))
 		}
 		item := api.SportFavorite{
 			Entity: sportEntityDTO(f.Entity, map[string]bool{sportFollowKey(f.Entity): true}),
 			Live:   live, Pending: f.Pending,
 		}
 		if f.Next != nil {
-			next := pinnedEventDTO(*f.Next, false, pinned)
+			next := pinnedEventDTO(*f.Next, false, pinned, mine)
 			item.Next = &next
 		}
 		if f.Last != nil {
-			last := pinnedEventDTO(*f.Last, false, pinned)
+			last := pinnedEventDTO(*f.Last, false, pinned, mine)
 			item.Last = &last
 		}
 		items = append(items, item)
@@ -126,11 +131,15 @@ func (s *Server) GetSportSchedule(ctx context.Context, req api.GetSportScheduleR
 	if err != nil {
 		return nil, err
 	}
+	mine, err := s.Shield.For(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
 	groups := make([]api.SportScheduleGroup, 0, len(schedule.Groups))
 	for _, g := range schedule.Groups {
 		events := make([]api.SportEvent, 0, len(g.Events))
 		for _, e := range g.Events {
-			dto := sportEventDTO(e.Event, e.IsFavorite)
+			dto := sportEventDTO(e.Event, e.IsFavorite, mine)
 			dto.IsPinned = &e.IsPinned
 			events = append(events, dto)
 		}
@@ -146,13 +155,48 @@ func (s *Server) GetSportEvent(ctx context.Context, req api.GetSportEventRequest
 	if err != nil {
 		return nil, err
 	}
-	if !isSportsProviderID(req.Id) {
+	detail, err := s.sportEvent(ctx, req.Id, userID)
+	if err != nil {
+		return nil, err
+	}
+	mine, err := s.Shield.For(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return api.GetSportEvent200JSONResponse(sportEventDetailDTO(*detail, mine)), nil
+}
+
+// RevealSportEvent is POST /v1/sports/events/{id}/reveal: the user asked to see this one (FLD-005).
+func (s *Server) RevealSportEvent(ctx context.Context, req api.RevealSportEventRequestObject) (api.RevealSportEventResponseObject, error) {
+	userID, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	detail, err := s.sportEvent(ctx, req.Id, userID)
+	if err != nil {
+		return nil, err
+	}
+	if detail.Event.Shielded().Begun {
+		if err := s.Shield.RevealMatch(ctx, userID, detail.Event.ID, time.Now()); err != nil {
+			return nil, err
+		}
+	}
+	mine, err := s.Shield.For(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return api.RevealSportEvent200JSONResponse(sportEventDetailDTO(*detail, mine)), nil
+}
+
+// sportEvent is one event for its page, or the error to answer with.
+func (s *Server) sportEvent(ctx context.Context, id string, userID uuid.UUID) (*sports.EventDetail, error) {
+	if !isSportsProviderID(id) {
 		return nil, apperr.NotFound()
 	}
 	if err := s.Sports.AllowEvent(userID); err != nil {
 		return nil, err
 	}
-	detail, err := s.Sports.Event(ctx, req.Id, userID)
+	detail, err := s.Sports.Event(ctx, id, userID)
 	if errors.Is(err, sports.ErrSportsOff) {
 		return nil, errSportsOff
 	}
@@ -162,14 +206,28 @@ func (s *Server) GetSportEvent(ctx context.Context, req api.GetSportEventRequest
 	if detail == nil {
 		return nil, apperr.NotFound("No such event.")
 	}
+	return detail, nil
+}
+
+func sportEventDetailDTO(detail sports.EventDetail, mine *shield.Shield) api.SportEventDetail {
+	if mine.HidesLength(detail.Event.Shielded()) {
+		short := make([]sports.Bout, 0, len(detail.Bouts))
+		for _, b := range detail.Bouts {
+			short = append(short, b.WithoutLength())
+		}
+		detail.Bouts = short
+	}
 	bouts := sportBoutDTOs(detail.Bouts)
-	event := sportEventDTO(detail.Event, detail.IsFavorite)
+	if mine.HidesScore(detail.Event.Shielded()) {
+		bouts = []api.SportBout{}
+	}
+	event := sportEventDTO(detail.Event, detail.IsFavorite, mine)
 	event.IsPinned = &detail.IsPinned
-	return api.GetSportEvent200JSONResponse{
+	return api.SportEventDetail{
 		Event: event, InYourCountry: sportBroadcastDTOs(detail.InYourCountry),
 		Elsewhere: sportBroadcastDTOs(detail.Elsewhere), WatchCountryCode: detail.WatchCountryCode,
 		Bouts: &bouts,
-	}, nil
+	}
 }
 
 // GetSportEntity is one league, team or player's page (SPT-013).
@@ -203,10 +261,14 @@ func (s *Server) GetSportEntity(ctx context.Context, req api.GetSportEntityReque
 	if err != nil {
 		return nil, err
 	}
+	mine, err := s.Shield.For(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
 	events := func(list []sports.Event) []api.SportEvent {
 		out := make([]api.SportEvent, 0, len(list))
 		for _, e := range list {
-			out = append(out, pinnedEventDTO(e, false, pinned))
+			out = append(out, pinnedEventDTO(e, false, pinned, mine))
 		}
 		return out
 	}
@@ -226,9 +288,13 @@ func (s *Server) GetSportStandingsList(ctx context.Context, _ api.GetSportStandi
 	if err != nil {
 		return nil, err
 	}
+	mine, err := s.Shield.For(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
 	items := make([]api.SportStandings, 0, len(list.Items))
 	for _, t := range list.Items {
-		items = append(items, sportStandingsDTO(t))
+		items = append(items, sportStandingsDTO(t, mine))
 	}
 	return api.GetSportStandingsList200JSONResponse{Items: items, Pending: list.Pending, Unavailable: list.Unavailable}, nil
 }
@@ -249,10 +315,20 @@ func (s *Server) GetSportStandings(ctx context.Context, req api.GetSportStanding
 	if err != nil {
 		return nil, err
 	}
-	return api.GetSportStandings200JSONResponse(sportStandingsDTO(table)), nil
+	mine, err := s.Shield.For(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return api.GetSportStandings200JSONResponse(sportStandingsDTO(table, mine)), nil
 }
 
-func sportStandingsDTO(t sports.Standings) api.SportStandings {
+// sportStandingsDTO is a league's table, without its rows when the shield hides them: points tell
+// results.
+func sportStandingsDTO(t sports.Standings, mine *shield.Shield) api.SportStandings {
+	hidden := len(t.Rows) > 0 && mine.HidesTable(t.LeagueID)
+	if hidden {
+		t.Rows = nil
+	}
 	rows := make([]api.SportStandingRow, 0, len(t.Rows))
 	for _, r := range t.Rows {
 		rows = append(rows, api.SportStandingRow{
@@ -261,10 +337,14 @@ func sportStandingsDTO(t sports.Standings) api.SportStandings {
 			Points: r.Points, Form: r.Form, Note: r.Note, IsFavorite: r.Team.ID != nil && t.Favorites[*r.Team.ID],
 		})
 	}
-	return api.SportStandings{
+	out := api.SportStandings{
 		LeagueId: t.LeagueID, League: t.League, Sport: t.Sport, BadgeUrl: t.BadgeURL, Season: t.Season,
 		Rows: rows, Pending: t.Pending, Unavailable: t.Unavailable,
 	}
+	if hidden {
+		out.Hidden = &hidden
+	}
+	return out
 }
 
 func sportBoutDTOs(list []sports.Bout) []api.SportBout {
@@ -430,7 +510,9 @@ func sportSideDTO(side *sports.Side) *api.SportSide {
 	return &api.SportSide{Id: side.ID, Name: side.Name, BadgeUrl: side.BadgeURL, Score: side.Score}
 }
 
-func sportEventDTO(e sports.Event, isFavorite bool) api.SportEvent {
+// sportEventDTO is an event as one viewer may see it: what their shield hides is left out here, so
+// every caller has to say whose shield it is (FLD-005).
+func sportEventDTO(e sports.Event, isFavorite bool, mine *shield.Shield) api.SportEvent {
 	dto := api.SportEvent{
 		Id: e.ID, Sport: e.Sport, Name: e.Name, LeagueId: e.LeagueID, League: e.League, LeagueBadgeUrl: e.LeagueBadgeURL,
 		Home: sportSideDTO(e.Home), Away: sportSideDTO(e.Away), Day: e.Day, Status: api.SportEventStatus(e.Status),
@@ -440,13 +522,30 @@ func sportEventDTO(e sports.Event, isFavorite bool) api.SportEvent {
 		t := apitime.From(*e.StartsAt)
 		dto.StartsAt = &t
 	}
+	m := e.Shielded()
+	hidesScore, hidesLength := mine.HidesScore(m), mine.HidesLength(m)
+	if hidesScore {
+		for _, side := range []*api.SportSide{dto.Home, dto.Away} {
+			if side != nil {
+				side.Score = nil
+			}
+		}
+		dto.Progress = e.PlainClock()
+	}
+	if hidesLength {
+		dto.Progress = nil
+	}
+	if hidesScore || hidesLength {
+		left := true
+		dto.Hidden = &left
+	}
 	return dto
 }
 
 // pinnedEventDTO is a signed-in user's event, with whether they starred it (SPT-014). A share
 // link's preview uses sportEventDTO, which leaves isPinned out.
-func pinnedEventDTO(e sports.Event, isFavorite bool, pinned map[string]bool) api.SportEvent {
-	dto := sportEventDTO(e, isFavorite)
+func pinnedEventDTO(e sports.Event, isFavorite bool, pinned map[string]bool, mine *shield.Shield) api.SportEvent {
+	dto := sportEventDTO(e, isFavorite, mine)
 	is := pinned[e.ID]
 	dto.IsPinned = &is
 	return dto

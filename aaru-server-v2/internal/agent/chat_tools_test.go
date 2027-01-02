@@ -417,7 +417,7 @@ func TestTitleDetailsUnchangedInAGroup(t *testing.T) {
 	finished := core.StatusFinished
 	_, err := f.lib.Add(f.ctx, *movieRef("922"), &finished, f.user, library.ChatCaller)
 	require.NoError(t, err)
-	tools := agent.NewGroupToolsForTest(f.kit, f.lib, f.user)
+	tools := agent.NewGroupToolsForTest(f.kit, f.lib, sqlc.New(f.pool), f.user)
 	out, isErr := tools.Run(t.Context(), "search_titles", json.RawMessage(`{"query":"hit","kind":"movie"}`))
 	require.False(t, isErr, out)
 
@@ -430,7 +430,7 @@ func TestTitleDetailsUnchangedInAGroup(t *testing.T) {
 	reading := core.StatusInProgress
 	_, err = f.lib.Add(f.ctx, core.MediaRef{Type: core.MediaBook, IDs: core.ExternalIDs{TMDB: "923"}}, &reading, f.user, library.ChatCaller)
 	require.NoError(t, err)
-	tools = agent.NewGroupToolsForTest(f.kit, f.lib, f.user)
+	tools = agent.NewGroupToolsForTest(f.kit, f.lib, sqlc.New(f.pool), f.user)
 	out, isErr = tools.Run(t.Context(), "read_my_library", json.RawMessage(`{"status":"in_progress"}`))
 	require.False(t, isErr, out)
 	out, isErr = tools.Run(t.Context(), "title_details", json.RawMessage(`{"ref":"r1"}`))

@@ -6,6 +6,7 @@ import (
 	"aaru-go-api/internal/apitime"
 	"aaru-go-api/internal/safe"
 	"aaru-go-api/internal/schedule"
+	"aaru-go-api/internal/shield"
 	"context"
 )
 
@@ -32,7 +33,11 @@ func (s *Server) GetCalendar(ctx context.Context, req api.GetCalendarRequestObje
 	if err := g.Wait(); err != nil {
 		return nil, err
 	}
-	items := CalendarEntriesDTO(entries)
+	mine, err := s.Shield.For(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	items := CalendarEntriesDTO(entries, mine)
 	return api.GetCalendar200JSONResponse{Items: items, PendingShows: &pending}, nil
 }
 
@@ -45,7 +50,11 @@ func (s *Server) GetUpNext(ctx context.Context, _ api.GetUpNextRequestObject) (a
 	if err != nil {
 		return nil, err
 	}
-	return api.GetUpNext200JSONResponse(UpNextDTO(rows)), nil
+	mine, err := s.Shield.For(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return api.GetUpNext200JSONResponse(UpNextDTO(rows, mine)), nil
 }
 
 func (s *Server) ListWatching(ctx context.Context, _ api.ListWatchingRequestObject) (api.ListWatchingResponseObject, error) {
@@ -57,6 +66,10 @@ func (s *Server) ListWatching(ctx context.Context, _ api.ListWatchingRequestObje
 	if err != nil {
 		return nil, err
 	}
+	mine, err := s.Shield.For(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
 	items := make([]api.WatchingItem, 0, len(rows))
 	for _, row := range rows {
 		item := api.WatchingItem{Entry: LibraryEntryDTO(row.Entry)}
@@ -65,16 +78,15 @@ func (s *Server) ListWatching(ctx context.Context, _ api.ListWatchingRequestObje
 				status := api.WatchingItemShowStatus(*a.Status)
 				item.ShowStatus = &status
 			}
-			if n := a.Next; n != nil && n.AirsAt != nil {
-				item.NextAiring = &api.UpcomingEpisode{
-					Season: n.Season, Number: n.Episode, EpisodeName: n.Name, AirsAt: apitime.From(*n.AirsAt),
-					AirTimeKnown: n.AirTimeKnown,
-				}
-			}
+			item.NextAiring = UpcomingEpisodeDTO(a.Next, row.Entry.Title.ID, mine)
 		}
 		if n := row.Next; n != nil {
 			item.NextName, item.NextRuntimeMinutes = n.NextName, n.NextRuntimeMinutes
 			item.RemainingCount, item.RemainingMinutes = &n.RemainingCount, &n.RemainingMinutes
+			if mine.HidesNext(row.Entry.Title.ID, n.Next.Season, n.Next.Episode) {
+				hidden := true
+				item.NextName, item.NextHidden = nil, &hidden
+			}
 			if n.LatestAiredAt != nil {
 				at := apitime.From(*n.LatestAiredAt)
 				item.LatestAiredAt = &at
@@ -85,31 +97,39 @@ func (s *Server) ListWatching(ctx context.Context, _ api.ListWatchingRequestObje
 	return api.ListWatching200JSONResponse{Items: items}, nil
 }
 
-func continueEntryDTO(c schedule.ContinueEntry) api.ContinueEntry {
-	return api.ContinueEntry{
+func continueEntryDTO(c schedule.ContinueEntry, mine *shield.Shield) api.ContinueEntry {
+	out := api.ContinueEntry{
 		LibraryItemId: apiid.From(c.LibraryItemID), Title: TitleSummaryDTO(c.Title),
 		Next: api.EpisodeRef{Season: c.Next.Season, Number: c.Next.Episode}, NextName: c.NextName,
 		NextRuntimeMinutes: c.NextRuntimeMinutes, RemainingCount: c.RemainingCount,
 		RemainingMinutes: c.RemainingMinutes, IsFinale: c.IsFinale,
 	}
+	if hidden := mine.HidesNext(c.Title.ID, c.Next.Season, c.Next.Episode); hidden {
+		out.NextName, out.NextHidden = nil, &hidden
+	}
+	return out
 }
 
 // CalendarEntriesDTO maps calendar entries (the calendar route and the agent's list_airs).
-func CalendarEntriesDTO(entries []schedule.CalendarEntry) []api.CalendarEntry {
+func CalendarEntriesDTO(entries []schedule.CalendarEntry, mine *shield.Shield) []api.CalendarEntry {
 	items := make([]api.CalendarEntry, 0, len(entries))
 	for _, e := range entries {
-		items = append(items, api.CalendarEntry{
+		item := api.CalendarEntry{
 			LibraryItemId: apiid.From(e.LibraryItemID), Title: TitleSummaryDTO(e.Title), Season: e.Key.Season,
 			Number: e.Key.Episode, EpisodeName: e.EpisodeName, EpisodeOverview: e.EpisodeOverview,
 			StillUrl: e.StillURL, AirsAt: apitime.From(e.AirsAt), AirTimeKnown: e.AirTimeKnown,
 			RuntimeMinutes: e.RuntimeMinutes, Watched: e.Watched, Kind: api.CalendarEntryKind(e.Kind),
-		})
+		}
+		if hidden := mine.HidesEpisode(shield.Episode{Title: e.Title.ID, Key: e.Key}, e.Watched); hidden {
+			item.EpisodeName, item.EpisodeOverview, item.StillUrl, item.Hidden = nil, nil, nil, &hidden
+		}
+		items = append(items, item)
 	}
 	return items
 }
 
 // UpNextDTO maps Up Next (the route and the agent's list_airs).
-func UpNextDTO(rows schedule.UpNext) api.UpNext {
+func UpNextDTO(rows schedule.UpNext, mine *shield.Shield) api.UpNext {
 	out := api.UpNext{
 		ContinueWatching: make([]api.ContinueEntry, 0, len(rows.ContinueWatching)),
 		StartWatching:    make([]api.StartEntry, 0, len(rows.StartWatching)),
@@ -119,7 +139,7 @@ func UpNextDTO(rows schedule.UpNext) api.UpNext {
 		},
 	}
 	for _, c := range rows.ContinueWatching {
-		out.ContinueWatching = append(out.ContinueWatching, continueEntryDTO(c))
+		out.ContinueWatching = append(out.ContinueWatching, continueEntryDTO(c, mine))
 	}
 	for _, e := range rows.StartWatching {
 		out.StartWatching = append(out.StartWatching, api.StartEntry{

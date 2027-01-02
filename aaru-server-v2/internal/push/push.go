@@ -10,6 +10,7 @@ package push
 import (
 	"aaru-go-api/internal/db/sqlc"
 	"aaru-go-api/internal/metrics"
+	"aaru-go-api/internal/shield"
 	"context"
 	"fmt"
 	"log/slog"
@@ -228,6 +229,14 @@ func (n *AiringNotifier) RunOnce(ctx context.Context) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("due airings: %w", err)
 	}
+	users := make([]uuid.UUID, 0, len(rows))
+	for _, row := range rows {
+		users = append(users, row.UserID)
+	}
+	shields, err := (&shield.Store{Q: n.Q}).ForAll(ctx, users)
+	if err != nil {
+		return 0, fmt.Errorf("airing shields: %w", err)
+	}
 	push := &UserPush{Q: n.Q, APNs: n.APNs, Web: n.Web}
 	sent := 0
 	var failed []error
@@ -250,6 +259,9 @@ func (n *AiringNotifier) RunOnce(ctx context.Context) (int, error) {
 		airing := DueAiring{
 			UserID: row.UserID, TitleID: row.TitleID, LibraryItemID: row.LibraryItemID, Title: row.Title,
 			Season: int(row.Season), Episode: int(row.Episode), EpisodeName: row.Name,
+		}
+		if shields[airing.UserID].HidesNext(airing.TitleID, airing.Season, airing.Episode) {
+			airing.EpisodeName = nil // FLD-005
 		}
 		count, err := push.Deliver(ctx, AiringMessage(airing), airing.UserID)
 		sent += count

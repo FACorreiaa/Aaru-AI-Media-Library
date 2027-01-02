@@ -22,6 +22,23 @@ func ClientTimeZone() echo.MiddlewareFunc {
 	}
 }
 
+// ClientFeatures reads `X-Aaru-Features` (FLD-005): what this version of a client can show, by
+// name, with commas between.
+func ClientFeatures() echo.MiddlewareFunc {
+	return func(next echo.HandlerFunc) echo.HandlerFunc {
+		return func(c *echo.Context) error {
+			if value := c.Request().Header.Get("X-Aaru-Features"); value != "" && len(value) <= 200 {
+				var features []reqctx.Feature
+				for name := range strings.SplitSeq(value, ",") {
+					features = append(features, reqctx.Feature(strings.ToLower(strings.TrimSpace(name))))
+				}
+				c.SetRequest(c.Request().WithContext(reqctx.WithFeatures(c.Request().Context(), features)))
+			}
+			return next(c)
+		}
+	}
+}
+
 // ParseTimeZone is an IANA identifier, or nil.
 func ParseTimeZone(value string) *time.Location {
 	if value == "" || len(value) > 64 || value == "Local" {

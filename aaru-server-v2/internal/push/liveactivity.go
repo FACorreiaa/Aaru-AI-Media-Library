@@ -65,6 +65,8 @@ type LiveActivityToken struct {
 	Activity LiveActivityKind
 	// EventID is a match activity's sport event, for its own (update) token.
 	EventID *string
+	// Shield is whether the app that sent the token can show a match with its score hidden (FLD-005).
+	Shield bool
 }
 
 // LiveActivityKind is one of the app's Live Activities.

@@ -41,6 +41,12 @@ type Bout struct {
 	Time    *string
 }
 
+// WithoutLength is the result alone: the round and the time say how long the fight was (FLD-005).
+func (b Bout) WithoutLength() Bout {
+	b.Round, b.Time = nil, nil
+	return b
+}
+
 // Key tells two results of the same card apart: an alert is sent once per key.
 func (b Bout) Key() string {
 	return strings.ToLower(b.Winner + "|" + b.Loser)

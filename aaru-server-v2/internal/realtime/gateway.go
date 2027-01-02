@@ -3,6 +3,7 @@ package realtime
 import (
 	"aaru-go-api/internal/apperr"
 	"aaru-go-api/internal/middleware"
+	"aaru-go-api/internal/reqctx"
 	"aaru-go-api/internal/token"
 	"context"
 	"encoding/json"
@@ -70,37 +71,38 @@ var (
 )
 
 // authenticate signs in an upgrade by bearer token, or by ticket from an allowed Origin.
-func (g *Gateway) authenticate(c *echo.Context) (uuid.UUID, error) {
+func (g *Gateway) authenticate(c *echo.Context) (Caller, error) {
 	req := c.Request()
 	if bearer := middleware.BearerToken(req.Header.Get("Authorization")); bearer != "" {
 		user, ok, err := g.Sessions.UserIDForTokenHash(req.Context(), token.Hash(bearer), time.Now())
 		if err != nil {
-			return uuid.Nil, err
+			return Caller{}, err
 		}
 		if ok {
-			return user, nil
+			return Caller{User: user, Veil: reqctx.Supports(req.Context(), reqctx.FeatureVeil)}, nil
 		}
-		return uuid.Nil, apperr.Unauthorized()
+		return Caller{}, apperr.Unauthorized()
 	}
 	if ticket := req.URL.Query().Get("ticket"); req.URL.Query().Has("ticket") {
 		// Only a browser brings a ticket, and a browser always says where the page came from.
 		origin := req.Header.Get("Origin")
 		if origin == "" || !slices.Contains(g.AllowedOrigins, origin) {
-			return uuid.Nil, errOrigin
+			return Caller{}, errOrigin
 		}
-		if user, ok := g.Hub.Redeem(ticket, time.Now()); ok {
-			return user, nil
+		if caller, ok := g.Hub.Redeem(ticket, time.Now()); ok {
+			return caller, nil
 		}
 	}
-	return uuid.Nil, apperr.Unauthorized()
+	return Caller{}, apperr.Unauthorized()
 }
 
 // Handle is the upgrade route.
 func (g *Gateway) Handle(c *echo.Context) error {
-	user, err := g.authenticate(c)
+	caller, err := g.authenticate(c)
 	if err != nil {
 		return err
 	}
+	user := caller.User
 	if g.Hub.ConnectionCount(user) >= MaxSocketsPerUser {
 		return errTooManySockets
 	}
@@ -114,7 +116,7 @@ func (g *Gateway) Handle(c *echo.Context) error {
 	ctx, cancel := context.WithCancel(context.WithoutCancel(c.Request().Context()))
 	defer cancel()
 
-	connection, ok := g.Hub.Attach(user, func(ctx context.Context, frame []byte) error {
+	connection, ok := g.Hub.Attach(caller, func(ctx context.Context, frame []byte) error {
 		return conn.Write(ctx, websocket.MessageText, frame)
 	}, func(reason DropReason) {
 		switch reason {

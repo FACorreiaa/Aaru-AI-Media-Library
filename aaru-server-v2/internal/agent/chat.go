@@ -12,11 +12,13 @@ import (
 	"aaru-go-api/internal/plans"
 	"aaru-go-api/internal/reqctx"
 	"aaru-go-api/internal/safe"
+	"aaru-go-api/internal/shield"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -254,6 +256,8 @@ type chatRun struct {
 	apart bool
 	// sources are the pages the answer cites so far, each once (ASK-004).
 	sources []model.Source
+	// plainSources names a cited page by its site: a headline can give a result away (FLD-005).
+	plainSources bool
 }
 
 // cite keeps the pages a response cites that the turn has not cited yet, up to MaxSources.
@@ -263,9 +267,21 @@ func (r *chatRun) cite(sources []model.Source) {
 			return
 		}
 		if !slices.ContainsFunc(r.sources, func(s model.Source) bool { return s.URL == source.URL }) {
+			if r.plainSources {
+				source.Title = siteOf(source.URL)
+			}
 			r.sources = append(r.sources, source)
 		}
 	}
+}
+
+// siteOf is the site a page is on, or nothing when its address makes no sense.
+func siteOf(page string) string {
+	u, err := url.Parse(page)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimPrefix(u.Hostname(), "www.")
 }
 
 // say sends words to the client and keeps them, so what is stored is what was read.
@@ -355,6 +371,7 @@ func (s *ChatService) answer(ctx context.Context, run *chatRun, recent []ChatTur
 			return err
 		}
 		searches -= response.WebSearches
+		run.plainSources = run.tools.hidesSpoilers
 		run.cite(response.Sources())
 		if response.ReadWeb() {
 			// Pages strangers wrote are now in the turn: like a file or a review, they must not steer
@@ -629,7 +646,29 @@ func (s *ChatService) system(ctx context.Context, user uuid.UUID, hint Hint, too
 			lookingAt += inLibrary
 		}
 	}
-	return chatSystem(s.now().In(zone), zone.String(), screen, lookingAt, attachmentsPrompt(tools.attachments), earlier, search), nil
+	mine, err := (&shield.Store{Q: s.Store.Q}).For(ctx, user)
+	if err != nil {
+		return "", fmt.Errorf("chat shield: %w", err)
+	}
+	tools.hidesSpoilers = mine.HidesAnyScore() || mine.HidesAnyEpisode()
+	rules := chatSystem(s.now().In(zone), zone.String(), screen, lookingAt, attachmentsPrompt(tools.attachments), earlier, search)
+	return rules + shieldPrompt(mine), nil
+}
+
+// shieldPrompt tells the model that the user hides spoilers (FLD-005). The tools give no result
+// and no hidden episode's name, but the model knows some itself and a web search finds the rest. It is told
+// that something is hidden, never what. Asking for a result outright is asking to see it.
+func shieldPrompt(mine *shield.Shield) string {
+	out := ""
+	if mine.HidesAnyScore() {
+		out += "\n\nThis user hides sports results. Never tell a score, a winner, how a match or fight went or where a " +
+			"team stands, from what you know or from a web search, unless the latest question asks for that result itself."
+	}
+	if mine.HidesAnyEpisode() {
+		out += "\n\nThis user hides the episodes they have not watched. Never give the name of such an episode or say " +
+			"what happens in it, from what you know or from a web search, unless the latest question asks for that itself."
+	}
+	return out
 }
 
 // aboutAaru is all the model knows about the app. It answers questions about Aaru only from this.
