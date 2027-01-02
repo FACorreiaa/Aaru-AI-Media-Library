@@ -4,12 +4,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import app.aaru.data.CallResult
 import app.aaru.design.AaruSpace
 import app.aaru.design.AaruTheme
+import app.aaru.design.LocalAskAaru
 import app.aaru.rules.related
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
@@ -34,10 +36,13 @@ class GraphScreenshotTest {
     private fun graph(name: String, state: GraphState = drawn) =
         capture(name) { GraphScreen(state, planning = false, SnackbarHostState(), GraphCallbacks()) }
 
-    private fun related(name: String, related: Related) =
-        capture(name) { RelatedPanel(related, RelatedCallbacks(), Modifier.padding(AaruSpace.large)) }
+    private fun related(name: String, related: Related) = capture(name) {
+        CompositionLocalProvider(LocalAskAaru provides {}) {
+            RelatedPanel(related, RelatedCallbacks(), Modifier.padding(AaruSpace.large))
+        }
+    }
 
-    private val titles = Related.Titles(duneGraph.related(), duneGraph.startHere)
+    private val titles = Related.Titles(duneGraph.related(), duneGraph.startHere, "Dune: Part One", duneTitle)
 
     @Test
     @Config(qualifiers = PHONE)

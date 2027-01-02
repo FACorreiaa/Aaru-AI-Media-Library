@@ -27,18 +27,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aaru.api.generated.models.RelationGraph
 import app.aaru.api.generated.models.RelationNode
 import app.aaru.design.AaruSpace
+import app.aaru.design.AskedFrom
+import app.aaru.design.LocalAskAaru
 import app.aaru.design.Muted
 import app.aaru.design.OutlineButton
 import app.aaru.design.R as Design
 import app.aaru.rules.RelatedGroup
 import app.aaru.rules.RelatedTitles
+import app.aaru.rules.centre
 import app.aaru.rules.hit
 import app.aaru.rules.related
 import java.util.UUID
 
 /** What a title's page says of its related titles. */
 internal sealed interface Related {
-    data class Titles(val groups: List<RelatedTitles>, val startsAt: String?) : Related
+    /** [name] is the title they are related to, by its [id] when it has one. */
+    data class Titles(val groups: List<RelatedTitles>, val startsAt: String?, val name: String, val id: UUID? = null) :
+        Related
 
     /** It did not load. [loading]: it is being asked for again. */
     data class Failed(val loading: Boolean) : Related
@@ -48,8 +53,13 @@ internal sealed interface Related {
 internal fun GraphState.related(): Related? {
     val graph: RelationGraph? = graph
     return when {
-        graph != null -> graph.related().takeIf { it.isNotEmpty() }?.let { Related.Titles(it, graph.startHere) }
+        graph != null -> graph.related().takeIf { it.isNotEmpty() }?.let {
+            val name = graph.centre?.ref?.title.orEmpty()
+            Related.Titles(it, graph.startHere, name, (asked.of as? GraphOf.Title)?.id)
+        }
+
         problem != null -> Related.Failed(loading)
+
         else -> null
     }
 }
@@ -83,9 +93,12 @@ internal fun RelatedPanel(related: Related, on: RelatedCallbacks, modifier: Modi
     ) {
         PanelTitle(stringResource(R.string.related))
         if (related is Related.Titles) {
-            TextButton(on.onGraph) {
-                Icon(painterResource(Design.drawable.ic_graph), contentDescription = null, Modifier.size(20.dp))
-                Text(stringResource(R.string.related_graph), Modifier.padding(start = AaruSpace.small))
+            FlowRow {
+                AskForMore(related)
+                TextButton(on.onGraph) {
+                    Icon(painterResource(Design.drawable.ic_graph), contentDescription = null, Modifier.size(20.dp))
+                    Text(stringResource(R.string.related_graph), Modifier.padding(start = AaruSpace.small))
+                }
             }
         }
     }
@@ -105,6 +118,19 @@ internal fun RelatedPanel(related: Related, on: RelatedCallbacks, modifier: Modi
                 }
             }
         }
+    }
+}
+
+/**
+ * The catalogs know sequels and adaptations, not every story set in one world. That is a question for Aaru, whose
+ * answer is its own suggestion to review and never joins these.
+ */
+@Composable
+private fun AskForMore(related: Related.Titles) {
+    val ask = LocalAskAaru.current ?: return
+    val question = stringResource(R.string.related_question, related.name)
+    TextButton({ ask(AskedFrom("title", related.id, question = question)) }) {
+        Text(stringResource(R.string.related_ask))
     }
 }
 

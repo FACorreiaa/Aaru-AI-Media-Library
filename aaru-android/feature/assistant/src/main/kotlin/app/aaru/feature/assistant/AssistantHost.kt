@@ -55,7 +55,7 @@ internal fun AssistantHost(
     from?.let { AssistantSheet(model, chats, it, places, onList, onClosed = { from = null }) }
 }
 
-/** Without [AskedFrom.aloud]: a card that comes back does not start listening by itself. */
+/** Without [AskedFrom.aloud] and [AskedFrom.question]: a card that comes back does not listen or ask by itself. */
 private val place = listSaver<AskedFrom?, String>(
     save = { from -> from?.let { listOfNotNull(it.screen, it.title?.toString()) }.orEmpty() },
     restore = { saved -> saved.firstOrNull()?.let { AskedFrom(it, saved.getOrNull(1)?.let(UUID::fromString)) } }
