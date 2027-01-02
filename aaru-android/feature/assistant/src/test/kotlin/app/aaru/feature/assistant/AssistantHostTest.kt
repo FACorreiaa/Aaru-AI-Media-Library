@@ -32,6 +32,7 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.AskAaruAbout
 import app.aaru.design.AskAaruButton
 import java.util.UUID
+import kotlinx.coroutines.flow.MutableSharedFlow
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -78,6 +79,18 @@ class AssistantHostTest {
         compose.waitForIdle()
         close.assertDoesNotExist()
         compose.onNodeWithText("The page").assertIsDisplayed()
+        assertEquals(listOf("open", "close"), did)
+    }
+
+    @Test
+    fun `a link from outside closes the card`() {
+        val links = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        compose.setContent { Page(AssistantPlaces(interrupted = links)) }
+        owl.performClick()
+        close.assertIsDisplayed()
+        links.tryEmit(Unit)
+        compose.waitForIdle()
+        close.assertDoesNotExist()
         assertEquals(listOf("open", "close"), did)
     }
 

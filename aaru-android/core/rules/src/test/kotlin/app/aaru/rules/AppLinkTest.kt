@@ -20,6 +20,12 @@ class AppLinkTest {
     }
 
     @Test
+    fun `a match's link reads back`() {
+        assertEquals(AppLink.Sport("2052711"), AppLink.of("aaru://sport/2052711"))
+        assertEquals("aaru://sport/2052711", AppLink.Sport("2052711").uri)
+    }
+
+    @Test
     fun `anything else is nothing`() {
         listOf(
             "",
@@ -27,6 +33,9 @@ class AppLinkTest {
             "aaru://title/1-1-1-1-1",
             "aaru://title/$item/more",
             "aaru://title/$item?x=1",
+            "aaru://sport/",
+            "aaru://sport/2052711/more",
+            "aaru://sport/${"1".repeat(65)}",
             "aaru://calendar",
             "https://aaruapp.com/title/$item"
         ).forEach { assertNull(it, AppLink.of(it)) }

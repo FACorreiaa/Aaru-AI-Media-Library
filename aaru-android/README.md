@@ -12,7 +12,7 @@ in `local.properties` (git-ignored): `sdk.dir=/path/to/sdk`.
 ./gradlew :app:assembleDevDebug        # dev: talks to a server on this machine (10.0.2.2:8080)
 ./gradlew :app:assembleBetaDebug       # beta: production API, installs beside prod
 ./gradlew test                         # unit tests
-./gradlew :app:verifyRoborazziDevDebug :feature:assistant:verifyRoborazziDebug :feature:calendar:verifyRoborazziDebug :feature:discover:verifyRoborazziDebug :feature:home:verifyRoborazziDebug :feature:imports:verifyRoborazziDebug :feature:library:verifyRoborazziDebug :feature:lists:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:sports:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug   # screenshots against src/test/screenshots (record: recordRoborazzi…)
+./gradlew :app:verifyRoborazziDevDebug :feature:assistant:verifyRoborazziDebug :feature:calendar:verifyRoborazziDebug :feature:discover:verifyRoborazziDebug :feature:home:verifyRoborazziDebug :feature:imports:verifyRoborazziDebug :feature:library:verifyRoborazziDebug :feature:lists:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:share:verifyRoborazziDebug :feature:sports:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug   # screenshots against src/test/screenshots (record: recordRoborazzi…)
 maestro test -e APP_ID=com.fernandocorreia.aaru.beta maestro   # signs in on an emulator; the server it needs is in maestro/sign-in.yaml
 ./gradlew spotlessCheck detekt :app:lintBetaDebug   # format, static analysis, Android Lint
 ./gradlew spotlessApply                # rewrites files
@@ -55,6 +55,7 @@ file is not the one that was recorded; find out why before running the script.
 | `feature/lists` | Every list, and one list: in order, and by step when Aaru planned it |
 | `feature/search` | Search, and adding from it |
 | `feature/settings` | The account menu, Settings, and History with its undo |
+| `feature/share` | What a link on Aaru's site opens in the app: a friend's invite, and a shared title, match or concert |
 | `feature/sports` | Sports: the days and tables of what the user follows, one match, one team, league or player, and finding them |
 | `feature/title` | A library item's own page (status, rating, notes, seasons, rewatches), and the page of a title not in the library |
 | `feature/welcome` | What a signed-out device shows: Welcome and email sign-in |

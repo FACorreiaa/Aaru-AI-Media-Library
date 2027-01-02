@@ -45,7 +45,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Goal:** the same features and behaviour as the iPhone app. `aaru-android/docs/parity-checklist.md` lists the behaviours; `PLAN.md` §8 has the milestones and what each item still lacks.
 
-**Where it stopped:** `main` has every Android branch up to past chats (#443). In progress: Ask Aaru from a page (#445). M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
+**Where it stopped:** `main` has every Android branch up to Ask Aaru from a page (#445). In progress: links (#446). M0 is done except the release workflow. M2 is built, and so are Home, Calendar, Lists, Imports, Capture and agents' requests from M3, the Discover tab and the kind pages from M5, and the AI data sharing switch from M9.
 
 **Relations:** the grouping is `core/rules/Relations.kt` and where cards and lines go is `GraphPlan.kt`; the reads are `core/data/relations`; `RelatedPanel` (both title pages) and `GraphRoute` (a title's graph or a list's) are in `feature/title`, over one `GraphReader`. Relations are asked for by the title's id, not the library item's. A page opened over Search needs an entry in `fromSearch` (`AaruNavigation.kt`), or opening it closes the app. GitHub's check passes, pictures, Lint and builds included. `maestro/relations.yaml` is a draft that has never been run. Not checked: an emulator, TalkBack, a real phone, real providers.
 
@@ -61,7 +61,19 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Past chats** (AND-065): `ChatsKeeper` in `core/data/assistant` holds the one list that the card and Your data both show, and tells `AssistantKeeper` to show a chat or to empty the card. The card's list is `ChatsPanel`; the two pages that Your data leads to are in `feature/assistant` too, because features do not import each other, and the app wires them in `AccountPages.kt`. A stored answer is never "working", or the card would wait for it for ever. The server sends a plan as it is now, but not whether a change was undone. Unit tests pass on GitHub, and every picture is drawn and looked at. **Not checked:** an emulator, TalkBack, a phone, the real server.
 
-**Ask Aaru from a page:** `feat/android-ask-aaru` (AND-098, #445). `AskedFrom` carries a question, and `AssistantViewModel.open` asks it as the card opens. Without AI sharing, or beside a file left in the card, `CardState.handed` keeps it until the yes or until the user sends it. `AskAaruAbout` in `core/design` is the row in Search and in Discover's filter; Related has its own button. Unit tests pass on GitHub, and every picture is drawn and looked at. **Not checked:** an emulator, TalkBack, a phone, the real model. Next: M7.
+**Ask Aaru from a page:** `feat/android-ask-aaru` (AND-098, #445). `AskedFrom` carries a question, and `AssistantViewModel.open` asks it as the card opens. Without AI sharing, or beside a file left in the card, `CardState.handed` keeps it until the yes or until the user sends it. `AskAaruAbout` in `core/design` is the row in Search and in Discover's filter; Related has its own button. Unit tests pass on GitHub, and every picture is drawn and looked at. **Not checked:** an emulator, TalkBack, a phone, the real model.
+
+**In progress: links** (AND-070, #446, `feat/android-links`, from `main`). Invites and shares open in a sheet over whatever the app shows; a title and a match open as pages.
+
+- `LinkActivity` takes every link from outside and hands its address to `MainActivity`. `LinkInbox` keeps it: a place in the app waits for `AaruNavigation`, an invite or a share for `AaruRoot`.
+- `LinkDoor` decides, as the iPhone's `RootView` does: a share opens signed in or not, an invite waits for sign-in, and signing out drops both. It is saved, so going to the mail for a code does not lose the invite. An open link puts off the first run until the next launch (`FirstRun.putOff`); the server is not told.
+- The sheets are `feature/share`, over `OpenedLinks` in `core/data/links`. The app gives it how a match and a concert look, because features do not know each other.
+- A link closes the assistant's card first, as on the iPhone (`LinkInbox.arrived`, `AssistantPlaces.interrupted`).
+- The manifest names each `aaru://` host. Never add the bare scheme or a bare `settings`: it would also take Trakt's return, which is `ReturnActivity`'s. `LinkActivityTest` watches that.
+- A shared list says so and opens the browser, until AND-072b.
+- At 200% text a long label in `MainButton` breaks in two and its second line sits left. Centring it there shifts the label a fraction on nearly every screen, so at least 17 pictures in three modules change: do it together with a change that redraws them anyway.
+
+**Not checked:** nothing was built, tested or run on a Mac; GitHub does that. No emulator, phone, TalkBack or real server, and no Maestro flow. Walk first: each link signed in and signed out, because no test makes the sheet with its real view models, or runs `AaruRoot`, which takes the link, opens it and puts off the first run. **Blocked:** S3, `assetlinks.json`, needs the signing certificates' fingerprints from the owner (for Play, the app signing key's). Until then Android 12 and later open the https links in the browser; `adb shell am start -d <link> -n` with the component tries one. Next: making invites and share links (AND-072).
 
 **Sports:** `feature/sports` over `core/data/sports` and `core/rules/Sport*.kt`, from More while the server has it. A match, a team and the search are pages over each other, not sheets. Follows and stars are one holder for the app (`SportMarkKeeper`), so every page shows what another changed. Left, because what they need is not built: Share (AND-072), the offer of alerts (AND-041) and the country in Settings (AND-093); it is changed and removed from a match's page until then. `maestro/sports.yaml` passes on emulators with Android 10 and 14 against a stand-in for TheSportsDB; the Android 14 run was on the build before the last fix (after the first follow, the page starts from its top). Dark and 200% text were checked by hand on Android 14. Not checked: TalkBack, a real phone, and real data, so a provider's odd names or empty answers were only seen in tests. A list row's key must say what kind of row it is: a league once stood twice in Favorites, as a heading and as a league to follow, and that closed the app.
 
@@ -85,7 +97,6 @@ Capture is one more way to start an import: `Captures` and `CapturePictures` in 
 
 - [ ] What M2 and M3 still lack: the "Left" notes in `PLAN.md` §8.
 - [ ] Widgets on a real phone: midnight and the hourly read while it sleeps, its own launcher, TalkBack.
-- [ ] Merge voice (#439), on the owner's yes.
 - [ ] Voice on a real phone: a quiet and a noisy room, a call in the middle, a second language, TalkBack.
 
 **Blocked on the owner** (`PLAN.md` §10):

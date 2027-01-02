@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -66,6 +67,8 @@ internal fun AssistantSheet(
         model.close()
         onClosed()
     }
+    val leaves by rememberUpdatedState(close)
+    LaunchedEffect(places) { places.interrupted.collect { leaves() } }
     SaidToasts(model.said, toasts, model::undo)
     val sheet = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
     ModalBottomSheet(close, sheetState = sheet, containerColor = AaruTheme.colors.surface) {

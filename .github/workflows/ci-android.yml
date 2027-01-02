@@ -72,7 +72,7 @@ jobs:
           path: aaru-android/**/build/test-results/**/*.xml
           if-no-files-found: ignore
       - name: Screenshots match the committed ones
-        run: ./gradlew --continue :app:verifyRoborazziDevDebug :feature:assistant:verifyRoborazziDebug :feature:calendar:verifyRoborazziDebug :feature:discover:verifyRoborazziDebug :feature:firstrun:verifyRoborazziDebug :feature:home:verifyRoborazziDebug :feature:imports:verifyRoborazziDebug :feature:library:verifyRoborazziDebug :feature:lists:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:sports:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug :widgets:verifyRoborazziDebug
+        run: ./gradlew --continue :app:verifyRoborazziDevDebug :feature:assistant:verifyRoborazziDebug :feature:calendar:verifyRoborazziDebug :feature:discover:verifyRoborazziDebug :feature:firstrun:verifyRoborazziDebug :feature:home:verifyRoborazziDebug :feature:imports:verifyRoborazziDebug :feature:library:verifyRoborazziDebug :feature:lists:verifyRoborazziDebug :feature:search:verifyRoborazziDebug :feature:settings:verifyRoborazziDebug :feature:share:verifyRoborazziDebug :feature:sports:verifyRoborazziDebug :feature:title:verifyRoborazziDebug :feature:welcome:verifyRoborazziDebug :widgets:verifyRoborazziDebug
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

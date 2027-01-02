@@ -9,24 +9,33 @@ import java.net.URISyntaxException
  */
 public object ShareLinkCode {
     public val hosts: Set<String> = setOf("aaruapp.com", "www.aaruapp.com", "beta.aaruapp.com")
-    private val code = Regex("[A-Za-z0-9]{1,32}")
 
     /** The link's code, or null for anything that is not a share link on Aaru's own hosts. */
-    public fun read(link: String): String? {
-        val parts = parse(link)
-            ?.takeIf { it.scheme == "https" && it.host in hosts }
-            ?.path
-            ?.split('/')
-            ?.filter { it.isNotEmpty() }
-            .orEmpty()
-        return parts.lastOrNull()?.takeIf { parts.size == 2 && parts.first() == "s" && code.matches(it) }
-    }
+    public fun read(link: String): String? = codeUnder("s", link)
+}
 
-    private fun parse(link: String): URI? = try {
-        URI(link)
-    } catch (_: URISyntaxException) {
-        null
-    }
+/** A friend invite (SOC-002): `https://aaruapp.com/i/{code}`. */
+public object InviteLinkCode {
+    /** The link's code, or null for anything that is not an invite on Aaru's own hosts. */
+    public fun read(link: String): String? = codeUnder("i", link)
+}
+
+private val linkCode = Regex("[A-Za-z0-9]{1,32}")
+
+private fun codeUnder(path: String, link: String): String? {
+    val parts = parse(link)
+        ?.takeIf { it.scheme == "https" && it.host in ShareLinkCode.hosts }
+        ?.path
+        ?.split('/')
+        ?.filter { it.isNotEmpty() }
+        .orEmpty()
+    return parts.lastOrNull()?.takeIf { parts.size == 2 && parts.first() == path && linkCode.matches(it) }
+}
+
+private fun parse(link: String): URI? = try {
+    URI(link)
+} catch (_: URISyntaxException) {
+    null
 }
 
 /** Saving a shared title on the way back from sign-in: once, and only when it is not theirs yet. */
