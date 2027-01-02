@@ -411,7 +411,7 @@ Server: S4.
 | AND-040 | FCM registration, token refresh, unregister on sign-out, Android 13 notification permission asked in first run's alerts step and in Settings | M | The server holds one row per signed-in device and none after sign-out |
 | AND-041 | Notification channels and handling for airing, group mention, group invite, plan, capture and sports alerts (kick-off, scores, full time, each fight's result); taps route through the same deep-link handler | M | Each payload key opens the right screen from a cold start |
 | AND-042 | Widget snapshot written by the app and refreshed hourly by WorkManager | S | Widgets never call the network from the widget process except "mark watched". Built: Android runs widgets in the app's process, so the snapshot is not a file but what Home and the library keep already, with the streak added (`Widgets` in `core/data`). `WidgetUpdates` draws them again when it changes and when the time makes them read differently, and reads every hour, all of it only while a widget is placed. Signing out empties them. Left: the hourly read and the midnight redraw were never watched on a phone that sleeps |
-| AND-043 | Glance widgets: Up Next (small, medium, large, with mark watched), Next Episode countdown, This Week, Listening, Streak | L | Each matches its iOS content; colours from tokens; a signed-out widget says so. Built. A tap opens the title through `aaru://title/{id}`, which waits in `LinkInbox` through sign-in and the first run; AND-041 and AND-070 add their links there. Left: a real phone and its launcher, and a pass with TalkBack |
+| AND-043 | Glance widgets: Up Next (small, medium, large, with mark watched), Next Episode countdown, This Week, Listening, Streak | L | Each matches its iOS content; colours from tokens; a signed-out widget says so. Built. A tap opens the title through `aaru://title/{id}`, which waits in `LinkInbox` through sign-in and the first run; a match's link is there too (AND-070), and AND-041 adds its own. Left: a real phone and its launcher, and a pass with TalkBack |
 
 ### M5 Discover, kinds, sports, graphs
 
@@ -455,7 +455,7 @@ iOS reference: `Social` (13 files, about 2,300 lines), `Profile` (5), `Share` (7
 
 | Id | Item | Size | Done when |
 | --- | --- | --- | --- |
-| AND-070 | App Links for `/i/{code}` and `/s/{code}` (S3), kept through sign-in; `aaru://` scheme | M | `adb shell am start` with each link opens the right sheet signed in and signed out |
+| AND-070 | App Links for `/i/{code}` and `/s/{code}` (S3), kept through sign-in; `aaru://` scheme | M | `adb shell am start` with each link opens the right sheet signed in and signed out. Built, but for S3. Different from the iPhone: an invite that did not load says so, and is not called invalid; a shared list opens on the web until AND-072b. Every link comes in through `LinkActivity`, so a link tapped in another app does not start a second Aaru there. Left: S3; `aaru://groups` and a channel (AND-081); `aaru://settings` (AND-093) |
 | AND-071 | Friends tab: Board and Lately, requests, suggestions, opt-in discovery, blocks | L | A blocked user's rows and counts never show |
 | AND-072 | Invites (make, share, the invite letter) and share links with preview and note | M | |
 | AND-072b | A shared roadmap (`/r/{code}`, SHR-003): Share on a list with steps, the page as a sheet, Track this in Aaru, Report this list (signed out too). Until then the link opens in the browser | M | |

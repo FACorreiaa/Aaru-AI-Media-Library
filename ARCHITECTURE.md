@@ -1625,8 +1625,8 @@ Rules:
   and drops pending requests between them. The preview `GET /v1/invites/{code}` is the only
   public social route besides a share link's preview (below), and shows only the inviter's name, handle and chosen title; every dead
   end is one 404. The web Worker serves `/.well-known/apple-app-site-association` claiming
-  `/i/*` for the App Store and Beta app ids, so the apps open the same URL. Android will claim
-  it through `assetlinks.json` (S3 and AND-070 in `aaru-android/PLAN.md`).
+  `/i/*` for the App Store and Beta app ids, so the apps open the same URL. The Android
+  app asks for both paths (AND-070); it gets them once `assetlinks.json` is served (S3 in `aaru-android/PLAN.md`).
 - **Share links (SHR-002, 2026-10-28).** `https://aaruapp.com/s/{code}`, reusable, no expiry.
   A `shares` row points at exactly one title (resolved when the link is made), TheSportsDB event
   or Ticketmaster event; nothing about an event is stored. `GET /v1/shares/{code}` is public with

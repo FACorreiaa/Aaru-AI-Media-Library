@@ -46,6 +46,7 @@ internal class StandingRepository @Inject constructor(
     /** Which account this is about: what comes in for an earlier one is dropped. */
     private var session = 0
     private var asked = false
+    private var isPutOff = false
 
     /** Moves when an answer to AI sharing leaves and when it is in, so a look from before says nothing of it. */
     private var answers = 0
@@ -75,18 +76,21 @@ internal class StandingRepository @Inject constructor(
         val me = withTimeoutOrNull(patience) { attempt { api.getMe().body() } }
         // A server from before the first run says nothing of it, and has none.
         val pending = me?.onboardingPending == true
-        if (me != null && !pending) remember(now)
+        // From now on this device opens the account without waiting.
+        if (me != null && !pending) {
+            turns.withLock { if (synchronized(lock) { now == session }) attempt { store.edit { it[DONE] = true } } }
+        }
         keep(now) {
             it.copy(
-                firstRun = if (pending && !known) FirstRunStands.Pending else FirstRunStands.Done,
+                firstRun = if (pending && !known && !isPutOff) FirstRunStands.Pending else FirstRunStands.Done,
                 sharing = me?.sharing ?: it.sharing
             )
         }
     }
 
-    /** From now on this device opens the account without waiting. */
-    private suspend fun remember(now: Int) = turns.withLock {
-        if (synchronized(lock) { now == session }) attempt { store.edit { it[DONE] = true } }
+    override fun putOff() = synchronized(lock) {
+        isPutOff = true
+        held.value = held.value.copy(firstRun = FirstRunStands.Done)
     }
 
     override fun finish(skipped: Boolean) {
@@ -140,6 +144,7 @@ internal class StandingRepository @Inject constructor(
         synchronized(lock) {
             session++
             asked = false
+            isPutOff = false
             held.value = Standing()
         }
         scope.launch(start = CoroutineStart.UNDISPATCHED) {

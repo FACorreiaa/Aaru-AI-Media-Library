@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="link_loading">Opening the link</string>
+    <string name="link_no_browser">No app on this phone opens web pages.</string>
+    <string name="share_missing">This link doesn\'t work</string>
+    <string name="share_missing_body">Ask whoever sent it for a new one.</string>
+    <string name="share_failed">This link didn\'t load</string>
+    <string name="share_event_away">This match isn\'t available right now</string>
+    <string name="share_concert_away">This concert\'s details aren\'t available right now</string>
+    <string name="share_away">This isn\'t available right now</string>
+    <string name="share_away_body">Try the link again later.</string>
+    <string name="share_from">From %1$s</string>
+    <string name="share_quoted">“%1$s”</string>
+    <string name="share_in_library">In your library · %1$s</string>
+    <string name="share_open">Open</string>
+    <string name="share_add">Add to %1$s</string>
+    <string name="share_sign_in_title">Add to my Aaru</string>
+    <string name="share_sign_in_sports">Follow sports on Aaru</string>
+    <string name="share_sign_in_concerts">Concerts near you on Aaru</string>
+    <string name="share_open_sports">Open in Sports</string>
+    <string name="share_list_body">A list shared from Aaru. For now it opens on the web.</string>
+    <string name="share_open_web">Open on the web</string>
+    <string name="share_about">What is Aaru?</string>
+    <string name="invite_missing">This invite isn\'t valid anymore</string>
+    <string name="invite_missing_body">Invites work once and last two weeks. Ask your friend for a new link.</string>
+    <string name="invite_failed">This invite didn\'t load</string>
+    <string name="invite_own">This is your invite</string>
+    <string name="invite_own_body">Send it to a friend. It works once, for the first person who opens it.</string>
+    <string name="invite_already">You and %1$s are already friends</string>
+    <string name="invite_already_body">Nothing to accept here.</string>
+    <string name="invite_title">%1$s invited you to Aaru.</string>
+    <string name="invite_watch">Watch %1$s with me.</string>
+    <string name="invite_read">Read %1$s with me.</string>
+    <string name="invite_listen">Listen to %1$s with me.</string>
+    <string name="invite_add">Add to my %1$s</string>
+    <string name="invite_handle_why">Choose a handle so %1$s knows it\'s you</string>
+    <string name="invite_handle">Handle</string>
+    <string name="invite_handle_none">Enter a handle.</string>
+    <string name="invite_handle_bad">Use 3–20 letters, numbers or underscores.</string>
+    <string name="invite_accept">Add %1$s as a friend</string>
+    <string name="invite_private">Your library stays private: only friends see it.</string>
+    <string name="invite_done">You and %1$s are friends</string>
+    <string name="invite_done_body">You can now see each other\'s shelves.</string>
+    <string name="invite_done_title_body">%1$s is on your %2$s. You can now see each other\'s shelves.</string>
+    <string name="invite_close">Done</string>
+</resources>

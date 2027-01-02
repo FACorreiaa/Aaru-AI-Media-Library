@@ -40,7 +40,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 | ☐ | Explore has Today, On air, Seasons and Groups, and one kind selector that opens Sports, Books, Manga and Music | `ExploreBar`, `KindMenu` | FLD-004 | the pages are built and open from More: Books, Manga and Music (`maestro/kinds.yaml`), Sports while the server has it (`MoreViewModelTest`); Groups is not built |
 | ☐ | A wide window's sidebar also holds your groups and an account row | `SidebarGroups`, `AccountRow` | FLD-004 | not built (a rail with the five tabs) |
 | ☐ | The account button on every tab opens Profile, Insights, Achievements, Recaps, Settings and Sign out | `AccountMenu` | FLD-004, AND-093 | not built |
-| ☐ | `aaru://` links open a title in a sheet, a Settings page, Groups or one channel | `AppRouter`, `GroupLink` | AND-070 | not built (only Trakt's return) |
+| ☐ | `aaru://` links open a title in a sheet, a Settings page, Groups or one channel | `AppRouter`, `GroupLink` | AND-070 | a title and a match open as pages (`LinkActivityTest`, `FromSearchTest`), and Trakt's return works; Settings pages (AND-093), Groups and channels (AND-081) are not built |
 
 ## First run and AI sharing
 
@@ -284,8 +284,8 @@ On a tablet's window (iPad and Mac on the Apple side):
 |---|---|---|---|---|
 | ☐ | Friends are asked by exact handle; accept, decline, cancel, remove, block and unblock | `FriendsView`, `SocialModel` | AND-071 | not built |
 | ☐ | Lately: two weeks of friends' activity, with six reactions | `FriendsView` | AND-071, AND-076 | not built |
-| ☐ | An invite link works once, can name a title, and can be withdrawn; opened signed out it waits for sign-in | `InviteSheet`, `InviteLink` | AND-070, AND-072 | not built (link rule ported: `ShareLinksTest`) |
-| ☐ | A share link shows what was shared, signed in or not; "Add to my Aaru" waits for sign-in; only friends see the note | `SharePreviewView`, `SharedLink`, `ShareComposerSheet` | AND-070, AND-072 | not built (link rule ported: `ShareLinksTest`) |
+| ☐ | An invite link works once, can name a title, and can be withdrawn; opened signed out it waits for sign-in | `InviteSheet`, `InviteLink` | AND-070, AND-072 | opening one is built, also after sign-in (`LinkDoorTest`, `InviteViewModelTest`, `LinkPagesTest`); making and withdrawing one is not |
+| ☐ | A share link shows what was shared, signed in or not; "Add to my Aaru" waits for sign-in; only friends see the note | `SharePreviewView`, `SharedLink`, `ShareComposerSheet` | AND-070, AND-072 | opening one is built, with sign-in first (`LinkDoorTest`, `ShareViewModelTest`, `LinkPagesTest`); making one is not |
 | ☐ | A shared roadmap opens in the app, can be tracked, and can be reported | `SharedRoadmapView` | AND-072b | not built |
 | ☐ | Recommend a title with a note; the friend adds or dismisses it | `RecommendViews` | AND-073 | not built |
 | ☐ | Profile with photo, figures and up to 10 ordered favorites per kind; a friend's profile can be reported | `ProfileView`, `FavoritesEditor`, `FriendProfileView` | AND-074 | not built |

@@ -6,6 +6,8 @@ import androidx.navigation3.runtime.entryProvider
 import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.ExternalIds
 import app.aaru.api.generated.models.MediaType
+import app.aaru.api.generated.models.SportEntityKind
+import app.aaru.rules.AppLink
 import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -29,6 +31,16 @@ class FromSearchTest {
             History
         )
         assertEquals(places.size, places.map(screens).distinctBy { it.contentKey }.size)
+    }
+
+    @Test
+    fun `every place a link leads to has a page over the tabs, and so has what follows it`() {
+        val stack = NavBackStack<NavKey>(Tabs)
+        val screens = entryProvider<NavKey> { overTabs(stack, onRemoved = {}) }
+        val pages = listOf(AppLink.Title(UUID(0, 1)), AppLink.Sport("2052711")).map { it.page }
+        assertEquals(listOf(TitlePage(UUID(0, 1).toString()), SportEventPage("2052711")), pages)
+        val follow = SportEntityPage(SportEntityKind.team, "133604", "Arsenal")
+        (pages + follow).forEach { screens(it) }
     }
 
     @Test
