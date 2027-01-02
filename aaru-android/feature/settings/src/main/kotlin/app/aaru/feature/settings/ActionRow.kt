@@ -1,6 +1,5 @@
 package app.aaru.feature.settings
 
-import android.text.format.DateUtils
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,7 +27,7 @@ import app.aaru.design.AaruTheme
 import app.aaru.design.BETWEEN
 import app.aaru.design.Muted
 import app.aaru.design.R as Design
-import java.time.Duration
+import app.aaru.design.agoWords
 import java.time.Instant
 
 /** What happened, by whom and when, and Undo. [waits]: an undo is on its way, this one's when [undoing]. */
@@ -69,7 +68,7 @@ internal fun ActionRow(
             )
             val facts = listOfNotNull(
                 byline(action),
-                ago(action.createdAt.toInstant(), now),
+                agoWords(action.createdAt.toInstant(), now),
                 if (undone) stringResource(Design.string.said_undone) else null
             )
             Muted(facts.joinToString(BETWEEN))
@@ -101,14 +100,6 @@ private fun byline(action: Action): String = action.agentName ?: stringResource(
         else -> R.string.history_connection
     }
 )
-
-/** "5 minutes ago", "Yesterday", and the date after a week. */
-@Composable
-private fun ago(at: Instant, now: Instant): String = if (Duration.between(at, now) < Duration.ofMinutes(1)) {
-    stringResource(R.string.history_just_now)
-} else {
-    DateUtils.getRelativeTimeSpanString(at.toEpochMilli(), now.toEpochMilli(), DateUtils.MINUTE_IN_MILLIS).toString()
-}
 
 /** The server names the write, and may name one this version does not know: that is a change too. */
 @get:DrawableRes

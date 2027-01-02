@@ -262,8 +262,8 @@ The assistant card (ASK-009) and its owl entry, mic, composer, file chips (ASK-0
 like the Board components above. They are not in the catalog and the agent never emits them:
 the chrome is the host's, and an answer fills the card only with components from the catalog
 (`TitleCard`, `Shelf`, `PlanCard` and the rest). Android has the card, its owl and New chat (AND-061); a reply's
-parts too (AND-062), and the microphone, the mute and holding the owl (AND-063), and files (AND-064).
-History follows in AND-065.
+parts too (AND-062), and the microphone, the mute and holding the owl (AND-063), files (AND-064) and
+the history list (AND-065).
 
 ## The owl in 3D (app chrome)
 

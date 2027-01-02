@@ -1,4 +1,4 @@
-package app.aaru.feature.title
+package app.aaru.design
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
@@ -16,13 +16,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import app.aaru.design.AaruTheme
-import app.aaru.design.R as Design
 
 /** A page's name and the way back. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PageBar(title: String, onBack: () -> Unit) = TopAppBar(
+public fun PageBar(title: String, onBack: () -> Unit): Unit = TopAppBar(
     title = {
         Text(
             title,
@@ -33,7 +31,7 @@ internal fun PageBar(title: String, onBack: () -> Unit) = TopAppBar(
         )
     },
     navigationIcon = {
-        IconButton(onBack) { Icon(painterResource(Design.drawable.ic_back), stringResource(Design.string.back)) }
+        IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
     },
     windowInsets = WindowInsets.statusBars,
     colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = AaruTheme.colors.paper)

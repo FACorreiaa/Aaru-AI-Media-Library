@@ -3,6 +3,7 @@
     <string name="owl_description">Aaru\'s mascot, a small white robot owl with glowing amber eyes</string>
     <string name="wordmark_description">Aaru</string>
     <string name="ask_aaru">Ask Aaru</string>
+    <string name="ask_aaru_about">Ask Aaru: “%1$s”</string>
     <string name="talk_to_aaru">Talk to Aaru</string>
     <string name="working">Working</string>
     <string name="try_again">Try again</string>
@@ -77,6 +78,7 @@
     <string name="duration_minutes">%1$dm</string>
     <string name="duration_hours">%1$dh</string>
     <string name="duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="just_now">Just now</string>
     <string name="airs_minutes">In %1$d min</string>
     <plurals name="airs_hours">
         <item quantity="one">In %1$d hour</item>

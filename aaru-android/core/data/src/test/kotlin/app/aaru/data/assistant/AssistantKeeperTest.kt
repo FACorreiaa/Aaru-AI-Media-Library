@@ -271,7 +271,7 @@ class AssistantKeeperTest {
     }
 }
 
-private class SaidSharing : AiSharing {
+internal class SaidSharing : AiSharing {
     var refusals = 0
     override val standing = MutableStateFlow(Standing(sharing = AISharing.State.allowed))
     override suspend fun look(): CallResult<Unit> = CallResult.Done(Unit)
@@ -281,7 +281,7 @@ private class SaidSharing : AiSharing {
     }
 }
 
-private class AnsweredRequests : Requests {
+internal class AnsweredRequests : Requests {
     val asked = mutableListOf<String>()
     lateinit var plan: AgentPlan
     override val all = flowOf(emptyList<AgentPlan>())
@@ -296,7 +296,7 @@ private class AnsweredRequests : Requests {
     }
 }
 
-private class SyncedLibrary : Library {
+internal class SyncedLibrary : Library {
     val syncs = Channel<Unit>(Channel.UNLIMITED)
     override val shelf = MutableStateFlow(Shelf())
     override suspend fun sync() = syncs.send(Unit)

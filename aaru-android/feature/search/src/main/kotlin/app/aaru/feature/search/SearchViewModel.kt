@@ -87,6 +87,13 @@ internal data class SearchState(
 ) {
     val searching: Boolean get() = query.asks && answered != query
     val nothingFound: Boolean get() = query.asks && !searching && problem == null && hits.isEmpty()
+
+    /** Never while a title is picked for a list or an import's row: the card would leave that half done. */
+    val mayAskAaru: Boolean get() = query.asks && into == null && row == null
+
+    /** After what was found. When one kind has nothing, the owl that says so offers it. */
+    val endsWithAsk: Boolean
+        get() = mayAskAaru && (!searching || hits.isNotEmpty()) && !(nothingFound && query.kind != null)
 }
 
 /**

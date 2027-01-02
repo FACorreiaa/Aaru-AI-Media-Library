@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -26,8 +27,11 @@ import androidx.test.espresso.Espresso
 import app.aaru.api.ChatReply
 import app.aaru.api.generated.models.ChatComponentsFrame
 import app.aaru.data.assistant.AssistantState
+import app.aaru.data.assistant.ChatFilesState
 import app.aaru.design.AaruTheme
+import app.aaru.design.AskAaruAbout
 import app.aaru.design.AskAaruButton
+import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -45,14 +49,18 @@ class AssistantHostTest {
 
     private val assistant = FakeAssistant()
     private val voice = FakeVoice()
-    private val card = model(assistant, voice = voice)
+    private val files = FakeFiles()
+    private val card = model(assistant, voice = voice, files = files)
+    private val before = FakeChats()
+    private val chats = ChatsViewModel(before)
     private val did get() = assistant.did.filter { it != "look" }
 
     @Composable
     private fun Page(places: AssistantPlaces = AssistantPlaces()) = AaruTheme {
-        AssistantHost(places, card, onList = {}) {
+        AssistantHost(places, card, chats, onList = {}) {
             Column {
                 AskAaruButton("home")
+                AskAaruAbout("the order of Dune", "search")
                 Text("The page")
             }
         }
@@ -109,6 +117,24 @@ class AssistantHostTest {
         assertEquals(listOf("open", "close", "import $action"), did)
     }
 
+    @Test
+    fun `a chat from before opens in the card, which comes back to its own chat the next time`() {
+        compose.setContent { Page() }
+        owl.performClick()
+        compose.onNodeWithContentDescription("Chats").performClick()
+        compose.onNodeWithText("Where do I start with Dune?").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("refresh", "open ${UUID(0, 1)}"), before.did)
+        compose.onNodeWithText("Your chats").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Chats").performClick()
+        compose.onNodeWithText("Your chats").assertIsDisplayed()
+        close.performClick()
+        compose.waitForIdle()
+        owl.performClick()
+        compose.onNodeWithText("Your chats").assertDoesNotExist()
+        compose.onNode(hasSetTextAction()).assertIsDisplayed()
+    }
+
     private fun allowMicrophone() {
         assistant.state.value = AssistantState(isOn = true, hasVoice = true)
         val app = ApplicationProvider.getApplicationContext<Application>()
@@ -162,5 +188,27 @@ class AssistantHostTest {
         assertEquals(emptyList<String>(), voice.did)
         compose.runOnIdle { app.lifecycle.currentState = Lifecycle.State.CREATED }
         assertEquals(listOf("leave"), voice.did)
+    }
+
+    @Test
+    fun `what was typed in Search is asked as the card opens, and turning the phone does not ask again`() {
+        val phone = StateRestorationTester(compose)
+        phone.setContent { Page() }
+        compose.onNodeWithText("Ask Aaru: “the order of Dune”").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("open", "ask the order of Dune"), did)
+        compose.onNode(hasSetTextAction()).assertIsNotFocused()
+        phone.emulateSavedInstanceStateRestore()
+        close.assertIsDisplayed()
+        assertEquals(listOf("open", "ask the order of Dune"), did)
+    }
+
+    @Test
+    fun `beside a file left in the card it is put in the field`() {
+        files.state.value = ChatFilesState(listOf(file("ratings.csv", "a Letterboxd export")))
+        compose.setContent { Page() }
+        compose.onNodeWithText("Ask Aaru: “the order of Dune”").performClick()
+        compose.onNode(hasSetTextAction()).assertTextContains("the order of Dune")
+        assertEquals(listOf("open"), did)
     }
 }
