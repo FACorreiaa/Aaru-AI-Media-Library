@@ -1074,6 +1074,26 @@ export interface paths {
     patch: operations['editMessage']
     trace?: never
   }
+  '/v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * One veiled message with its text (FLD-005).
+     * @description A client that sends `veil` in `X-Aaru-Features` gets a veiled message without its text, and asks for it here when the reader taps it. Nothing is remembered.
+     */
+    post: operations['revealMessage']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/board': {
     parameters: {
       query?: never
@@ -1127,6 +1147,26 @@ export interface paths {
     head?: never
     /** Edit your own post. */
     patch: operations['editBoardPost']
+    trace?: never
+  }
+  '/v1/board/posts/{postId}/reveal': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * One veiled post with its text (FLD-005). 404 unless it is yours or a friend's.
+     * @description A client that sends `veil` in `X-Aaru-Features` gets a veiled post without its text, and asks for it here when the reader taps it. Nothing is remembered.
+     */
+    post: operations['revealBoardPost']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/v1/board/posts/{postId}/upvote': {
@@ -2156,6 +2196,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/sports/events/{id}/reveal': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Shows one match or card that Spoiler-Shield hid, on every device (FLD-005). Idempotent.
+     * @description Answers what the event's own route does, with nothing left out. An event that has not begun has nothing to show, and is not remembered.
+     */
+    post: operations['revealSportEvent']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/sports/entities/{kind}/{id}': {
     parameters: {
       query?: never
@@ -2275,6 +2335,52 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/me/spoiler-shield': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** What the user asked not to be told (FLD-005), all off until they turn it on. */
+    get: operations['getSpoilerShield']
+    /**
+     * Saves the three switches. What is set apart, and what was revealed, stay.
+     * @description While something is hidden the server leaves it out of every answer, push and Live Activity, and marks what it left out with `hidden`.
+     */
+    put: operations['saveSpoilerShield']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/me/spoiler-shield/overrides/{kind}/{ref}': {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        kind: components['schemas']['SpoilerShieldKind']
+        /** @description A show by its title id, a team or league by the sports provider's id. */
+        ref: string
+      }
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Hides or shows one show, team or league, whatever the switches say. Idempotent.
+     * @description For a match a team beats its league, and when its two teams disagree it is hidden. 404 when there is no such show, team or league, 409 `too_many_overrides` past 500, 503 for a team or league while Sports are off.
+     */
+    put: operations['saveSpoilerShieldOverride']
+    post?: never
+    /** Puts it back under the switches. Idempotent. */
+    delete: operations['deleteSpoilerShieldOverride']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/titles/resolve': {
     parameters: {
       query?: never
@@ -2388,6 +2494,23 @@ export interface paths {
     get: operations['getTitleTree']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/titles/{id}/episodes/{season}/{number}/reveal': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Shows one episode that Spoiler-Shield hid, on every device (FLD-005). Idempotent. */
+    post: operations['revealEpisode']
     delete?: never
     options?: never
     head?: never
@@ -4625,7 +4748,7 @@ export interface components {
       clientNonce?: string
       /** @description Only on your own messages: it says where you are in the title. */
       spoiler?: components['schemas']['SpoilerStamp']
-      /** @description It may spoil what you have not watched yet: show it veiled until you tap. */
+      /** @description It may spoil what you have not watched yet: show it veiled until you tap. Its `body` is empty for a client that sends `veil` in `X-Aaru-Features`. */
       veiled: boolean
       /** @description Written by @aaru. It has no author. */
       fromAgent: boolean
@@ -4719,7 +4842,7 @@ export interface components {
       upvotes: number
       upvotedByMe: boolean
       commentCount: number
-      /** @description It may spoil what you have not watched yet: show it veiled until you tap. */
+      /** @description It may spoil what you have not watched yet: show it veiled until you tap. Its `body` is empty for a client that sends `veil` in `X-Aaru-Features`. */
       veiled: boolean
       mine: boolean
     }
@@ -5106,6 +5229,8 @@ export interface components {
       imageUrl?: string
       /** @description A followed team or player's team plays in it. */
       isFavorite: boolean
+      /** @description True when Spoiler-Shield left out the score, the fights or the clock (FLD-005). Absent when nothing was left out. */
+      hidden?: boolean
       /** @description The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public. */
       isPinned?: boolean
     }
@@ -5210,6 +5335,8 @@ export interface components {
       /** @description Still being fetched; ask again in a few seconds. */
       pending: boolean
       unavailable: boolean
+      /** @description True when Spoiler-Shield left the rows out (FLD-005). Absent otherwise. */
+      hidden?: boolean
     }
     SportStandingsList: {
       items: components['schemas']['SportStandings'][]
@@ -5243,6 +5370,44 @@ export interface components {
       day: string
       /** Format: date-time */
       createdAt: string
+    }
+    /** @enum {string} */
+    SpoilerShieldKind: 'show' | 'team' | 'league'
+    SpoilerShieldInput: {
+      /** @description Scores, fights' results and league tables. No alert tells of a goal or a result. */
+      hideScores: boolean
+      /** @description A match's clock, which tells how close or how long it was. */
+      hideLength: boolean
+      /** @description The name, synopsis and still of an episode that is not watched. */
+      hideEpisodes: boolean
+    }
+    SpoilerShield: {
+      hideScores: boolean
+      hideLength: boolean
+      hideEpisodes: boolean
+      /** @description What is set apart from the switches, by kind and then name. */
+      overrides: components['schemas']['SpoilerShieldOverride'][]
+    }
+    SpoilerShieldOverride: {
+      kind: components['schemas']['SpoilerShieldKind']
+      ref: string
+      /** @description Its name when it was set apart. */
+      name: string
+      hide: boolean
+    }
+    /** @description One match or card, or one episode, the user asked to see. */
+    SpoilerReveal: {
+      sportEventId?: string
+      /** Format: uuid */
+      titleId?: string
+      season?: number
+      episode?: number
+      /** Format: date-time */
+      revealedAt: string
+    }
+    SpoilerShieldExport: {
+      shield: components['schemas']['SpoilerShield']
+      reveals: components['schemas']['SpoilerReveal'][]
     }
     SportsExport: {
       follows: components['schemas']['SportEntity'][]
@@ -5357,6 +5522,8 @@ export interface components {
     Episode: {
       season: number
       number: number
+      /** @description True when Spoiler-Shield left out the name, synopsis and still (FLD-005). Absent otherwise. */
+      hidden?: boolean
       name?: string
       /** @description The episode's synopsis, when the catalog has one. */
       overview?: string
@@ -5903,6 +6070,7 @@ export interface components {
       listens?: components['schemas']['Listen'][]
       favorites?: components['schemas']['Favorites']
       sports?: components['schemas']['SportsExport']
+      spoilerShield?: components['schemas']['SpoilerShieldExport']
       /** @description Your chats with Aaru, oldest first, with their turns. */
       chats?: components['schemas']['ChatExport'][]
     }
@@ -5998,6 +6166,8 @@ export interface components {
       showStatus?: 'upcoming' | 'returning' | 'ended' | 'canceled'
       nextAiring?: components['schemas']['UpcomingEpisode']
       nextName?: string
+      /** @description True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise. */
+      nextHidden?: boolean
       nextRuntimeMinutes?: number
       remainingCount?: number
       remainingMinutes?: number
@@ -6008,6 +6178,8 @@ export interface components {
       season: number
       number: number
       episodeName?: string
+      /** @description True when Spoiler-Shield left out the name (FLD-005). Absent otherwise. */
+      hidden?: boolean
       /** Format: date-time */
       airsAt: string
       /** @description False when the source gives only a date, as on CalendarEntry. */
@@ -6061,6 +6233,8 @@ export interface components {
       season: number
       number: number
       episodeName?: string
+      /** @description True when Spoiler-Shield left out the name, synopsis and still (FLD-005). Absent otherwise. */
+      hidden?: boolean
       /** @description The episode's synopsis, when the catalog has one (TMDB; AniList has none). */
       episodeOverview?: string
       /** @description The episode's still image (TMDB), when the catalog has one. */
@@ -6085,6 +6259,8 @@ export interface components {
       title: components['schemas']['TitleSummary']
       next: components['schemas']['EpisodeRef']
       nextName?: string
+      /** @description True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise. */
+      nextHidden?: boolean
       nextRuntimeMinutes?: number
       /** @description Aired, unwatched episodes including the next one. Specials excluded. */
       remainingCount: number
@@ -6109,6 +6285,8 @@ export interface components {
       kind: 'continue' | 'airing' | 'reading' | 'start'
       episode?: components['schemas']['EpisodeRef']
       episodeName?: string
+      /** @description True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise. */
+      episodeHidden?: boolean
       minutes?: number
       /** Format: date-time */
       airsAt?: string
@@ -7671,7 +7849,10 @@ export interface operations {
   }
   getSharePreview: {
     parameters: {
-      query?: never
+      query?: {
+        /** @description A match's score is left out for everyone, and marked `hidden`, until this is true (FLD-005). */
+        reveal?: boolean
+      }
       header?: never
       path: {
         code: string
@@ -8231,6 +8412,31 @@ export interface operations {
       default: components['responses']['Error']
     }
   }
+  revealMessage: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        groupId: string
+        channelId: string
+        messageId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The message. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GroupMessage']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
   listBoard: {
     parameters: {
       query?: {
@@ -8341,6 +8547,29 @@ export interface operations {
         'application/json': components['schemas']['BoardPostEdit']
       }
     }
+    responses: {
+      /** @description The post. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BoardPost']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  revealBoardPost: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        postId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
     responses: {
       /** @description The post. */
       200: {
@@ -9948,6 +10177,29 @@ export interface operations {
       default: components['responses']['Error']
     }
   }
+  revealSportEvent: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The event. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SportEventDetail']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
   getSportEntity: {
     parameters: {
       query?: never
@@ -10152,6 +10404,106 @@ export interface operations {
       default: components['responses']['Error']
     }
   }
+  getSpoilerShield: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The switches, and what is set apart from them. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SpoilerShield']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  saveSpoilerShield: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SpoilerShieldInput']
+      }
+    }
+    responses: {
+      /** @description The shield as it is now. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SpoilerShield']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  saveSpoilerShieldOverride: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        kind: components['schemas']['SpoilerShieldKind']
+        /** @description A show by its title id, a team or league by the sports provider's id. */
+        ref: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': {
+          hide: boolean
+        }
+      }
+    }
+    responses: {
+      /** @description Saved. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SpoilerShieldOverride']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  deleteSpoilerShieldOverride: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        kind: components['schemas']['SpoilerShieldKind']
+        /** @description A show by its title id, a team or league by the sports provider's id. */
+        ref: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Not set apart any more, or never was. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      default: components['responses']['Error']
+    }
+  }
   resolveTitle: {
     parameters: {
       query?: never
@@ -10318,6 +10670,31 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['TitleTree']
+        }
+      }
+      default: components['responses']['Error']
+    }
+  }
+  revealEpisode: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+        season: number
+        number: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The episode, with nothing left out. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Episode']
         }
       }
       default: components['responses']['Error']

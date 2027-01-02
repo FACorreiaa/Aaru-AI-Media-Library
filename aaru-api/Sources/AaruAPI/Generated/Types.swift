@@ -376,6 +376,13 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/groups/{groupId}/channels/{channelId}/messages/{messageId}`.
     /// - Remark: Generated from `#/paths//v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/delete(deleteMessage)`.
     func deleteMessage(_ input: Operations.DeleteMessage.Input) async throws -> Operations.DeleteMessage.Output
+    /// One veiled message with its text (FLD-005).
+    ///
+    /// A client that sends `veil` in `X-Aaru-Features` gets a veiled message without its text, and asks for it here when the reader taps it. Nothing is remembered.
+    ///
+    /// - Remark: HTTP `POST /v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal`.
+    /// - Remark: Generated from `#/paths//v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal/post(revealMessage)`.
+    func revealMessage(_ input: Operations.RevealMessage.Input) async throws -> Operations.RevealMessage.Output
     /// The Board feed. Posts by you and your friends. `top` is this week's most upvoted, at most 10.
     ///
     /// - Remark: HTTP `GET /v1/board`.
@@ -401,6 +408,13 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/board/posts/{postId}`.
     /// - Remark: Generated from `#/paths//v1/board/posts/{postId}/delete(deleteBoardPost)`.
     func deleteBoardPost(_ input: Operations.DeleteBoardPost.Input) async throws -> Operations.DeleteBoardPost.Output
+    /// One veiled post with its text (FLD-005). 404 unless it is yours or a friend's.
+    ///
+    /// A client that sends `veil` in `X-Aaru-Features` gets a veiled post without its text, and asks for it here when the reader taps it. Nothing is remembered.
+    ///
+    /// - Remark: HTTP `POST /v1/board/posts/{postId}/reveal`.
+    /// - Remark: Generated from `#/paths//v1/board/posts/{postId}/reveal/post(revealBoardPost)`.
+    func revealBoardPost(_ input: Operations.RevealBoardPost.Input) async throws -> Operations.RevealBoardPost.Output
     /// Upvote a post. Upvoting twice counts once. 404 unless the post is yours or a friend's.
     ///
     /// - Remark: HTTP `PUT /v1/board/posts/{postId}/upvote`.
@@ -747,6 +761,13 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/sports/events/{id}`.
     /// - Remark: Generated from `#/paths//v1/sports/events/{id}/get(getSportEvent)`.
     func getSportEvent(_ input: Operations.GetSportEvent.Input) async throws -> Operations.GetSportEvent.Output
+    /// Shows one match or card that Spoiler-Shield hid, on every device (FLD-005). Idempotent.
+    ///
+    /// Answers what the event's own route does, with nothing left out. An event that has not begun has nothing to show, and is not remembered.
+    ///
+    /// - Remark: HTTP `POST /v1/sports/events/{id}/reveal`.
+    /// - Remark: Generated from `#/paths//v1/sports/events/{id}/reveal/post(revealSportEvent)`.
+    func revealSportEvent(_ input: Operations.RevealSportEvent.Input) async throws -> Operations.RevealSportEvent.Output
     /// One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player's are their team's, or a fighter's their promotion's cards.
     ///
     /// - Remark: HTTP `GET /v1/sports/entities/{kind}/{id}`.
@@ -798,6 +819,30 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `PUT /v1/me/sport-settings`.
     /// - Remark: Generated from `#/paths//v1/me/sport-settings/put(saveSportSettings)`.
     func saveSportSettings(_ input: Operations.SaveSportSettings.Input) async throws -> Operations.SaveSportSettings.Output
+    /// What the user asked not to be told (FLD-005), all off until they turn it on.
+    ///
+    /// - Remark: HTTP `GET /v1/me/spoiler-shield`.
+    /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/get(getSpoilerShield)`.
+    func getSpoilerShield(_ input: Operations.GetSpoilerShield.Input) async throws -> Operations.GetSpoilerShield.Output
+    /// Saves the three switches. What is set apart, and what was revealed, stay.
+    ///
+    /// While something is hidden the server leaves it out of every answer, push and Live Activity, and marks what it left out with `hidden`.
+    ///
+    /// - Remark: HTTP `PUT /v1/me/spoiler-shield`.
+    /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/put(saveSpoilerShield)`.
+    func saveSpoilerShield(_ input: Operations.SaveSpoilerShield.Input) async throws -> Operations.SaveSpoilerShield.Output
+    /// Hides or shows one show, team or league, whatever the switches say. Idempotent.
+    ///
+    /// For a match a team beats its league, and when its two teams disagree it is hidden. 404 when there is no such show, team or league, 409 `too_many_overrides` past 500, 503 for a team or league while Sports are off.
+    ///
+    /// - Remark: HTTP `PUT /v1/me/spoiler-shield/overrides/{kind}/{ref}`.
+    /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/overrides/{kind}/{ref}/put(saveSpoilerShieldOverride)`.
+    func saveSpoilerShieldOverride(_ input: Operations.SaveSpoilerShieldOverride.Input) async throws -> Operations.SaveSpoilerShieldOverride.Output
+    /// Puts it back under the switches. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/spoiler-shield/overrides/{kind}/{ref}`.
+    /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/overrides/{kind}/{ref}/delete(deleteSpoilerShieldOverride)`.
+    func deleteSpoilerShieldOverride(_ input: Operations.DeleteSpoilerShieldOverride.Input) async throws -> Operations.DeleteSpoilerShieldOverride.Output
     /// The page for a catalog ref, in the library or not (LIB-006). Resolving may add the title to the catalog; it never adds it to the library.
     ///
     /// - Remark: HTTP `POST /v1/titles/resolve`.
@@ -833,6 +878,11 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/titles/{id}/tree`.
     /// - Remark: Generated from `#/paths//v1/titles/{id}/tree/get(getTitleTree)`.
     func getTitleTree(_ input: Operations.GetTitleTree.Input) async throws -> Operations.GetTitleTree.Output
+    /// Shows one episode that Spoiler-Shield hid, on every device (FLD-005). Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/titles/{id}/episodes/{season}/{number}/reveal`.
+    /// - Remark: Generated from `#/paths//v1/titles/{id}/episodes/{season}/{number}/reveal/post(revealEpisode)`.
+    func revealEpisode(_ input: Operations.RevealEpisode.Input) async throws -> Operations.RevealEpisode.Output
     /// Where to watch a film or show in one country (CAT-014).
     ///
     /// The services that stream, rent or sell the title in `region`, in the provider's order (JustWatch data through TMDB; credit JustWatch where shown), and TMDB's page listing every way to watch it there. Aaru links out and plays nothing: there is one link per title, not one per service. Catalog data, the same for every user, cached by the server and never stored. The three lists are empty for a kind that is not a film or show, a region with no data, or a provider that did not answer: show nothing then.
@@ -1781,10 +1831,12 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//v1/shares/{code}/get(getSharePreview)`.
     public func getSharePreview(
         path: Operations.GetSharePreview.Input.Path,
+        query: Operations.GetSharePreview.Input.Query = .init(),
         headers: Operations.GetSharePreview.Input.Headers = .init()
     ) async throws -> Operations.GetSharePreview.Output {
         try await getSharePreview(Operations.GetSharePreview.Input(
             path: path,
+            query: query,
             headers: headers
         ))
     }
@@ -2082,6 +2134,21 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// One veiled message with its text (FLD-005).
+    ///
+    /// A client that sends `veil` in `X-Aaru-Features` gets a veiled message without its text, and asks for it here when the reader taps it. Nothing is remembered.
+    ///
+    /// - Remark: HTTP `POST /v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal`.
+    /// - Remark: Generated from `#/paths//v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal/post(revealMessage)`.
+    public func revealMessage(
+        path: Operations.RevealMessage.Input.Path,
+        headers: Operations.RevealMessage.Input.Headers = .init()
+    ) async throws -> Operations.RevealMessage.Output {
+        try await revealMessage(Operations.RevealMessage.Input(
+            path: path,
+            headers: headers
+        ))
+    }
     /// The Board feed. Posts by you and your friends. `top` is this week's most upvoted, at most 10.
     ///
     /// - Remark: HTTP `GET /v1/board`.
@@ -2145,6 +2212,21 @@ extension APIProtocol {
         headers: Operations.DeleteBoardPost.Input.Headers = .init()
     ) async throws -> Operations.DeleteBoardPost.Output {
         try await deleteBoardPost(Operations.DeleteBoardPost.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// One veiled post with its text (FLD-005). 404 unless it is yours or a friend's.
+    ///
+    /// A client that sends `veil` in `X-Aaru-Features` gets a veiled post without its text, and asks for it here when the reader taps it. Nothing is remembered.
+    ///
+    /// - Remark: HTTP `POST /v1/board/posts/{postId}/reveal`.
+    /// - Remark: Generated from `#/paths//v1/board/posts/{postId}/reveal/post(revealBoardPost)`.
+    public func revealBoardPost(
+        path: Operations.RevealBoardPost.Input.Path,
+        headers: Operations.RevealBoardPost.Input.Headers = .init()
+    ) async throws -> Operations.RevealBoardPost.Output {
+        try await revealBoardPost(Operations.RevealBoardPost.Input(
             path: path,
             headers: headers
         ))
@@ -2965,6 +3047,21 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// Shows one match or card that Spoiler-Shield hid, on every device (FLD-005). Idempotent.
+    ///
+    /// Answers what the event's own route does, with nothing left out. An event that has not begun has nothing to show, and is not remembered.
+    ///
+    /// - Remark: HTTP `POST /v1/sports/events/{id}/reveal`.
+    /// - Remark: Generated from `#/paths//v1/sports/events/{id}/reveal/post(revealSportEvent)`.
+    public func revealSportEvent(
+        path: Operations.RevealSportEvent.Input.Path,
+        headers: Operations.RevealSportEvent.Input.Headers = .init()
+    ) async throws -> Operations.RevealSportEvent.Output {
+        try await revealSportEvent(Operations.RevealSportEvent.Input(
+            path: path,
+            headers: headers
+        ))
+    }
     /// One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player's are their team's, or a fighter's their promotion's cards.
     ///
     /// - Remark: HTTP `GET /v1/sports/entities/{kind}/{id}`.
@@ -3070,6 +3167,58 @@ extension APIProtocol {
             body: body
         ))
     }
+    /// What the user asked not to be told (FLD-005), all off until they turn it on.
+    ///
+    /// - Remark: HTTP `GET /v1/me/spoiler-shield`.
+    /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/get(getSpoilerShield)`.
+    public func getSpoilerShield(headers: Operations.GetSpoilerShield.Input.Headers = .init()) async throws -> Operations.GetSpoilerShield.Output {
+        try await getSpoilerShield(Operations.GetSpoilerShield.Input(headers: headers))
+    }
+    /// Saves the three switches. What is set apart, and what was revealed, stay.
+    ///
+    /// While something is hidden the server leaves it out of every answer, push and Live Activity, and marks what it left out with `hidden`.
+    ///
+    /// - Remark: HTTP `PUT /v1/me/spoiler-shield`.
+    /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/put(saveSpoilerShield)`.
+    public func saveSpoilerShield(
+        headers: Operations.SaveSpoilerShield.Input.Headers = .init(),
+        body: Operations.SaveSpoilerShield.Input.Body
+    ) async throws -> Operations.SaveSpoilerShield.Output {
+        try await saveSpoilerShield(Operations.SaveSpoilerShield.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Hides or shows one show, team or league, whatever the switches say. Idempotent.
+    ///
+    /// For a match a team beats its league, and when its two teams disagree it is hidden. 404 when there is no such show, team or league, 409 `too_many_overrides` past 500, 503 for a team or league while Sports are off.
+    ///
+    /// - Remark: HTTP `PUT /v1/me/spoiler-shield/overrides/{kind}/{ref}`.
+    /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/overrides/{kind}/{ref}/put(saveSpoilerShieldOverride)`.
+    public func saveSpoilerShieldOverride(
+        path: Operations.SaveSpoilerShieldOverride.Input.Path,
+        headers: Operations.SaveSpoilerShieldOverride.Input.Headers = .init(),
+        body: Operations.SaveSpoilerShieldOverride.Input.Body
+    ) async throws -> Operations.SaveSpoilerShieldOverride.Output {
+        try await saveSpoilerShieldOverride(Operations.SaveSpoilerShieldOverride.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Puts it back under the switches. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/spoiler-shield/overrides/{kind}/{ref}`.
+    /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/overrides/{kind}/{ref}/delete(deleteSpoilerShieldOverride)`.
+    public func deleteSpoilerShieldOverride(
+        path: Operations.DeleteSpoilerShieldOverride.Input.Path,
+        headers: Operations.DeleteSpoilerShieldOverride.Input.Headers = .init()
+    ) async throws -> Operations.DeleteSpoilerShieldOverride.Output {
+        try await deleteSpoilerShieldOverride(Operations.DeleteSpoilerShieldOverride.Input(
+            path: path,
+            headers: headers
+        ))
+    }
     /// The page for a catalog ref, in the library or not (LIB-006). Resolving may add the title to the catalog; it never adds it to the library.
     ///
     /// - Remark: HTTP `POST /v1/titles/resolve`.
@@ -3164,6 +3313,19 @@ extension APIProtocol {
         try await getTitleTree(Operations.GetTitleTree.Input(
             path: path,
             query: query,
+            headers: headers
+        ))
+    }
+    /// Shows one episode that Spoiler-Shield hid, on every device (FLD-005). Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/titles/{id}/episodes/{season}/{number}/reveal`.
+    /// - Remark: Generated from `#/paths//v1/titles/{id}/episodes/{season}/{number}/reveal/post(revealEpisode)`.
+    public func revealEpisode(
+        path: Operations.RevealEpisode.Input.Path,
+        headers: Operations.RevealEpisode.Input.Headers = .init()
+    ) async throws -> Operations.RevealEpisode.Output {
+        try await revealEpisode(Operations.RevealEpisode.Input(
+            path: path,
             headers: headers
         ))
     }
@@ -9072,7 +9234,7 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/GroupMessage/spoiler`.
             public var spoiler: Components.Schemas.SpoilerStamp?
-            /// It may spoil what you have not watched yet: show it veiled until you tap.
+            /// It may spoil what you have not watched yet: show it veiled until you tap. Its `body` is empty for a client that sends `veil` in `X-Aaru-Features`.
             ///
             /// - Remark: Generated from `#/components/schemas/GroupMessage/veiled`.
             public var veiled: Swift.Bool
@@ -9111,7 +9273,7 @@ public enum Components {
             ///   - editedAt:
             ///   - clientNonce: Only on your own messages: the clientNonce you posted with, to match a pending send to its echo.
             ///   - spoiler: Only on your own messages: it says where you are in the title.
-            ///   - veiled: It may spoil what you have not watched yet: show it veiled until you tap.
+            ///   - veiled: It may spoil what you have not watched yet: show it veiled until you tap. Its `body` is empty for a client that sends `veil` in `X-Aaru-Features`.
             ///   - fromAgent: Written by @aaru. It has no author.
             ///   - replyTo: The mention an @aaru reply answers.
             ///   - replyToChannelId: The channel replyTo is in. An @aaru answer lands in #ai-reply, so it is usually another channel: show "in #channel" and open it on a tap.
@@ -9425,7 +9587,7 @@ public enum Components {
             public var upvotedByMe: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/BoardPost/commentCount`.
             public var commentCount: Swift.Int
-            /// It may spoil what you have not watched yet: show it veiled until you tap.
+            /// It may spoil what you have not watched yet: show it veiled until you tap. Its `body` is empty for a client that sends `veil` in `X-Aaru-Features`.
             ///
             /// - Remark: Generated from `#/components/schemas/BoardPost/veiled`.
             public var veiled: Swift.Bool
@@ -9445,7 +9607,7 @@ public enum Components {
             ///   - upvotes:
             ///   - upvotedByMe:
             ///   - commentCount:
-            ///   - veiled: It may spoil what you have not watched yet: show it veiled until you tap.
+            ///   - veiled: It may spoil what you have not watched yet: show it veiled until you tap. Its `body` is empty for a client that sends `veil` in `X-Aaru-Features`.
             ///   - mine:
             public init(
                 id: Swift.String,
@@ -11088,6 +11250,10 @@ public enum Components {
             ///
             /// - Remark: Generated from `#/components/schemas/SportEvent/isFavorite`.
             public var isFavorite: Swift.Bool
+            /// True when Spoiler-Shield left out the score, the fights or the clock (FLD-005). Absent when nothing was left out.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportEvent/hidden`.
+            public var hidden: Swift.Bool?
             /// The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public.
             ///
             /// - Remark: Generated from `#/components/schemas/SportEvent/isPinned`.
@@ -11111,6 +11277,7 @@ public enum Components {
             ///   - round:
             ///   - imageUrl:
             ///   - isFavorite: A followed team or player's team plays in it.
+            ///   - hidden: True when Spoiler-Shield left out the score, the fights or the clock (FLD-005). Absent when nothing was left out.
             ///   - isPinned: The signed-in user starred it (SPT-014). Absent on a share link's preview, which is public.
             public init(
                 id: Swift.String,
@@ -11129,6 +11296,7 @@ public enum Components {
                 round: Swift.String? = nil,
                 imageUrl: Swift.String? = nil,
                 isFavorite: Swift.Bool,
+                hidden: Swift.Bool? = nil,
                 isPinned: Swift.Bool? = nil
             ) {
                 self.id = id
@@ -11147,6 +11315,7 @@ public enum Components {
                 self.round = round
                 self.imageUrl = imageUrl
                 self.isFavorite = isFavorite
+                self.hidden = hidden
                 self.isPinned = isPinned
             }
             public enum CodingKeys: String, CodingKey {
@@ -11166,6 +11335,7 @@ public enum Components {
                 case round
                 case imageUrl
                 case isFavorite
+                case hidden
                 case isPinned
             }
         }
@@ -11647,6 +11817,10 @@ public enum Components {
             public var pending: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/SportStandings/unavailable`.
             public var unavailable: Swift.Bool
+            /// True when Spoiler-Shield left the rows out (FLD-005). Absent otherwise.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SportStandings/hidden`.
+            public var hidden: Swift.Bool?
             /// Creates a new `SportStandings`.
             ///
             /// - Parameters:
@@ -11658,6 +11832,7 @@ public enum Components {
             ///   - rows:
             ///   - pending: Still being fetched; ask again in a few seconds.
             ///   - unavailable:
+            ///   - hidden: True when Spoiler-Shield left the rows out (FLD-005). Absent otherwise.
             public init(
                 leagueId: Swift.String,
                 league: Swift.String? = nil,
@@ -11666,7 +11841,8 @@ public enum Components {
                 season: Swift.String? = nil,
                 rows: [Components.Schemas.SportStandingRow],
                 pending: Swift.Bool,
-                unavailable: Swift.Bool
+                unavailable: Swift.Bool,
+                hidden: Swift.Bool? = nil
             ) {
                 self.leagueId = leagueId
                 self.league = league
@@ -11676,6 +11852,7 @@ public enum Components {
                 self.rows = rows
                 self.pending = pending
                 self.unavailable = unavailable
+                self.hidden = hidden
             }
             public enum CodingKeys: String, CodingKey {
                 case leagueId
@@ -11686,6 +11863,7 @@ public enum Components {
                 case rows
                 case pending
                 case unavailable
+                case hidden
             }
         }
         /// - Remark: Generated from `#/components/schemas/SportStandingsList`.
@@ -11828,6 +12006,187 @@ public enum Components {
                 case startsAt
                 case day
                 case createdAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SpoilerShieldKind`.
+        @frozen public enum SpoilerShieldKind: String, Codable, Hashable, Sendable, CaseIterable {
+            case show = "show"
+            case team = "team"
+            case league = "league"
+        }
+        /// - Remark: Generated from `#/components/schemas/SpoilerShieldInput`.
+        public struct SpoilerShieldInput: Codable, Hashable, Sendable {
+            /// Scores, fights' results and league tables. No alert tells of a goal or a result.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpoilerShieldInput/hideScores`.
+            public var hideScores: Swift.Bool
+            /// A match's clock, which tells how close or how long it was.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpoilerShieldInput/hideLength`.
+            public var hideLength: Swift.Bool
+            /// The name, synopsis and still of an episode that is not watched.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpoilerShieldInput/hideEpisodes`.
+            public var hideEpisodes: Swift.Bool
+            /// Creates a new `SpoilerShieldInput`.
+            ///
+            /// - Parameters:
+            ///   - hideScores: Scores, fights' results and league tables. No alert tells of a goal or a result.
+            ///   - hideLength: A match's clock, which tells how close or how long it was.
+            ///   - hideEpisodes: The name, synopsis and still of an episode that is not watched.
+            public init(
+                hideScores: Swift.Bool,
+                hideLength: Swift.Bool,
+                hideEpisodes: Swift.Bool
+            ) {
+                self.hideScores = hideScores
+                self.hideLength = hideLength
+                self.hideEpisodes = hideEpisodes
+            }
+            public enum CodingKeys: String, CodingKey {
+                case hideScores
+                case hideLength
+                case hideEpisodes
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SpoilerShield`.
+        public struct SpoilerShield: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SpoilerShield/hideScores`.
+            public var hideScores: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SpoilerShield/hideLength`.
+            public var hideLength: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SpoilerShield/hideEpisodes`.
+            public var hideEpisodes: Swift.Bool
+            /// What is set apart from the switches, by kind and then name.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpoilerShield/overrides`.
+            public var overrides: [Components.Schemas.SpoilerShieldOverride]
+            /// Creates a new `SpoilerShield`.
+            ///
+            /// - Parameters:
+            ///   - hideScores:
+            ///   - hideLength:
+            ///   - hideEpisodes:
+            ///   - overrides: What is set apart from the switches, by kind and then name.
+            public init(
+                hideScores: Swift.Bool,
+                hideLength: Swift.Bool,
+                hideEpisodes: Swift.Bool,
+                overrides: [Components.Schemas.SpoilerShieldOverride]
+            ) {
+                self.hideScores = hideScores
+                self.hideLength = hideLength
+                self.hideEpisodes = hideEpisodes
+                self.overrides = overrides
+            }
+            public enum CodingKeys: String, CodingKey {
+                case hideScores
+                case hideLength
+                case hideEpisodes
+                case overrides
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SpoilerShieldOverride`.
+        public struct SpoilerShieldOverride: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SpoilerShieldOverride/kind`.
+            public var kind: Components.Schemas.SpoilerShieldKind
+            /// - Remark: Generated from `#/components/schemas/SpoilerShieldOverride/ref`.
+            public var ref: Swift.String
+            /// Its name when it was set apart.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SpoilerShieldOverride/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SpoilerShieldOverride/hide`.
+            public var hide: Swift.Bool
+            /// Creates a new `SpoilerShieldOverride`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - ref:
+            ///   - name: Its name when it was set apart.
+            ///   - hide:
+            public init(
+                kind: Components.Schemas.SpoilerShieldKind,
+                ref: Swift.String,
+                name: Swift.String,
+                hide: Swift.Bool
+            ) {
+                self.kind = kind
+                self.ref = ref
+                self.name = name
+                self.hide = hide
+            }
+            public enum CodingKeys: String, CodingKey {
+                case kind
+                case ref
+                case name
+                case hide
+            }
+        }
+        /// One match or card, or one episode, the user asked to see.
+        ///
+        /// - Remark: Generated from `#/components/schemas/SpoilerReveal`.
+        public struct SpoilerReveal: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SpoilerReveal/sportEventId`.
+            public var sportEventId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SpoilerReveal/titleId`.
+            public var titleId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SpoilerReveal/season`.
+            public var season: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/SpoilerReveal/episode`.
+            public var episode: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/SpoilerReveal/revealedAt`.
+            public var revealedAt: Foundation.Date
+            /// Creates a new `SpoilerReveal`.
+            ///
+            /// - Parameters:
+            ///   - sportEventId:
+            ///   - titleId:
+            ///   - season:
+            ///   - episode:
+            ///   - revealedAt:
+            public init(
+                sportEventId: Swift.String? = nil,
+                titleId: Swift.String? = nil,
+                season: Swift.Int? = nil,
+                episode: Swift.Int? = nil,
+                revealedAt: Foundation.Date
+            ) {
+                self.sportEventId = sportEventId
+                self.titleId = titleId
+                self.season = season
+                self.episode = episode
+                self.revealedAt = revealedAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case sportEventId
+                case titleId
+                case season
+                case episode
+                case revealedAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SpoilerShieldExport`.
+        public struct SpoilerShieldExport: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SpoilerShieldExport/shield`.
+            public var shield: Components.Schemas.SpoilerShield
+            /// - Remark: Generated from `#/components/schemas/SpoilerShieldExport/reveals`.
+            public var reveals: [Components.Schemas.SpoilerReveal]
+            /// Creates a new `SpoilerShieldExport`.
+            ///
+            /// - Parameters:
+            ///   - shield:
+            ///   - reveals:
+            public init(
+                shield: Components.Schemas.SpoilerShield,
+                reveals: [Components.Schemas.SpoilerReveal]
+            ) {
+                self.shield = shield
+                self.reveals = reveals
+            }
+            public enum CodingKeys: String, CodingKey {
+                case shield
+                case reveals
             }
         }
         /// - Remark: Generated from `#/components/schemas/SportsExport`.
@@ -12319,6 +12678,10 @@ public enum Components {
             public var season: Swift.Int
             /// - Remark: Generated from `#/components/schemas/Episode/number`.
             public var number: Swift.Int
+            /// True when Spoiler-Shield left out the name, synopsis and still (FLD-005). Absent otherwise.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Episode/hidden`.
+            public var hidden: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/Episode/name`.
             public var name: Swift.String?
             /// The episode's synopsis, when the catalog has one.
@@ -12342,6 +12705,7 @@ public enum Components {
             /// - Parameters:
             ///   - season:
             ///   - number:
+            ///   - hidden: True when Spoiler-Shield left out the name, synopsis and still (FLD-005). Absent otherwise.
             ///   - name:
             ///   - overview: The episode's synopsis, when the catalog has one.
             ///   - stillUrl: A frame from the episode (TMDB, referenced, never hosted).
@@ -12351,6 +12715,7 @@ public enum Components {
             public init(
                 season: Swift.Int,
                 number: Swift.Int,
+                hidden: Swift.Bool? = nil,
                 name: Swift.String? = nil,
                 overview: Swift.String? = nil,
                 stillUrl: Swift.String? = nil,
@@ -12360,6 +12725,7 @@ public enum Components {
             ) {
                 self.season = season
                 self.number = number
+                self.hidden = hidden
                 self.name = name
                 self.overview = overview
                 self.stillUrl = stillUrl
@@ -12370,6 +12736,7 @@ public enum Components {
             public enum CodingKeys: String, CodingKey {
                 case season
                 case number
+                case hidden
                 case name
                 case overview
                 case stillUrl
@@ -14592,6 +14959,8 @@ public enum Components {
             public var favorites: Components.Schemas.Favorites?
             /// - Remark: Generated from `#/components/schemas/AccountExport/sports`.
             public var sports: Components.Schemas.SportsExport?
+            /// - Remark: Generated from `#/components/schemas/AccountExport/spoilerShield`.
+            public var spoilerShield: Components.Schemas.SpoilerShieldExport?
             /// Your chats with Aaru, oldest first, with their turns.
             ///
             /// - Remark: Generated from `#/components/schemas/AccountExport/chats`.
@@ -14612,6 +14981,7 @@ public enum Components {
             ///   - listens: Every listen in your listening log, newest first (MUS-005).
             ///   - favorites:
             ///   - sports:
+            ///   - spoilerShield:
             ///   - chats: Your chats with Aaru, oldest first, with their turns.
             public init(
                 exportedAt: Foundation.Date,
@@ -14627,6 +14997,7 @@ public enum Components {
                 listens: [Components.Schemas.Listen]? = nil,
                 favorites: Components.Schemas.Favorites? = nil,
                 sports: Components.Schemas.SportsExport? = nil,
+                spoilerShield: Components.Schemas.SpoilerShieldExport? = nil,
                 chats: [Components.Schemas.ChatExport]? = nil
             ) {
                 self.exportedAt = exportedAt
@@ -14642,6 +15013,7 @@ public enum Components {
                 self.listens = listens
                 self.favorites = favorites
                 self.sports = sports
+                self.spoilerShield = spoilerShield
                 self.chats = chats
             }
             public enum CodingKeys: String, CodingKey {
@@ -14658,6 +15030,7 @@ public enum Components {
                 case listens
                 case favorites
                 case sports
+                case spoilerShield
                 case chats
             }
         }
@@ -15081,6 +15454,10 @@ public enum Components {
             public var nextAiring: Components.Schemas.UpcomingEpisode?
             /// - Remark: Generated from `#/components/schemas/WatchingItem/nextName`.
             public var nextName: Swift.String?
+            /// True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise.
+            ///
+            /// - Remark: Generated from `#/components/schemas/WatchingItem/nextHidden`.
+            public var nextHidden: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/WatchingItem/nextRuntimeMinutes`.
             public var nextRuntimeMinutes: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/WatchingItem/remainingCount`.
@@ -15096,6 +15473,7 @@ public enum Components {
             ///   - showStatus:
             ///   - nextAiring:
             ///   - nextName:
+            ///   - nextHidden: True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise.
             ///   - nextRuntimeMinutes:
             ///   - remainingCount:
             ///   - remainingMinutes:
@@ -15105,6 +15483,7 @@ public enum Components {
                 showStatus: Components.Schemas.WatchingItem.ShowStatusPayload? = nil,
                 nextAiring: Components.Schemas.UpcomingEpisode? = nil,
                 nextName: Swift.String? = nil,
+                nextHidden: Swift.Bool? = nil,
                 nextRuntimeMinutes: Swift.Int? = nil,
                 remainingCount: Swift.Int? = nil,
                 remainingMinutes: Swift.Int? = nil,
@@ -15114,6 +15493,7 @@ public enum Components {
                 self.showStatus = showStatus
                 self.nextAiring = nextAiring
                 self.nextName = nextName
+                self.nextHidden = nextHidden
                 self.nextRuntimeMinutes = nextRuntimeMinutes
                 self.remainingCount = remainingCount
                 self.remainingMinutes = remainingMinutes
@@ -15124,6 +15504,7 @@ public enum Components {
                 case showStatus
                 case nextAiring
                 case nextName
+                case nextHidden
                 case nextRuntimeMinutes
                 case remainingCount
                 case remainingMinutes
@@ -15138,6 +15519,10 @@ public enum Components {
             public var number: Swift.Int
             /// - Remark: Generated from `#/components/schemas/UpcomingEpisode/episodeName`.
             public var episodeName: Swift.String?
+            /// True when Spoiler-Shield left out the name (FLD-005). Absent otherwise.
+            ///
+            /// - Remark: Generated from `#/components/schemas/UpcomingEpisode/hidden`.
+            public var hidden: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/UpcomingEpisode/airsAt`.
             public var airsAt: Foundation.Date
             /// False when the source gives only a date, as on CalendarEntry.
@@ -15150,18 +15535,21 @@ public enum Components {
             ///   - season:
             ///   - number:
             ///   - episodeName:
+            ///   - hidden: True when Spoiler-Shield left out the name (FLD-005). Absent otherwise.
             ///   - airsAt:
             ///   - airTimeKnown: False when the source gives only a date, as on CalendarEntry.
             public init(
                 season: Swift.Int,
                 number: Swift.Int,
                 episodeName: Swift.String? = nil,
+                hidden: Swift.Bool? = nil,
                 airsAt: Foundation.Date,
                 airTimeKnown: Swift.Bool
             ) {
                 self.season = season
                 self.number = number
                 self.episodeName = episodeName
+                self.hidden = hidden
                 self.airsAt = airsAt
                 self.airTimeKnown = airTimeKnown
             }
@@ -15169,6 +15557,7 @@ public enum Components {
                 case season
                 case number
                 case episodeName
+                case hidden
                 case airsAt
                 case airTimeKnown
             }
@@ -15396,6 +15785,10 @@ public enum Components {
             public var number: Swift.Int
             /// - Remark: Generated from `#/components/schemas/CalendarEntry/episodeName`.
             public var episodeName: Swift.String?
+            /// True when Spoiler-Shield left out the name, synopsis and still (FLD-005). Absent otherwise.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalendarEntry/hidden`.
+            public var hidden: Swift.Bool?
             /// The episode's synopsis, when the catalog has one (TMDB; AniList has none).
             ///
             /// - Remark: Generated from `#/components/schemas/CalendarEntry/episodeOverview`.
@@ -15430,6 +15823,7 @@ public enum Components {
             ///   - season:
             ///   - number:
             ///   - episodeName:
+            ///   - hidden: True when Spoiler-Shield left out the name, synopsis and still (FLD-005). Absent otherwise.
             ///   - episodeOverview: The episode's synopsis, when the catalog has one (TMDB; AniList has none).
             ///   - stillUrl: The episode's still image (TMDB), when the catalog has one.
             ///   - airsAt:
@@ -15443,6 +15837,7 @@ public enum Components {
                 season: Swift.Int,
                 number: Swift.Int,
                 episodeName: Swift.String? = nil,
+                hidden: Swift.Bool? = nil,
                 episodeOverview: Swift.String? = nil,
                 stillUrl: Swift.String? = nil,
                 airsAt: Foundation.Date,
@@ -15456,6 +15851,7 @@ public enum Components {
                 self.season = season
                 self.number = number
                 self.episodeName = episodeName
+                self.hidden = hidden
                 self.episodeOverview = episodeOverview
                 self.stillUrl = stillUrl
                 self.airsAt = airsAt
@@ -15470,6 +15866,7 @@ public enum Components {
                 case season
                 case number
                 case episodeName
+                case hidden
                 case episodeOverview
                 case stillUrl
                 case airsAt
@@ -15514,6 +15911,10 @@ public enum Components {
             public var next: Components.Schemas.EpisodeRef
             /// - Remark: Generated from `#/components/schemas/ContinueEntry/nextName`.
             public var nextName: Swift.String?
+            /// True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ContinueEntry/nextHidden`.
+            public var nextHidden: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/ContinueEntry/nextRuntimeMinutes`.
             public var nextRuntimeMinutes: Swift.Int?
             /// Aired, unwatched episodes including the next one. Specials excluded.
@@ -15533,6 +15934,7 @@ public enum Components {
             ///   - title:
             ///   - next:
             ///   - nextName:
+            ///   - nextHidden: True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise.
             ///   - nextRuntimeMinutes:
             ///   - remainingCount: Aired, unwatched episodes including the next one. Specials excluded.
             ///   - remainingMinutes:
@@ -15542,6 +15944,7 @@ public enum Components {
                 title: Components.Schemas.TitleSummary,
                 next: Components.Schemas.EpisodeRef,
                 nextName: Swift.String? = nil,
+                nextHidden: Swift.Bool? = nil,
                 nextRuntimeMinutes: Swift.Int? = nil,
                 remainingCount: Swift.Int,
                 remainingMinutes: Swift.Int,
@@ -15551,6 +15954,7 @@ public enum Components {
                 self.title = title
                 self.next = next
                 self.nextName = nextName
+                self.nextHidden = nextHidden
                 self.nextRuntimeMinutes = nextRuntimeMinutes
                 self.remainingCount = remainingCount
                 self.remainingMinutes = remainingMinutes
@@ -15561,6 +15965,7 @@ public enum Components {
                 case title
                 case next
                 case nextName
+                case nextHidden
                 case nextRuntimeMinutes
                 case remainingCount
                 case remainingMinutes
@@ -15619,6 +16024,10 @@ public enum Components {
             public var episode: Components.Schemas.EpisodeRef?
             /// - Remark: Generated from `#/components/schemas/TonightPick/episodeName`.
             public var episodeName: Swift.String?
+            /// True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise.
+            ///
+            /// - Remark: Generated from `#/components/schemas/TonightPick/episodeHidden`.
+            public var episodeHidden: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/TonightPick/minutes`.
             public var minutes: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/TonightPick/airsAt`.
@@ -15637,6 +16046,7 @@ public enum Components {
             ///   - kind: continue: the next aired episode of a show in progress. airing: an episode airing today. reading: a book in progress. start: a wishlist film.
             ///   - episode:
             ///   - episodeName:
+            ///   - episodeHidden: True when Spoiler-Shield left out the episode's name (FLD-005). Absent otherwise.
             ///   - minutes:
             ///   - airsAt:
             ///   - airTimeKnown:
@@ -15647,6 +16057,7 @@ public enum Components {
                 kind: Components.Schemas.TonightPick.KindPayload,
                 episode: Components.Schemas.EpisodeRef? = nil,
                 episodeName: Swift.String? = nil,
+                episodeHidden: Swift.Bool? = nil,
                 minutes: Swift.Int? = nil,
                 airsAt: Foundation.Date? = nil,
                 airTimeKnown: Swift.Bool,
@@ -15657,6 +16068,7 @@ public enum Components {
                 self.kind = kind
                 self.episode = episode
                 self.episodeName = episodeName
+                self.episodeHidden = episodeHidden
                 self.minutes = minutes
                 self.airsAt = airsAt
                 self.airTimeKnown = airTimeKnown
@@ -15668,6 +16080,7 @@ public enum Components {
                 case kind
                 case episode
                 case episodeName
+                case episodeHidden
                 case minutes
                 case airsAt
                 case airTimeKnown
@@ -24395,6 +24808,21 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetSharePreview.Input.Path
+            /// - Remark: Generated from `#/paths/v1/shares/{code}/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// A match's score is left out for everyone, and marked `hidden`, until this is true (FLD-005).
+                ///
+                /// - Remark: Generated from `#/paths/v1/shares/{code}/GET/query/reveal`.
+                public var reveal: Swift.Bool?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - reveal: A match's score is left out for everyone, and marked `hidden`, until this is true (FLD-005).
+                public init(reveal: Swift.Bool? = nil) {
+                    self.reveal = reveal
+                }
+            }
+            public var query: Operations.GetSharePreview.Input.Query
             /// - Remark: Generated from `#/paths/v1/shares/{code}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSharePreview.AcceptableContentType>]
@@ -24411,12 +24839,15 @@ public enum Operations {
             ///
             /// - Parameters:
             ///   - path:
+            ///   - query:
             ///   - headers:
             public init(
                 path: Operations.GetSharePreview.Input.Path,
+                query: Operations.GetSharePreview.Input.Query = .init(),
                 headers: Operations.GetSharePreview.Input.Headers = .init()
             ) {
                 self.path = path
+                self.query = query
                 self.headers = headers
             }
         }
@@ -27727,6 +28158,167 @@ public enum Operations {
             }
         }
     }
+    /// One veiled message with its text (FLD-005).
+    ///
+    /// A client that sends `veil` in `X-Aaru-Features` gets a veiled message without its text, and asks for it here when the reader taps it. Nothing is remembered.
+    ///
+    /// - Remark: HTTP `POST /v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal`.
+    /// - Remark: Generated from `#/paths//v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal/post(revealMessage)`.
+    public enum RevealMessage {
+        public static let id: Swift.String = "revealMessage"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal/POST/path/groupId`.
+                public var groupId: Swift.String
+                /// - Remark: Generated from `#/paths/v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal/POST/path/channelId`.
+                public var channelId: Swift.String
+                /// - Remark: Generated from `#/paths/v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal/POST/path/messageId`.
+                public var messageId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - groupId:
+                ///   - channelId:
+                ///   - messageId:
+                public init(
+                    groupId: Swift.String,
+                    channelId: Swift.String,
+                    messageId: Swift.String
+                ) {
+                    self.groupId = groupId
+                    self.channelId = channelId
+                    self.messageId = messageId
+                }
+            }
+            public var path: Operations.RevealMessage.Input.Path
+            /// - Remark: Generated from `#/paths/v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RevealMessage.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RevealMessage.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.RevealMessage.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.RevealMessage.Input.Path,
+                headers: Operations.RevealMessage.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal/POST/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.GroupMessage)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.GroupMessage {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.RevealMessage.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.RevealMessage.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The message.
+            ///
+            /// - Remark: Generated from `#/paths//v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal/post(revealMessage)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.RevealMessage.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.RevealMessage.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/groups/{groupId}/channels/{channelId}/messages/{messageId}/reveal/post(revealMessage)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// The Board feed. Posts by you and your friends. `top` is this week's most upvoted, at most 10.
     ///
     /// - Remark: HTTP `GET /v1/board`.
@@ -28422,6 +29014,155 @@ public enum Operations {
             /// Any error, in the shared shape.
             ///
             /// - Remark: Generated from `#/paths//v1/board/posts/{postId}/delete(deleteBoardPost)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// One veiled post with its text (FLD-005). 404 unless it is yours or a friend's.
+    ///
+    /// A client that sends `veil` in `X-Aaru-Features` gets a veiled post without its text, and asks for it here when the reader taps it. Nothing is remembered.
+    ///
+    /// - Remark: HTTP `POST /v1/board/posts/{postId}/reveal`.
+    /// - Remark: Generated from `#/paths//v1/board/posts/{postId}/reveal/post(revealBoardPost)`.
+    public enum RevealBoardPost {
+        public static let id: Swift.String = "revealBoardPost"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/board/posts/{postId}/reveal/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/board/posts/{postId}/reveal/POST/path/postId`.
+                public var postId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - postId:
+                public init(postId: Swift.String) {
+                    self.postId = postId
+                }
+            }
+            public var path: Operations.RevealBoardPost.Input.Path
+            /// - Remark: Generated from `#/paths/v1/board/posts/{postId}/reveal/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RevealBoardPost.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RevealBoardPost.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.RevealBoardPost.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.RevealBoardPost.Input.Path,
+                headers: Operations.RevealBoardPost.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/board/posts/{postId}/reveal/POST/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/board/posts/{postId}/reveal/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.BoardPost)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.BoardPost {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.RevealBoardPost.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.RevealBoardPost.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The post.
+            ///
+            /// - Remark: Generated from `#/paths//v1/board/posts/{postId}/reveal/post(revealBoardPost)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.RevealBoardPost.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.RevealBoardPost.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/board/posts/{postId}/reveal/post(revealBoardPost)/responses/default`.
             ///
             /// HTTP response code: `default`.
             case `default`(statusCode: Swift.Int, Components.Responses._Error)
@@ -38159,6 +38900,155 @@ public enum Operations {
             }
         }
     }
+    /// Shows one match or card that Spoiler-Shield hid, on every device (FLD-005). Idempotent.
+    ///
+    /// Answers what the event's own route does, with nothing left out. An event that has not begun has nothing to show, and is not remembered.
+    ///
+    /// - Remark: HTTP `POST /v1/sports/events/{id}/reveal`.
+    /// - Remark: Generated from `#/paths//v1/sports/events/{id}/reveal/post(revealSportEvent)`.
+    public enum RevealSportEvent {
+        public static let id: Swift.String = "revealSportEvent"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/sports/events/{id}/reveal/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sports/events/{id}/reveal/POST/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                public init(id: Swift.String) {
+                    self.id = id
+                }
+            }
+            public var path: Operations.RevealSportEvent.Input.Path
+            /// - Remark: Generated from `#/paths/v1/sports/events/{id}/reveal/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RevealSportEvent.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RevealSportEvent.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.RevealSportEvent.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.RevealSportEvent.Input.Path,
+                headers: Operations.RevealSportEvent.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sports/events/{id}/reveal/POST/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sports/events/{id}/reveal/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SportEventDetail)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.SportEventDetail {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.RevealSportEvent.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.RevealSportEvent.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The event.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sports/events/{id}/reveal/post(revealSportEvent)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.RevealSportEvent.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.RevealSportEvent.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sports/events/{id}/reveal/post(revealSportEvent)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// One league, team or player with whether the user follows it, what is live, its next fixtures and its results (SPT-013). A player's are their team's, or a fighter's their promotion's cards.
     ///
     /// - Remark: HTTP `GET /v1/sports/entities/{kind}/{id}`.
@@ -39431,6 +40321,599 @@ public enum Operations {
             }
         }
     }
+    /// What the user asked not to be told (FLD-005), all off until they turn it on.
+    ///
+    /// - Remark: HTTP `GET /v1/me/spoiler-shield`.
+    /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/get(getSpoilerShield)`.
+    public enum GetSpoilerShield {
+        public static let id: Swift.String = "getSpoilerShield"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSpoilerShield.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSpoilerShield.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetSpoilerShield.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            public init(headers: Operations.GetSpoilerShield.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SpoilerShield)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.SpoilerShield {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetSpoilerShield.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetSpoilerShield.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The switches, and what is set apart from them.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/get(getSpoilerShield)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetSpoilerShield.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetSpoilerShield.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/get(getSpoilerShield)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Saves the three switches. What is set apart, and what was revealed, stay.
+    ///
+    /// While something is hidden the server leaves it out of every answer, push and Live Activity, and marks what it left out with `hidden`.
+    ///
+    /// - Remark: HTTP `PUT /v1/me/spoiler-shield`.
+    /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/put(saveSpoilerShield)`.
+    public enum SaveSpoilerShield {
+        public static let id: Swift.String = "saveSpoilerShield"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/PUT/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SaveSpoilerShield.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SaveSpoilerShield.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.SaveSpoilerShield.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/PUT/requestBody`.
+            @frozen public enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.SpoilerShieldInput)
+            }
+            public var body: Operations.SaveSpoilerShield.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            ///   - body:
+            public init(
+                headers: Operations.SaveSpoilerShield.Input.Headers = .init(),
+                body: Operations.SaveSpoilerShield.Input.Body
+            ) {
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/PUT/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/PUT/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SpoilerShield)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.SpoilerShield {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.SaveSpoilerShield.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.SaveSpoilerShield.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The shield as it is now.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/put(saveSpoilerShield)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.SaveSpoilerShield.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.SaveSpoilerShield.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/put(saveSpoilerShield)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Hides or shows one show, team or league, whatever the switches say. Idempotent.
+    ///
+    /// For a match a team beats its league, and when its two teams disagree it is hidden. 404 when there is no such show, team or league, 409 `too_many_overrides` past 500, 503 for a team or league while Sports are off.
+    ///
+    /// - Remark: HTTP `PUT /v1/me/spoiler-shield/overrides/{kind}/{ref}`.
+    /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/overrides/{kind}/{ref}/put(saveSpoilerShieldOverride)`.
+    public enum SaveSpoilerShieldOverride {
+        public static let id: Swift.String = "saveSpoilerShieldOverride"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/PUT/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/PUT/path/kind`.
+                public var kind: Components.Schemas.SpoilerShieldKind
+                /// A show by its title id, a team or league by the sports provider's id.
+                ///
+                /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/PUT/path/ref`.
+                public var ref: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - kind:
+                ///   - ref: A show by its title id, a team or league by the sports provider's id.
+                public init(
+                    kind: Components.Schemas.SpoilerShieldKind,
+                    ref: Swift.String
+                ) {
+                    self.kind = kind
+                    self.ref = ref
+                }
+            }
+            public var path: Operations.SaveSpoilerShieldOverride.Input.Path
+            /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/PUT/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SaveSpoilerShieldOverride.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SaveSpoilerShieldOverride.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.SaveSpoilerShieldOverride.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/PUT/requestBody`.
+            @frozen public enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/PUT/requestBody/json`.
+                public struct JsonPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/PUT/requestBody/json/hide`.
+                    public var hide: Swift.Bool
+                    /// Creates a new `JsonPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - hide:
+                    public init(hide: Swift.Bool) {
+                        self.hide = hide
+                    }
+                    public enum CodingKeys: String, CodingKey {
+                        case hide
+                    }
+                }
+                /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/PUT/requestBody/content/application\/json`.
+                case json(Operations.SaveSpoilerShieldOverride.Input.Body.JsonPayload)
+            }
+            public var body: Operations.SaveSpoilerShieldOverride.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            public init(
+                path: Operations.SaveSpoilerShieldOverride.Input.Path,
+                headers: Operations.SaveSpoilerShieldOverride.Input.Headers = .init(),
+                body: Operations.SaveSpoilerShieldOverride.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/PUT/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/PUT/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SpoilerShieldOverride)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.SpoilerShieldOverride {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.SaveSpoilerShieldOverride.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.SaveSpoilerShieldOverride.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Saved.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/overrides/{kind}/{ref}/put(saveSpoilerShieldOverride)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.SaveSpoilerShieldOverride.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.SaveSpoilerShieldOverride.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/overrides/{kind}/{ref}/put(saveSpoilerShieldOverride)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Puts it back under the switches. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/me/spoiler-shield/overrides/{kind}/{ref}`.
+    /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/overrides/{kind}/{ref}/delete(deleteSpoilerShieldOverride)`.
+    public enum DeleteSpoilerShieldOverride {
+        public static let id: Swift.String = "deleteSpoilerShieldOverride"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/DELETE/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/DELETE/path/kind`.
+                public var kind: Components.Schemas.SpoilerShieldKind
+                /// A show by its title id, a team or league by the sports provider's id.
+                ///
+                /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/DELETE/path/ref`.
+                public var ref: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - kind:
+                ///   - ref: A show by its title id, a team or league by the sports provider's id.
+                public init(
+                    kind: Components.Schemas.SpoilerShieldKind,
+                    ref: Swift.String
+                ) {
+                    self.kind = kind
+                    self.ref = ref
+                }
+            }
+            public var path: Operations.DeleteSpoilerShieldOverride.Input.Path
+            /// - Remark: Generated from `#/paths/v1/me/spoiler-shield/overrides/{kind}/{ref}/DELETE/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteSpoilerShieldOverride.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteSpoilerShieldOverride.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.DeleteSpoilerShieldOverride.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.DeleteSpoilerShieldOverride.Input.Path,
+                headers: Operations.DeleteSpoilerShieldOverride.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                public init() {}
+            }
+            /// Not set apart any more, or never was.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/overrides/{kind}/{ref}/delete(deleteSpoilerShieldOverride)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.DeleteSpoilerShieldOverride.Output.NoContent)
+            /// Not set apart any more, or never was.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/overrides/{kind}/{ref}/delete(deleteSpoilerShieldOverride)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            public static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            public var noContent: Operations.DeleteSpoilerShieldOverride.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/me/spoiler-shield/overrides/{kind}/{ref}/delete(deleteSpoilerShieldOverride)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// The page for a catalog ref, in the library or not (LIB-006). Resolving may add the title to the catalog; it never adds it to the library.
     ///
     /// - Remark: HTTP `POST /v1/titles/resolve`.
@@ -40458,6 +41941,165 @@ public enum Operations {
             /// Any error, in the shared shape.
             ///
             /// - Remark: Generated from `#/paths//v1/titles/{id}/tree/get(getTitleTree)/responses/default`.
+            ///
+            /// HTTP response code: `default`.
+            case `default`(statusCode: Swift.Int, Components.Responses._Error)
+            /// The associated value of the enum case if `self` is `.`default``.
+            ///
+            /// - Throws: An error if `self` is not `.`default``.
+            /// - SeeAlso: `.`default``.
+            public var `default`: Components.Responses._Error {
+                get throws {
+                    switch self {
+                    case let .`default`(_, response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "default",
+                            response: self
+                        )
+                    }
+                }
+            }
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Shows one episode that Spoiler-Shield hid, on every device (FLD-005). Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/titles/{id}/episodes/{season}/{number}/reveal`.
+    /// - Remark: Generated from `#/paths//v1/titles/{id}/episodes/{season}/{number}/reveal/post(revealEpisode)`.
+    public enum RevealEpisode {
+        public static let id: Swift.String = "revealEpisode"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/titles/{id}/episodes/{season}/{number}/reveal/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/titles/{id}/episodes/{season}/{number}/reveal/POST/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/v1/titles/{id}/episodes/{season}/{number}/reveal/POST/path/season`.
+                public var season: Swift.Int
+                /// - Remark: Generated from `#/paths/v1/titles/{id}/episodes/{season}/{number}/reveal/POST/path/number`.
+                public var number: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - season:
+                ///   - number:
+                public init(
+                    id: Swift.String,
+                    season: Swift.Int,
+                    number: Swift.Int
+                ) {
+                    self.id = id
+                    self.season = season
+                    self.number = number
+                }
+            }
+            public var path: Operations.RevealEpisode.Input.Path
+            /// - Remark: Generated from `#/paths/v1/titles/{id}/episodes/{season}/{number}/reveal/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RevealEpisode.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RevealEpisode.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.RevealEpisode.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.RevealEpisode.Input.Path,
+                headers: Operations.RevealEpisode.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/titles/{id}/episodes/{season}/{number}/reveal/POST/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/titles/{id}/episodes/{season}/{number}/reveal/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.Episode)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.Episode {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.RevealEpisode.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.RevealEpisode.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The episode, with nothing left out.
+            ///
+            /// - Remark: Generated from `#/paths//v1/titles/{id}/episodes/{season}/{number}/reveal/post(revealEpisode)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.RevealEpisode.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.RevealEpisode.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Any error, in the shared shape.
+            ///
+            /// - Remark: Generated from `#/paths//v1/titles/{id}/episodes/{season}/{number}/reveal/post(revealEpisode)/responses/default`.
             ///
             /// HTTP response code: `default`.
             case `default`(statusCode: Swift.Int, Components.Responses._Error)
