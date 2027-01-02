@@ -23,18 +23,24 @@ var sportRoutes = []string{
 	"/v1/sports/standings", "/v1/sports/leagues/4328/standings", "/v1/me/sport-pins",
 }
 
-// shieldedSports is a signed-in user who follows Arsenal, its league and the UFC, on a day with a
-// match being played (501), one over (502), a card with a fight posted (503) and one to come (504).
-func shieldedSports(t *testing.T) (*harness, string) {
-	t.Helper()
+// Scores and points no other number in an answer could be.
+const (
+	liveScore   = 7341
+	finalScore  = 8652
+	tablePoints = 9753
+)
+
+// shieldedDay is a provider on a day with a match being played (501), one over (502), a card with a
+// fight posted (503) and a match to come (504), and the clock it is that day by.
+func shieldedDay() (*fakeSports, *time.Time) {
 	fake := sportsProvider()
-	now := *instant("2026-10-24T15:00:00Z")
+	now := instant("2026-10-24T15:00:00Z")
 	league := sports.Entity{Kind: sports.KindLeague, ID: "4328", Name: "Premier League", Sport: "Soccer", LeagueID: sp("4328")}
 	ufc := sports.Entity{Kind: sports.KindLeague, ID: "4443", Name: "UFC", Sport: "Fighting", LeagueID: sp("4443")}
 	fake.entities["league:4328"], fake.entities["league:4443"] = league, ufc
-	live := sampleMatch("501", "133604", "133615", "", "2026-10-24T14:00:00Z", sports.StatusLive, ip(1), ip(0))
+	live := sampleMatch("501", "133604", "133615", "", "2026-10-24T14:00:00Z", sports.StatusLive, ip(liveScore), ip(0))
 	live.Progress = sp("67")
-	over := sampleMatch("502", "2", "133604", "", "2026-10-24T10:00:00Z", sports.StatusFinished, ip(3), ip(3))
+	over := sampleMatch("502", "2", "133604", "", "2026-10-24T10:00:00Z", sports.StatusFinished, ip(finalScore), ip(finalScore))
 	fights := "Main card\r\nLightweight \tZed Winnerson \tdef. \tMax Loserman \tKO (punches) \t1 \t0:58\r\n"
 	card := sports.Event{
 		ID: "503", Sport: "Fighting", Name: "UFC 333", LeagueID: sp("4443"), League: sp("UFC"),
@@ -51,15 +57,26 @@ func shieldedSports(t *testing.T) (*harness, string) {
 		fake.schedules["next:"+of] = []sports.Event{live, next}
 		fake.schedules["previous:"+of] = []sports.Event{over}
 	}
-	fake.tables["4328"] = sports.Table{Rows: []sports.StandingRow{{Rank: 1, Team: sports.Side{ID: sp("133604"), Name: "Arsenal"}, Points: ip(40)}}}
-	h := newHarness(t, withSportsAt(fake, &now))
+	fake.tables["4328"] = sports.Table{Rows: []sports.StandingRow{{Rank: 1, Team: sports.Side{ID: sp("133604"), Name: "Arsenal"}, Points: ip(tablePoints)}}}
+	return fake, now
+}
+
+// shieldedSports is a signed-in user who follows Arsenal, its league and the UFC on that day.
+func shieldedSports(t *testing.T) (*harness, string) {
+	t.Helper()
+	h := newHarness(t, withSportsAt(shieldedDay()))
 	_, bearer := h.signIn()
+	h.followShieldedDay(bearer)
+	return h, bearer
+}
+
+func (h *harness) followShieldedDay(bearer string) {
+	h.t.Helper()
 	for _, follow := range []string{"team/133604", "league/4328", "league/4443"} {
 		rec := h.do(http.MethodPut, "/v1/me/sport-follows/"+follow, bearer, nil)
-		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		require.Equal(h.t, http.StatusOK, rec.Code, rec.Body.String())
 	}
-	require.Equal(t, http.StatusOK, h.do(http.MethodPut, "/v1/me/sport-pins/501", bearer, nil).Code)
-	return h, bearer
+	require.Equal(h.t, http.StatusOK, h.do(http.MethodPut, "/v1/me/sport-pins/501", bearer, nil).Code)
 }
 
 func (h *harness) shieldOn(bearer string, scores, length, episodes bool) {
@@ -126,7 +143,7 @@ func TestARevealShowsOneMatchAndNoOther(t *testing.T) {
 		rec := h.do(http.MethodPost, "/v1/sports/events/502/reveal", bearer, nil)
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		event := decode[map[string]any](t, rec)["event"].(map[string]any)
-		assert.InDelta(t, 3, event["home"].(map[string]any)["score"], 0)
+		assert.InDelta(t, finalScore, event["home"].(map[string]any)["score"], 0)
 		assert.NotContains(t, event, "hidden")
 	}
 	assert.NotContains(t, h.sportEvent(bearer, "502")["event"], "hidden", "it stays revealed")
@@ -151,7 +168,7 @@ func TestScoresHiddenAloneKeepTheClock(t *testing.T) {
 	h.shieldOn(bearer, false, true, false)
 	event = h.sportEvent(bearer, "501")["event"].(map[string]any)
 	assert.NotContains(t, event, "progress")
-	assert.InDelta(t, 1, event["home"].(map[string]any)["score"], 0)
+	assert.InDelta(t, liveScore, event["home"].(map[string]any)["score"], 0)
 	assert.Equal(t, true, event["hidden"])
 }
 

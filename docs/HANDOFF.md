@@ -30,8 +30,8 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 
 **Next:**
 
-- [ ] The test that walks every `GET` with made-up strings (the plan, "Proof"). Sports, episodes, pushes and messages each have their own today.
-- [ ] Step 8, the three generated clients. Until then the checks that compare them with `openapi.yaml` fail on this branch.
+- [ ] Step 8: the Swift and TypeScript clients are generated. The Kotlin one comes from the `kotlin-client` patch of this branch's Android run, since nothing runs Gradle on the Mac for now.
+- [ ] Then the owner's yes to merge, and another to promote. The clients' screens are FLD-006.
 
 ## Android
 

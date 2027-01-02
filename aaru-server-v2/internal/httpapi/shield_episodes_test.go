@@ -18,9 +18,9 @@ import (
 
 // shieldedShow is a show in progress: episode 1 watched, 2 and 3 out, 4 tonight, 5 next week.
 // Each is named "Twist n", its synopsis is "Ending n" and its still is frame-n.
-func shieldedShow(t *testing.T) (*libEnv, uuid.UUID) {
+func shieldedShow(t *testing.T, tweak ...func(*Deps)) (*libEnv, uuid.UUID) {
 	t.Helper()
-	e, _ := newMCPEnv(t)
+	e, _ := newMCPEnv(t, tweak...)
 	show := e.seedShow("Andor", false, "returning", 50, -20, -10, -1, 0.1, 6)
 	_, err := e.pool.Exec(context.Background(), `UPDATE show_episodes SET name = 'Twist ' || episode, overview = 'Ending ' || episode,
 		still_url = 'https://image.tmdb.org/frame-' || episode || '.jpg' WHERE title_id = $1`, show)
