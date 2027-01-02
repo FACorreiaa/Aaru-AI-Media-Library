@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="home_title">The Field</string>
+    <string name="home_title">Tonight</string>
     <string name="home_search">Search for something to add</string>
-    <string name="home_failed">Couldn\'t load Home</string>
-    <string name="home_offline">Offline. Showing Home from the last load.</string>
-    <string name="home_not_updated">Home could not be refreshed.</string>
+    <string name="home_failed">Couldn\'t load Tonight</string>
+    <string name="home_offline">Offline. Showing Tonight from the last load.</string>
+    <string name="home_not_updated">Tonight could not be refreshed.</string>
     <string name="home_blank_title">Add something to see what\'s next</string>
     <string name="home_empty_title">What\'s next?</string>
     <string name="home_empty_body">What you are watching, reading and listening to, and what airs next, lands here.</string>
@@ -85,6 +85,6 @@
     <string name="lists_row_all">All lists</string>
     <string name="lists_row_open">Open the list</string>
 
-    <string name="discover_title">Discover</string>
+    <string name="discover_title">Explore</string>
     <string name="discover_body">What is out there, the same for everyone.</string>
 </resources>

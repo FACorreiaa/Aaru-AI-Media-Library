@@ -18,6 +18,7 @@ import app.aaru.api.generated.models.OnAirChannel
 import app.aaru.api.generated.models.OnAirEpisode
 import app.aaru.api.generated.models.OnAirShow
 import app.aaru.design.AaruSpace
+import app.aaru.design.CLEAR_OF_SEARCH
 import app.aaru.design.Filling
 import app.aaru.design.LoadFailed
 import app.aaru.design.Loading
@@ -67,7 +68,7 @@ private fun Channels(state: OnAirState, channels: List<OnAirChannel>, known: Kno
         val sizes = CardSizes.of(maxWidth)
         LazyColumn(
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = AaruSpace.medium, bottom = AaruSpace.section),
+            contentPadding = PaddingValues(top = AaruSpace.medium, bottom = CLEAR_OF_SEARCH),
             verticalArrangement = Arrangement.spacedBy(AaruSpace.xxlarge)
         ) {
             item("about") {

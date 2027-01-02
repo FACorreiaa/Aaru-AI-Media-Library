@@ -5,7 +5,6 @@ import app.aaru.api.AaruJson
 import app.aaru.api.generated.models.CatalogHit
 import app.aaru.api.generated.models.SportEntityKind
 import app.aaru.feature.search.SearchPurpose
-import app.aaru.feature.settings.MorePage
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowGroup
 import java.util.UUID
@@ -42,11 +41,11 @@ internal data class TabStart(val tab: AppTab) : NavKey
 @Serializable
 internal data class NowPage(val group: NowGroup, val kind: MediaKind?, val backlog: Boolean) : NavKey
 
-/** Books, Manga or Music, over the More tab. */
+/** Books, Manga or Music, over Explore. */
 @Serializable
 internal data class KindPage(val kind: MediaKind) : NavKey
 
-/** What the user follows in Sports: days and tables, over the More tab. */
+/** What the user follows in Sports: days and tables, over Explore. */
 @Serializable
 internal data object SportsHome : NavKey
 
@@ -98,6 +97,10 @@ internal data object StremioPage : NavKey
 @Serializable
 internal data object History : NavKey
 
+/** What the account menu opens, over the tabs. */
+@Serializable
+internal data object SettingsHome : NavKey
+
 /** The export of what Aaru holds, and the way to AI data sharing. */
 @Serializable
 internal data object YourDataPage : NavKey
@@ -134,21 +137,10 @@ internal data class TitleGraph(val id: String) : NavKey
 @Serializable
 internal data class ListGraph(val id: String) : NavKey
 
-/** Every World the user has a title in, over the More tab. */
+/** Every World the user has a title in, over the Library tab. */
 @Serializable
 internal data object WorldsHome : NavKey
 
 /** The World that a title is part of, by the title's own id, a UUID. */
 @Serializable
 internal data class WorldPage(val id: String) : NavKey
-
-/** Where a row of the More tab leads. */
-internal val MorePage.key: NavKey
-    get() = when (this) {
-        MorePage.Sports -> SportsHome
-        MorePage.Worlds -> WorldsHome
-        MorePage.Import -> ImportsPage
-        MorePage.History -> History
-        MorePage.Data -> YourDataPage
-        MorePage.Account -> AccountPage
-    }

@@ -48,7 +48,7 @@ public fun LibraryRoute(
     }
     LaunchedEffect(words, model) { snapshotFlow { words.text.toString() }.collect(model::type) }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.refresh() }
-    SaidToasts(model.said, toasts, model::undo, places.onHistory)
+    SaidToasts(model.said, toasts, model::undo, places.views.onHistory)
     LibraryScreen(
         state = state,
         words = words,

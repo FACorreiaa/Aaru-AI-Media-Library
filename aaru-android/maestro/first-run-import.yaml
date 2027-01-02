@@ -27,7 +27,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Approve and import"
     timeout: 60000
-- assertVisible: "Your plan waits on Home. Nothing is added until you approve it."
+- assertVisible: "Your plan waits on Tonight. Nothing is added until you approve it."
 # Closed before the plan is approved, the first run says so when it starts again.
 - stopApp
 - launchApp
@@ -40,7 +40,7 @@ appId: ${APP_ID}
     timeout: 30000
 - tapOn: "Approve and import"
 - extendedWaitUntil:
-    notVisible: "Your plan waits on Home. Nothing is added until you approve it."
+    notVisible: "Your plan waits on Tonight. Nothing is added until you approve it."
     timeout: 30000
 - assertNotVisible: "History"
 - tapOn: "Continue"
@@ -57,5 +57,5 @@ appId: ${APP_ID}
     visible:
       selected: true
       containsDescendants:
-        - text: "Home"
+        - text: "Tonight"
     timeout: 30000

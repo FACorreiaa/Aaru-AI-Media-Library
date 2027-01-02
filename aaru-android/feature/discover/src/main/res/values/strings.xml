@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="discover_page_title">Discover</string>
+    <string name="discover_page_title">Explore</string>
     <string name="discover_search">Search</string>
-    <string name="discover_view">What Discover shows</string>
+    <string name="discover_view">What Explore shows</string>
     <string name="discover_today">Today</string>
     <string name="discover_on_air">On air</string>
     <string name="discover_seasons">Seasons</string>
     <!-- "Rows from TMDB and AniList" -->
     <string name="discover_credit">Rows from %1$s</string>
 
-    <string name="today_filter">Filter Discover</string>
+    <string name="today_filter">Filter Explore</string>
     <string name="today_all_seasons">All seasons</string>
     <string name="today_by_channel">By channel</string>
-    <string name="today_failed_title">Couldn\'t load Discover</string>
+    <string name="today_failed_title">Couldn\'t load Explore</string>
     <string name="today_failed_body">The catalog rows didn\'t load. Search still works.</string>
     <string name="today_empty_title">Nothing to discover right now</string>
     <string name="today_empty_body">The catalog rows are empty for now. Search still works.</string>
-    <string name="today_nothing_title">Nothing on Discover matches “%1$s”</string>
+    <string name="today_nothing_title">Nothing on Explore matches “%1$s”</string>
     <string name="today_nothing_body">Search finds every title.</string>
 
     <string name="on_air_body">Shows with a new episode this week, by where they air.</string>

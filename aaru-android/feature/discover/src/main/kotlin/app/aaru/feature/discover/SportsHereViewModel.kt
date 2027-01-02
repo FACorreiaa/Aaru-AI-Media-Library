@@ -1,4 +1,4 @@
-package app.aaru.feature.settings
+package app.aaru.feature.discover
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-internal class MoreViewModel @Inject constructor(private val sports: SportsHere) : ViewModel() {
+internal class SportsHereViewModel @Inject constructor(private val sports: SportsHere) : ViewModel() {
     /** Sports is offered only where the server has them. */
     val hasSports: StateFlow<Boolean> = sports.setting
         .map { it?.available == true }

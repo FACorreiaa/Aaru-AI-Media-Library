@@ -35,11 +35,11 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 
 | ☐ | Behaviour | iPhone source | Id | Proof |
 |---|---|---|---|---|
-| ☐ | Four tabs on a phone: Tonight, Library, Calendar, Explore, with Search as a button of its own | `MainTabs`, `AppTab` | FLD-004 | the older five tabs are built (`maestro/sign-in.yaml`) |
+| ☐ | Four tabs on a phone: Tonight, Library, Calendar, Explore, with Search as a button of its own | `MainTabs`, `AppTab` | FLD-004 | built, unproven: `maestro/sign-in.yaml` is written for it and has not run |
 | ☐ | Each tab keeps its own screens; tapping the open tab goes back to its first | `MainTabs`, `AppRouter` | AND-004 | built, unproven |
-| ☐ | Explore has Today, On air, Seasons and Groups, and one kind selector that opens Sports, Books, Manga and Music | `ExploreBar`, `KindMenu` | FLD-004 | the pages are built and open from More: Books, Manga and Music (`maestro/kinds.yaml`), Sports while the server has it (`MoreViewModelTest`); Groups is not built |
-| ☐ | A wide window's sidebar also holds your groups and an account row | `SidebarGroups`, `AccountRow` | FLD-004 | not built (a rail with the five tabs) |
-| ☐ | The account button on every tab opens Profile, Insights, Achievements, Recaps, Settings and Sign out | `AccountMenu` | FLD-004, AND-093 | not built |
+| ☐ | Explore has Today, On air, Seasons and Groups, and one kind selector that opens Sports, Books, Manga and Music | `ExploreBar`, `KindMenu` | FLD-004 | Today, On air, Seasons and the kind menu are built (`DiscoverScreenTest`, `SportsHereViewModelTest`); `maestro/kinds.yaml` has not run since; Groups is not built |
+| ☐ | A wide window's sidebar also holds your groups and an account row | `SidebarGroups`, `AccountRow` | FLD-004 | not built (a rail with the four tabs; the account button is in each tab's top bar) |
+| ☐ | The account button on every tab opens Profile, Insights, Achievements, Recaps, Settings and Sign out | `AccountMenu` | FLD-004, AND-093 | Settings and Sign out are built (`AccountMenuTest`); the other four pages are not |
 | ☐ | `aaru://` links open a title in a sheet, a Settings page, Groups or one channel | `AppRouter`, `GroupLink` | AND-070 | a title and a match open as pages (`LinkActivityTest`, `FromSearchTest`), and Trakt's return works; Settings pages (AND-093), Groups and channels (AND-081) are not built |
 
 ## First run and AI sharing
@@ -85,7 +85,7 @@ One row is one behaviour of the iPhone app that someone can notice or that prote
 | ☑ | Removing asks first; a refusal keeps the title | `LibraryView` | AND-023 | `LibraryScreenTest`: `removing asks first`; `LibraryTest`: `adds a title, removes one, and a refusal changes nothing` |
 | ☐ | An empty library offers Search and "Bring your history"; no match offers "Clear filters" | `LibraryView` | AND-023 | built, unproven |
 | ☑ | Lists are one tap away, and holding a title puts it on one | `LibraryView` | AND-032 | `LibraryScreenTest`: `the lists are one tap away, and so is putting a title on one` |
-| ☐ | Library's View menu leads to Titles, Lists, Worlds and History | `LibraryViewMenu` | FLD-004, AND-053 | not built; Worlds opens from the More tab (`MoreScreen`), which no test asserts yet |
+| ☐ | Library's View menu leads to Titles, Lists, Worlds and History | `LibraryViewMenu` | FLD-004, AND-053 | built (`LibraryScreenTest`); not seen on a device |
 
 ## Title page
 
@@ -335,7 +335,7 @@ On a tablet's window (iPad and Mac on the Apple side):
 | The library grid and Discover's filter draw what shows instead of adding 20 titles at a time | `PLAN.md` §8, AND-023 and AND-050 |
 | An episode that has not aired cannot be marked in the calendar; the iPhone's rows allow it, its episode sheet does not | `PLAN.md` §8, AND-031 |
 | Removing a title and changing a list lead to History instead of offering Undo, because the API names no action for them | `PLAN.md` §8, AND-024 and AND-032 |
-| History, Import, Account and Your data open from More until Settings is built | `PLAN.md` §8, AND-016, AND-026 and AND-033 |
+| Settings holds only Import, Your data and Account until the rest of it is built | `PLAN.md` §8, AND-016, AND-026 and AND-033 |
 | The JSON export is saved as the server wrote it, so what this version does not know is kept; the iPhone writes it again, indented | `Exports.kt`, AND-016 |
 | No second try of a dropped GET in our code: OkHttp does it. System backups are off | `PLAN.md` §2 |
 | Colours come from Aaru's tokens, not from the wallpaper | `PLAN.md` §5 |

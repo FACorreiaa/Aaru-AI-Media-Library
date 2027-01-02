@@ -54,7 +54,7 @@ file is not the one that was recorded; find out why before running the script.
 | `feature/library` | The Library tab and the Now group pages |
 | `feature/lists` | Every list, and one list: in order, and by step when Aaru planned it |
 | `feature/search` | Search, and adding from it |
-| `feature/settings` | The More tab, and History with its undo |
+| `feature/settings` | The account menu, Settings, and History with its undo |
 | `feature/share` | What a link on Aaru's site opens in the app: a friend's invite, and a shared title, match or concert |
 | `feature/sports` | Sports: the days and tables of what the user follows, one match, one team, league or player, and finding them |
 | `feature/title` | A library item's own page (status, rating, notes, seasons, rewatches), and the page of a title not in the library |

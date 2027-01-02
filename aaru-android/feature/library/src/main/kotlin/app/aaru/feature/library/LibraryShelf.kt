@@ -1,7 +1,6 @@
 package app.aaru.feature.library
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -9,8 +8,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -19,16 +16,10 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,9 +30,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.aaru.api.generated.models.LibraryStatus
@@ -55,7 +43,6 @@ import app.aaru.design.Muted
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
 import app.aaru.design.label
-import app.aaru.design.numeral
 import app.aaru.design.whole
 import app.aaru.rules.MediaKind
 import app.aaru.rules.NowTitles
@@ -83,9 +70,6 @@ internal fun LibraryShelf(
             horizontalArrangement = Arrangement.spacedBy(AaruSpace.large)
         ) {
             whole("filter") { FilterField(words, stringResource(R.string.library_filter)) }
-            // What is typed looks for a title.
-            if (words.text.isEmpty()) whole("lists") { ListsLine(state.lists, on.to.onLists) }
-            whole("kinds") { KindStrip(state, on, Modifier.requiredWidth(wide)) }
             val statuses: @Composable () -> Unit = { StatusBar(state, on, Modifier.requiredWidth(wide)) }
             if (pinned) stickyHeader("statuses") { statuses() } else whole("statuses") { statuses() }
 
@@ -131,35 +115,6 @@ private val POSTER_WIDTH = 100.dp
 private val POSTER_WIDEST = 160.dp
 internal val ROW_WIDTH = 320.dp
 private val TALL_ENOUGH = 480.dp
-
-/** The way to the user's lists, with how many there are once that is known. */
-@Composable
-private fun ListsLine(count: Int?, onOpen: () -> Unit) = Row(
-    Modifier
-        .fillMaxWidth()
-        .padding(vertical = AaruSpace.small)
-        .clip(MaterialTheme.shapes.large)
-        .background(AaruTheme.colors.surface)
-        .clickable(role = Role.Button, onClick = onOpen)
-        .heightIn(min = 48.dp)
-        .padding(horizontal = AaruSpace.large),
-    horizontalArrangement = Arrangement.spacedBy(AaruSpace.medium),
-    verticalAlignment = Alignment.CenterVertically
-) {
-    Icon(painterResource(Design.drawable.ic_lists), contentDescription = null, tint = AaruTheme.colors.accent)
-    Text(stringResource(R.string.library_lists), Modifier.weight(1f), fontWeight = FontWeight.Medium)
-    count?.let { Muted(numeral(it)) }
-    Icon(painterResource(Design.drawable.ic_next), contentDescription = null, tint = AaruTheme.colors.muted)
-}
-
-@Composable
-private fun KindStrip(state: LibraryState, on: LibraryCallbacks, modifier: Modifier) = ChoiceStrip(
-    choices = kindChoices(MediaKind.entries),
-    selected = state.filter.kind,
-    onSelect = on.filter.onKind,
-    label = stringResource(R.string.library_kinds),
-    modifier = modifier
-)
 
 @Composable
 internal fun kindChoices(kinds: List<MediaKind>): List<Choice<MediaKind?>> =

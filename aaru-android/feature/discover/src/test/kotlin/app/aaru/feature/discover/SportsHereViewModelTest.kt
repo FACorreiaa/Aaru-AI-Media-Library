@@ -1,4 +1,4 @@
-package app.aaru.feature.settings
+package app.aaru.feature.discover
 
 import app.aaru.api.generated.models.SportSettings
 import app.aaru.data.CallResult
@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-class MoreViewModelTest {
+class SportsHereViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()
 
@@ -31,7 +31,7 @@ class MoreViewModelTest {
     @Test
     fun `Sports is offered once the server has said it has them`() {
         val here = Here(has = true)
-        val model = MoreViewModel(here)
+        val model = SportsHereViewModel(here)
         assertFalse(model.hasSports.value)
         model.look()
         assertTrue(model.hasSports.value)
@@ -41,7 +41,7 @@ class MoreViewModelTest {
 
     @Test
     fun `a server without Sports does not offer them`() {
-        val model = MoreViewModel(Here(has = false))
+        val model = SportsHereViewModel(Here(has = false))
         model.look()
         assertFalse(model.hasSports.value)
     }

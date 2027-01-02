@@ -338,7 +338,7 @@ image of dots, not posters: the user's own count, safe to post. "Add the rest" o
 review, where everything is unticked or approved before a thing is added. A universe past the
 map's size says it is shown from its first title.
 
-**Worlds on Android (AND-057, 2027-01-01)** opens from the More tab. The map is a page, not a sheet, so a title opened
+**Worlds on Android (AND-057, 2027-01-01)** opens from Library's View menu. The map is a page, not a sheet, so a title opened
 from it comes back to it. The page scrolls down as one, and only the map scrolls sideways, so the map keeps its room at
 large text. Each lane is as high as its highest tile.
 
@@ -879,7 +879,7 @@ colour. A segmented control switches **Favorites**, **All** and **Tables** (SPT-
   Sports once the search sheet closes. Turn on takes the Settings path: the system's permission
   first, and on the web this browser's sign-up. iPhone and web; the Mac takes no push. The first
   run's alerts screen says a followed team's goals can alert too.
-- **Where.** In Explore's kind selector (§18); on Android, under More until FLD-004. Hidden everywhere while the server has no sports provider.
+- **Where.** In Explore's kind selector (§18). Hidden everywhere while the server has no sports provider.
 
 **Sports on Android (AND-054, 2027-01-01)** is a page over More, and so is everything it leads to: a match, a team and
 the search open over each other, and Back goes one step. A match's page has its league's table folded, and the country
@@ -1417,8 +1417,7 @@ client: `docs/audit/ux.md`.
 
 **Four tabs** (owner, 2027-01-01; FLD-002 to FLD-004): **Tonight · Library · Calendar · Explore**.
 Every other page belongs to one of them or to the account menu, and nothing is more than one menu
-away. This replaced six destinations and More (2026-10-21, 2026-10-25). Android still has the older
-five tabs until FLD-004.
+away. This replaced six destinations and More (2026-10-21, 2026-10-25).
 
 | Tab | Holds |
 | --- | --- |
@@ -1439,6 +1438,9 @@ five tabs until FLD-004.
 - **Mentions** in Groups count on Explore, and again on its Groups part.
 - **iPhone.** The system tab bar with the four, and Search as its own round button. Settings, Insights
   and the other account pages are sheets with Done.
+- **Android.** A bar at the foot of a phone and a rail in a wider window, with the four. Search is a round-cornered
+  button over the foot of Tonight and Explore. Lists, Worlds, History and the kind pages open over their tab, with
+  Back. Groups is not built yet, so Explore has three parts, and the account menu has Settings and Sign out.
 - **iPad and Mac.** The `sidebarAdaptable` tab view: a floating bar on iPad, or the sidebar, which adds
   "Your groups" and an account row at its foot. On the Mac, Settings is the Settings scene (⌘,) and
   nothing else, and a Go menu opens every page, ⌘1…⌘9 for the first nine.
@@ -1594,7 +1596,7 @@ everywhere, taken from `docs/privacy.md`:
 > it for ads. If you don't allow it, these features stay off and the rest of Aaru works the same.
 > You can change this in Settings. *Privacy policy*
 
-Android's last sentence names its own place: "You can change this in More → Your data."
+Android's last sentence names its own place: "You can change this in Settings → Your data."
 
 It never says more than the policy does. The two answers have equal weight: same size, side by
 side, neither a faint link. It shows in three places and nowhere else, never on its own on opening

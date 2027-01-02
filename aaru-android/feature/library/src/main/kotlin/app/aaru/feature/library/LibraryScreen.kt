@@ -1,10 +1,11 @@
 package app.aaru.feature.library
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -14,8 +15,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,14 +26,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import app.aaru.design.AaruTheme
-import app.aaru.design.AskAaruButton
+import app.aaru.design.BarChoice
+import app.aaru.design.BarMenu
+import app.aaru.design.BarRow
+import app.aaru.design.KindMenu
 import app.aaru.design.LoadFailed
+import app.aaru.design.MediaChoice
 import app.aaru.design.OwlMessage
 import app.aaru.design.R as Design
+import app.aaru.design.TabBar
 import app.aaru.design.ToastHost
 import app.aaru.rules.kind
 import app.aaru.shelf.ShelfTitle
@@ -57,7 +58,12 @@ internal fun LibraryScreen(
     if (!state.syncing) pulled = false
     Scaffold(
         modifier.imePadding(),
-        topBar = { LibraryBar(state, on) },
+        topBar = {
+            Column(Modifier.background(AaruTheme.colors.paper)) {
+                TabBar(stringResource(R.string.library_title), "library")
+                LibraryControls(state, on)
+            }
+        },
         snackbarHost = { ToastHost(toasts) },
         contentWindowInsets = WindowInsets()
     ) { inside ->
@@ -85,7 +91,7 @@ internal fun LibraryScreen(
                     ) {
                         TextButton(on.to.onSearch) { Text(stringResource(R.string.library_empty_search)) }
                         TextButton(on.to.onImport) { Text(stringResource(R.string.library_empty_import)) }
-                        TextButton(on.to.onLists) { Text(stringResource(R.string.library_lists)) }
+                        TextButton(on.to.views.onLists) { Text(stringResource(R.string.library_lists)) }
                     }
                 }
 
@@ -111,28 +117,32 @@ internal fun LibraryScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** What is shown, of which kind, and how. The other views are pages over this one. */
 @Composable
-private fun LibraryBar(state: LibraryState, on: LibraryCallbacks) {
-    TopAppBar(
-        title = {
-            Text(
-                stringResource(R.string.library_title),
-                Modifier.semantics { heading() },
-                fontWeight = FontWeight.SemiBold
-            )
-        },
-        actions = {
-            AskAaruButton("library")
-            RowsButton(state.showsRows, on.onRows)
-            IconButton(on.to.onSearch) {
-                Icon(painterResource(Design.drawable.ic_search), stringResource(R.string.library_search))
+private fun LibraryControls(state: LibraryState, on: LibraryCallbacks) = BarRow {
+    BarMenu(
+        stringResource(R.string.library_view),
+        listOf(
+            BarChoice(Shown.Titles, stringResource(R.string.library_titles), Design.drawable.ic_grid),
+            BarChoice(Shown.Lists, stringResource(R.string.library_lists), Design.drawable.ic_lists, state.lists),
+            BarChoice(Shown.Worlds, stringResource(R.string.library_worlds), Design.drawable.ic_graph),
+            BarChoice(Shown.History, stringResource(Design.string.history), Design.drawable.ic_history)
+        ),
+        Shown.Titles,
+        { view ->
+            when (view) {
+                Shown.Titles -> Unit
+                Shown.Lists -> on.to.views.onLists()
+                Shown.Worlds -> on.to.views.onWorlds()
+                Shown.History -> on.to.views.onHistory()
             }
-        },
-        windowInsets = WindowInsets.statusBars,
-        colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = AaruTheme.colors.paper)
+        }
     )
+    KindMenu(MediaChoice.of(state.filter.kind), { on.filter.onKind(it.kind) })
+    RowsButton(state.showsRows, on.onRows)
 }
+
+private enum class Shown { Titles, Lists, Worlds, History }
 
 /** Shows the layout a tap changes to. */
 @Composable

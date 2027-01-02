@@ -49,11 +49,10 @@ import app.aaru.feature.library.LibraryPlaces
 import app.aaru.feature.library.LibraryRoute
 import app.aaru.feature.library.LibraryView
 import app.aaru.feature.library.NowGroupRoute
+import app.aaru.feature.library.OtherViews
 import app.aaru.feature.lists.ListPlaces
 import app.aaru.feature.lists.ListRoute
 import app.aaru.feature.lists.ListsRoute
-import app.aaru.feature.settings.MorePlaces
-import app.aaru.feature.settings.MoreRoute
 import app.aaru.feature.title.WorldsRoute
 import java.util.UUID
 import kotlin.math.roundToInt
@@ -61,7 +60,7 @@ import kotlin.math.roundToInt
 /**
  * The signed-in frame: a bottom bar on a phone, a rail or drawer on a wider window, chosen by
  * the window's size as the Apple app's `.sidebarAdaptable` tabs are. Each tab keeps its own screens
- * while another is open, and back from a tab's first screen goes Home. [onSearch] is told what is searched
+ * while another is open, and back from a tab's first screen goes to Tonight. [onSearch] is told what is searched
  * for. [home] and [discover] are those tabs' own screens, which a test can stand in for.
  */
 @Composable
@@ -143,21 +142,17 @@ private fun screens(
             AppTab.Library -> LibraryRoute(
                 LibraryPlaces(
                     onSearch = { between.onSearch(Search()) },
-                    onLists = { stack.open(ListsPage) },
+                    views = OtherViews(
+                        onLists = { stack.open(ListsPage) },
+                        onWorlds = { stack.open(WorldsHome) },
+                        onHistory = { stack.open(History) }
+                    ),
                     onGroup = { group, kind, backlog -> stack.open(NowPage(group, kind, backlog)) },
                     onOpen = { stack.open(TitlePage(it.toString())) },
-                    onHistory = { stack.open(History) },
                     onImport = { stack.open(ImportsPage) }
                 ),
                 asked = between.asked(),
                 onAsked = between.onAsked
-            )
-
-            AppTab.More -> MoreRoute(
-                MorePlaces(
-                    onKind = { stack.open(KindPage(it)) },
-                    onPage = { stack.open(it.key) }
-                )
             )
 
             AppTab.Calendar -> CalendarRoute(
@@ -171,7 +166,9 @@ private fun screens(
                 DiscoverPlaces(
                     onOpen = { stack.open(TitlePage(it.toString())) },
                     onHit = { stack.open(CatalogTitle(it)) },
-                    onSearch = { between.onSearch(Search()) }
+                    onSearch = { between.onSearch(Search()) },
+                    onKind = { stack.open(KindPage(it)) },
+                    onSports = { stack.open(SportsHome) }
                 )
             )
         }
@@ -192,7 +189,6 @@ private fun screens(
     }
     lists(stack, between.onSearch)
     imports(stack, between.onSearch)
-    account(stack)
     pages(stack, between.onRemoved)
 }
 
@@ -278,7 +274,7 @@ internal fun TabName(tab: AppTab) {
 }
 
 /**
- * A tab's name on one line. Five share a phone's width, so at large text sizes it grows only as far
+ * A tab's name on one line. Four share a phone's width, so at large text sizes it grows only as far
  * as its tab has room, instead of breaking inside a word.
  */
 @Composable

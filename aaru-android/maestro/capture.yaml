@@ -1,4 +1,4 @@
-# Capture: text waits for the answer about AI sharing, becomes a plan that waits on Home, and is approved
+# Capture: text waits for the answer about AI sharing, becomes a plan that waits on Tonight, and is approved
 # there; a link needs no answer. It needs what sign-in.yaml needs, the internet for AniList, and a server
 # whose model names "Berserk" (1989) and one title nobody knows, whatever it is sent:
 # tools/stand-in-model.py says how.
@@ -29,7 +29,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Add 1 · 1 needs a pick"
     timeout: 60000
-# It waits on Home until it is approved.
+# It waits on Tonight until it is approved.
 - back
 - scrollUntilVisible:
     element: "Waiting for you"
@@ -63,7 +63,7 @@ appId: ${APP_ID}
 - tapOn: "Not this"
 - tapOn: "Discard"
 - extendedWaitUntil:
-    visible: "The Field"
+    visible: "Tonight"
     timeout: 30000
 - scrollUntilVisible:
     element: "Paste titles, a link or a screenshot"

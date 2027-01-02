@@ -31,6 +31,7 @@ import app.aaru.data.CallResult
 import app.aaru.design.AaruTheme
 import app.aaru.design.AskedFrom
 import app.aaru.design.LocalAskAaru
+import app.aaru.rules.MediaKind
 import app.aaru.rules.Season
 import app.aaru.rules.SeasonOfYear
 import app.aaru.shelf.CatalogTaps
@@ -63,7 +64,7 @@ class DiscoverScreenTest {
             { card, status -> did += "add ${card.hit.title} $status" },
             { did += "list ${it.title}" }
         ),
-        today = TodayCallbacks({ did += "read the rows" }) { did += "seasons" },
+        today = TodayCallbacks({ did += "read the rows" }, { did += "kind $it" }) { did += "seasons" },
         onAir = OnAirCallbacks({ did += "read the guide" }) { did += "watch $it" },
         seasons = SeasonCallbacks(
             { did += "$it" },
@@ -96,6 +97,20 @@ class DiscoverScreenTest {
     }
 
     @Test
+    fun `the kind menu narrows Today, and offers Sports only where the server has it`() {
+        open()
+        compose.onNodeWithText("All media").performClick()
+        compose.onNodeWithText("Sports").assertDoesNotExist()
+        compose.onNodeWithText("Anime").performClick()
+        shown = shown.copy(kind = MediaKind.Anime, hasSports = true)
+        compose.onNodeWithText("Chainsaw Man").assertIsDisplayed()
+        compose.onNodeWithText("Severance").assertDoesNotExist()
+        compose.onNodeWithText("Anime").performClick()
+        compose.onNodeWithText("Sports").performClick()
+        assertEquals(listOf("kind Anime", "kind Sports"), did)
+    }
+
+    @Test
     fun `a row with a view of its own leads there, and the providers are named`() {
         open()
         compose.onNodeWithText("All seasons").performClick()
@@ -110,7 +125,7 @@ class DiscoverScreenTest {
     @Test
     fun `the filter turns the rows into what matches, and leads to search when nothing does`() {
         open()
-        compose.onNodeWithText("Filter Discover").performTextInput("chain")
+        compose.onNodeWithText("Filter Explore").performTextInput("chain")
         compose.onNodeWithText("Chainsaw Man").assertIsDisplayed()
         compose.onNodeWithText("Severance").assertDoesNotExist()
         compose.onNodeWithText("On the air").assertDoesNotExist()
@@ -130,7 +145,7 @@ class DiscoverScreenTest {
             window = LocalView.current
             AaruTheme { DiscoverScreen(section, shown, SnackbarHostState(), on) }
         }
-        compose.onNodeWithText("Filter Discover").performTextInput("zzzz")
+        compose.onNodeWithText("Filter Explore").performTextInput("zzzz")
         val keyboard = window.height * 2 / 3
         compose.runOnIdle {
             val insets = WindowInsetsCompat.Builder()
@@ -145,7 +160,7 @@ class DiscoverScreenTest {
     @Test
     fun `a failure is told from nothing there, and from rows of before`() {
         open(state = state(today = RowsState(null, loading = false, CallResult.Offline)))
-        compose.onNodeWithText("Couldn't load Discover").assertIsDisplayed()
+        compose.onNodeWithText("Couldn't load Explore").assertIsDisplayed()
         compose.onNodeWithText("Try again").performClick()
         assertEquals(listOf("read the rows"), did)
         shown = state(today = RowsState(emptyList(), loading = false))

@@ -8,7 +8,8 @@ appId: ${APP_ID}
     clearState: true
 - runFlow: parts/enter-code.yaml
 - runFlow: parts/to-home.yaml
-- tapOn: "More"
+- tapOn: "Your account"
+- tapOn: "Settings"
 - tapOn: "Account"
 - tapOn: "Sign out of other devices"
 - tapOn: "Sign out other devices"
@@ -25,7 +26,8 @@ appId: ${APP_ID}
 - launchApp
 - runFlow: parts/enter-code.yaml
 - runFlow: parts/to-home.yaml
-- tapOn: "More"
+- tapOn: "Your account"
+- tapOn: "Settings"
 - tapOn: "Account"
 - tapOn: "Delete account"
 - tapOn: "Export your data first"

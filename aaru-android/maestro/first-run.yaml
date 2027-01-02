@@ -42,7 +42,7 @@ appId: ${APP_ID}
     visible:
       selected: true
       containsDescendants:
-        - text: "Home"
+        - text: "Tonight"
     timeout: 30000
 - stopApp
 - launchApp
@@ -50,7 +50,7 @@ appId: ${APP_ID}
     visible:
       selected: true
       containsDescendants:
-        - text: "Home"
+        - text: "Tonight"
     timeout: 30000
 - tapOn: "Library"
 - extendedWaitUntil:

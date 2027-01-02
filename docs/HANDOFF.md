@@ -15,7 +15,7 @@ What to build and in what order is in `BACKLOG.md`, and in `aaru-android/PLAN.md
 **Next:**
 
 - [ ] FLD-002 and FLD-003, the Apple and web shells: built, draft #440. What was checked, and what was not, is in the pull request.
-- [ ] FLD-004, the Android shell: built, draft #442. Left: the emulator walk and the Maestro flows, once the owner allows testing on the Mac again.
+- [ ] FLD-004, the Android shell, on `feat/android-four-tabs`, draft #442, stacked on `feat/four-tab-shell`. Every check on GitHub passes, and its pictures are recorded and looked at. Nothing has run on an emulator: on 2027-01-01 every session was asked to run no test, simulator or emulator on the Mac until the owner says so. Left: run the Maestro flows, and walk it with TalkBack and large text.
 - [ ] FLD-006, the Shield's screens, after FLD-005 is live. Ask for its mockup sheet first.
 
 **Good to know:**

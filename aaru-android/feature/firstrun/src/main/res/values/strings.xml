@@ -12,8 +12,8 @@
     <string name="first_history">Bring your history instead</string>
     <string name="first_history_from">From Trakt, Letterboxd, Goodreads, MyAnimeList and more</string>
     <string name="first_history_skip">Skip import</string>
-    <string name="first_history_matching">Aaru keeps matching while you go on. The plan waits on Home, and nothing is added until you approve it.</string>
-    <string name="first_history_waiting">Your plan waits on Home. Nothing is added until you approve it.</string>
+    <string name="first_history_matching">Aaru keeps matching while you go on. The plan waits on Tonight, and nothing is added until you approve it.</string>
+    <string name="first_history_waiting">Your plan waits on Tonight. Nothing is added until you approve it.</string>
     <string name="first_waiting">Your %1$s import is ready to review</string>
     <string name="first_waiting_note">Nothing is in your library until you approve it.</string>
     <string name="first_waiting_open">Review import</string>

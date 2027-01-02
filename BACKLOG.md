@@ -1411,7 +1411,7 @@ account or a stranger that has not happened yet.
 | FLD-001 | Built, unverified | #438, merged 2027-01-02 | a real phone, VoiceOver |
 | FLD-002 | Built, unverified | #440: `AppTab`, `AppRouter.select`, `ExploreBar`, `LibraryViewMenu`, `AccountMenu`; `DestinationTests` | on a device: a group push, VoiceOver, the Mac by hand |
 | FLD-003 | Built, unverified | #440: `lib/shell/nav.ts`, `AppShell`, `SectionBar`, `BarMenu`, `/app/history`; `nav.test.ts` | beta web on a phone and a tablet |
-| FLD-004 | In progress | #442 | the emulator walk and Maestro |
+| FLD-004 | Built, unverified | #442: `AppTab`, `TabBar`, `AccountDoor`, `BarMenu`, `AccountHost`, `SettingsScreen`; `AccountMenuTest` | Every check on GitHub passes, and its pictures are recorded and looked at. No emulator has been walked, and the Maestro flows are rewritten but not run |
 | FLD-005 | Built, unverified | #444, merged 2027-01-02: `internal/shield`, `TestNoGetTellsWhatIsHidden` | not promoted; then a real push and Live Activity |
 | FLD-006 | Open | none | |
 | FLD-007 | Open | none | |

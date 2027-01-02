@@ -3,6 +3,8 @@ package app.aaru.feature.discover
 import app.aaru.api.generated.models.DiscoverRow
 import app.aaru.data.CallResult
 import app.aaru.data.discover.Discover
+import app.aaru.rules.MediaKind
+import app.aaru.rules.discoverOf
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +16,10 @@ internal data class RowsState(
     val loading: Boolean = true,
     val problem: CallResult.Failure? = null
 )
+
+/** Only the rows of one [kind]; null leaves them all. */
+internal fun RowsState.of(kind: MediaKind?): RowsState =
+    if (kind == null) this else copy(rows = rows?.let { discoverOf(it, kind) })
 
 /** Reads the rows for one screen, which are the app's: Home, Discover and the kind pages show the same. */
 internal class RowsReader @Inject constructor(private val discover: Discover) {

@@ -43,7 +43,7 @@ jobs:
       - name: Formatting (ktlint through Spotless)
         run: ./gradlew spotlessCheck --continue
       - name: Static analysis (detekt, with the Compose rules)
-        run: ./gradlew detekt
+        run: ./gradlew detekt --continue
       - name: The /v1 client matches openapi.yaml
         id: kotlin-client
         run: |
@@ -63,7 +63,7 @@ jobs:
           name: kotlin-client
           path: ${{ runner.temp }}/kotlin-client.patch
       - name: Unit tests, and how much of the shared rules they run
-        run: ./gradlew test :core:rules:koverVerify
+        run: ./gradlew --continue test :core:rules:koverVerify
       # The log leaves out suppressed exceptions, which is where runTest puts an error an earlier test left behind.
       - uses: actions/upload-artifact@v7
         if: failure()
