@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,9 +37,9 @@ import app.aaru.rules.hasScore
 import app.aaru.rules.isCard
 import java.time.ZonedDateTime
 
-/** The sides with the score or the kick-off between them, or a card's name. Each side leads to its team. */
+/** The sides with the score or the kick-off between them, or a card's name. Each side leads to its team, unless [to] is null. */
 @Composable
-internal fun EventHeader(event: SportEvent, now: ZonedDateTime, to: SportsPlaces) {
+internal fun EventHeader(event: SportEvent, now: ZonedDateTime, to: SportsPlaces?) {
     // The middle says all of it, so that the sides beside it are only the ways to their teams.
     val spoken = spokenWords(event, now, starred = false)
     val middle = @Composable { modifier: Modifier ->
@@ -85,6 +86,13 @@ internal fun EventHeader(event: SportEvent, now: ZonedDateTime, to: SportsPlaces
     }
 }
 
+/** The same on a page that is not one of Sports, and leads nowhere. */
+@Composable
+public fun SportEventFace(event: SportEvent) {
+    val now = remember(event) { ZonedDateTime.now() }
+    EventHeader(event, now, to = null)
+}
+
 /** "2 – 1", and until there is a score the kick-off. */
 @Composable
 private fun betweenWords(event: SportEvent, now: ZonedDateTime): String {
@@ -122,9 +130,9 @@ private fun Standing(event: SportEvent, now: ZonedDateTime) {
 }
 
 @Composable
-private fun Side(side: SportSide?, event: SportEvent, to: SportsPlaces, modifier: Modifier) {
+private fun Side(side: SportSide?, event: SportEvent, to: SportsPlaces?, modifier: Modifier) {
     val id = side?.id
-    val opens = if (side == null || id == null) {
+    val opens = if (side == null || id == null || to == null) {
         Modifier
     } else {
         Modifier.clickable(

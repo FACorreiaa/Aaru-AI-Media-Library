@@ -148,6 +148,26 @@ class StandingRepositoryTest {
     }
 
     @Test
+    fun `a first run put off opens the app, before its check or after, and the server is not told`() {
+        me(""","onboardingPending":true,"aiSharing":{"state":"unanswered"}""")
+        val before = app()
+        before.putOff()
+        assertEquals(FirstRunStands.Done, before.checked())
+        assertEquals(FirstRunStands.Done, before.until { it.sharing == AISharing.State.unanswered }.firstRun)
+        me(""","onboardingPending":true""")
+        val after = app()
+        assertEquals("the next launch has it again", FirstRunStands.Pending, after.checked())
+        after.putOff()
+        assertEquals(FirstRunStands.Done, after.standing.value.firstRun)
+        after.finish(skipped = true)
+        repeat(2) { assertEquals("GET /v1/me", asked()) }
+        assertNull(server.server.takeRequest(600, TimeUnit.MILLISECONDS))
+        after.reset()
+        me(""","onboardingPending":true""")
+        assertEquals("the next account has its own", FirstRunStands.Pending, after.checked())
+    }
+
+    @Test
     fun `an end the server never heard of brings the first run back`() {
         me(""","onboardingPending":true""")
         server.answer(500)

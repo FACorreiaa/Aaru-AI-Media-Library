@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -358,5 +359,12 @@ class SportsScreenTest {
         compose.onNodeWithText("Sports search isn't answering").assertIsDisplayed()
         compose.onNodeWithText("Try again").performClick()
         assertEquals(listOf("page 34172575 Bukayo Saka", "again"), did)
+    }
+
+    @Test
+    fun `a shared match shows its sides, and leads nowhere`() {
+        compose.setContent { AaruTheme { SportEventFace(derby) } }
+        compose.onNodeWithText("Arsenal").assertIsDisplayed().assertHasNoClickAction()
+        compose.onNodeWithText("Chelsea").assertIsDisplayed().assertHasNoClickAction()
     }
 }

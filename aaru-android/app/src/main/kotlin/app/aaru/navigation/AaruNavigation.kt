@@ -32,13 +32,12 @@ fun AaruNavigation(links: LinkInbox, modifier: Modifier = Modifier) {
     val stack = rememberNavBackStack(Tabs)
     val said = remember { SnackbarHostState() }
     val onRemoved = rememberSaysRemoved(said) { stack.open(History) }
-    val link by links.waiting.collectAsStateWithLifecycle()
-    LaunchedEffect(link) {
-        when (val to = link) {
-            null -> return@LaunchedEffect
-            is AppLink.Title -> stack.open(TitlePage(to.item.toString()))
+    val place by links.place.collectAsStateWithLifecycle()
+    LaunchedEffect(place) {
+        place?.let {
+            stack.open(it.page)
+            links.placeDone()
         }
-        links.done()
     }
     Box(modifier) {
         AssistantHost(remember(stack) { assistantPlaces(stack) }) {
@@ -46,7 +45,7 @@ fun AaruNavigation(links: LinkInbox, modifier: Modifier = Modifier) {
                 entries = rememberEntries(stack) {
                     entryProvider {
                         entry<Tabs> { AaruShell(onSearch = { stack.open(it) }) }
-                        fromSearch(stack, onRemoved, Modifier.safeDrawingPadding())
+                        overTabs(stack, onRemoved, Modifier.safeDrawingPadding())
                     }
                 },
                 onBack = { stack.close() }
@@ -59,6 +58,23 @@ fun AaruNavigation(links: LinkInbox, modifier: Modifier = Modifier) {
                 .safeDrawingPadding()
         )
     }
+}
+
+/** Where a link from outside leads. */
+internal val AppLink.page: NavKey
+    get() = when (this) {
+        is AppLink.Title -> TitlePage(item.toString())
+        is AppLink.Sport -> SportEventPage(event)
+    }
+
+/** All that can cover the tabs: what Search leads to, and a match from a link with the pages that follow it. */
+internal fun EntryProviderScope<NavKey>.overTabs(
+    stack: NavBackStack<NavKey>,
+    onRemoved: (String) -> Unit,
+    inside: Modifier = Modifier
+) {
+    fromSearch(stack, onRemoved, inside)
+    sports(stack, inside)
 }
 
 /** Over everything, as Search's pages are, so Back leads to where the card was opened. */
