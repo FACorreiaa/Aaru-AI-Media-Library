@@ -63,7 +63,13 @@ func (s *Server) GetSharePreview(ctx context.Context, req api.GetSharePreviewReq
 	}
 	out := api.SharePreview{Kind: api.ShareKind(preview.Share.Target.Kind), Unavailable: preview.Unavailable}
 	if preview.Title != nil {
-		title := TitleDetailDTO(*preview.Title)
+		var hides shield.Hides
+		if viewer != nil {
+			if hides, err = s.Shield.Episodes(ctx, *viewer, preview.Title.Title.ID); err != nil {
+				return nil, err
+			}
+		}
+		title := TitleDetailDTO(*preview.Title, hides)
 		out.Title = &title
 	}
 	if preview.SportEvent != nil {

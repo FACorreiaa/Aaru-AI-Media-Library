@@ -97,6 +97,26 @@ func (s *Store) ForAll(ctx context.Context, users []uuid.UUID) (map[uuid.UUID]*S
 	return out, nil
 }
 
+// Episodes says which of one title's episodes are hidden from a user. It is nil, which hides none,
+// when there is nothing to hide, so most title pages cost no second read.
+func (s *Store) Episodes(ctx context.Context, user, title uuid.UUID) (Hides, error) {
+	mine, err := s.For(ctx, user)
+	if err != nil || !mine.HidesAnyEpisode() {
+		return nil, err
+	}
+	rows, err := s.Q.SpoilerWatchedEpisodes(ctx, sqlc.SpoilerWatchedEpisodesParams{UserID: user, TitleID: title})
+	if err != nil {
+		return nil, fmt.Errorf("watched episodes: %w", err)
+	}
+	watched := make(map[core.EpisodeKey]bool, len(rows))
+	for _, r := range rows {
+		watched[core.EpisodeKey{Season: int(r.Season), Episode: int(r.Episode)}] = true
+	}
+	return func(key core.EpisodeKey) bool {
+		return mine.HidesEpisode(Episode{Title: title, Key: key}, watched[key])
+	}, nil
+}
+
 // Reveals is everything the user asked to see, oldest first.
 func (s *Store) Reveals(ctx context.Context, user uuid.UUID) ([]Reveal, error) {
 	rows, err := s.Q.SpoilerReveals(ctx, []uuid.UUID{user})

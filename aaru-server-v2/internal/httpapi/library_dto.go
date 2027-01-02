@@ -7,6 +7,7 @@ import (
 	"aaru-go-api/internal/catalog"
 	"aaru-go-api/internal/core"
 	"aaru-go-api/internal/library"
+	"aaru-go-api/internal/shield"
 	"context"
 
 	"github.com/google/uuid"
@@ -222,14 +223,14 @@ func ShelfDTO(s library.Shelf) api.Shelf {
 }
 
 // ListDetailDTO is a list on the wire, with its rows.
-func ListDetailDTO(d library.ListDetail) api.ListDetail {
+func ListDetailDTO(d library.ListDetail, mine *shield.Shield) api.ListDetail {
 	titles := make([]api.TitleSummary, len(d.Titles))
 	for i, t := range d.Titles {
 		titles[i] = TitleSummaryDTO(t)
 	}
 	items := make([]api.ListItem, len(d.Members))
 	for i, m := range d.Members {
-		items[i] = ListItemDTO(m)
+		items[i] = ListItemDTO(m, mine)
 	}
 	out := api.ListDetail{
 		Id: apiid.From(d.List.ID), Name: d.List.Name, Titles: titles, Items: items,
@@ -263,7 +264,7 @@ func ListRoadmapDTO(r library.Roadmap) *api.ListRoadmap {
 }
 
 // ListItemDTO is one list row: the title, the caller's entry, and a show's status and next airing.
-func ListItemDTO(m library.ListMember) api.ListItem {
+func ListItemDTO(m library.ListMember, mine *shield.Shield) api.ListItem {
 	out := api.ListItem{Title: TitleSummaryDTO(m.Title)}
 	if m.Entry != nil {
 		e := LibraryEntryDTO(*m.Entry)
@@ -274,18 +275,22 @@ func ListItemDTO(m library.ListMember) api.ListItem {
 			st := api.ListItemShowStatus(*s)
 			out.ShowStatus = &st
 		}
-		out.NextAiring = UpcomingEpisodeDTO(m.Airing.Next)
+		out.NextAiring = UpcomingEpisodeDTO(m.Airing.Next, m.Title.ID, mine)
 	}
 	return out
 }
 
 // UpcomingEpisodeDTO is an episode about to air; nil when it has no air date yet.
-func UpcomingEpisodeDTO(ep *catalog.Episode) *api.UpcomingEpisode {
+func UpcomingEpisodeDTO(ep *catalog.Episode, title uuid.UUID, mine *shield.Shield) *api.UpcomingEpisode {
 	if ep == nil || ep.AirsAt == nil {
 		return nil
 	}
-	return &api.UpcomingEpisode{
+	out := &api.UpcomingEpisode{
 		Season: ep.Season, Number: ep.Episode, EpisodeName: ep.Name, AirsAt: apitime.From(*ep.AirsAt),
 		AirTimeKnown: ep.AirTimeKnown,
 	}
+	if hidden := mine.HidesNext(title, ep.Season, ep.Episode); hidden {
+		out.EpisodeName, out.Hidden = nil, &hidden
+	}
+	return out
 }

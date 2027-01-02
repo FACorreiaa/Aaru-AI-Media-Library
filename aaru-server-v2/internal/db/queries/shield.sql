@@ -47,3 +47,9 @@ DELETE FROM spoiler_shield_overrides WHERE user_id = $1 AND kind = $2 AND ref = 
 INSERT INTO spoiler_reveals (user_id, kind, ref, revealed_at)
 VALUES (sqlc.arg(user_id), sqlc.arg(kind), sqlc.arg(ref), sqlc.arg(revealed_at))
 ON CONFLICT DO NOTHING;
+
+-- The episodes of one title the user has ticked: those are never hidden.
+-- name: SpoilerWatchedEpisodes :many
+SELECT ep.season, ep.episode FROM episode_progress ep
+JOIN library_items li ON li.id = ep.library_item_id
+WHERE li.user_id = sqlc.arg(user_id) AND li.title_id = sqlc.arg(title_id);

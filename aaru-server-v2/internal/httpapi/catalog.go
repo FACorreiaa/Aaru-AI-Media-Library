@@ -7,9 +7,11 @@ import (
 	"aaru-go-api/internal/apperr"
 	"aaru-go-api/internal/catalog"
 	"aaru-go-api/internal/core"
+	"aaru-go-api/internal/shield"
 	"context"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -140,11 +142,46 @@ func (s *Server) GetTitle(ctx context.Context, req api.GetTitleRequestObject) (a
 	if req.Id.ID() == uuid.Nil {
 		return nil, apperr.NotFound()
 	}
+	userID, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
 	detail, err := s.Catalog.Service.Detail(ctx, req.Id.ID())
 	if err != nil {
 		return nil, err
 	}
-	return api.GetTitle200JSONResponse(TitleDetailDTO(*detail)), nil
+	hides, err := s.Shield.Episodes(ctx, userID, detail.Title.ID)
+	if err != nil {
+		return nil, err
+	}
+	return api.GetTitle200JSONResponse(TitleDetailDTO(*detail, hides)), nil
+}
+
+// RevealEpisode is POST /v1/titles/{id}/episodes/{season}/{number}/reveal: the user asked to see
+// this one before watching it (FLD-005).
+func (s *Server) RevealEpisode(ctx context.Context, req api.RevealEpisodeRequestObject) (api.RevealEpisodeResponseObject, error) {
+	userID, err := currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if req.Id.ID() == uuid.Nil {
+		return nil, apperr.NotFound()
+	}
+	detail, err := s.Catalog.Service.Detail(ctx, req.Id.ID())
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range detail.Episodes {
+		if e.Season != req.Season || e.Episode != req.Number {
+			continue
+		}
+		key := core.EpisodeKey{Season: e.Season, Episode: e.Episode}
+		if err := s.Shield.RevealEpisode(ctx, userID, shield.Episode{Title: detail.Title.ID, Key: key}, time.Now()); err != nil {
+			return nil, err
+		}
+		return api.RevealEpisode200JSONResponse(episodeDTO(e, false)), nil
+	}
+	return nil, apperr.NotFound("No such episode.")
 }
 
 // GetTitleWatch is GET /v1/titles/{id}/watch (CAT-014): the services that stream, rent or sell a
@@ -206,8 +243,12 @@ func (s *Server) ResolveTitle(ctx context.Context, req api.ResolveTitleRequestOb
 	if err != nil {
 		return nil, err
 	}
+	hides, err := s.Shield.Episodes(ctx, userID, title.ID)
+	if err != nil {
+		return nil, err
+	}
 	return api.ResolveTitle200JSONResponse(api.TitlePreview{
-		Title: TitleDetailDTO(*detail), LibraryItemId: apiid.PtrOrNil(itemID),
+		Title: TitleDetailDTO(*detail, hides), LibraryItemId: apiid.PtrOrNil(itemID),
 	}), nil
 }
 
@@ -292,9 +333,21 @@ func catalogHit(h catalog.Hit, libraryItemID *uuid.UUID) api.CatalogHit {
 	}
 }
 
+// episodeDTO is one episode of a title page, without what gives it away when it is hidden.
+func episodeDTO(e catalog.Episode, hidden bool) api.Episode {
+	out := api.Episode{
+		Season: e.Season, Number: e.Episode, Name: e.Name, Overview: e.Overview, StillUrl: e.StillURL,
+		AirsAt: apitime.PtrOrNil(e.AirsAt), AirTimeKnown: e.AirTimeKnown, RuntimeMinutes: e.RuntimeMinutes,
+	}
+	if hidden {
+		out.Name, out.Overview, out.StillUrl, out.Hidden = nil, nil, nil, &hidden
+	}
+	return out
+}
+
 // TitleDetailDTO is a title detail on the wire: seasons grouped by number, genres
 // for albums only, tracks once a tracklist was fetched.
-func TitleDetailDTO(d catalog.TitleDetail) api.TitleDetail {
+func TitleDetailDTO(d catalog.TitleDetail, hides shield.Hides) api.TitleDetail {
 	t := d.Title
 	out := api.TitleDetail{
 		Id: apiid.From(t.ID), Type: api.MediaType(t.Type), Title: t.Title, OriginalTitle: t.OriginalTitle,
@@ -308,10 +361,7 @@ func TitleDetailDTO(d catalog.TitleDetail) api.TitleDetail {
 	if d.Episodes != nil {
 		bySeason := map[int][]api.Episode{}
 		for _, e := range d.Episodes {
-			bySeason[e.Season] = append(bySeason[e.Season], api.Episode{
-				Season: e.Season, Number: e.Episode, Name: e.Name, Overview: e.Overview, StillUrl: e.StillURL,
-				AirsAt: apitime.PtrOrNil(e.AirsAt), AirTimeKnown: e.AirTimeKnown, RuntimeMinutes: e.RuntimeMinutes,
-			})
+			bySeason[e.Season] = append(bySeason[e.Season], episodeDTO(e, hides.Episode(e.Season, e.Episode)))
 		}
 		numbers := make([]int, 0, len(bySeason))
 		for n := range bySeason {

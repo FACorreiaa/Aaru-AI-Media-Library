@@ -281,6 +281,7 @@ func New(deps Deps) *Server {
 	if deps.Stremio == nil && deps.Scrobble != nil && deps.Schedule != nil {
 		deps.Stremio = &stremio.Service{
 			Library: deps.Library, Schedule: deps.Schedule, Catalog: deps.Catalog, Scrobble: deps.Scrobble,
+			Shield: deps.Shield,
 		}
 		if deps.StremioSeries != nil {
 			deps.Stremio.EpisodeMap = stremio.NewEpisodeMap(deps.StremioSeries)

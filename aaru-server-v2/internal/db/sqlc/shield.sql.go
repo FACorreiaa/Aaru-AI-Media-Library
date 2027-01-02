@@ -252,3 +252,40 @@ func (q *Queries) SpoilerShields(ctx context.Context, users []uuid.UUID) ([]Spoi
 	}
 	return items, nil
 }
+
+const spoilerWatchedEpisodes = `-- name: SpoilerWatchedEpisodes :many
+SELECT ep.season, ep.episode FROM episode_progress ep
+JOIN library_items li ON li.id = ep.library_item_id
+WHERE li.user_id = $1 AND li.title_id = $2
+`
+
+type SpoilerWatchedEpisodesParams struct {
+	UserID  uuid.UUID
+	TitleID uuid.UUID
+}
+
+type SpoilerWatchedEpisodesRow struct {
+	Season  int32
+	Episode int32
+}
+
+// The episodes of one title the user has ticked: those are never hidden.
+func (q *Queries) SpoilerWatchedEpisodes(ctx context.Context, arg SpoilerWatchedEpisodesParams) ([]SpoilerWatchedEpisodesRow, error) {
+	rows, err := q.db.Query(ctx, spoilerWatchedEpisodes, arg.UserID, arg.TitleID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SpoilerWatchedEpisodesRow{}
+	for rows.Next() {
+		var i SpoilerWatchedEpisodesRow
+		if err := rows.Scan(&i.Season, &i.Episode); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

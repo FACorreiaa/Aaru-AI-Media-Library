@@ -253,7 +253,7 @@ func TestTitleDetailDTO(t *testing.T) {
 			{Season: 1, Episode: 1},
 			{Season: 1, Episode: 2},
 		},
-	})
+	}, nil)
 	require.NotNil(t, dto.Seasons)
 	seasons := *dto.Seasons
 	require.Len(t, seasons, 2)

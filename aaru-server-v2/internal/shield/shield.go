@@ -163,6 +163,19 @@ func (s *Shield) HidesEpisode(e Episode, watched bool) bool {
 	return s.Settings.Episodes
 }
 
+// Hides is whether one title's episode is hidden. Nil hides none.
+type Hides func(core.EpisodeKey) bool
+
+// Episode is whether this one is hidden.
+func (h Hides) Episode(season, number int) bool {
+	return h != nil && h(core.EpisodeKey{Season: season, Episode: number})
+}
+
+// HidesNext is HidesEpisode for one that is next to watch or to air, so not watched.
+func (s *Shield) HidesNext(title uuid.UUID, season, number int) bool {
+	return s.HidesEpisode(Episode{Title: title, Key: core.EpisodeKey{Season: season, Episode: number}}, false)
+}
+
 // HidesAnyEpisode is whether any episode at all could be hidden, so that a caller who would have to
 // read the ticks first can tell when there is no need.
 func (s *Shield) HidesAnyEpisode() bool {
